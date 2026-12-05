@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quiet Run — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="qr-top">
+    <div id="qr-title">🤫 QUIET RUN</div>
+    <div id="qr-level-line"><span id="qr-level">LEVEL 1 / 100</span><span id="qr-mic-badge">🎙 SIMULATED MIC</span></div>
+    <div id="qr-meter-label">NOISE METER — the louder it gets, the faster SHE runs</div>
+    <div id="qr-meter"></div>
+    <div id="qr-she-line"><span id="qr-she-dist">👣 SHE is 100m behind you</span><span id="qr-she-bar"><span id="qr-she-fill"></span></span></div>
+  </div>
+  <div id="qr-corridor">
+    <div id="qr-wall-left"></div>
+    <div id="qr-wall-right"></div>
+    <div id="qr-floor"></div>
+    <div id="qr-she"><div class="qr-she-hair"></div><div class="qr-she-eye left"></div><div class="qr-she-eye right"></div></div>
+    <div id="qr-obstacles"></div>
+    <div id="qr-player">🏃</div>
+    <div id="qr-flicker"></div>
+    <div id="qr-vignette"></div>
+  </div>
+  <div id="qr-mid">
+    <div id="qr-status">Stay quiet. Jump the boxes, slide under the shutters. SHE hears everything.</div>
+    <div id="qr-noisemakers"></div>
+    <div id="qr-feed"></div>
+  </div>
+  <div id="qr-bottom">
+    <div id="qr-cta">🎁 Sound gifts = noise &nbsp;•&nbsp; MEGALOUD = SHE sprints &nbsp;•&nbsp; ❤️ 100 likes = +1 step &nbsp;•&nbsp; ↑ jump / ↓ slide</div>
+  </div>
+  <div id="qr-jumpscare" class="hidden">
+    <div id="qr-jumpscare-face"><div class="qr-she-hair"></div><div class="qr-she-eye left"></div><div class="qr-she-eye right"></div></div>
+    <div id="qr-jumpscare-title">SHE FOUND YOU!</div>
+    <div id="qr-jumpscare-sub"></div>
+  </div>
+  <div id="qr-win" class="hidden">
+    <div id="qr-win-card">
+      <div id="qr-win-emoji">🏆</div>
+      <div id="qr-win-title">YOU SURVIVED ALL 100 LEVELS</div>
+      <div id="qr-win-sub"></div>
+      <button id="qr-endless-btn" type="button">▶ KEEP RUNNING — ENDLESS MODE</button>
+      <button id="qr-restart-btn" type="button">↻ RESTART FROM LEVEL 1</button>
+    </div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

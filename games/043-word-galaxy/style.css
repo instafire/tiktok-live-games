@@ -1,0 +1,29 @@
+/* Word Galaxy — deep-space starfield, glowing letter tiles */
+#stage { background: linear-gradient(180deg, #1e1b4b 0%, #312e81 40%, #4c1d95 75%, #0f172a 100%); display: flex; flex-direction: column; }
+#wg-header { padding: 20px 30px 6px; text-align: center; z-index: 2; }
+#wg-title { font-size: 58px; font-weight: 900; letter-spacing: 3px; color: #fff; text-shadow: 0 0 18px #8b5cf6, 0 0 42px #6d28d9, 0 3px 0 rgba(0,0,0,.4); }
+#wg-hud { display: flex; justify-content: center; gap: 12px; margin-top: 12px; }
+.wg-hud-box { background: rgba(0,0,0,.5); border-radius: 18px; padding: 8px 16px; display: flex; flex-direction: column; align-items: center; min-width: 155px; }
+.wg-hud-k { font-size: 19px; font-weight: 800; letter-spacing: 1px; color: #c4b5fd; }
+.wg-hud-v { font-size: 36px; font-weight: 900; color: #fff; line-height: 1.1; }
+#wg-status { font-size: 27px; font-weight: 800; text-align: center; color: #fff; margin-top: 10px; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+#wg-scene { position: relative; margin: 14px 24px 0; flex: 1; min-height: 720px; border-radius: 24px; overflow: hidden; background: radial-gradient(ellipse at 50% 0%, #4338ca 0%, #1e1b4b 60%, #020617 100%); border: 3px solid rgba(196,181,253,.5); box-shadow: 0 12px 40px rgba(0,0,0,.4); }
+#wg-stars { position: absolute; inset: 0; }
+.wg-star { position: absolute; border-radius: 50%; background: #fff; }
+#wg-planet { position: absolute; top: 36px; right: 44px; font-size: 110px; }
+#wg-rocket { position: absolute; bottom: 6%; left: 6%; font-size: 76px; transition: bottom .6s ease, left .6s ease; transform: rotate(45deg); z-index: 2; }
+#wg-tiles { position: relative; z-index: 3; display: flex; justify-content: center; gap: 12px; padding: 190px 24px 0; flex-wrap: wrap; }
+.wg-tile { width: 92px; height: 112px; display: inline-flex; align-items: center; justify-content: center; font-size: 64px; font-weight: 900; color: #a5b4fc; background: rgba(30,27,75,.85); border: 3px solid #6366f1; border-radius: 18px; box-shadow: 0 0 18px rgba(99,102,241,.6); }
+.wg-tile.revealed { color: #fff; background: linear-gradient(180deg, #7c3aed, #4c1d95); border-color: #c4b5fd; box-shadow: 0 0 28px rgba(167,139,250,.95); }
+#wg-tiles.shake { animation: wg-shake .4s ease-in-out; }
+@keyframes wg-shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-14px); } 75% { transform: translateX(14px); } }
+#wg-callout { position: relative; z-index: 3; margin: 34px 40px 0; text-align: center; font-size: 32px; font-weight: 900; color: #fde68a; background: rgba(0,0,0,.45); border-radius: 16px; padding: 14px 16px; text-shadow: 0 2px 4px rgba(0,0,0,.5); }
+#wg-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+.wg-float { position: absolute; bottom: 10px; animation: wg-float-up 2.2s ease-out forwards; }
+@keyframes wg-float-up { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-520px); opacity: 0; } }
+#wg-mid { padding: 12px 30px 0; }
+#wg-top-title { font-size: 25px; font-weight: 900; color: #fff; margin: 4px 0 6px; text-shadow: 0 2px 4px rgba(0,0,0,.5); }
+#wg-top .tl-lb-row { font-size: 26px; }
+#wg-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.45); margin-top: 8px; }
+#wg-bottom { padding: 12px 30px 28px; }
+#wg-cta { font-size: 25px; font-weight: 800; text-align: center; background: rgba(0,0,0,.5); border-radius: 16px; padding: 14px 10px; color: #fff; line-height: 1.35; }

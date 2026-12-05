@@ -1,0 +1,38 @@
+/* Phone Flip Parkour — 9:16 stage, canvas scene + DOM HUD. */
+#stage { background: linear-gradient(#7ec8f7 0%, #a8dcf9 45%, #d8ecfb 70%, #fde9c8 100%); }
+#game { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+#hud-top { position: absolute; left: 0; top: 0; width: 100%; padding: 28px 36px 0; z-index: 5; }
+#course-label { font-size: 64px; font-weight: 900; color: #123; text-shadow: 0 3px 0 #fff, 0 6px 18px rgba(0,0,0,.25); letter-spacing: 2px; }
+#timer-row { display: flex; gap: 28px; margin-top: 6px; }
+#run-timer { font-size: 44px; font-weight: 800; color: #123; background: rgba(255,255,255,.75); padding: 4px 18px; border-radius: 999px; }
+#best-timer { font-size: 34px; font-weight: 700; color: #345; background: rgba(255,255,255,.55); padding: 8px 18px; border-radius: 999px; align-self: center; }
+#battery-wrap { margin-top: 14px; }
+#battery-wrap .tl-bar-label { color: #123; font-size: 30px; }
+#battery-wrap .tl-bar-track { height: 34px; border-radius: 17px; background: rgba(0,0,0,.25); border: 3px solid #fff; }
+#battery-wrap .tl-bar-fill { background: linear-gradient(90deg, #f59e0b, #84cc16, #22c55e); }
+#battery-wrap .tl-bar-value { color: #123; font-size: 32px; text-shadow: 0 1px 0 #fff; }
+#status-line { margin-top: 10px; font-size: 32px; font-weight: 700; color: #7c2d12; background: rgba(255,255,255,.7); display: inline-block; padding: 6px 16px; border-radius: 12px; }
+#vote-panel { position: absolute; left: 36px; right: 36px; bottom: 300px; z-index: 5; background: rgba(10,20,40,.55); border-radius: 20px; padding: 18px 22px; }
+.vote-title { font-size: 30px; font-weight: 800; text-align: center; letter-spacing: 1px; margin-bottom: 12px; }
+#vote-bars { display: flex; flex-direction: column; gap: 10px; }
+.vote-side { display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 800; }
+.vote-side.left { color: #7dd3fc; }
+.vote-side.right { color: #fda4af; }
+.vote-track { flex: 1; height: 26px; background: rgba(255,255,255,.18); border-radius: 13px; overflow: hidden; }
+.vote-fill { height: 100%; width: 0%; transition: width .3s ease; }
+#vote-left-fill { background: #38bdf8; }
+#vote-right-fill { background: #fb7185; }
+#vote-hint { text-align: center; font-size: 24px; opacity: .8; margin-top: 10px; }
+#feed-panel { position: absolute; left: 36px; right: 36px; bottom: 36px; z-index: 5; }
+.panel-title { font-size: 26px; font-weight: 800; letter-spacing: 2px; opacity: .9; margin-bottom: 8px; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+#feed .tl-feed-row { font-size: 28px; }
+#stall-prompt { position: absolute; left: 50%; top: 42%; transform: translateX(-50%); z-index: 8; width: 90%; text-align: center; font-size: 52px; font-weight: 900; color: #fff; background: rgba(220,38,38,.92); border: 4px solid #fff; border-radius: 24px; padding: 28px 20px; box-shadow: 0 10px 40px rgba(0,0,0,.5); animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.04); } }
+#banner { position: absolute; left: 50%; top: 34%; transform: translateX(-50%); z-index: 8; text-align: center; font-size: 46px; font-weight: 900; color: #fff; background: rgba(0,0,0,.7); border-radius: 20px; padding: 24px 34px; max-width: 92%; }
+#win-screen { position: absolute; inset: 0; z-index: 9; background: rgba(20,10,50,.82); display: flex; align-items: center; justify-content: center; }
+.win-inner { text-align: center; padding: 40px; }
+.win-title { font-size: 84px; font-weight: 900; color: #fbbf24; text-shadow: 0 4px 0 #92400e; }
+#win-time, #win-best { font-size: 48px; font-weight: 800; margin-top: 18px; }
+.win-sub { font-size: 32px; opacity: .85; margin-top: 28px; }
+.hidden { display: none !important; }
+body.tl-disconnected #status-line { background: #b91c1c; color: #fff; }

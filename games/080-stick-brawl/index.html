@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stick Brawl — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="sb-header">
+    <div id="sb-title">🥊 STICK BRAWL 👑</div>
+    <div id="sb-subtitle">TYPE FIGHT TO DROP IN — last stick standing wins!</div>
+    <div id="sb-hud">
+      <div class="sb-hud-box"><span class="sb-hud-k">🎭 PHASE</span><span id="sb-phase" class="sb-hud-v">LOBBY</span></div>
+      <div class="sb-hud-box"><span class="sb-hud-k">⏱️ TIMER</span><span id="sb-timer" class="sb-hud-v">--</span></div>
+      <div class="sb-hud-box"><span class="sb-hud-k">🥊 FIGHTERS</span><span id="sb-alive" class="sb-hud-v">0</span></div>
+      <div class="sb-hud-box"><span class="sb-hud-k">👑 ROUND</span><span id="sb-round" class="sb-hud-v">1</span></div>
+      <div class="sb-hud-box"><span class="sb-hud-k">🏆 CHAMPION</span><span id="sb-champion" class="sb-hud-v">—</span></div>
+    </div>
+    <div id="sb-progress"></div>
+  </div>
+  <div id="sb-scene">
+    <div id="sb-banner" class="lobby">⏳ LOBBY — type FIGHT to drop in!</div>
+    <div id="sb-arena"><div id="sb-arena-ring"></div><div id="sb-fighter-layer"></div></div>
+    <div id="sb-queue"></div>
+    <div id="sb-moment">🥊 Type FIGHT and your stick fighter drops into the arena!</div>
+    <div id="sb-ceremony" class="hidden">
+      <div id="sb-ceremony-emoji">👑🥊🎉</div>
+      <div id="sb-ceremony-title">CHAMPION!</div>
+      <div id="sb-ceremony-face"></div>
+      <div id="sb-ceremony-sub"></div>
+      <div id="sb-ceremony-stand"></div>
+    </div>
+    <div id="sb-fx"></div>
+  </div>
+  <div id="sb-mid">
+    <div id="sb-last">🥊 No knockouts yet — gifts are special moves, comments punch!</div>
+    <div class="sb-cols">
+      <div class="sb-col"><div class="sb-col-title">💥 TOP DAMAGE</div><div id="sb-leaderboard"></div></div>
+      <div class="sb-col"><div class="sb-col-title">🥊 BRAWL FEED</div><div id="sb-feed"></div></div>
+    </div>
+  </div>
+  <div id="sb-bottom">
+    <div id="sb-cta">💬 Comment <b>FIGHT</b> / <b>ME</b> = drop in &nbsp;•&nbsp; 💬 Any comment = 👊 punch nearest &nbsp;•&nbsp; 🎁 Small = 🦵 special move &nbsp;•&nbsp; 🎁 Medium = 🏏 weapon 15s &nbsp;•&nbsp; 🎁 Large = 💥 ground slam &nbsp;•&nbsp; ❤️ 20 likes = heal &nbsp;•&nbsp; 🔁 Share = heal &nbsp;•&nbsp; ➕ Follow = drop in gold, full HP</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

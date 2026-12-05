@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sıra Gecesi — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="sg-header">
+    <div id="sg-title">🪕 SIRA GECESİ ☕</div>
+    <div id="sg-subtitle">An Urfa evening of music, tea &amp; halay</div>
+    <div id="sg-hud">
+      <div class="sg-hud-box"><span class="sg-hud-k">🌙 EVENING</span><span id="sg-evening" class="sg-hud-v">1</span></div>
+      <div class="sg-hud-box"><span class="sg-hud-k">🎵 PHASE</span><span id="sg-phase" class="sg-hud-v">Guests Arrive</span></div>
+      <div class="sg-hud-box"><span class="sg-hud-k">🪑 SEATED</span><span id="sg-seated" class="sg-hud-v">0</span></div>
+      <div class="sg-hud-box"><span class="sg-hud-k">🔥 WARMTH</span><span id="sg-warmth" class="sg-hud-v">0%</span></div>
+    </div>
+    <div id="sg-warmth-bar"><span id="sg-warmth-fill">🔥</span></div>
+    <div id="sg-next">Next moment: the music set begins at 8% warmth</div>
+  </div>
+  <div id="sg-room">
+    <div id="sg-lamps">🏮 &nbsp; 🪔 &nbsp; 🏮 &nbsp; 🪔 &nbsp; 🏮</div>
+    <div id="sg-musicians-label">— THE MUSICIANS —</div>
+    <div id="sg-musicians"></div>
+    <div id="sg-carpet">
+      <div id="sg-moment">☕ Welcome — comment to take a seat in the rows</div>
+      <div id="sg-solo" class="hidden"></div>
+      <div id="sg-dance" class="hidden">
+        <div id="sg-dance-ring"></div>
+        <div id="sg-dance-label"></div>
+      </div>
+      <div id="sg-trays"></div>
+    </div>
+    <div id="sg-rows-label">— THE ROWS —</div>
+    <div id="sg-rows"></div>
+    <div id="sg-standing"></div>
+    <div id="sg-closing" class="hidden">
+      <div id="sg-closing-emoji">🌙</div>
+      <div id="sg-closing-title">İYİ GECELER!</div>
+      <div id="sg-closing-sub"></div>
+    </div>
+    <div id="sg-fx"></div>
+  </div>
+  <div id="sg-mid">
+    <div id="sg-phases"></div>
+    <div class="sg-cols">
+      <div class="sg-col">
+        <div class="sg-col-title">🏆 TOP CONTRIBUTORS</div>
+        <div id="sg-leaderboard"></div>
+      </div>
+      <div class="sg-col">
+        <div class="sg-col-title">☕ EVENING FEED</div>
+        <div id="sg-feed"></div>
+      </div>
+    </div>
+  </div>
+  <div id="sg-bottom">
+    <div id="sg-cta">💬 Any comment = take a seat &nbsp;•&nbsp; ❤️ 25 likes = +1% warmth &nbsp;•&nbsp; 🎁 Small = tea for your row ☕ &nbsp;•&nbsp; Medium = food / musician 🍽️ &nbsp;•&nbsp; Large = solo song 🎤 &nbsp;•&nbsp; 1000+ coins = halay circle, you lead! 💃 &nbsp;•&nbsp; 🔁 Share +5% warmth &nbsp;•&nbsp; ➕ Follow = front row seat</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

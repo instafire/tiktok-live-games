@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pop-Up Café — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="pc-header">
+    <div id="pc-title">🐱 POP-UP CAFÉ ☕</div>
+    <div id="pc-hud">
+      <div class="pc-hud-box"><span class="pc-hud-k">🏠 CAFÉ</span><span id="pc-stage" class="pc-hud-v">Kiosk</span></div>
+      <div class="pc-hud-box"><span class="pc-hud-k">🧾 SERVED</span><span id="pc-served" class="pc-hud-v">0</span></div>
+      <div class="pc-hud-box"><span class="pc-hud-k">🛎️ IN QUEUE</span><span id="pc-queue" class="pc-hud-v">0</span></div>
+      <div class="pc-hud-box"><span class="pc-hud-k">⭐ RATING</span><span id="pc-rating" class="pc-hud-v">5.0</span></div>
+    </div>
+    <div id="pc-growth-bar"></div>
+    <div id="pc-growth-label">Growth: 0 / 4 to Small Café</div>
+    <div id="pc-cozy-label">🕯️ Cozy meter: 30%</div>
+  </div>
+
+  <div id="pc-cafe">
+    <div id="pc-counter">
+      <span class="pc-lamp">🪴</span>
+      <span id="pc-display">🧁 🍰 🥐 🍩 🧋</span>
+      <span id="pc-counter-sign">— COUNTER · order by commenting a menu item —</span>
+      <span class="pc-lamp">💡</span>
+    </div>
+    <div id="pc-helpers"></div>
+    <div id="pc-tables"></div>
+    <div id="pc-cats"></div>
+    <div id="pc-banner" class="hidden">
+      <div id="pc-banner-emoji">🏠</div>
+      <div id="pc-banner-title">CAFÉ GREW!</div>
+      <div id="pc-banner-sub"></div>
+    </div>
+    <div id="pc-fx"></div>
+  </div>
+
+  <div id="pc-mid">
+    <div id="pc-menu-title">📋 MENU — comment the item name to order</div>
+    <div id="pc-menu"></div>
+    <div id="pc-cols">
+      <div id="pc-tickets-col">
+        <div class="pc-col-title">🎟️ TICKET RAIL</div>
+        <div id="pc-tickets">No orders yet</div>
+        <button id="pc-cook-btn" type="button">👩‍🍳 Cook next order (manual / key C)</button>
+      </div>
+      <div id="pc-side-col">
+        <div class="pc-col-title">💛 TOP REGULARS</div>
+        <div id="pc-leaderboard"></div>
+      </div>
+    </div>
+    <div id="pc-feed"></div>
+  </div>
+
+  <div id="pc-bottom">
+    <div id="pc-cta">💬 Any comment = walk in &amp; sit down &nbsp;•&nbsp; ☕ Comment <b>latte / cake / matcha / croissant</b> = order &nbsp;•&nbsp; 👩‍🍳 <b>help</b> = apron on, serve 25% faster &nbsp;•&nbsp; 🐱 <b>pet Miso</b> (or Pepper, Mochi, Biscuit) &nbsp;•&nbsp; ❤️ 20 likes = a cat purrs &nbsp;•&nbsp; 🎁 Small = priority order · Medium = cat treat + new menu item · Large = café upgrade + cat trick &nbsp;•&nbsp; 🔁 Share brings a guest &nbsp;•&nbsp; ➕ Follow = cat on your lap</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

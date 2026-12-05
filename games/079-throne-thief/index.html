@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Throne Thief — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="tt-header">
+    <div id="tt-title">👑 THRONE THIEF 🐔</div>
+    <div id="tt-subtitle">TYPE YOUR COUNTRY TO SNEAK — freeze when the king turns!</div>
+    <div id="tt-hud">
+      <div class="tt-hud-box"><span class="tt-hud-k">🎭 PHASE</span><span id="tt-phase" class="tt-hud-v">SNEAK</span></div>
+      <div class="tt-hud-box"><span class="tt-hud-k">👑 ROUND</span><span id="tt-round" class="tt-hud-v">1</span></div>
+      <div class="tt-hud-box"><span class="tt-hud-k">🥷 THIEVES</span><span id="tt-thieves" class="tt-hud-v">0</span></div>
+      <div class="tt-hud-box"><span class="tt-hud-k">🏃 LEADER</span><span id="tt-leader" class="tt-hud-v">—</span></div>
+      <div class="tt-hud-box"><span class="tt-hud-k">🚨 LAST CAUGHT</span><span id="tt-caught" class="tt-hud-v">—</span></div>
+    </div>
+    <div id="tt-progress"></div>
+  </div>
+  <div id="tt-scene">
+    <div id="tt-banner" class="sneak">🤫 SNEAK! Comment to creep forward…</div>
+    <div id="tt-columns">🏛️ 🚩 🏛️ 🚩 🏛️</div>
+    <div id="tt-carpet"></div>
+    <div id="tt-throne">👑<span id="tt-throne-seat">🪑</span></div>
+    <div id="tt-king"><div id="tt-king-face">🤴</div><div id="tt-king-label">THE KING</div></div>
+    <div id="tt-thief-layer"></div>
+    <div id="tt-smoke" class="hidden">🌫️🌫️🌫️ SMOKE SCREEN 🌫️🌫️🌫️</div>
+    <div id="tt-moment">🥷 Type your country (or ME) and start sneaking!</div>
+    <div id="tt-ceremony" class="hidden">
+      <div id="tt-ceremony-emoji">👑🎉🐔</div>
+      <div id="tt-ceremony-title">CROWN STOLEN!</div>
+      <div id="tt-ceremony-sub"></div>
+      <div id="tt-ceremony-stand"></div>
+    </div>
+    <div id="tt-fx"></div>
+  </div>
+  <div id="tt-mid">
+    <div id="tt-last">👑 No crown stolen yet — creep to the throne and grab it!</div>
+    <div class="tt-cols">
+      <div class="tt-col"><div class="tt-col-title">👑 CROWNS BY COUNTRY</div><div id="tt-leaderboard"></div></div>
+      <div class="tt-col"><div class="tt-col-title">🥷 SNEAK FEED</div><div id="tt-feed"></div></div>
+    </div>
+  </div>
+  <div id="tt-bottom">
+    <div id="tt-cta">💬 Comment <b>your country</b> / <b>ME</b> = join + step &nbsp;•&nbsp; 💬 Any comment = 1 step (FREEZE when he looks!) &nbsp;•&nbsp; 🎁 Small = dash 2 &nbsp;•&nbsp; 🎁 Medium = 🐔 bonk, king stunned 3s &nbsp;•&nbsp; 🎁 Large = burst 4 + 🌫️ smoke 5s &nbsp;•&nbsp; ❤️ 10 likes = step &nbsp;•&nbsp; 🔁 Share = step &nbsp;•&nbsp; ➕ Follow = spawn at front</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

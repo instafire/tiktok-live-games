@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wall Breaker — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="wb-header">
+    <div id="wb-title">🧱 WALL BREAKER 👊</div>
+    <div id="wb-subtitle">LIKES + GIFTS PUNCH THE WALL — vacuum the rubble, find the gold!</div>
+    <div id="wb-hud">
+      <div class="wb-hud-box"><span class="wb-hud-k">🧱 WALL</span><span id="wb-level" class="wb-hud-v">1</span></div>
+      <div class="wb-hud-box"><span class="wb-hud-k">🪙 CREDITS</span><span id="wb-credits" class="wb-hud-v">0</span></div>
+      <div class="wb-hud-box"><span class="wb-hud-k">🏆 WALLS BROKEN</span><span id="wb-walls" class="wb-hud-v">0 / 3</span></div>
+      <div class="wb-hud-box"><span class="wb-hud-k">👷 CREW</span><span id="wb-crew" class="wb-hud-v">0</span></div>
+    </div>
+    <div id="wb-bars">
+      <div id="wb-wall-bar"></div>
+      <div id="wb-vac-bar"></div>
+    </div>
+  </div>
+  <div id="wb-scene">
+    <div id="wb-banner" class="smash">👊 SMASH THE WALL — TYPE BREAK TO JOIN THE CREW!</div>
+    <div id="wb-wallwrap">
+      <div id="wb-wall"></div>
+      <div id="wb-fist" class="hidden">👊</div>
+      <div id="wb-toast" class="hidden"></div>
+    </div>
+    <div id="wb-floor">
+      <div id="wb-rubble">🪨 rubble pile: 0</div>
+      <div id="wb-vacuum">🌀 vacuum idle</div>
+      <div id="wb-drain">🕳️ DRAIN → 🪙 credits</div>
+    </div>
+    <div id="wb-moment">🧱 Wall 1 stands — every like is a punch, gifts bring the heavy tools!</div>
+    <div id="wb-ceremony" class="hidden">
+      <div id="wb-ceremony-emoji">🧱💥🎉</div>
+      <div id="wb-ceremony-title">WALL DEMOLISHED!</div>
+      <div id="wb-ceremony-sub"></div>
+      <div id="wb-ceremony-stand"></div>
+    </div>
+    <div id="wb-fx"></div>
+  </div>
+  <div id="wb-mid">
+    <div id="wb-last">👊 Type BREAK to join the demolition crew — then punch with likes!</div>
+    <div class="wb-cols">
+      <div class="wb-col"><div class="wb-col-title">👷 DEMOLITION CREW</div><div id="wb-board"></div></div>
+      <div class="wb-col"><div class="wb-col-title">💎 TREASURE FINDERS</div><div id="wb-treasure"></div></div>
+      <div class="wb-col"><div class="wb-col-title">🧱 DEMO FEED</div><div id="wb-feed"></div></div>
+    </div>
+  </div>
+  <div id="wb-bottom">
+    <div id="wb-cta">💬 Comment <b>BREAK</b> = join crew &nbsp;•&nbsp; 💬 <b>VACUUM</b> = sweep rubble for credits &nbsp;•&nbsp; ❤️ 25 likes = 👊 fist impact &nbsp;•&nbsp; 🎁 Small = heavy punch &nbsp;•&nbsp; 🎁 Medium = 🔨 sledgehammer breaks a block &nbsp;•&nbsp; 🎁 Large = 🏗️ wrecking ball smashes 3×3 &nbsp;•&nbsp; ➕ Follow = bonus punch &nbsp;•&nbsp; 🔁 Share = dust cloud</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

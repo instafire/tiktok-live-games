@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone Flip Parkour — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1080" height="1920"></canvas>
+  <div id="hud-top">
+    <div id="course-label">COURSE 1 / 15</div>
+    <div id="timer-row"><span id="run-timer">0:00</span><span id="best-timer">BEST —</span></div>
+    <div id="battery-wrap"></div>
+    <div id="status-line">Tap LIKE to charge the phone!</div>
+  </div>
+  <div id="vote-panel">
+    <div class="vote-title">CHAT STEERS — comment LEFT or RIGHT</div>
+    <div id="vote-bars">
+      <div class="vote-side left"><span class="vote-arrow">&#8592; LEFT</span><div class="vote-track"><div id="vote-left-fill" class="vote-fill"></div></div><span id="vote-left-count">0</span></div>
+      <div class="vote-side right"><span id="vote-right-count">0</span><div class="vote-track"><div id="vote-right-fill" class="vote-fill"></div></div><span class="vote-arrow">RIGHT &#8594;</span></div>
+    </div>
+    <div id="vote-hint">Most-voted direction nudges the phone every 2s</div>
+  </div>
+  <div id="feed-panel">
+    <div class="panel-title">LIVE</div>
+    <div id="feed"></div>
+  </div>
+  <div id="stall-prompt" class="hidden">&#9889; BATTERY EMPTY — TAP LIKE TO CHARGE! &#9889;</div>
+  <div id="banner" class="hidden"></div>
+  <div id="win-screen" class="hidden">
+    <div class="win-inner">
+      <div class="win-title">&#127942; COURSE 15 CLEAR!</div>
+      <div id="win-time">Run time: —</div>
+      <div id="win-best">Best time: —</div>
+      <div class="win-sub">New run starts soon…</div>
+    </div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

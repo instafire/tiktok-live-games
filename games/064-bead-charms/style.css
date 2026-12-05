@@ -1,0 +1,54 @@
+/* Bead Charms — cosy craft studio: warm wood, pastel beads, soft light */
+#stage { background: linear-gradient(180deg, #5b3a29 0%, #8a5a3b 34%, #c98d5e 68%, #7c4a2d 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+#bc-header { padding: 16px 30px 4px; text-align: center; z-index: 2; }
+#bc-title { font-size: 56px; font-weight: 900; letter-spacing: 2px; color: #fff7ed; text-shadow: 0 0 18px #f9a8d4, 0 3px 0 rgba(0,0,0,.35); }
+#bc-subtitle { font-size: 27px; font-weight: 700; color: #fde68a; margin-top: 2px; }
+#bc-hud { display: flex; justify-content: center; gap: 12px; margin-top: 12px; }
+.bc-hud-box { background: rgba(0,0,0,.42); border-radius: 18px; padding: 8px 16px; display: flex; flex-direction: column; align-items: center; min-width: 200px; }
+.bc-hud-k { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #fbcfe8; }
+.bc-hud-v { font-size: 34px; font-weight: 900; color: #fff; line-height: 1.15; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#bc-next { font-size: 27px; font-weight: 800; color: #fff; margin-top: 8px; text-shadow: 0 2px 6px rgba(0,0,0,.45); }
+#bc-scene { position: relative; margin: 10px 24px 0; border-radius: 24px; background: linear-gradient(180deg, #fef3c7 0%, #fde68a 55%, #d97706 130%); border: 3px solid rgba(255,255,255,.6); box-shadow: 0 12px 40px rgba(0,0,0,.4); padding: 16px; display: flex; gap: 16px; }
+#bc-board-wrap { position: relative; flex: 0 0 auto; }
+#bc-board { display: block; border-radius: 18px; background: #fffbeb; box-shadow: inset 0 0 0 6px #f59e0b, 0 8px 24px rgba(0,0,0,.3); }
+#bc-shine { position: absolute; inset: 0; border-radius: 18px; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.85) 50%, transparent 70%); background-size: 250% 100%; animation: bc-shine-sweep .9s ease-in-out forwards; }
+#bc-shine.hidden, #bc-showcase.hidden, #bc-session.hidden { display: none; }
+@keyframes bc-shine-sweep { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+#bc-showcase { position: absolute; left: 0; right: 0; top: 18px; text-align: center; font-size: 40px; font-weight: 900; color: #7c2d12; text-shadow: 0 0 14px #fff, 0 2px 0 #fff; animation: bc-pop .5s ease; }
+@keyframes bc-pop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+#bc-side { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+#bc-ref { text-align: center; color: #7c2d12; font-size: 24px; font-weight: 800; line-height: 1.25; }
+#bc-ref .tl-avatar, #bc-ref .tl-avatar-fallback { border: 4px solid #fff; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+#bc-ring { margin-top: 6px; }
+.bc-ring-bg { fill: none; stroke: rgba(124,45,18,.18); stroke-width: 16; }
+#bc-ring-fill { fill: none; stroke: #ec4899; stroke-width: 16; stroke-linecap: round; stroke-dasharray: 452; stroke-dashoffset: 452; transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset .2s ease; }
+#bc-ring-text { font-size: 38px; font-weight: 900; fill: #7c2d12; }
+#bc-shape-label { font-size: 23px; font-weight: 900; color: #9d174d; background: rgba(255,255,255,.65); border-radius: 999px; padding: 4px 16px; margin-top: 2px; text-align: center; line-height: 1.25; }
+#bc-queue-title { font-size: 24px; font-weight: 900; color: #7c2d12; margin-top: 14px; letter-spacing: 1px; }
+#bc-queue { width: 100%; display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+.bc-q-row { display: flex; align-items: center; gap: 9px; background: rgba(255,255,255,.72); border-radius: 14px; padding: 6px 10px; font-size: 23px; font-weight: 800; color: #7c2d12; }
+.bc-q-row .tl-avatar, .bc-q-row .tl-avatar-fallback { border: 2px solid #fff; }
+.bc-q-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bc-q-shape { font-size: 22px; }
+.bc-q-empty { font-size: 23px; font-weight: 700; color: rgba(124,45,18,.75); text-align: center; }
+#bc-session { position: absolute; inset: 0; background: rgba(91,58,41,.62); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; text-align: center; padding: 0 50px; border-radius: 24px; }
+#bc-session-emoji { font-size: 100px; }
+#bc-session-title { font-size: 62px; font-weight: 900; color: #fbcfe8; text-shadow: 0 0 26px #ec4899; }
+#bc-session-sub { font-size: 30px; color: #fff; margin-top: 14px; line-height: 1.45; font-weight: 700; }
+#bc-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 11; }
+.bc-burst { position: absolute; animation: bc-burst 1.5s ease-out forwards; }
+@keyframes bc-burst { 0% { transform: scale(.4) translateY(0); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(1.5) translateY(-90px); opacity: 0; } }
+#bc-gallery-wrap { margin: 12px 24px 0; background: rgba(0,0,0,.38); border-radius: 18px; padding: 10px 16px 12px; }
+#bc-gallery-title { font-size: 25px; font-weight: 900; color: #fbcfe8; letter-spacing: 1px; }
+#bc-gallery { display: flex; gap: 12px; margin-top: 8px; min-height: 128px; align-items: flex-start; overflow: hidden; }
+.bc-gal-item { display: flex; flex-direction: column; align-items: center; gap: 2px; background: rgba(255,255,255,.9); border-radius: 14px; padding: 6px 8px; width: 118px; flex: 0 0 auto; }
+.bc-gal-item canvas { display: block; }
+.bc-gal-name { font-size: 19px; font-weight: 800; color: #7c2d12; max-width: 108px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bc-gal-empty { font-size: 24px; font-weight: 700; color: rgba(255,255,255,.85); align-self: center; }
+#bc-mid { display: flex; gap: 18px; padding: 12px 30px 0; }
+.bc-col { flex: 1; min-width: 0; }
+.bc-col-title { font-size: 25px; font-weight: 900; color: #fff; margin-bottom: 6px; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
+#bc-leaderboard .tl-lb-row { font-size: 25px; }
+#bc-feed .tl-feed-row { font-size: 24px; background: rgba(0,0,0,.4); margin-top: 7px; }
+#bc-bottom { padding: 12px 30px 26px; margin-top: auto; }
+#bc-cta { font-size: 24px; font-weight: 800; text-align: center; background: rgba(0,0,0,.45); border-radius: 16px; padding: 14px 12px; color: #fff; line-height: 1.4; }

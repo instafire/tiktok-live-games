@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Needle in a Haystack — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="nh-header">
+    <div id="nh-title">🌾 NEEDLE IN A HAYSTACK 🪡</div>
+    <div id="nh-subtitle">Comment a grid square like <b>C5</b> to search it — find the needle, get crowned!</div>
+    <div id="nh-hud">
+      <div class="nh-hud-box"><span class="nh-hud-k">⏱️ TIMER</span><span id="nh-timer" class="nh-hud-v">0:45</span></div>
+      <div class="nh-hud-box"><span class="nh-hud-k">🪡 NEEDLE</span><span id="nh-status" class="nh-hud-v">HIDDEN</span></div>
+      <div class="nh-hud-box"><span class="nh-hud-k">🔍 SEARCHED</span><span id="nh-searched" class="nh-hud-v">0/36</span></div>
+      <div class="nh-hud-box"><span class="nh-hud-k">🏆 ROUND</span><span id="nh-round" class="nh-hud-v">1</span></div>
+    </div>
+    <div id="nh-progress"></div>
+  </div>
+  <div id="nh-scene">
+    <div id="nh-sky"><span id="nh-sun">☀️</span><span class="nh-cloud c1">☁️</span><span class="nh-cloud c2">☁️</span><span id="nh-barn">🏚️</span><span id="nh-fence">🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵</span></div>
+    <div id="nh-banner">🪡 THE NEEDLE IS HIDDEN — comment a square, e.g. C5!</div>
+    <div id="nh-grid-wrap">
+      <div id="nh-colheads"></div>
+      <div id="nh-grid"></div>
+    </div>
+    <div id="nh-ufo" class="hidden">🛸<div id="nh-beam"></div></div>
+    <div id="nh-volcano" class="hidden">🌋</div>
+    <div id="nh-hint-strip">💡 Type <b>HINT</b> for a clue — watch for the needle's sparkle ✨</div>
+    <div id="nh-ceremony" class="hidden">
+      <div id="nh-ceremony-emoji">👑🪡🎉</div>
+      <div id="nh-ceremony-title">NEEDLE FOUND!</div>
+      <div id="nh-ceremony-face"></div>
+      <div id="nh-ceremony-sub"></div>
+      <div id="nh-ceremony-stand"></div>
+    </div>
+    <div id="nh-fx"></div>
+  </div>
+  <div id="nh-mid">
+    <div id="nh-last">🌾 A fresh haystack! Comment a square like <b>B4</b> to search it.</div>
+    <div class="nh-cols">
+      <div class="nh-col"><div class="nh-col-title">👑 TOP FINDERS</div><div id="nh-finders"></div></div>
+      <div class="nh-col"><div class="nh-col-title">🔍 TOP SEARCHERS</div><div id="nh-searchers"></div></div>
+      <div class="nh-col"><div class="nh-col-title">🌾 FARM FEED</div><div id="nh-feed"></div></div>
+    </div>
+  </div>
+  <div id="nh-bottom">
+    <div id="nh-cta">💬 Comment <b>A1–F6</b> = search that square &nbsp;•&nbsp; 💡 <b>HINT</b> = clue &nbsp;•&nbsp; ❤️ 100 likes = 🌬️ wind gust clears a patch &nbsp;•&nbsp; 🎁 small = 💡 hint · medium = 🛸 UFO beam lifts 3×3 · large = 🌋 hay volcano re-covers hay (sabotage!) &nbsp;•&nbsp; ➕ Follow = free hint &nbsp;•&nbsp; 🔁 Share = hay rain</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

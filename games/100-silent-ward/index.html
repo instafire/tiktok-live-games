@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Silent Ward — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="sw-header">
+    <div id="sw-title">🏥 SILENT WARD 🎭</div>
+    <div id="sw-subtitle">ESCAPE THE ASYLUM — gifts summon the masked killer!</div>
+    <div id="sw-hud">
+      <div class="sw-hud-box"><span class="sw-hud-k">🚪 ROOM</span><span id="sw-room" class="sw-hud-v">– / 4</span></div>
+      <div class="sw-hud-box"><span class="sw-hud-k">❤️ HITS LEFT</span><span id="sw-hits" class="sw-hud-v">❤️❤️❤️</span></div>
+      <div class="sw-hud-box"><span class="sw-hud-k">🎭 PHASE</span><span id="sw-phase" class="sw-hud-v">INTRO</span></div>
+      <div class="sw-hud-box"><span class="sw-hud-k">👥 PARTY</span><span id="sw-party-count" class="sw-hud-v">0</span></div>
+    </div>
+    <div id="sw-bars">
+      <div id="sw-escape-bar"></div>
+      <div id="sw-threat-bar"></div>
+    </div>
+  </div>
+  <div id="sw-scene">
+    <div id="sw-banner">💬 TYPE ESCAPE TO JOIN THE PARTY!</div>
+    <div id="sw-light">💡</div>
+    <div id="sw-room-name">🏥 St. Silence Asylum</div>
+    <div id="sw-dark"></div>
+    <button id="sw-door-left" class="sw-door" type="button">
+      <span class="sw-door-sign">⬅️ LEFT</span>
+      <span class="sw-door-window">🪟</span>
+      <span class="sw-door-clue"></span>
+      <span class="sw-door-votes" id="sw-votes-left">0 votes</span>
+    </button>
+    <button id="sw-door-right" class="sw-door" type="button">
+      <span class="sw-door-sign">RIGHT ➡️</span>
+      <span class="sw-door-window">🪟</span>
+      <span class="sw-door-clue"></span>
+      <span class="sw-door-votes" id="sw-votes-right">0 votes</span>
+    </button>
+    <div id="sw-killer" class="hidden"><span id="sw-killer-mask">🎭</span><span id="sw-killer-body">🧥</span></div>
+    <div id="sw-whisper" class="hidden">…behind you…</div>
+    <div id="sw-summoner" class="hidden"></div>
+    <div id="sw-beam"></div>
+    <div id="sw-player">
+      <div id="sw-player-emoji">🔦🧍</div>
+      <div id="sw-party"></div>
+    </div>
+    <div id="sw-status">🏥 The ward is silent… type ESCAPE, gifts wake the killer.</div>
+    <div id="sw-moment">🎭 Small gift = whisper · medium = he appears · large = attack · biggest = HUNT!</div>
+    <div id="sw-ceremony" class="hidden">
+      <div id="sw-ceremony-emoji">🌅🏃🎉</div>
+      <div id="sw-ceremony-title">YOU ESCAPED!</div>
+      <div id="sw-ceremony-face"></div>
+      <div id="sw-ceremony-sub"></div>
+      <div id="sw-ceremony-stand"></div>
+    </div>
+    <div id="sw-vignette"></div>
+    <div id="sw-fx"></div>
+  </div>
+  <div id="sw-mid">
+    <div id="sw-last">🏥 Flee room by room — vote LEFT or RIGHT at every fork, watch for the light under the safe door!</div>
+    <div class="sw-cols">
+      <div class="sw-col"><div class="sw-col-title">🎭 TOP SUMMONERS</div><div id="sw-summoners"></div></div>
+      <div class="sw-col"><div class="sw-col-title">🔦 TOP HELPERS</div><div id="sw-helpers"></div></div>
+      <div class="sw-col"><div class="sw-col-title">🏥 WARD FEED</div><div id="sw-feed"></div></div>
+    </div>
+  </div>
+  <div id="sw-bottom">
+    <div id="sw-cta">💬 <b>ESCAPE</b>/<b>RUN</b> = join party &nbsp;•&nbsp; 💬 <b>LEFT</b>/<b>RIGHT</b> = vote the door &nbsp;•&nbsp; 🎁 gifts summon the killer (whisper → appear → attack → hunt) &nbsp;•&nbsp; ❤️ likes = escape progress + hunt energy &nbsp;•&nbsp; 🔁 Share = reveal killer &nbsp;•&nbsp; ➕ Follow = survivor + lantern</div>
+    <div id="sw-streamer"><button id="sw-btn-left" type="button">⬅️ Door (←)</button><button id="sw-btn-run" type="button">🏃 Run (Space)</button><button id="sw-btn-right" type="button">Door (→) ➡️</button></div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

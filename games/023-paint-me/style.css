@@ -1,0 +1,70 @@
+/* Paint Me! — warm storybook street corner */
+#stage { background: linear-gradient(180deg, #ffe8b3 0%, #ffd9a0 30%, #f7b267 55%, #d9a05b 78%, #b08968 100%); display: flex; flex-direction: column; }
+#pm-header { padding: 26px 30px 8px; text-align: center; z-index: 2; }
+#pm-title { font-size: 58px; font-weight: 900; letter-spacing: 2px; color: #7c2d12; text-shadow: 0 3px 0 rgba(255,255,255,.6); }
+#pm-subtitle { font-size: 27px; font-weight: 700; color: #5b3a00; margin-top: 6px; }
+#pm-hud { display: flex; justify-content: center; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
+#pm-hud span { font-size: 28px; font-weight: 800; background: rgba(255,255,255,.75); border-radius: 999px; padding: 6px 18px; color: #7c2d12; }
+#pm-goal-bar { height: 16px; background: rgba(0,0,0,.18); border-radius: 8px; margin: 12px 60px 0; overflow: hidden; }
+#pm-goal-fill { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #dc2626); transition: width .4s ease; }
+
+#pm-gallery-wrap { position: relative; padding: 14px 20px 4px; min-height: 190px; }
+#pm-line { position: absolute; left: 30px; right: 30px; top: 34px; height: 5px; background: #7c2d12; border-radius: 3px; }
+#pm-gallery { position: relative; display: flex; gap: 18px; justify-content: center; min-height: 170px; flex-wrap: wrap; }
+#pm-gallery-empty { position: absolute; left: 0; right: 0; top: 90px; text-align: center; font-size: 26px; font-weight: 700; color: rgba(124,45,18,.65); }
+.pm-g { position: relative; background: #fff8e7; border: 4px solid #b08968; border-radius: 10px; padding: 14px 10px 8px; width: 128px; text-align: center; box-shadow: 0 6px 14px rgba(0,0,0,.25); transform: rotate(-2deg); }
+.pm-g:nth-child(even) { transform: rotate(2deg); }
+.pm-g.gold { border-color: #f59e0b; box-shadow: 0 0 22px rgba(245,158,11,.85), 0 6px 14px rgba(0,0,0,.25); }
+.pm-g-peg { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); width: 22px; height: 30px; background: #d97706; border-radius: 4px; }
+.pm-g-name { font-size: 22px; font-weight: 800; color: #5b3a00; margin-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pm-g-sample { font-size: 17px; font-weight: 800; color: #b45309; }
+
+#pm-scene { position: relative; flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; gap: 30px; padding: 10px 30px 0; }
+#pm-painter { position: relative; width: 190px; text-align: center; align-self: flex-end; padding-bottom: 10px; }
+.pm-painter-head { position: relative; width: 110px; height: 110px; margin: 0 auto; }
+.pm-beret { position: absolute; top: -8px; left: 8px; width: 84px; height: 34px; background: #dc2626; border-radius: 50%; transform: rotate(-12deg); z-index: 2; }
+.pm-face { font-size: 96px; line-height: 1; }
+.pm-painter-body { width: 130px; height: 170px; margin: -8px auto 0; background: linear-gradient(180deg, #3b82f6, #1d4ed8); border-radius: 60px 60px 14px 14px; }
+.pm-painter-arm { position: absolute; top: 130px; right: -14px; font-size: 54px; transform-origin: left center; }
+#pm-painter.painting .pm-painter-arm { animation: pm-paint 0.9s ease-in-out infinite alternate; }
+@keyframes pm-paint { from { transform: rotate(-18deg) translateY(0); } to { transform: rotate(14deg) translateY(10px); } }
+.pm-brush { display: inline-block; }
+.pm-painter-label { font-size: 24px; font-weight: 800; color: #5b3a00; margin-top: 8px; background: rgba(255,255,255,.6); border-radius: 999px; padding: 2px 12px; }
+#pm-easel { position: relative; text-align: center; }
+#pm-easel-frame { background: #8b5a2b; border-radius: 14px; padding: 14px 14px 10px; box-shadow: 0 14px 30px rgba(0,0,0,.35); }
+#pm-canvas { display: block; width: 312px; height: 384px; background: #fff8e7; border-radius: 6px; }
+#pm-painting-badge { min-height: 34px; font-size: 26px; font-weight: 900; color: #fbbf24; margin-top: 6px; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
+.pm-easel-leg { position: absolute; bottom: -58px; width: 12px; height: 62px; background: #8b5a2b; border-radius: 6px; }
+.pm-easel-leg.l1 { left: 40px; transform: rotate(10deg); }
+.pm-easel-leg.l2 { right: 40px; transform: rotate(-10deg); }
+.pm-easel-leg.l3 { left: 50%; transform: translateX(-50%); }
+#pm-sitter { width: 300px; align-self: center; text-align: center; background: rgba(255,255,255,.72); border-radius: 20px; padding: 18px 16px; box-shadow: 0 8px 20px rgba(0,0,0,.2); }
+#pm-sitter-who { min-height: 56px; }
+#pm-sitter-name { font-size: 30px; font-weight: 900; color: #7c2d12; margin-top: 6px; }
+#pm-progress { height: 18px; background: rgba(0,0,0,.15); border-radius: 9px; margin-top: 12px; overflow: hidden; }
+#pm-progress-fill { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #ef4444); transition: width .15s linear; }
+#pm-progress-label { font-size: 24px; font-weight: 700; color: #5b3a00; margin-top: 8px; min-height: 30px; }
+#pm-status { font-size: 25px; font-weight: 700; color: #444; margin-top: 8px; line-height: 1.25; }
+#pm-idle { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); font-size: 30px; font-weight: 900; color: #fff; background: rgba(124,45,18,.85); border-radius: 999px; padding: 10px 26px; white-space: nowrap; z-index: 5; }
+#pm-idle.hidden { display: none; }
+
+#pm-queue-wrap { padding: 12px 24px 4px; }
+#pm-queue-label { font-size: 26px; font-weight: 900; color: #7c2d12; letter-spacing: 1px; margin-bottom: 8px; }
+#pm-queue { display: flex; gap: 16px; overflow: hidden; min-height: 118px; align-items: flex-start; }
+.pm-q { position: relative; flex: 0 0 auto; width: 96px; text-align: center; }
+.pm-q.next .tl-avatar, .pm-q.next .tl-avatar-fallback { outline: 4px solid #22c55e; }
+.pm-q.gold .tl-avatar, .pm-q.gold .tl-avatar-fallback { outline: 4px solid #f59e0b; box-shadow: 0 0 16px rgba(245,158,11,.9); }
+.pm-q-name { font-size: 22px; font-weight: 800; color: #5b3a00; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pm-q-badge { position: absolute; top: -12px; left: -14px; background: #e63946; color: #fff; font-size: 15px; font-weight: 800; padding: 2px 8px; border-radius: 999px; transform: rotate(-6deg); white-space: nowrap; z-index: 2; }
+.pm-q-count { position: absolute; top: -10px; right: -6px; background: #1d3557; color: #fff; font-size: 22px; font-weight: 900; border-radius: 50%; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; z-index: 2; }
+#pm-queue-more { font-size: 26px; font-weight: 800; color: #7c2d12; text-align: center; min-height: 34px; }
+#pm-mid { padding: 4px 30px 0; }
+#pm-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.45); }
+#pm-bottom { padding: 10px 30px 28px; }
+#pm-cta { font-size: 27px; font-weight: 800; text-align: center; background: rgba(0,0,0,.4); border-radius: 16px; padding: 14px 10px; color: #fff; }
+#pm-goal-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 60; }
+#pm-goal-overlay.hidden { display: none; }
+#pm-goal-card { background: #fffbeb; border: 3px solid #f59e0b; border-radius: 28px; padding: 48px 40px; width: 860px; text-align: center; color: #111; }
+#pm-goal-emoji { font-size: 110px; }
+#pm-goal-title { font-size: 56px; font-weight: 900; margin-top: 12px; }
+#pm-goal-sub { font-size: 30px; margin-top: 14px; color: #7c2d12; }

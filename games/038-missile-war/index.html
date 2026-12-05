@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Missile War — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="mw-header">
+    <div id="mw-title">🏰💥 MISSILE WAR</div>
+    <div id="mw-subtitle">Write RED or BLUE to join a team — taps fire missiles, gifts launch the big guns</div>
+    <div id="mw-hp-row">
+      <div class="mw-hp-side mw-red">
+        <div class="mw-team-name">🔴 <span id="mw-red-name">RED</span> <span id="mw-red-count" class="mw-count">0 fighters</span></div>
+        <div class="mw-hp-track"><span id="mw-red-fill" class="mw-hp-fill"></span></div>
+        <div class="mw-hp-num"><span id="mw-red-hp">1000</span> HP &nbsp;•&nbsp; <span id="mw-red-dpm">0</span> dmg/min</div>
+      </div>
+      <div id="mw-timer-box"><span id="mw-timer-label">⚔️ BATTLE</span><span id="mw-timer">1:00</span></div>
+      <div class="mw-hp-side mw-blue">
+        <div class="mw-team-name">🔵 <span id="mw-blue-name">BLUE</span> <span id="mw-blue-count" class="mw-count">0 fighters</span></div>
+        <div class="mw-hp-track"><span id="mw-blue-fill" class="mw-hp-fill"></span></div>
+        <div class="mw-hp-num"><span id="mw-blue-hp">1000</span> HP &nbsp;•&nbsp; <span id="mw-blue-dpm">0</span> dmg/min</div>
+      </div>
+    </div>
+    <div id="mw-banner" class="hidden">⏳ Waiting for defenders — write RED or BLUE to join the fight!</div>
+  </div>
+  <div id="mw-canvas-wrap">
+    <canvas id="mw-canvas" width="1080" height="980"></canvas>
+    <div id="mw-overlay" class="hidden">
+      <div id="mw-overlay-card">
+        <div id="mw-overlay-emoji">🏆</div>
+        <div id="mw-overlay-title">RED WINS!</div>
+        <div id="mw-overlay-sub"></div>
+        <div id="mw-overlay-rematch"></div>
+      </div>
+    </div>
+  </div>
+  <div id="mw-mid">
+    <div id="mw-status">💬 Write RED or BLUE to join — every like fires a missile from your castle!</div>
+    <div id="mw-top-title">🎯 TOP ATTACKERS</div>
+    <div id="mw-top"></div>
+    <div id="mw-feed"></div>
+  </div>
+  <div id="mw-bottom">
+    <div id="mw-cta">💬 Comment RED / BLUE to join &nbsp;•&nbsp; ❤️ Like = missile (5 dmg) &nbsp;•&nbsp; 🎁 Gift: small = bomb 50, medium = super 150, large = NUKE 400 &nbsp;•&nbsp; 🔁 Share = 5-missile volley &nbsp;•&nbsp; ➕ Follow = +25 reinforcement</div>
+    <div id="mw-controls"><button id="mw-reset" type="button">↺ RESET MATCH</button><span id="mw-phase">BATTLE IN PROGRESS</span></div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

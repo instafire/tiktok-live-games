@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Clash — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <header class="tc-top">
+    <div class="tc-team tc-team-a">
+      <div class="tc-team-name" id="teamAName">TEAM A</div>
+      <div class="tc-team-count" id="teamACount">0 fighters</div>
+      <div id="barA"></div>
+      <div class="tc-morale" id="moraleA"></div>
+    </div>
+    <div class="tc-timer-wrap">
+      <div class="tc-timer" id="timer">3:00</div>
+      <div class="tc-round" id="roundLabel">ROUND 1</div>
+      <div class="tc-phase" id="phaseLabel">FIGHT!</div>
+    </div>
+    <div class="tc-team tc-team-b">
+      <div class="tc-team-name" id="teamBName">TEAM B</div>
+      <div class="tc-team-count" id="teamBCount">0 fighters</div>
+      <div id="barB"></div>
+      <div class="tc-morale" id="moraleB"></div>
+    </div>
+  </header>
+
+  <div class="tc-arena" id="arena">
+    <div class="tc-ground"></div>
+    <div class="tc-side tc-side-a" id="sideA"></div>
+    <div class="tc-mid"><div class="tc-vs">VS</div></div>
+    <div class="tc-side tc-side-b" id="sideB"></div>
+    <div class="tc-banner" id="banner" hidden></div>
+    <div class="tc-victory" id="victory" hidden>
+      <div class="tc-victory-title" id="victoryTitle">TEAM A WINS!</div>
+      <div class="tc-victory-sub" id="victorySub"></div>
+      <div class="tc-victory-top" id="victoryTop"></div>
+      <div class="tc-victory-next" id="victoryNext"></div>
+    </div>
+  </div>
+
+  <footer class="tc-bottom">
+    <div class="tc-join" id="joinText">Comment A or B to join the battle!</div>
+    <div class="tc-cols">
+      <div class="tc-feed-col">
+        <div class="tc-h">LATEST ATTACKS</div>
+        <div id="feed"></div>
+      </div>
+      <div class="tc-lb-col">
+        <div class="tc-h">TOP ATTACKERS</div>
+        <div id="lb"></div>
+      </div>
+    </div>
+    <div class="tc-controls">
+      <button id="btnStart" type="button">Start</button>
+      <button id="btnPause" type="button">Pause</button>
+      <button id="btnReset" type="button">Reset round</button>
+      <button id="btnMute" type="button">Mute</button>
+      <span class="tc-queue" id="queueInfo"></span>
+    </div>
+  </footer>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

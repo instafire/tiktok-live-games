@@ -1,0 +1,54 @@
+/* Christmas Snow Rush — Christmas village in snow, warm lights vs blue-white snow */
+#stage { background: linear-gradient(180deg, #0b1026 0%, #1e3a5f 34%, #274b73 62%, #e8f1f8 100%); display: flex; flex-direction: column; }
+
+#sr-village { position: relative; padding: 24px 30px 8px; text-align: center; z-index: 2; }
+#sr-sky { position: absolute; top: 24px; left: 40px; font-size: 44px; letter-spacing: 12px; }
+#sr-title { position: relative; font-size: 56px; font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 3px 0 rgba(0,20,60,.5), 0 0 30px rgba(140,200,255,.8); }
+#sr-subtitle { position: relative; font-size: 27px; font-weight: 700; color: #dbeafe; margin-top: 8px; text-shadow: 0 2px 6px rgba(0,0,0,.4); }
+#sr-hud { position: relative; display: flex; justify-content: center; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
+#sr-hud span { font-size: 28px; font-weight: 800; background: rgba(0,0,0,.45); border-radius: 999px; padding: 6px 18px; color: #fff; }
+#sr-map { position: relative; display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
+.sr-node { font-size: 22px; font-weight: 800; background: rgba(255,255,255,.15); color: #e0e7ff; border-radius: 999px; padding: 5px 12px; }
+.sr-node.done { background: #22c55e; color: #fff; }
+.sr-node.current { background: #f59e0b; color: #111; box-shadow: 0 0 18px rgba(245,158,11,.8); }
+.sr-node-arrow { font-size: 22px; color: rgba(255,255,255,.6); }
+#sr-progress-track { position: relative; height: 22px; background: rgba(0,0,0,.4); border-radius: 11px; overflow: hidden; margin: 12px 60px 0; }
+#sr-progress-fill { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #7dd3fc, #fde68a); transition: width .3s ease; }
+
+#sr-street { position: relative; flex: 1; min-height: 0; overflow: hidden; background: linear-gradient(180deg, #274b73 0%, #dbeafe 55%, #ffffff 100%); }
+#sr-cottages { position: absolute; top: 16px; left: 0; right: 0; text-align: center; font-size: 84px; letter-spacing: 18px; filter: drop-shadow(0 0 18px rgba(255,200,100,.7)); }
+#sr-snowfield { position: absolute; top: 130px; left: 30px; right: 30px; text-align: center; font-size: 46px; line-height: 1.5; opacity: .95; word-wrap: break-word; }
+#sr-helpers { position: absolute; top: 300px; left: 0; right: 0; display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+.sr-elf { font-size: 30px; font-weight: 800; background: rgba(22,101,52,.85); color: #fff; border-radius: 999px; padding: 6px 16px; animation: sr-bob 1s ease-in-out infinite alternate; }
+@keyframes sr-bob { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+#sr-sleigh-fly { position: absolute; top: 60px; left: 0; right: 0; text-align: center; font-size: 64px; z-index: 5; animation: sr-fly 3s ease-in-out; }
+#sr-sleigh-fly.hidden { display: none; }
+@keyframes sr-fly { from { transform: translateX(-300px); } to { transform: translateX(300px); } }
+#sr-sleigh-name { font-size: 34px; font-weight: 900; color: #7c2d12; }
+#sr-frozen { position: absolute; top: 200px; left: 50%; transform: translateX(-50%); font-size: 40px; font-weight: 900; background: rgba(8,145,178,.9); color: #fff; border-radius: 16px; padding: 12px 26px; z-index: 5; animation: sr-blink 1s steps(2) infinite; }
+#sr-frozen.hidden { display: none; }
+@keyframes sr-blink { 50% { opacity: .55; } }
+#sr-kettle { position: absolute; bottom: 180px; left: 40px; font-size: 80px; }
+#sr-kettle-label { font-size: 24px; font-weight: 900; color: #7c2d12; vertical-align: middle; }
+#sr-nozzle { position: absolute; bottom: 150px; right: 60px; font-size: 110px; animation: sr-spin 2.5s linear infinite; }
+@keyframes sr-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+#sr-status { position: absolute; bottom: 24px; left: 0; right: 0; text-align: center; font-size: 30px; font-weight: 800; color: #1e3a5f; text-shadow: 0 1px 0 rgba(255,255,255,.8); }
+
+#sr-mid { padding: 10px 30px 0; background: rgba(11,16,38,.85); }
+#sr-boost-label { font-size: 26px; font-weight: 800; text-align: center; color: #7dd3fc; margin-bottom: 8px; }
+#sr-boost-track { height: 20px; background: rgba(255,255,255,.15); border-radius: 10px; overflow: hidden; }
+#sr-boost-fill { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #facc15); transition: width .3s ease; }
+#sr-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.45); }
+#sr-vacuum-btn, #sr-upgrade-btn { display: block; width: 100%; margin: 10px 0 4px; font-size: 29px; font-weight: 800; padding: 14px; border-radius: 16px; border: none; cursor: pointer; color: #fff; }
+#sr-vacuum-btn { background: linear-gradient(90deg, #0369a1, #38bdf8); }
+#sr-upgrade-btn { background: linear-gradient(90deg, #b45309, #f59e0b); }
+#sr-ticker { font-size: 27px; font-weight: 700; text-align: center; color: #fde68a; padding: 10px 0 4px; word-wrap: break-word; }
+#sr-bottom { padding: 12px 30px 30px; background: rgba(11,16,38,.85); }
+#sr-cta { font-size: 26px; font-weight: 800; text-align: center; background: rgba(0,0,0,.4); border-radius: 16px; padding: 14px 10px; color: #fff; }
+
+#sr-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 60; cursor: pointer; }
+#sr-overlay.hidden { display: none; }
+#sr-overlay-card { background: #fffbeb; border: 3px solid #0284c7; border-radius: 28px; padding: 48px 40px; width: 860px; text-align: center; color: #111; }
+#sr-overlay-emoji { font-size: 110px; }
+#sr-overlay-title { font-size: 56px; font-weight: 900; margin-top: 12px; }
+#sr-overlay-sub { font-size: 30px; margin-top: 14px; color: #7c2d12; }

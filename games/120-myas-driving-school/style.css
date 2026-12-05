@@ -1,0 +1,108 @@
+/* Mya's Driving School — Licence Review. Stage palette shifts per location theme. */
+#stage { background: linear-gradient(180deg, #fef3c7 0%, #fde68a 34%, #fca5a5 78%, #f87171 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; transition: background 1.2s ease; }
+#stage.theme-1 { background: linear-gradient(180deg, #1e1b4b 0%, #312e81 40%, #4c1d95 80%, #701a3a 100%); }
+#stage.theme-2 { background: linear-gradient(180deg, #082f49 0%, #075985 42%, #0e7490 80%, #155e75 100%); }
+#stage.theme-3 { background: linear-gradient(180deg, #450a0a 0%, #7f1d1d 42%, #b45309 82%, #78350f 100%); }
+#stage.theme-4 { background: linear-gradient(180deg, #111827 0%, #312e81 45%, #86198f 82%, #155e75 100%); }
+#stage.theme-5 { background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 42%, #e0f2fe 80%, #f0f9ff 100%); }
+
+#ds-header { padding: 12px 30px 0; text-align: center; z-index: 2; }
+#ds-presents { font-size: 34px; font-weight: 900; letter-spacing: 4px; color: #92400e; }
+.theme-1 #ds-presents, .theme-3 #ds-presents, .theme-4 #ds-presents { color: #fde68a; }
+.theme-2 #ds-presents { color: #a5f3fc; }
+#ds-title { font-size: 76px; font-weight: 900; letter-spacing: 2px; line-height: 1.02; color: #fff; text-shadow: 0 4px 0 rgba(146,64,14,.65), 0 0 30px rgba(245,158,11,.75); }
+#ds-prompt { font-size: 33px; font-weight: 900; color: #7c2d12; background: rgba(255,255,255,.88); border: 3px solid rgba(146,64,14,.35); border-radius: 999px; display: inline-block; padding: 5px 30px; margin-top: 6px; }
+#ds-location { font-size: 36px; font-weight: 900; letter-spacing: 2px; color: #ea580c; margin-top: 8px; text-shadow: 0 2px 0 rgba(255,255,255,.6); }
+.theme-1 #ds-location, .theme-4 #ds-location { color: #f0abfc; text-shadow: 0 2px 0 rgba(0,0,0,.5); }
+.theme-2 #ds-location { color: #67e8f9; text-shadow: 0 2px 0 rgba(0,0,0,.5); }
+.theme-3 #ds-location { color: #fbbf24; text-shadow: 0 2px 0 rgba(0,0,0,.5); }
+#ds-tabs { margin-top: 6px; display: flex; justify-content: center; gap: 12px; }
+.ds-tab { font-size: 25px; font-weight: 900; letter-spacing: 1px; padding: 5px 24px; border-radius: 999px; background: rgba(0,0,0,.28); color: rgba(255,255,255,.75); border: 3px solid rgba(255,255,255,.3); }
+.ds-tab.active { background: #dc2626; color: #fff; border-color: rgba(255,255,255,.75); box-shadow: 0 4px 18px rgba(220,38,38,.55); }
+
+#ds-scene { flex: 1; position: relative; margin: 12px 24px 0; border-radius: 24px; overflow: hidden; border: 3px solid rgba(255,255,255,.65); box-shadow: 0 12px 40px rgba(0,0,0,.4); background: #fde68a; }
+#ds-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+#ds-queue-chip { position: absolute; top: 14px; left: 14px; z-index: 9; font-size: 27px; font-weight: 900; color: #fff; background: rgba(124,45,18,.88); border: 3px solid rgba(255,255,255,.5); border-radius: 999px; padding: 7px 22px; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+#ds-queue-chip b { color: #fde68a; }
+
+#ds-poster { position: absolute; top: 14px; right: 14px; z-index: 9; width: 252px; text-align: center; background: linear-gradient(180deg, #fffbeb, #fef3c7); border: 8px solid #b45309; border-radius: 10px; box-shadow: 0 10px 28px rgba(0,0,0,.45), inset 0 0 0 3px #f59e0b; padding: 10px 8px 12px; color: #78350f; }
+#ds-poster-title { font-size: 25px; font-weight: 900; letter-spacing: 1px; color: #b45309; }
+#ds-poster-sub { font-size: 19px; font-weight: 900; letter-spacing: 2px; color: #92400e; margin-top: 1px; }
+#ds-poster-avatar { font-size: 74px; font-weight: 900; line-height: 1.15; color: #d6d3d1; margin-top: 2px; display: flex; justify-content: center; }
+#ds-poster-avatar .tl-avatar, #ds-poster-avatar .tl-avatar-fallback { border: 4px solid #f59e0b; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+#ds-poster-name { font-size: 24px; font-weight: 900; color: #7c2d12; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ds-poster-coins { font-size: 19px; font-weight: 800; color: #a16207; }
+#ds-poster.takeover { animation: ds-poster-pop .7s cubic-bezier(.2,1.6,.4,1); }
+@keyframes ds-poster-pop { 0% { transform: scale(1); } 40% { transform: scale(1.14) rotate(-2deg); } 100% { transform: scale(1); } }
+
+#ds-bubble { position: absolute; left: 4%; top: 96px; z-index: 8; max-width: 62%; background: #fff; color: #7c2d12; font-size: 30px; font-weight: 800; line-height: 1.35; border-radius: 24px; padding: 14px 22px; box-shadow: 0 10px 28px rgba(0,0,0,.35); }
+#ds-bubble::after { content: ""; position: absolute; left: 42%; bottom: -16px; border: 9px solid transparent; border-top: 16px solid #fff; border-bottom: 0; }
+#ds-bubble.hidden, #ds-toast.hidden, #ds-attract.hidden, #ds-card-wrap.hidden, #ds-stamp.hidden { display: none; }
+#ds-bubble .ds-bubble-verdict { font-weight: 900; }
+
+#ds-toast { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); z-index: 11; width: 92%; text-align: center; font-size: 29px; font-weight: 900; color: #fff; background: rgba(21,101,192,.94); border: 3px solid rgba(255,255,255,.6); border-radius: 999px; padding: 9px 20px; box-shadow: 0 8px 24px rgba(0,0,0,.4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+#ds-attract { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 8; width: 94%; text-align: center; background: rgba(124,45,18,.9); border: 3px solid rgba(255,255,255,.5); border-radius: 20px; padding: 14px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+#ds-attract-cta { font-size: 36px; font-weight: 900; color: #fff; }
+#ds-attract-example { font-size: 28px; font-weight: 700; color: #fde68a; margin-top: 6px; min-height: 38px; font-style: italic; }
+
+/* ---- licence card ---- */
+#ds-card-wrap { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 10; width: 88%; }
+#ds-card-wrap.slide-in { animation: ds-card-in .65s cubic-bezier(.2,1.25,.35,1) forwards; }
+#ds-card-wrap.slide-out { animation: ds-card-out .45s ease-in forwards; }
+@keyframes ds-card-in { from { transform: translate(-50%, 115%) rotate(-2deg); } to { transform: translate(-50%, 0) rotate(-1deg); } }
+@keyframes ds-card-out { from { transform: translate(-50%, 0) rotate(-1deg); opacity: 1; } to { transform: translate(-50%, 118%) rotate(2deg); opacity: .4; } }
+#ds-card { position: relative; background: linear-gradient(160deg, #fffdf2 0%, #fef9e7 55%, #fdeec9 100%); border: 5px solid #b45309; border-radius: 26px; box-shadow: 0 22px 55px rgba(0,0,0,.55); padding: 14px 28px 12px; color: #451a03; overflow: hidden; }
+#ds-card::before { content: "🐾"; position: absolute; right: -18px; bottom: -34px; font-size: 190px; opacity: .07; transform: rotate(-18deg); }
+#ds-card.golden { border-color: #f59e0b; box-shadow: 0 22px 55px rgba(0,0,0,.55), 0 0 44px rgba(245,158,11,.95), inset 0 0 0 4px #fde68a; background: linear-gradient(160deg, #fffbe8 0%, #fef3c7 55%, #fde68a 100%); }
+#ds-card.shake { animation: ds-shake .4s ease; }
+@keyframes ds-shake { 0%,100% { transform: translateY(0); } 25% { transform: translateY(7px) rotate(.6deg); } 55% { transform: translateY(-4px) rotate(-.5deg); } 80% { transform: translateY(2px); } }
+#ds-card-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 4px solid #b45309; padding-bottom: 8px; }
+#ds-card-crest, #ds-card-flag { font-size: 44px; }
+#ds-card-title { font-size: 40px; font-weight: 900; letter-spacing: 2px; color: #92400e; text-align: center; }
+#ds-card-body { display: flex; gap: 22px; margin-top: 14px; align-items: stretch; }
+#ds-card-photo { width: 156px; min-height: 164px; border: 4px solid #b45309; border-radius: 14px; background: repeating-linear-gradient(45deg, #fef3c7 0 14px, #fde68a 14px 28px); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+#ds-card-photo .tl-avatar, #ds-card-photo .tl-avatar-fallback { border: 4px solid #fff; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+#ds-card-fields { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 9px; min-width: 0; }
+.ds-field { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.ds-k { font-size: 21px; font-weight: 900; letter-spacing: 1px; color: #b45309; }
+.ds-v { font-size: 33px; font-weight: 900; color: #451a03; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 560px; }
+#ds-card-name { font-size: 42px; letter-spacing: 1px; }
+#ds-card-quote { margin-top: 10px; font-size: 27px; font-weight: 700; font-style: italic; color: #7c2d12; background: rgba(180,83,9,.1); border-left: 6px solid #f59e0b; border-radius: 8px; padding: 8px 16px; line-height: 1.35; }
+#ds-card-foot { display: flex; align-items: baseline; justify-content: space-between; margin-top: 10px; }
+#ds-card-sig { font-family: "Segoe Script", "Brush Script MT", "Apple Chancery", cursive; font-size: 38px; color: #1e3a8a; transform: rotate(-3deg); }
+#ds-card-office { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #92400e; }
+#ds-stamp { position: absolute; left: 50%; top: 52%; z-index: 3; transform: translate(-50%, -50%) rotate(-13deg); font-size: 58px; font-weight: 900; letter-spacing: 3px; text-align: center; line-height: 1.08; padding: 10px 34px; border: 9px solid currentColor; border-radius: 16px; background: rgba(255,255,255,.14); text-shadow: 0 0 2px currentColor; mix-blend-mode: multiply; white-space: nowrap; }
+#ds-stamp.slam { animation: ds-slam .42s cubic-bezier(.15,1.4,.3,1) forwards; }
+@keyframes ds-slam { 0% { transform: translate(-50%,-50%) rotate(-13deg) scale(2.6); opacity: 0; } 55% { transform: translate(-50%,-50%) rotate(-13deg) scale(.94); opacity: 1; } 75% { transform: translate(-50%,-50%) rotate(-13deg) scale(1.05); } 100% { transform: translate(-50%,-50%) rotate(-13deg) scale(1); opacity: .92; } }
+#ds-stamp.tier-approved { color: #15803d; }
+#ds-stamp.tier-learner { color: #0f766e; }
+#ds-stamp.tier-retake { color: #b45309; }
+#ds-stamp.tier-denied { color: #ea580c; }
+#ds-stamp.tier-banned { color: #dc2626; font-size: 50px; }
+
+#ds-fx { position: absolute; inset: 0; z-index: 7; pointer-events: none; overflow: hidden; }
+.ds-fall { position: absolute; font-size: 42px; animation: ds-fall 2.4s linear forwards; }
+@keyframes ds-fall { from { transform: translateY(-70px) rotate(0deg); opacity: 1; } to { transform: translateY(1060px) rotate(320deg); opacity: .3; } }
+.ds-rise { position: absolute; font-size: 36px; animation: ds-rise 2.6s ease-out forwards; pointer-events: none; }
+@keyframes ds-rise { 0% { opacity: 0; transform: translateY(0) scale(.6); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-360px) scale(1.25); } }
+
+#ds-mid { padding: 10px 30px 0; z-index: 2; }
+.ds-cols { display: flex; gap: 14px; }
+.ds-col { flex: 1; background: rgba(69,26,3,.78); border: 3px solid rgba(255,255,255,.3); border-radius: 16px; padding: 8px 12px; min-height: 148px; min-width: 0; }
+.ds-col-title { font-size: 21px; font-weight: 900; color: #fde68a; text-align: center; margin-bottom: 5px; letter-spacing: 1px; }
+.ds-col .tl-feed-row { font-size: 23px; color: #fff; }
+.ds-next-row { font-size: 23px; font-weight: 800; color: #ffedd5; padding: 3px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ds-next-empty { font-size: 22px; font-weight: 700; color: rgba(255,255,255,.65); text-align: center; padding-top: 12px; }
+#ds-session { margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 12px; background: rgba(255,255,255,.85); border-radius: 999px; padding: 5px 18px; }
+#ds-session-text { font-size: 24px; font-weight: 900; color: #7c2d12; white-space: nowrap; overflow: hidden; }
+#ds-btn-session { font-size: 22px; font-weight: 900; border: 0; background: rgba(124,45,18,.15); color: #7c2d12; border-radius: 999px; width: 40px; height: 40px; cursor: pointer; flex: 0 0 auto; }
+
+#ds-bottom { padding: 10px 30px 16px; z-index: 2; text-align: center; }
+#ds-banner { font-size: 42px; font-weight: 900; letter-spacing: 2px; color: #fff; background: linear-gradient(90deg, #b45309, #ea580c, #dc2626); border: 3px solid rgba(255,255,255,.6); border-radius: 16px; padding: 12px 16px; text-shadow: 0 2px 0 rgba(69,26,3,.55); box-shadow: 0 8px 26px rgba(0,0,0,.35); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ds-banner.verdict { background: linear-gradient(90deg, #7c2d12, #dc2626, #7c2d12); }
+#ds-streamer { margin-top: 10px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+#ds-streamer button { font-size: 25px; font-weight: 900; color: #7c2d12; background: rgba(255,255,255,.9); border: 3px solid rgba(124,45,18,.4); border-radius: 999px; padding: 8px 22px; cursor: pointer; }
+
+body.ds-clean #ds-streamer, body.ds-clean #ds-session { display: none; }

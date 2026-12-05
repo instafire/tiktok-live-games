@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Country Rumble — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="cr-header">
+    <div id="cr-title">🌍 COUNTRY RUMBLE 🔫</div>
+    <div id="cr-subtitle">Comment your country to join the fight — last nation standing wins!</div>
+    <div id="cr-hud">
+      <div class="cr-hud-box"><span class="cr-hud-k">⚔️ PHASE</span><span id="cr-phase" class="cr-hud-v">Lobby</span></div>
+      <div class="cr-hud-box"><span class="cr-hud-k">⏱️ TIME</span><span id="cr-time" class="cr-hud-v">--</span></div>
+      <div class="cr-hud-box"><span class="cr-hud-k">🏳️ COUNTRIES</span><span id="cr-countries" class="cr-hud-v">0</span></div>
+      <div class="cr-hud-box"><span class="cr-hud-k">🔥 HYPE</span><span id="cr-hype" class="cr-hud-v">0</span></div>
+    </div>
+    <div id="cr-next">Comment your country name, flag or ISO code — e.g. Brazil, 🇮🇳 or TR</div>
+  </div>
+  <div id="cr-scene">
+    <div id="cr-banners">🚩 🏳️ 🚩 🏳️ 🚩 🏳️ 🚩</div>
+    <div id="cr-arena"></div>
+    <div id="cr-moment">🌍 The arena is open — comment your country to field a fighter!</div>
+    <div id="cr-flash" class="hidden"></div>
+    <div id="cr-ceremony" class="hidden">
+      <div id="cr-ceremony-emoji">🏆</div>
+      <div id="cr-ceremony-title">WINNER!</div>
+      <div id="cr-ceremony-sub"></div>
+    </div>
+    <div id="cr-fx"></div>
+  </div>
+  <div id="cr-mid">
+    <div id="cr-cards"></div>
+    <div class="cr-cols">
+      <div class="cr-col">
+        <div class="cr-col-title">🏆 TOP CONTRIBUTORS</div>
+        <div id="cr-leaderboard"></div>
+      </div>
+      <div class="cr-col">
+        <div class="cr-col-title">📣 ARENA FEED</div>
+        <div id="cr-feed"></div>
+      </div>
+    </div>
+  </div>
+  <div id="cr-bottom">
+    <div id="cr-cta">💬 Comment <b>country / flag / ISO</b> = join team &nbsp;•&nbsp; ❤️ 10 likes = +1 attack &nbsp;•&nbsp; 🎁 Small = heal +5 &nbsp;•&nbsp; 🎁 Medium = extra fighter + shield &nbsp;•&nbsp; 🚀 Large = rocket vs the leader &nbsp;•&nbsp; ➕ Follow = small heal &nbsp;•&nbsp; 🔁 Share = attack-speed buff &nbsp;•&nbsp; 🔥 Other chat = hype</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

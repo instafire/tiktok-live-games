@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mars Legion — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="ml-header">
+    <div id="ml-title">🚀 MARS LEGION 🔴</div>
+    <div id="ml-subtitle">Vote at every gate, join the legion, bring down the Titan Walker!</div>
+    <div id="ml-hud">
+      <div class="ml-hud-box"><span class="ml-hud-k">🪖 SOLDIERS</span><span id="ml-soldiers" class="ml-hud-v">0</span></div>
+      <div class="ml-hud-box"><span class="ml-hud-k">🗺️ LEVEL</span><span id="ml-level" class="ml-hud-v">1</span></div>
+      <div class="ml-hud-box"><span class="ml-hud-k">⏱️ PHASE</span><span id="ml-timer" class="ml-hud-v">--</span></div>
+      <div class="ml-hud-box"><span class="ml-hud-k">❤️ MORALE</span><span id="ml-morale" class="ml-hud-v">0</span></div>
+      <div class="ml-hud-box"><span class="ml-hud-k">🏆 TITANS DOWN</span><span id="ml-score" class="ml-hud-v">0</span></div>
+    </div>
+    <div id="ml-bossbar"></div>
+    <div id="ml-next">TYPE <b>1</b> or <b>2</b> TO VOTE — YOU JOIN THE LEGION!</div>
+  </div>
+  <div id="ml-scene">
+    <div id="ml-sky">🪐 &nbsp; ☀️ &nbsp;&nbsp; ✨ &nbsp; 🛰️</div>
+    <div id="ml-mesas">⛰️🏜️&nbsp;&nbsp;🏜️⛰️&nbsp;&nbsp;🏜️</div>
+    <div id="ml-gates">
+      <div class="ml-gate" id="ml-gate1"></div>
+      <div class="ml-gate" id="ml-gate2"></div>
+    </div>
+    <div id="ml-votebar"><div id="ml-vote1"></div><div id="ml-vote2"></div></div>
+    <div id="ml-boss" class="hidden">
+      <div id="ml-boss-emoji">🦾🤖🦿</div>
+      <div id="ml-boss-name">TITAN WALKER</div>
+    </div>
+    <div id="ml-track">
+      <div id="ml-legion"></div>
+      <div id="ml-dust">💨 💨 💨</div>
+    </div>
+    <div id="ml-moment">🔴 The legion marches across Mars — type 1 or 2 at the gate!</div>
+    <div id="ml-ceremony" class="hidden">
+      <div id="ml-ceremony-emoji">🏆🚀🔴</div>
+      <div id="ml-ceremony-title">LEVEL CLEARED!</div>
+      <div id="ml-ceremony-sub"></div>
+      <div id="ml-ceremony-stand"></div>
+    </div>
+    <div id="ml-fx"></div>
+  </div>
+  <div id="ml-mid">
+    <div class="ml-cols">
+      <div class="ml-col"><div class="ml-col-title">🎖️ TOP REINFORCERS</div><div id="ml-leaderboard"></div></div>
+      <div class="ml-col"><div class="ml-col-title">📡 LEGION COMMS</div><div id="ml-feed"></div></div>
+    </div>
+  </div>
+  <div id="ml-bottom">
+    <div id="ml-cta">💬 <b>1</b>/<b>2</b> = vote + enlist &nbsp;•&nbsp; <b>JOIN</b>/<b>ME</b> = enlist &nbsp;•&nbsp; ❤️ 100 likes = bonus soldier &nbsp;•&nbsp; 🎁 Small = pod reinforcements &nbsp;•&nbsp; 🎁 Medium = +5 soldiers &nbsp;•&nbsp; 🎁 Large = orbital strike ☄️ &nbsp;•&nbsp; 🔁 Share = +2 &nbsp;•&nbsp; ➕ Follow = gold visor</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

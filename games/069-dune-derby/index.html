@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dune Derby — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="dd-header">
+    <div id="dd-title">🐪 DUNE DERBY 🏁</div>
+    <div id="dd-subtitle">Every viewer gets their own racer — gifts boost it across the dunes!</div>
+    <div id="dd-hud">
+      <div class="dd-hud-box"><span class="dd-hud-k">⏱️ TIMER</span><span id="dd-timer" class="dd-hud-v">--</span></div>
+      <div class="dd-hud-box"><span class="dd-hud-k">👑 LEADER</span><span id="dd-leader" class="dd-hud-v">—</span></div>
+      <div class="dd-hud-box"><span class="dd-hud-k">🏁 TO FINISH</span><span id="dd-distance" class="dd-hud-v">—</span></div>
+      <div class="dd-hud-box"><span class="dd-hud-k">🐪 MODE</span><span id="dd-mode" class="dd-hud-v">CAMEL</span></div>
+      <div class="dd-hud-box"><span class="dd-hud-k">🏇 RACERS</span><span id="dd-count" class="dd-hud-v">0</span></div>
+    </div>
+    <div id="dd-next">Comment <b>ME</b> to join the race with your own camel!</div>
+  </div>
+  <div id="dd-scene">
+    <div id="dd-sky">☀️ 🌴 ⛺ 🌴 ☀️</div>
+    <div id="dd-lanes"></div>
+    <div id="dd-strip-wrap"><div id="dd-strip-label">🗺️ WHOLE FIELD</div><div id="dd-strip"><span id="dd-strip-finish">🏁</span></div></div>
+    <div id="dd-moment">🌵 The dunes are quiet — comment ME and saddle up!</div>
+    <div id="dd-podium" class="hidden">
+      <div id="dd-podium-emoji">🏆🐪🎉</div>
+      <div id="dd-podium-title">WINNER!</div>
+      <div id="dd-podium-sub"></div>
+      <div id="dd-podium-stand"></div>
+    </div>
+    <div id="dd-fx"></div>
+  </div>
+  <div id="dd-mid">
+    <div class="dd-cols">
+      <div class="dd-col"><div class="dd-col-title">🏆 TOP 5 RACERS</div><div id="dd-leaderboard"></div></div>
+      <div class="dd-col"><div class="dd-col-title">📣 RACE FEED</div><div id="dd-feed"></div></div>
+    </div>
+    <div id="dd-queue"></div>
+  </div>
+  <div id="dd-bottom">
+    <div id="dd-cta">💬 Comment <b>ME</b> = your own racer &nbsp;•&nbsp; ❤️ Likes = speed nudge (or shared tailwind 🌬️) &nbsp;•&nbsp; 🎁 Small = boost &nbsp;•&nbsp; 🎁 Medium = big boost + dust 💨 &nbsp;•&nbsp; 🎁 Large = DESERT STORM surge 🌪️✨ &nbsp;•&nbsp; 🔁 Share / ➕ Follow = free boost &nbsp;•&nbsp; 🐎 Comment <b>HORSE</b> / <b>CAMEL</b> between races to switch mode</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

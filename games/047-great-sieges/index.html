@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Great Sieges — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="gs-header">
+    <div id="gs-title">⚔️ GREAT SIEGES ⚔️</div>
+    <div id="gs-hud">
+      <div class="gs-hud-box"><span class="gs-hud-k">🏰 CITY</span><span id="gs-city" class="gs-hud-v">Stonekeep</span></div>
+      <div class="gs-hud-box"><span class="gs-hud-k">📜 CAMPAIGN</span><span id="gs-campaign" class="gs-hud-v">#1</span></div>
+      <div class="gs-hud-box"><span class="gs-hud-k">⏱️ SIEGE</span><span id="gs-timer" class="gs-hud-v">—</span></div>
+      <div class="gs-hud-box"><span class="gs-hud-k">🪖 SOLDIERS</span><span id="gs-soldiers" class="gs-hud-v">0</span></div>
+    </div>
+    <div id="gs-wall-label">🧱 WALL INTEGRITY <span id="gs-wall-pct">100%</span></div>
+    <div id="gs-wall-bar"><span id="gs-wall-fill"></span></div>
+    <div id="gs-status">💬 Type JOIN to march in the army — the siege timer starts when the first soldier joins!</div>
+  </div>
+  <div id="gs-scene">
+    <div id="gs-sky">☁️&nbsp;&nbsp;&nbsp;☁️</div>
+    <div id="gs-wall">
+      <div class="gs-tower">🏰</div>
+      <div id="gs-wall-body"><span id="gs-wall-face">🧱🧱🧱🧱🧱🧱🧱🧱</span><div id="gs-cracks"></div></div>
+      <div class="gs-tower">🏰</div>
+      <div id="gs-gate">🚪</div>
+      <div id="gs-breach" class="hidden">💥 BREACH! 💥</div>
+    </div>
+    <div id="gs-machines">
+      <span id="gs-ram" title="battering ram">🐏</span>
+      <span id="gs-catapult" title="catapult">🎯</span>
+      <span id="gs-trebuchet" title="trebuchet">🏗️</span>
+    </div>
+    <div id="gs-army"></div>
+    <div id="gs-fx"></div>
+    <div id="gs-result" class="hidden">
+      <div id="gs-result-emoji">🏆</div>
+      <div id="gs-result-title">CITY FALLEN!</div>
+      <div id="gs-result-sub"></div>
+    </div>
+  </div>
+  <div id="gs-mid">
+    <div id="gs-lb-title">🏆 TOP DAMAGE DEALERS</div>
+    <div id="gs-lb"></div>
+    <div id="gs-feed"></div>
+  </div>
+  <div id="gs-bottom">
+    <div id="gs-cta">💬 <b>JOIN</b> = soldier &nbsp;•&nbsp; Any comment = ram push &nbsp;•&nbsp; ❤️ 20 likes = 1% wall damage &nbsp;•&nbsp; 🎁 Small arrow volley, medium catapult, large ram charge &nbsp;•&nbsp; 🔁 Share +3 reinforcements &nbsp;•&nbsp; ➕ Follow = officer / banner-bearer</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Roof Skater — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="r-header">
+    <div id="r-title">🛹 ROOF SKATER 🌆</div>
+    <div id="r-subtitle">BEAT 50 ROOFTOP LEVELS — chat pushes, knocks down… or saves!</div>
+    <div id="r-hud">
+      <div class="r-hud-box"><span class="r-hud-k">🏙️ LEVEL</span><span id="r-level" class="r-hud-v">49 / 50</span></div>
+      <div class="r-hud-box"><span class="r-hud-k">❤️ LIVES</span><span id="r-lives" class="r-hud-v">❤️❤️❤️</span></div>
+      <div class="r-hud-box"><span class="r-hud-k">⏱️ RUN TIME</span><span id="r-time" class="r-hud-v">0:00</span></div>
+      <div class="r-hud-box"><span class="r-hud-k">🛟 NET</span><span id="r-net" class="r-hud-v">—</span></div>
+    </div>
+    <div id="r-progress"></div>
+  </div>
+  <div id="r-scene">
+    <canvas id="r-canvas" width="1032" height="980"></canvas>
+    <div id="r-banner">🏙️ LEVEL 49 — reach the glowing finish pad!</div>
+    <div id="r-crew"><span id="r-crew-label">🛹 CREW — type SKATE</span><span id="r-crew-faces"></span></div>
+    <div id="r-moment">🛹 Auto-pilot is skating — gifts can push, knock down or save!</div>
+    <div id="r-ceremony" class="hidden">
+      <div id="r-ceremony-emoji">🏆🛹🎉</div>
+      <div id="r-ceremony-title">LEVEL 50 CLEAR!</div>
+      <div id="r-ceremony-face"></div>
+      <div id="r-ceremony-sub"></div>
+      <div id="r-ceremony-stand"></div>
+    </div>
+    <div id="r-fx"></div>
+  </div>
+  <div id="r-mid">
+    <div id="r-last">🌆 Golden hour over the rooftops — the skater drops in!</div>
+    <div class="r-cols">
+      <div class="r-col"><div class="r-col-title">🛟 TOP SAVERS</div><div id="r-savers"></div></div>
+      <div class="r-col"><div class="r-col-title">💥 TOP SABOTEURS</div><div id="r-saboteurs"></div></div>
+      <div class="r-col"><div class="r-col-title">🌆 ROOF FEED</div><div id="r-feed"></div></div>
+    </div>
+  </div>
+  <div id="r-bottom">
+    <div id="r-cta">💬 <b>SKATE</b> = join crew &nbsp;•&nbsp; 💬 <b>SAVE</b> during a fall = rescue &nbsp;•&nbsp; 🎁 Small = 💨 push back &nbsp;•&nbsp; 🎁 Medium = 💥 knockdown gust &nbsp;•&nbsp; 🎁 Large = 🛟 save / +life &nbsp;•&nbsp; ❤️ 50 likes = speed boost &nbsp;•&nbsp; ➕ Follow = crowd member &nbsp;•&nbsp; 🔁 Share = confetti &nbsp;•&nbsp; ⌨️ Streamer: SPACE / click = jump</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

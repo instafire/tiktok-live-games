@@ -1,0 +1,52 @@
+/* Castle Road — painted storybook ride, sunset palette per land */
+#stage { background: linear-gradient(180deg, #312e81 0%, #7c3aed 34%, #f59e0b 78%, #fde68a 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+#cr-header { padding: 12px 30px 0; text-align: center; z-index: 2; }
+#cr-title { font-size: 56px; font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.35), 0 0 24px rgba(253,224,71,.7); }
+#cr-subtitle { font-size: 27px; font-weight: 700; color: #fef3c7; }
+#cr-hud { display: flex; justify-content: center; gap: 10px; margin-top: 9px; }
+.cr-hud-box { background: rgba(30,27,75,.72); border-radius: 16px; padding: 6px 10px; display: flex; flex-direction: column; align-items: center; min-width: 228px; border: 3px solid rgba(255,255,255,.3); }
+.cr-hud-k { font-size: 18px; font-weight: 800; letter-spacing: 1px; color: #fde68a; }
+.cr-hud-v { font-size: 32px; font-weight: 900; color: #fff; line-height: 1.15; white-space: nowrap; }
+#cr-bars { display: flex; gap: 22px; margin: 4px 40px 0; }
+#cr-progress-bar, #cr-scenery-bar { flex: 1; }
+#cr-bars .tl-bar-label { font-size: 22px; text-align: left; color: #fef3c7; }
+#cr-bars .tl-bar-track { height: 20px; }
+#cr-bars .tl-bar-value { font-size: 21px; text-align: right; margin-top: 1px; color: #fef3c7; }
+#cr-progress-bar .tl-bar-fill { background: linear-gradient(90deg, #f59e0b, #fde047); }
+#cr-scenery-bar .tl-bar-fill { background: linear-gradient(90deg, #ec4899, #f9a8d4); }
+#cr-scene { flex: 1; position: relative; margin: 8px 24px 0; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, #fda4af, #fde68a); border: 3px solid rgba(255,255,255,.55); box-shadow: 0 12px 40px rgba(0,0,0,.45); }
+#cr-banner { position: absolute; top: 0; left: 0; right: 0; z-index: 9; text-align: center; font-size: 34px; font-weight: 900; padding: 11px 10px; color: #fff; letter-spacing: 2px; background: rgba(76,29,149,.88); transition: background .6s ease; }
+#cr-banner.rest { background: rgba(124,45,18,.94); }
+#cr-banner.arrival { background: rgba(21,101,52,.95); animation: cr-flash .55s ease-in-out infinite alternate; }
+@keyframes cr-flash { from { filter: brightness(1); } to { filter: brightness(1.4); } }
+#cr-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#cr-seats { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+#cr-seats.hidden { display: none; }
+.cr-seat { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.cr-seat .tl-avatar, .cr-seat .tl-avatar-fallback { border: 3px solid #fde68a; box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+.cr-seat-name { font-size: 21px; font-weight: 900; color: #fff; background: rgba(0,0,0,.55); border-radius: 999px; padding: 1px 14px; white-space: nowrap; }
+.cr-petal { position: absolute; transform: translate(-50%, -50%); font-size: 27px; font-weight: 900; color: #fff; text-shadow: 0 0 14px #ec4899, 0 2px 0 rgba(0,0,0,.45); white-space: nowrap; animation: cr-drift 3.4s ease-out forwards; pointer-events: none; z-index: 6; }
+@keyframes cr-drift { 0% { opacity: 0; transform: translate(-50%,-20%) scale(.6); } 16% { opacity: 1; transform: translate(-50%,-50%) scale(1.1); } 100% { opacity: 0; transform: translate(-30%,-170%) rotate(14deg); } }
+#cr-status { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); z-index: 8; width: 94%; text-align: center; font-size: 30px; font-weight: 900; color: #fff; background: rgba(76,29,149,.86); border: 3px solid rgba(255,255,255,.35); border-radius: 16px; padding: 8px 18px; }
+#cr-moment { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 8; width: 94%; text-align: center; font-size: 24px; font-weight: 800; color: #fef9c3; background: rgba(0,0,0,.5); border-radius: 12px; padding: 6px 14px; }
+#cr-ceremony { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 36%, rgba(254,243,199,.94), rgba(124,58,237,.88) 80%); text-align: center; padding: 30px; }
+#cr-ceremony.hidden { display: none; }
+#cr-ceremony-emoji { font-size: 155px; line-height: 1.1; }
+#cr-ceremony-title { font-size: 72px; font-weight: 900; color: #fff; letter-spacing: 1px; text-shadow: 0 4px 0 rgba(0,0,0,.35); }
+#cr-ceremony-sub { font-size: 34px; font-weight: 800; color: #fef9c3; margin-top: 10px; }
+#cr-ceremony-stand { font-size: 30px; font-weight: 800; color: #fff; margin-top: 22px; line-height: 1.55; background: rgba(0,0,0,.35); border-radius: 18px; padding: 16px 34px; }
+#cr-fx { position: absolute; inset: 0; z-index: 7; pointer-events: none; overflow: hidden; }
+.cr-fall { position: absolute; font-size: 42px; animation: cr-fall 2.2s linear forwards; }
+@keyframes cr-fall { from { transform: translateY(-70px) rotate(0deg); opacity: 1; } to { transform: translateY(1120px) rotate(300deg); opacity: .3; } }
+#cr-mid { padding: 10px 30px 0; z-index: 2; }
+#cr-last { text-align: center; font-size: 26px; font-weight: 700; color: #fff7ed; background: rgba(76,29,149,.6); border-radius: 14px; padding: 8px 16px; }
+.cr-cols { display: flex; gap: 14px; margin-top: 10px; }
+.cr-col { flex: 1; background: rgba(30,27,75,.72); border: 3px solid rgba(255,255,255,.25); border-radius: 16px; padding: 8px 12px; min-height: 196px; }
+.cr-col-title { font-size: 21px; font-weight: 900; color: #fde68a; text-align: center; margin-bottom: 5px; }
+.cr-col .tl-lb-row, .cr-col .tl-feed-row { font-size: 23px; color: #fff; }
+.cr-col .tl-lb-empty { font-size: 22px; color: #ddd6fe; text-align: center; }
+.cr-lantern-row { font-size: 23px; font-weight: 800; color: #fef3c7; padding: 2px 4px; white-space: nowrap; overflow: hidden; }
+#cr-bottom { padding: 10px 30px 16px; z-index: 2; }
+#cr-cta { text-align: center; font-size: 25px; font-weight: 700; color: #4c1d95; background: rgba(254,243,199,.94); border-radius: 14px; padding: 9px 16px; }
+#cr-streamer { display: flex; justify-content: center; gap: 12px; margin-top: 10px; }
+#cr-streamer button { font-size: 25px; font-weight: 900; font-family: inherit; color: #fff; background: rgba(76,29,149,.92); border: 3px solid rgba(255,255,255,.45); border-radius: 14px; padding: 9px 26px; cursor: pointer; }

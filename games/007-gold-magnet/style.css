@@ -1,0 +1,23 @@
+#stage { background: linear-gradient(180deg, #1a1207 0%, #3a2a10 45%, #241a08 100%); }
+#topbar { position: absolute; top: 0; left: 0; right: 0; padding: 28px 34px 0; z-index: 5; text-align: center; }
+#counter-label { font-size: 28px; font-weight: 800; letter-spacing: 3px; color: #fcd34d; }
+#coins-big { font-size: 110px; font-weight: 900; color: #fde68a; text-shadow: 0 0 30px rgba(245,158,11,.6); line-height: 1; }
+#vault-line { font-size: 28px; font-weight: 700; color: #d6a94e; margin-top: 6px; }
+#progress-track { height: 30px; background: rgba(255,255,255,.15); border-radius: 15px; overflow: hidden; margin-top: 14px; border: 2px solid #92600a; }
+#progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #fde047); transition: width .3s; }
+#status-line { font-size: 28px; font-weight: 700; color: #fde68a; margin-top: 10px; }
+#jail-line { color: #f87171; font-weight: 900; }
+#scene { position: absolute; left: 0; top: 480px; width: 1080px; height: 980px; }
+#strips { position: absolute; left: 30px; right: 30px; top: 1470px; display: flex; gap: 20px; z-index: 5; }
+.strip { flex: 1; }
+.strip-title { font-size: 24px; font-weight: 800; letter-spacing: 1px; color: #fcd34d; margin-bottom: 6px; }
+.strip div[id] { display: flex; gap: 8px; flex-wrap: wrap; min-height: 44px; }
+.chip { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.12); border-radius: 999px; padding: 4px 14px 4px 4px; font-size: 25px; font-weight: 700; }
+#feed-wrap { position: absolute; left: 30px; bottom: 24px; width: 640px; z-index: 5; }
+#prompt { position: absolute; left: 0; right: 0; bottom: 150px; text-align: center; font-size: 30px; font-weight: 800; color: #fde68a; text-shadow: 0 2px 8px rgba(0,0,0,.8); z-index: 6; }
+#win { position: absolute; inset: 0; z-index: 10; background: rgba(20,14,2,.88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+#win.hidden { display: none; }
+#win-title { font-size: 76px; font-weight: 900; color: #fde047; }
+#win-sub { font-size: 36px; font-weight: 700; color: #fde68a; }
+#win-lists { font-size: 30px; color: #e2e8f0; max-width: 860px; }
+#win-count { font-size: 30px; opacity: .85; }

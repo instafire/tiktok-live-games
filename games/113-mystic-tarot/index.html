@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mystic Tarot — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="mt-header">
+    <div id="mt-title">🔮 MYSTIC TAROT 🔮</div>
+    <div id="mt-subtitle">Type 🔮 or ask a question — the cards will answer, gently</div>
+    <div id="mt-hud">
+      <div class="mt-hud-box"><span class="mt-hud-k">🃏 READINGS DONE</span><span id="mt-done" class="mt-hud-v">0</span></div>
+      <div class="mt-hud-box"><span class="mt-hud-k">👥 IN QUEUE</span><span id="mt-qlen" class="mt-hud-v">0</span></div>
+      <div class="mt-hud-box"><span class="mt-hud-k">🕯️ CANDLE ENERGY</span><span id="mt-energy" class="mt-hud-v">0</span></div>
+      <div class="mt-hud-box"><span class="mt-hud-k">💜 HEART STAMPS</span><span id="mt-hearts" class="mt-hud-v">0</span></div>
+    </div>
+    <div id="mt-energy-bar"></div>
+  </div>
+  <div id="mt-scene">
+    <div id="mt-banner">🔮 TYPE 🔮 FOR YOUR READING 🔮</div>
+    <div id="mt-asker" class="hidden">
+      <span id="mt-asker-avatar"></span>
+      <span id="mt-asker-text"></span>
+    </div>
+    <div id="mt-table">
+      <div id="mt-reader">🧙‍♀️</div>
+      <div class="mt-candle" id="mt-candle-l">🕯️</div>
+      <div class="mt-candle" id="mt-candle-r">🕯️</div>
+      <div id="mt-ball">🔮</div>
+      <div id="mt-cards"></div>
+      <div id="mt-shuffle" class="hidden">🃏🃏🃏</div>
+    </div>
+    <div id="mt-verdict" class="hidden">
+      <div id="mt-verdict-emoji">✨</div>
+      <div id="mt-verdict-title">THE CARDS SAY…</div>
+      <div id="mt-verdict-text"></div>
+      <div id="mt-verdict-sub"></div>
+    </div>
+    <div id="mt-status">🌙 The table is ready. Comment 🔮 or ask a question ending in “?”</div>
+    <div id="mt-moment">🎁 medium gift = VIP queue jump · large = jump + 5-card spread · ❤️ likes feed the candles</div>
+    <div id="mt-fx"></div>
+  </div>
+  <div id="mt-mid">
+    <div id="mt-spotlight">🏆 Reading of the hour: waiting for the first reading…</div>
+    <div class="mt-cols">
+      <div class="mt-col"><div class="mt-col-title">👥 READING QUEUE</div><div id="mt-queue"></div></div>
+      <div class="mt-col"><div class="mt-col-title">🃏 RECENT READINGS</div><div id="mt-recent"></div></div>
+      <div class="mt-col"><div class="mt-col-title">✨ TABLE FEED</div><div id="mt-feed"></div></div>
+    </div>
+  </div>
+  <div id="mt-bottom">
+    <div id="mt-cta">💬 🔮 or a question = join the queue &nbsp;•&nbsp; 🎁 VIP jump / 5-card spread &nbsp;•&nbsp; ❤️ likes = candle energy + heart stamp &nbsp;•&nbsp; ➕ Follow = welcome pull &nbsp;•&nbsp; 🔁 Share = starburst</div>
+    <div id="mt-streamer">
+      <button id="mt-btn-next" type="button">🃏 Next card (Space)</button>
+      <button id="mt-btn-skip" type="button">⏭️ Skip reading (N)</button>
+      <button id="mt-btn-auto" type="button">🤖 Auto-advance: ON</button>
+      <button id="mt-btn-question" type="button">❓ Questions: SHOWN</button>
+    </div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

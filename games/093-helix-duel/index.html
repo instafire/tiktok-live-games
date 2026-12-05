@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Helix Duel — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="h-header">
+    <div id="h-title">🌀 HELIX DUEL ⚔️</div>
+    <div id="h-subtitle">TYPE LEFT OR RIGHT — first ball to the base wins the round!</div>
+    <div id="h-hud">
+      <div class="h-hud-box left"><span class="h-hud-k">🔵 LEFT</span><span id="h-left-score" class="h-hud-v">0</span></div>
+      <div class="h-hud-box"><span class="h-hud-k">🏆 ROUND</span><span id="h-round" class="h-hud-v">1 · 0–0</span></div>
+      <div class="h-hud-box"><span class="h-hud-k">⏱️ TIME</span><span id="h-time" class="h-hud-v">0:00</span></div>
+      <div class="h-hud-box right"><span class="h-hud-k">🔴 RIGHT</span><span id="h-right-score" class="h-hud-v">0</span></div>
+    </div>
+  </div>
+  <div id="h-scene">
+    <div id="h-banner">🌀 TYPE LEFT OR RIGHT TO PICK YOUR TOWER!</div>
+    <div id="h-towers">
+      <div class="h-side left">
+        <div class="h-side-name">🔵 LEFT TOWER</div>
+        <div id="h-rail-left" class="h-rail"></div>
+        <div id="h-tower-left" class="h-tower"></div>
+        <div id="h-bar-left"></div>
+        <div id="h-likes-left" class="h-likes">❤️ 0</div>
+      </div>
+      <div id="h-vs">VS</div>
+      <div class="h-side right">
+        <div class="h-side-name">🔴 RIGHT TOWER</div>
+        <div id="h-rail-right" class="h-rail"></div>
+        <div id="h-tower-right" class="h-tower"></div>
+        <div id="h-bar-right"></div>
+        <div id="h-likes-right" class="h-likes">❤️ 0</div>
+      </div>
+    </div>
+    <div id="h-moment">🌀 Gifts drop your ball, steal rival floors, or reset the rival!</div>
+    <div id="h-ceremony" class="hidden">
+      <div id="h-ceremony-emoji">🏆🌀🎉</div>
+      <div id="h-ceremony-title">LEFT WINS!</div>
+      <div id="h-ceremony-face"></div>
+      <div id="h-ceremony-sub"></div>
+      <div id="h-ceremony-stand"></div>
+    </div>
+    <div id="h-fx"></div>
+  </div>
+  <div id="h-mid">
+    <div id="h-last">🌀 Two towers, two balls — pick a side and push yours down!</div>
+    <div class="h-cols">
+      <div class="h-col"><div class="h-col-title">🔵 TOP LEFT GIFTERS</div><div id="h-board-left"></div></div>
+      <div class="h-col"><div class="h-col-title">🔴 TOP RIGHT GIFTERS</div><div id="h-board-right"></div></div>
+      <div class="h-col"><div class="h-col-title">⚔️ DUEL FEED</div><div id="h-feed"></div></div>
+    </div>
+  </div>
+  <div id="h-bottom">
+    <div id="h-cta">💬 <b>LEFT</b> / <b>RIGHT</b> (or A / B) = pick side &nbsp;•&nbsp; 🎁 Small = ⬇️ drop your ball &nbsp;•&nbsp; 🎁 Medium = 🥷 steal a rival floor &nbsp;•&nbsp; 🎁 Large = 💥 reset rival to top &nbsp;•&nbsp; ❤️ 100 likes = +1 floor &nbsp;•&nbsp; ➕ Follow = +1 floor &nbsp;•&nbsp; 🔁 Share = burst</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

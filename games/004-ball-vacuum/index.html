@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ball Vacuum — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1080" height="1920"></canvas>
+  <div id="hud-top">
+    <div id="balls-label">BALLS LEFT</div>
+    <div id="balls-count">100</div>
+    <div id="balls-wrap"></div>
+    <div id="round-line">ROUND 1 &nbsp;•&nbsp; Comment to drop YOUR ball!</div>
+    <div id="status-line">Vacuum running…</div>
+  </div>
+  <div id="bottom-panel">
+    <div class="panel-title">TOP HELPERS</div>
+    <div id="leaderboard"></div>
+    <div class="panel-title">LIVE</div>
+    <div id="feed"></div>
+  </div>
+  <div id="banner" class="hidden"></div>
+  <div id="win-screen" class="hidden">
+    <div class="win-inner">
+      <div class="win-title">&#127881; ROOM CLEAR!</div>
+      <div id="win-detail">0 balls left</div>
+      <div class="win-sub">A fresh, fuller room is coming…</div>
+    </div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

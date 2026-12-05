@@ -1,0 +1,74 @@
+/* Dead Run — dusk ruined city, chase-cam road, named zombies */
+#stage { background: linear-gradient(180deg, #1e1b4b 0%, #7c2d12 34%, #292524 62%, #0c0a09 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+#dr-header { padding: 14px 30px 2px; text-align: center; z-index: 2; }
+#dr-title { font-size: 58px; font-weight: 900; letter-spacing: 2px; color: #fef3c7; text-shadow: 0 0 22px #f97316, 0 3px 0 rgba(0,0,0,.6); }
+#dr-subtitle { font-size: 27px; font-weight: 700; color: #fdba74; }
+#dr-hud { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+.dr-hud-box { background: rgba(0,0,0,.55); border-radius: 18px; padding: 7px 12px; display: flex; flex-direction: column; align-items: center; min-width: 225px; border: 3px solid rgba(255,255,255,.22); }
+.dr-hud-k { font-size: 19px; font-weight: 800; letter-spacing: 1px; color: #d6d3d1; }
+.dr-hud-v { font-size: 33px; font-weight: 900; color: #fff; line-height: 1.15; }
+#dr-route-bar { margin: 4px 40px 0; }
+#dr-route-bar .tl-bar-label { font-size: 22px; text-align: left; color: #bbf7d0; }
+#dr-route-bar .tl-bar-track { height: 22px; }
+#dr-route-bar .tl-bar-value { font-size: 22px; text-align: right; margin-top: 1px; color: #fef3c7; }
+#dr-route-bar .tl-bar-fill { background: linear-gradient(90deg, #f97316, #22c55e); }
+#dr-scene { flex: 1; position: relative; margin: 6px 24px 0; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, #312e81 0%, #9a3412 38%, #44403c 66%, #1c1917 100%); border: 3px solid rgba(255,255,255,.4); box-shadow: 0 12px 40px rgba(0,0,0,.6); }
+#dr-banner { position: absolute; top: 0; left: 0; right: 0; z-index: 9; text-align: center; font-size: 33px; font-weight: 900; padding: 12px 10px; color: #fff; letter-spacing: 1px; background: rgba(124,45,18,.95); }
+#dr-banner.win { background: rgba(21,101,52,.96); }
+#dr-banner.dead { background: rgba(69,10,10,.97); animation: dr-flash .4s ease-in-out infinite alternate; }
+@keyframes dr-flash { from { filter: brightness(1); } to { filter: brightness(1.5); } }
+#dr-skyline { position: absolute; top: 84px; left: 0; right: 0; text-align: center; font-size: 92px; opacity: .8; filter: brightness(.75); }
+#dr-safe { position: absolute; top: 230px; right: 26px; z-index: 3; text-align: center; font-size: 34px; font-weight: 900; color: #bbf7d0; background: rgba(20,83,45,.85); border: 4px solid #22c55e; border-radius: 18px; padding: 12px 18px; box-shadow: 0 0 34px rgba(34,197,94,.8); }
+#dr-road { position: absolute; left: 0; right: 0; bottom: 128px; height: 190px; background: repeating-linear-gradient(90deg, #292524 0 90px, #44403c 90px 96px), linear-gradient(180deg, #3f3f46, #18181b); border-top: 6px solid #fbbf24; animation: dr-roadmove .5s linear infinite; }
+@keyframes dr-roadmove { from { background-position: 0 0, 0 0; } to { background-position: -96px 0, 0 0; } }
+#dr-hero { position: absolute; left: 7%; bottom: 210px; z-index: 6; display: flex; flex-direction: column; align-items: center; transition: transform .18s ease; }
+#dr-hero-emoji { font-size: 150px; line-height: 1; filter: drop-shadow(0 0 26px rgba(254,240,138,.95)) drop-shadow(0 10px 12px rgba(0,0,0,.7)); animation: dr-bob .42s ease-in-out infinite alternate; }
+@keyframes dr-bob { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-16px) rotate(2deg); } }
+#dr-hero.jump { transform: translateY(-150px); }
+#dr-hero.slide { transform: translateY(46px) rotate(-24deg) scale(.82); }
+#dr-hero-badge { min-height: 56px; }
+#dr-hero-badge .tl-avatar, #dr-hero-badge .tl-avatar-fallback { border: 4px solid #fbbf24; box-shadow: 0 0 24px rgba(251,191,36,.9); }
+#dr-hero-name { font-size: 24px; font-weight: 900; color: #fef08a; background: rgba(0,0,0,.6); border-radius: 999px; padding: 3px 18px; }
+#dr-entities { position: absolute; inset: 0; z-index: 5; }
+.dr-ent { position: absolute; bottom: 205px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; transition: left .1s linear; }
+.dr-ent-emoji { font-size: 118px; line-height: 1; filter: drop-shadow(0 10px 12px rgba(0,0,0,.75)); animation: dr-shamble .6s ease-in-out infinite alternate; }
+@keyframes dr-shamble { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(-8px); } }
+.dr-ent.brute .dr-ent-emoji { font-size: 178px; filter: drop-shadow(0 0 30px rgba(239,68,68,.85)); }
+.dr-ent.obstacle .dr-ent-emoji { font-size: 108px; animation: none; }
+.dr-ent-face { margin-bottom: -26px; z-index: 2; }
+.dr-ent-face .tl-avatar, .dr-ent-face .tl-avatar-fallback { border: 4px solid #a3e635; }
+.dr-ent-name { font-size: 23px; font-weight: 900; color: #d9f99d; background: rgba(0,0,0,.65); border-radius: 999px; padding: 2px 14px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dr-ent-hp { font-size: 24px; font-weight: 900; color: #fca5a5; }
+#dr-status { position: absolute; left: 16px; right: 16px; bottom: 64px; z-index: 7; text-align: center; font-size: 29px; font-weight: 900; color: #fff; background: rgba(0,0,0,.58); border-radius: 16px; padding: 9px 16px; line-height: 1.25; }
+#dr-moment { position: absolute; left: 16px; right: 16px; bottom: 6px; z-index: 7; font-size: 26px; font-weight: 900; color: #fdba74; text-align: center; text-shadow: 0 2px 8px rgba(0,0,0,.8); min-height: 50px; display: flex; align-items: center; justify-content: center; line-height: 1.2; }
+#dr-ceremony { position: absolute; inset: 0; background: rgba(12,10,9,.86); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 11; text-align: center; padding: 0 50px; }
+#dr-ceremony.hidden { display: none; }
+#dr-ceremony-emoji { font-size: 84px; }
+#dr-ceremony-title { font-size: 58px; font-weight: 900; color: #bbf7d0; line-height: 1.15; text-shadow: 0 0 26px #22c55e; }
+#dr-ceremony.dead #dr-ceremony-title { color: #fca5a5; text-shadow: 0 0 26px #ef4444; }
+#dr-ceremony-face { margin: 14px 0 4px; }
+#dr-ceremony-face .tl-avatar, #dr-ceremony-face .tl-avatar-fallback { border: 8px solid #fbbf24; box-shadow: 0 0 44px rgba(251,191,36,.9); }
+#dr-ceremony-sub { font-size: 30px; color: #fff; margin-top: 10px; line-height: 1.45; }
+#dr-ceremony-stand { display: flex; gap: 16px; align-items: flex-end; margin-top: 20px; }
+.dr-stand { background: rgba(0,0,0,.55); border: 3px solid #78716c; border-radius: 18px; padding: 12px 16px; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #fff; font-weight: 900; }
+.dr-stand-medal { font-size: 44px; }
+.dr-stand-name { font-size: 26px; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dr-stand-val { font-size: 21px; color: #fde68a; }
+#dr-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 10; }
+.dr-burst { position: absolute; animation: dr-burst 1.4s ease-out forwards; }
+@keyframes dr-burst { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1.6) translateY(-40px); opacity: 0; } }
+#dr-mid { padding: 12px 30px 0; }
+#dr-last { font-size: 29px; font-weight: 900; text-align: center; background: rgba(0,0,0,.5); border: 3px solid #78716c; border-radius: 18px; padding: 13px 16px; color: #fef3c7; min-height: 76px; display: flex; align-items: center; justify-content: center; line-height: 1.3; }
+.dr-cols { display: flex; gap: 18px; margin-top: 10px; }
+.dr-col { flex: 1; min-width: 0; }
+.dr-col-title { font-size: 25px; font-weight: 900; color: #fff; margin-bottom: 6px; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
+#dr-helpers .tl-lb-row, #dr-saboteurs .tl-lb-row { font-size: 23px; }
+#dr-feed .tl-feed-row { font-size: 22px; background: rgba(0,0,0,.45); margin-top: 7px; }
+#dr-rail-title { font-size: 23px; font-weight: 900; color: #fde68a; margin-top: 10px; }
+#dr-rail { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; min-height: 52px; }
+.dr-rail-chip { display: inline-flex; align-items: center; gap: 7px; font-size: 23px; font-weight: 800; color: #fff; background: rgba(0,0,0,.5); border: 2px solid rgba(253,230,138,.6); border-radius: 999px; padding: 4px 14px 4px 5px; }
+.dr-rail-empty { font-size: 23px; color: rgba(255,255,255,.65); font-weight: 700; }
+#dr-bottom { padding: 10px 30px 20px; }
+#dr-cta { font-size: 23px; font-weight: 800; text-align: center; background: rgba(0,0,0,.5); border-radius: 16px; padding: 12px; color: #fff; line-height: 1.4; }
+#dr-streamer { display: flex; gap: 14px; margin-top: 9px; }
+#dr-streamer button { flex: 1; font-size: 23px; font-weight: 900; padding: 10px; border-radius: 14px; border: 3px solid rgba(255,255,255,.45); background: rgba(124,45,18,.9); color: #fff; cursor: pointer; }

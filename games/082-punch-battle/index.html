@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Punch Battle — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="pb-header">
+    <div id="pb-title">🥊 PUNCH BATTLE 💥</div>
+    <div id="pb-subtitle">TYPE 1 OR 2 TO PICK A FIGHTER — every comment is a punch!</div>
+    <div id="pb-hud">
+      <div class="pb-hud-box"><span class="pb-hud-k">🔴 SIDE 1</span><span id="pb-side1" class="pb-hud-v">0</span></div>
+      <div class="pb-hud-box"><span class="pb-hud-k">⏱️ TIMER</span><span id="pb-timer" class="pb-hud-v">--</span></div>
+      <div class="pb-hud-box"><span class="pb-hud-k">🥊 ROUND</span><span id="pb-round" class="pb-hud-v">1</span></div>
+      <div class="pb-hud-box"><span class="pb-hud-k">🏆 SCORE</span><span id="pb-score" class="pb-hud-v">0 – 0</span></div>
+      <div class="pb-hud-box"><span class="pb-hud-k">🔵 SIDE 2</span><span id="pb-side2" class="pb-hud-v">0</span></div>
+    </div>
+    <div id="pb-progress"></div>
+  </div>
+  <div id="pb-scene">
+    <div id="pb-banner" class="intro">⏳ PICK YOUR FIGHTER — type 1 or 2!</div>
+    <div id="pb-ring">
+      <div id="pb-fighter-1" class="pb-fighter red"></div>
+      <div id="pb-vs">VS</div>
+      <div id="pb-fighter-2" class="pb-fighter blue"></div>
+      <div id="pb-ring-floor"></div>
+    </div>
+    <div id="pb-callout"></div>
+    <div id="pb-moment">🥊 Type 1 for RUBY or 2 for AZURE — then chat to punch!</div>
+    <div id="pb-ceremony" class="hidden">
+      <div id="pb-ceremony-emoji">💥🥊🏆</div>
+      <div id="pb-ceremony-title">K.O.!</div>
+      <div id="pb-ceremony-face"></div>
+      <div id="pb-ceremony-sub"></div>
+      <div id="pb-ceremony-stand"></div>
+    </div>
+    <div id="pb-fx"></div>
+  </div>
+  <div id="pb-mid">
+    <div id="pb-last">🥊 No punches yet — type 1 or 2, then every comment punches!</div>
+    <div class="pb-cols">
+      <div class="pb-col"><div class="pb-col-title">💥 TOP PUNCHERS</div><div id="pb-leaderboard"></div></div>
+      <div class="pb-col"><div class="pb-col-title">🥊 FIGHT FEED</div><div id="pb-feed"></div></div>
+    </div>
+  </div>
+  <div id="pb-bottom">
+    <div id="pb-cta">💬 Comment <b>1</b> = 🔴 RUBY &nbsp;•&nbsp; <b>2</b> = 🔵 AZURE &nbsp;•&nbsp; 💬 Every comment = 👊 punch &nbsp;•&nbsp; ❤️ 50 likes = combo flurry &nbsp;•&nbsp; 🎁 Small = heavy punch &nbsp;•&nbsp; 🎁 Medium = special combo &nbsp;•&nbsp; 🎁 Large = 💥 SUPER attack &nbsp;•&nbsp; 🔁 Share = jab &nbsp;•&nbsp; ➕ Follow = heavy punch on your next pick</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

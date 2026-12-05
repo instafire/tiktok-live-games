@@ -1,0 +1,65 @@
+/* Wedding Convoy — bright city, white ribbons, confetti pink */
+#stage { background: linear-gradient(180deg, #7dd3fc 0%, #fbcfe8 55%, #fef3c7 100%); display: flex; flex-direction: column; }
+#wc-header { padding: 18px 30px 2px; text-align: center; z-index: 2; }
+#wc-title { font-size: 56px; font-weight: 900; letter-spacing: 2px; color: #831843; text-shadow: 0 0 16px rgba(255,255,255,.9), 0 3px 0 rgba(255,255,255,.6); }
+#wc-hud { display: flex; justify-content: center; gap: 12px; margin-top: 10px; }
+.wc-hud-box { background: rgba(255,255,255,.78); border-radius: 18px; padding: 8px 16px; display: flex; flex-direction: column; align-items: center; min-width: 175px; box-shadow: 0 6px 18px rgba(131,24,67,.18); }
+.wc-hud-k { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #be185d; }
+.wc-hud-v { font-size: 38px; font-weight: 900; color: #500724; line-height: 1.15; }
+.wc-hud-v.wc-small { font-size: 27px; padding-top: 7px; white-space: nowrap; }
+#wc-route-bar { margin-top: 10px; font-size: 26px; font-weight: 900; }
+.wc-step-done { color: #15803d; }
+.wc-step-now { color: #be185d; background: rgba(255,255,255,.85); border-radius: 999px; padding: 3px 16px; box-shadow: 0 0 18px rgba(236,72,153,.55); }
+.wc-step-next { color: rgba(80,7,36,.5); }
+.wc-step-arrow { color: #be185d; }
+#wc-party { margin: 2px 40px 0; text-align: left; }
+#wc-party .tl-bar-label { font-size: 24px; color: #831843; }
+#wc-party .tl-bar-track { background: rgba(255,255,255,.65); }
+#wc-party .tl-bar-fill { background: linear-gradient(90deg, #ec4899, #f59e0b, #22c55e); }
+#wc-party .tl-bar-value { font-size: 24px; color: #500724; }
+
+#wc-scene { --wc-speed: 2.6s; position: relative; margin: 8px 24px 0; border-radius: 24px; overflow: hidden; border: 3px solid rgba(255,255,255,.85); box-shadow: 0 12px 40px rgba(131,24,67,.3); background: linear-gradient(180deg, #bae6fd, #dcfce7 70%, #bbf7d0); min-height: 760px; }
+.wc-city { position: absolute; top: 0; bottom: 0; width: 92px; font-size: 62px; line-height: 1.55; writing-mode: vertical-rl; text-align: center; opacity: .95; animation: wc-city-scroll var(--wc-speed) linear infinite; }
+.wc-city-left { left: 4px; }
+.wc-city-right { right: 4px; animation-delay: calc(var(--wc-speed) / -2); }
+@keyframes wc-city-scroll { 0% { transform: translateY(-46px); } 100% { transform: translateY(46px); } }
+#wc-road { position: absolute; left: 104px; right: 104px; top: 0; bottom: 0; padding: 14px 18px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 74px, rgba(253,224,71,.95) 74px 118px) center / 14px 100% no-repeat,
+    linear-gradient(90deg, #475569, #64748b 18%, #64748b 82%, #475569);
+  border-left: 6px dashed rgba(255,255,255,.85); border-right: 6px dashed rgba(255,255,255,.85); }
+#wc-lead { text-align: center; background: rgba(255,255,255,.92); border: 3px solid #f9a8d4; border-radius: 22px; padding: 8px 10px 10px; box-shadow: 0 0 30px rgba(236,72,153,.55); }
+#wc-lead-emoji { font-size: 76px; line-height: 1.05; animation: wc-wave 1.8s ease-in-out infinite; }
+@keyframes wc-wave { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-5px); } }
+#wc-lead-car { font-size: 84px; line-height: 1.05; }
+#wc-lead-label { font-size: 30px; font-weight: 900; color: #be185d; }
+#wc-convoy { display: flex; flex-wrap: wrap; gap: 14px 16px; justify-content: center; margin-top: 16px; }
+.wc-car { display: inline-flex; flex-direction: column; align-items: center; background: rgba(255,255,255,.88); border-radius: 18px; padding: 7px 10px 8px; min-width: 132px; box-shadow: 0 6px 16px rgba(0,0,0,.25); animation: wc-bob 1.4s ease-in-out infinite; }
+.wc-car:nth-child(2n) { animation-delay: .35s; }
+.wc-car:nth-child(3n) { animation-delay: .7s; }
+@keyframes wc-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.wc-car.wc-decorated { border: 3px solid #ec4899; box-shadow: 0 0 22px rgba(236,72,153,.65); }
+.wc-car.wc-flash { outline: 5px solid #fde047; box-shadow: 0 0 36px rgba(253,224,71,.95); }
+.wc-car-roof { display: inline-flex; align-items: center; gap: 2px; margin-bottom: -12px; z-index: 1; }
+.wc-car-roof .tl-avatar, .wc-car-roof .tl-avatar-fallback { border: 3px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+.wc-car-decor { font-size: 34px; }
+.wc-car-emoji { font-size: 74px; line-height: 1.1; }
+.wc-car-plate { font-size: 23px; font-weight: 900; color: #500724; background: #fef9c3; border: 2px solid #a16207; border-radius: 8px; padding: 1px 10px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-empty { font-size: 30px; font-weight: 800; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+#wc-ghosts { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 30px; font-weight: 800; color: rgba(255,255,255,.9); text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+#wc-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+.wc-burst { position: absolute; animation: wc-burst 1.5s ease-out forwards; }
+@keyframes wc-burst { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1.65) translateY(-30px); opacity: 0; } }
+#wc-finale { position: absolute; left: 24px; right: 24px; top: 22px; background: rgba(80,7,36,.82); border: 3px solid #f9a8d4; border-radius: 24px; padding: 18px 30px 22px; z-index: 10; text-align: center; box-shadow: 0 0 44px rgba(236,72,153,.7); }
+#wc-finale.hidden { display: none; }
+#wc-finale-emoji { font-size: 84px; line-height: 1.1; }
+#wc-finale-title { font-size: 54px; font-weight: 900; color: #fde68a; text-shadow: 0 0 26px #ec4899; }
+#wc-finale-sub { font-size: 29px; color: #fff; margin-top: 10px; line-height: 1.45; }
+
+#wc-mid { padding: 10px 30px 0; }
+.wc-panel-title { font-size: 26px; font-weight: 900; color: #831843; margin: 8px 0 6px; }
+#wc-roster { font-size: 25px; font-weight: 700; color: #500724; background: rgba(255,255,255,.72); border-radius: 14px; padding: 10px 14px; line-height: 1.55; max-height: 92px; overflow: hidden; }
+#wc-leaderboard .tl-lb-row { font-size: 26px; background: rgba(255,255,255,.72); color: #500724; }
+#wc-feed .tl-feed-row { font-size: 25px; background: rgba(80,7,36,.78); margin-top: 8px; }
+#wc-bottom { padding: 12px 30px 24px; margin-top: auto; }
+#wc-cta { font-size: 25px; font-weight: 800; text-align: center; background: rgba(80,7,36,.85); border-radius: 16px; padding: 14px 12px; color: #fff; line-height: 1.4; }

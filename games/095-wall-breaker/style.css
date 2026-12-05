@@ -1,0 +1,74 @@
+/* Wall Breaker — first-person brick wall, cracks, rubble + vacuum floor */
+#stage { background: linear-gradient(180deg, #292524 0%, #44403c 45%, #1c1917 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+#wb-header { padding: 14px 30px 2px; text-align: center; z-index: 2; }
+#wb-title { font-size: 58px; font-weight: 900; letter-spacing: 2px; color: #fef3c7; text-shadow: 0 0 18px #f59e0b, 0 3px 0 rgba(0,0,0,.4); }
+#wb-subtitle { font-size: 27px; font-weight: 700; color: #fde68a; }
+#wb-hud { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+.wb-hud-box { background: rgba(0,0,0,.45); border-radius: 18px; padding: 7px 12px; display: flex; flex-direction: column; align-items: center; min-width: 205px; }
+.wb-hud-k { font-size: 18px; font-weight: 800; letter-spacing: 1px; color: #fbbf24; }
+.wb-hud-v { font-size: 31px; font-weight: 900; color: #fff; line-height: 1.15; font-variant-numeric: tabular-nums; }
+#wb-bars { display: flex; gap: 22px; margin: 2px 40px 0; }
+#wb-wall-bar, #wb-vac-bar { flex: 1; }
+#wb-bars .tl-bar-label { font-size: 23px; text-align: left; }
+#wb-bars .tl-bar-track { height: 24px; }
+#wb-bars .tl-bar-value { font-size: 23px; text-align: right; margin-top: 2px; }
+#wb-wall-bar .tl-bar-label, #wb-wall-bar .tl-bar-value { color: #fecaca; }
+#wb-wall-bar .tl-bar-fill { background: linear-gradient(90deg, #b91c1c, #f97316); }
+#wb-vac-bar .tl-bar-label, #wb-vac-bar .tl-bar-value { color: #bae6fd; }
+#wb-vac-bar .tl-bar-fill { background: linear-gradient(90deg, #0284c7, #22d3ee); }
+#wb-scene { flex: 1; position: relative; margin: 8px 24px 0; border-radius: 24px; overflow: hidden; border: 3px solid rgba(255,255,255,.5); box-shadow: 0 12px 40px rgba(0,0,0,.45); display: flex; flex-direction: column; background: #57534e; }
+#wb-banner { text-align: center; font-size: 32px; font-weight: 900; padding: 12px 10px; color: #fff; letter-spacing: 1px; z-index: 6; }
+#wb-banner.smash { background: rgba(154,52,18,.96); }
+#wb-banner.done { background: rgba(21,101,52,.96); animation: wb-flash .5s ease-in-out infinite alternate; }
+@keyframes wb-flash { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+#wb-wallwrap { flex: 1; position: relative; padding: 18px; background: linear-gradient(180deg, #78716c, #57534e); }
+#wb-wallwrap.shake { animation: wb-shake .4s ease-in-out; }
+#wb-wallwrap.zoom { animation: wb-zoom .55s ease-out; }
+@keyframes wb-shake { 0%,100% { transform: translate(0,0); } 25% { transform: translate(-9px,4px); } 50% { transform: translate(8px,-5px); } 75% { transform: translate(-6px,-3px); } }
+@keyframes wb-zoom { 0% { transform: scale(1); } 35% { transform: scale(1.045); } 100% { transform: scale(1); } }
+#wb-wall { display: grid; gap: 8px; height: 100%; }
+.wb-block { position: relative; border-radius: 12px; border: 3px solid rgba(0,0,0,.45); background: linear-gradient(160deg, #b45309, #92400e 60%, #78350f); box-shadow: inset 0 3px 0 rgba(255,255,255,.25), inset 0 -6px 0 rgba(0,0,0,.3); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.wb-block:nth-child(even) { background: linear-gradient(160deg, #9a3412, #7c2d12 60%, #651f0a); }
+.wb-block .wb-crack { font-size: 52px; line-height: 1; opacity: 0; }
+.wb-block.cracked .wb-crack { opacity: .55; }
+.wb-block.cracked { filter: brightness(.82); }
+.wb-block.heavycrack .wb-crack { opacity: 1; font-size: 68px; }
+.wb-block.heavycrack { filter: brightness(.65); }
+.wb-block.broken { background: rgba(0,0,0,.28); border-style: dashed; border-color: rgba(255,255,255,.25); box-shadow: none; }
+.wb-block.broken .wb-crack { opacity: .35; font-size: 44px; }
+.wb-block .wb-tag { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; background: rgba(0,0,0,.65); border-radius: 999px; padding: 2px 10px 2px 3px; font-size: 19px; font-weight: 900; color: #fff; max-width: 96%; white-space: nowrap; overflow: hidden; }
+.wb-block.gold { background: linear-gradient(160deg, #fde047, #f59e0b); }
+.wb-block.gem { background: linear-gradient(160deg, #67e8f9, #0891b2); }
+#wb-fist { position: absolute; z-index: 7; font-size: 170px; line-height: 1; pointer-events: none; filter: drop-shadow(0 12px 16px rgba(0,0,0,.55)); }
+#wb-fist.hidden { display: none; }
+#wb-fist.punch { animation: wb-punch .5s ease-out forwards; }
+@keyframes wb-punch { 0% { transform: scale(2.1) rotate(-14deg); opacity: 0; } 45% { transform: scale(1) rotate(0deg); opacity: 1; } 100% { transform: scale(.92); opacity: 0; } }
+#wb-toast { position: absolute; left: 50%; transform: translateX(-50%); top: 14px; z-index: 8; font-size: 31px; font-weight: 900; color: #fff; background: rgba(41,37,36,.94); border: 3px solid #fbbf24; border-radius: 999px; padding: 9px 30px; white-space: nowrap; }
+#wb-toast.hidden { display: none; }
+#wb-floor { display: flex; gap: 12px; align-items: stretch; padding: 12px 18px; background: linear-gradient(180deg, #44403c, #292524); border-top: 4px solid rgba(255,255,255,.3); }
+#wb-floor > div { flex: 1; text-align: center; font-size: 26px; font-weight: 900; color: #fff; background: rgba(0,0,0,.4); border-radius: 16px; padding: 12px 8px; display: flex; align-items: center; justify-content: center; }
+#wb-vacuum.active { background: rgba(2,132,199,.75); animation: wb-flash .4s ease-in-out infinite alternate; }
+#wb-moment { padding: 8px 20px 12px; background: #292524; font-size: 27px; font-weight: 900; color: #fde68a; text-align: center; min-height: 52px; display: flex; align-items: center; justify-content: center; line-height: 1.25; }
+#wb-ceremony { position: absolute; inset: 0; background: rgba(28,25,23,.82); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; text-align: center; padding: 0 50px; }
+#wb-ceremony.hidden { display: none; }
+#wb-ceremony-emoji { font-size: 88px; }
+#wb-ceremony-title { font-size: 56px; font-weight: 900; color: #fde68a; line-height: 1.15; text-shadow: 0 0 26px #f59e0b; }
+#wb-ceremony-sub { font-size: 31px; color: #fff; margin-top: 12px; line-height: 1.5; }
+#wb-ceremony-stand { display: flex; gap: 16px; align-items: flex-end; margin-top: 22px; }
+.wb-stand { background: rgba(0,0,0,.5); border: 3px solid #f59e0b; border-radius: 18px; padding: 12px 16px; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #fff; font-weight: 900; }
+.wb-stand .wb-stand-medal { font-size: 44px; }
+.wb-stand .wb-stand-name { font-size: 26px; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wb-stand .wb-stand-kg { font-size: 21px; color: #fde68a; }
+.wb-stand.first { padding-bottom: 32px; border-color: #fde68a; box-shadow: 0 0 30px rgba(253,230,138,.8); }
+#wb-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 9; }
+.wb-burst { position: absolute; animation: wb-burst 1.5s ease-out forwards; }
+@keyframes wb-burst { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1.6) translateY(-40px); opacity: 0; } }
+#wb-mid { padding: 12px 30px 0; }
+#wb-last { font-size: 29px; font-weight: 900; text-align: center; background: rgba(0,0,0,.45); border: 3px solid #f59e0b; border-radius: 18px; padding: 13px 16px; color: #fef3c7; min-height: 76px; display: flex; align-items: center; justify-content: center; gap: 12px; line-height: 1.3; }
+.wb-cols { display: flex; gap: 18px; margin-top: 10px; }
+.wb-col { flex: 1; min-width: 0; }
+.wb-col-title { font-size: 25px; font-weight: 900; color: #fff; margin-bottom: 6px; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
+#wb-board .tl-lb-row, #wb-treasure .tl-lb-row { font-size: 23px; }
+#wb-feed .tl-feed-row { font-size: 22px; background: rgba(0,0,0,.4); margin-top: 7px; }
+#wb-bottom { padding: 10px 30px 24px; }
+#wb-cta { font-size: 23px; font-weight: 800; text-align: center; background: rgba(0,0,0,.45); border-radius: 16px; padding: 13px 12px; color: #fff; line-height: 1.4; }

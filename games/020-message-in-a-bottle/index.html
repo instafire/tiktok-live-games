@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Message in a Bottle — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="mb-sky">
+    <div id="mb-sun"></div>
+    <div id="mb-clouds"><span>☁️</span><span>☁️</span><span>☁️</span></div>
+    <div id="mb-title">🍾 MESSAGE IN A BOTTLE</div>
+    <div id="mb-subtitle">Every comment washes up as a bottle — the streamer opens them and reads them aloud</div>
+    <div id="mb-hud">
+      <span id="mb-queue-count">🌊 0 bottles waiting</span>
+      <span id="mb-read-count">📖 0 read tonight</span>
+      <span id="mb-goal"></span>
+    </div>
+    <div id="mb-goal-bar"><span id="mb-goal-fill"></span></div>
+  </div>
+  <div id="mb-sea">
+    <div class="mb-wave w1"></div>
+    <div class="mb-wave w2"></div>
+    <div class="mb-wave w3"></div>
+    <div id="mb-opened" class="hidden">
+      <div id="mb-opened-card">
+        <div id="mb-opened-who"></div>
+        <div id="mb-opened-text"></div>
+        <div id="mb-opened-kind"></div>
+      </div>
+    </div>
+    <div id="mb-current-empty">💬 Comment anything and it becomes a bottle…</div>
+  </div>
+  <div id="mb-sand">
+    <div id="mb-queue"></div>
+    <div id="mb-queue-more"></div>
+    <div id="mb-read-pile"></div>
+  </div>
+  <div id="mb-mid">
+    <div id="mb-status">The tide is in. Waiting for the first message…</div>
+    <div id="mb-feed"></div>
+    <button id="mb-next-btn" type="button">📖 OPEN NEXT BOTTLE</button>
+  </div>
+  <div id="mb-bottom">
+    <div id="mb-cta">💬 Comment = a bottle &nbsp;•&nbsp; 🎁 Gift = golden bottle, jumps the queue &nbsp;•&nbsp; ❤️ Likes make the waves sparkle</div>
+  </div>
+  <div id="mb-held">🔒 <span id="mb-held-count">0</span> bottles held for review</div>
+  <div id="mb-goal-overlay" class="hidden">
+    <div id="mb-goal-card">
+      <div id="mb-goal-emoji">🎉</div>
+      <div id="mb-goal-title">GOAL REACHED!</div>
+      <div id="mb-goal-sub"></div>
+    </div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Last Farewell — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="lf-header">
+    <div id="lf-title">🕊️ LAST FAREWELL 🕯️</div>
+    <div id="lf-dedication"></div>
+    <div id="lf-hud">
+      <div class="lf-hud-box"><span class="lf-hud-k">🕯️ PHASE</span><span id="lf-phase" class="lf-hud-v lf-small">Gathering</span></div>
+      <div class="lf-hud-box"><span class="lf-hud-k">👥 MOURNERS</span><span id="lf-mourners" class="lf-hud-v">0</span></div>
+      <div class="lf-hud-box"><span class="lf-hud-k">🕯️ CANDLES</span><span id="lf-candles-count" class="lf-hud-v">0</span></div>
+      <div class="lf-hud-box"><span class="lf-hud-k">🕊️ DOVES</span><span id="lf-doves-count" class="lf-hud-v">0</span></div>
+    </div>
+    <div id="lf-phase-bar"><span id="lf-phase-steps"></span></div>
+    <div id="lf-tribute"></div>
+  </div>
+
+  <div id="lf-scene">
+    <div id="lf-church-row"><span class="lf-cypress">🌲</span><span id="lf-church">⛪</span><span class="lf-cypress">🌲</span></div>
+    <div id="lf-moment">🕯️ The village gathers in quiet…</div>
+    <div id="lf-figures">
+      <span id="lf-wailing" class="lf-figure hidden">👵👵<small>wailing women sing</small></span>
+      <span id="lf-bier">💐🕯️💐<small>the flower-covered bier</small></span>
+      <span id="lf-band" class="lf-figure hidden">🎺🥁<small>brass band</small></span>
+      <span id="lf-priest" class="lf-figure hidden">🙏<small>the priest</small></span>
+    </div>
+    <div id="lf-procession-label">— THE PROCESSION —</div>
+    <div id="lf-mourners-row"></div>
+    <div id="lf-candle-row"></div>
+    <div id="lf-edge"></div>
+    <div id="lf-closing" class="hidden">
+      <div id="lf-closing-emoji">🕊️🕯️🕊️</div>
+      <div id="lf-closing-title">FAREWELL</div>
+      <div id="lf-closing-sub"></div>
+    </div>
+    <div id="lf-fx"></div>
+    <button id="lf-mute" type="button">🔇 mute</button>
+  </div>
+
+  <div id="lf-mid">
+    <div class="lf-panel-title">🕯️ MOURNERS PRESENT</div>
+    <div id="lf-roster">The square is quiet — comment to join the mourners.</div>
+    <div class="lf-panel-title">🤍 TOP CONTRIBUTORS</div>
+    <div id="lf-leaderboard"></div>
+    <div id="lf-feed"></div>
+  </div>
+
+  <div id="lf-bottom">
+    <div id="lf-cta">💬 Comment = join the mourners &nbsp;•&nbsp; ❤️ 25 likes = +1 tribute &nbsp;•&nbsp; 🎁 Small = a candle placed &nbsp;•&nbsp; 🎁 Medium = wailing women / brass band &nbsp;•&nbsp; 🎁 Large = white doves released &nbsp;•&nbsp; 🎁 2,000+ = priest's blessing &nbsp;•&nbsp; 🔁 Share +5 &nbsp;•&nbsp; ➕ Follow = join holding a candle</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

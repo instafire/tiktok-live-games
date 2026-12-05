@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Circle Clash — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="cc-header">
+    <div id="cc-title">🔵 CIRCLE CLASH 👑</div>
+    <div id="cc-subtitle">COMMENT TO DROP YOUR CIRCLE — every gift makes it grow!</div>
+    <div id="cc-hud">
+      <div class="cc-hud-box"><span class="cc-hud-k">⏱️ ROUND</span><span id="cc-timer" class="cc-hud-v">0:00</span></div>
+      <div class="cc-hud-box"><span class="cc-hud-k">👑 BIGGEST</span><span id="cc-leader" class="cc-hud-v">—</span></div>
+      <div class="cc-hud-box"><span class="cc-hud-k">⭕ SIZE</span><span id="cc-size" class="cc-hud-v">0</span></div>
+      <div class="cc-hud-box"><span class="cc-hud-k">🔵 CIRCLES</span><span id="cc-grid-count" class="cc-hud-v">0</span></div>
+    </div>
+    <div id="cc-bars">
+      <div id="cc-fuel-bar"></div>
+      <div id="cc-boost-bar"></div>
+    </div>
+  </div>
+  <div id="cc-scene">
+    <canvas id="cc-canvas" width="1032" height="980"></canvas>
+    <div id="cc-banner">💬 COMMENT TO DROP YOUR CIRCLE!</div>
+    <div id="cc-tower"></div>
+    <div id="cc-status">🔵 Circles bouncing — comment a country for a flag circle, gifts grow yours!</div>
+    <div id="cc-moment">🎁 Small +5% · medium +15% · large +30% + shockwave!</div>
+    <div id="cc-ceremony" class="hidden">
+      <div id="cc-ceremony-emoji">👑🔵🎉</div>
+      <div id="cc-ceremony-title">BIGGEST CIRCLE!</div>
+      <div id="cc-ceremony-face"></div>
+      <div id="cc-ceremony-sub"></div>
+      <div id="cc-ceremony-stand"></div>
+    </div>
+    <div id="cc-fx"></div>
+  </div>
+  <div id="cc-mid">
+    <div id="cc-last">👑 Biggest circle when the timer ends — or first to target size — rules the arena!</div>
+    <div class="cc-cols">
+      <div class="cc-col"><div class="cc-col-title">🎁 TOP GROWERS</div><div id="cc-sponsors"></div></div>
+      <div class="cc-col"><div class="cc-col-title">👑 ROUND WINS</div><div id="cc-wins"></div></div>
+      <div class="cc-col"><div class="cc-col-title">🔵 ARENA FEED</div><div id="cc-feed"></div></div>
+    </div>
+  </div>
+  <div id="cc-bottom">
+    <div id="cc-cta">💬 <b>Comment</b> = drop your circle (type a <b>country</b> for its flag!) &nbsp;•&nbsp; 🎁 small <b>+5%</b> · medium <b>+15%</b> · large <b>+30%</b> + shockwave 💥 &nbsp;•&nbsp; ❤️ 20 likes = +1% &nbsp;•&nbsp; 🔁 Share = +10% &nbsp;•&nbsp; ➕ Follow = starts 10% bigger</div>
+    <div id="cc-streamer"><button id="cc-btn-start" type="button">👑 Crown Now (Space)</button><button id="cc-btn-next" type="button">⏭️ Next Round</button><button id="cc-btn-pause" type="button">⏸️ Pause</button></div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

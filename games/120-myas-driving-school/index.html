@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mya's Driving School — Licence Review — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="ds-header">
+    <div id="ds-presents">🐱 MYA PRESENTS</div>
+    <div id="ds-title">DRIVER LICENCES</div>
+    <div id="ds-prompt">💬 Comment your driving confession to get your licence!</div>
+    <div id="ds-location">📍 PAWSVILLE DRIVING SCHOOL</div>
+    <div id="ds-tabs">
+      <span id="ds-tab-review" class="ds-tab active">● LICENCE REVIEW</span>
+      <span id="ds-tab-next" class="ds-tab">NEXT: GHOSTLY MANOR GARAGE →</span>
+    </div>
+  </div>
+
+  <div id="ds-scene">
+    <canvas id="ds-canvas" width="1032" height="1020"></canvas>
+
+    <div id="ds-queue-chip">🚗 <span id="ds-queue-count">0</span> drivers waiting</div>
+
+    <div id="ds-poster">
+      <div id="ds-poster-title">★ TOP DONATOR ★</div>
+      <div id="ds-poster-sub">STUDENT OF THE MONTH</div>
+      <div id="ds-poster-avatar">?</div>
+      <div id="ds-poster-name">Your name here!</div>
+      <div id="ds-poster-coins">send a gift to take the frame</div>
+    </div>
+
+    <div id="ds-bubble" class="hidden"></div>
+    <div id="ds-toast" class="hidden"></div>
+    <div id="ds-attract" class="hidden">
+      <div id="ds-attract-cta">💬 Comment your driving confession!</div>
+      <div id="ds-attract-example"></div>
+    </div>
+
+    <div id="ds-card-wrap" class="hidden">
+      <div id="ds-card">
+        <div id="ds-card-head">
+          <span id="ds-card-crest">🐾</span>
+          <span id="ds-card-title">PAWSVILLE DRIVER LICENCE</span>
+          <span id="ds-card-flag">🚦</span>
+        </div>
+        <div id="ds-card-body">
+          <div id="ds-card-photo"></div>
+          <div id="ds-card-fields">
+            <div class="ds-field"><span class="ds-k">NAME</span><span id="ds-card-name" class="ds-v">—</span></div>
+            <div class="ds-field"><span class="ds-k">LICENCE NO.</span><span id="ds-card-no" class="ds-v">—</span></div>
+            <div class="ds-field"><span class="ds-k">CLASS</span><span id="ds-card-class" class="ds-v">—</span></div>
+            <div class="ds-field"><span class="ds-k">DOB</span><span id="ds-card-dob" class="ds-v">—</span>
+              <span class="ds-k">EXPIRES</span><span id="ds-card-exp" class="ds-v">—</span></div>
+          </div>
+        </div>
+        <div id="ds-card-quote">“—”</div>
+        <div id="ds-card-foot">
+          <span id="ds-card-sig">Mya Pawsworth</span>
+          <span id="ds-card-office">Head Instructor, Pawsville</span>
+        </div>
+        <div id="ds-stamp" class="hidden">APPROVED</div>
+      </div>
+    </div>
+
+    <div id="ds-fx"></div>
+  </div>
+
+  <div id="ds-mid">
+    <div class="ds-cols">
+      <div class="ds-col"><div class="ds-col-title">🪪 LICENCE FEED</div><div id="ds-feed"></div></div>
+      <div class="ds-col"><div class="ds-col-title">🚦 UP NEXT</div><div id="ds-upnext"></div></div>
+    </div>
+    <div id="ds-session">
+      <span id="ds-session-text">🪪 0 verdicts · ✅ 0 approved · 🚫 0 banned · 🚗 0 waiting</span>
+      <button id="ds-btn-session" type="button" title="Hide session stats">✕</button>
+    </div>
+  </div>
+
+  <div id="ds-bottom">
+    <div id="ds-banner">🚗 NEXT DRIVER, PLEASE…</div>
+    <div id="ds-streamer">
+      <button id="ds-btn-next" type="button">⏭ Next driver</button>
+      <button id="ds-btn-theme" type="button">📍 Next location</button>
+      <button id="ds-btn-sound" type="button">🔊 Sound on</button>
+      <button id="ds-btn-voice" type="button">🗣 Voice off</button>
+      <button id="ds-btn-reset" type="button">↺ Reset</button>
+    </div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+/* TikLive shared stage + HUD styles. Games add their own style.css on top. */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0a0a12; }
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff; }
+
+#stage {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 1080px; height: 1920px;
+  transform: translate(-50%, -50%);
+  transform-origin: center center;
+  overflow: hidden;
+  background: #111;
+}
+
+/* --- HUD primitives --- */
+.tl-bar { margin: 8px 0; }
+.tl-bar-label { font-size: 28px; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; }
+.tl-bar-track { height: 26px; background: rgba(255,255,255,.18); border-radius: 13px; overflow: hidden; }
+.tl-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22d3ee, #34d399); border-radius: 13px; transition: width .25s ease; }
+.tl-bar-value { font-size: 30px; font-weight: 700; margin-top: 4px; }
+
+.tl-leaderboard { display: flex; flex-direction: column; gap: 8px; }
+.tl-lb-row { display: flex; align-items: center; gap: 10px; font-size: 28px; background: rgba(255,255,255,.08); border-radius: 12px; padding: 8px 12px; }
+.tl-lb-rank { font-weight: 800; width: 34px; text-align: center; color: #fbbf24; }
+.tl-lb-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-lb-value { font-weight: 800; }
+.tl-lb-empty { font-size: 26px; opacity: .6; padding: 8px; }
+
+.tl-feed { display: flex; flex-direction: column; gap: 6px; }
+.tl-feed-row { display: flex; align-items: center; gap: 8px; font-size: 26px; background: rgba(0,0,0,.35); border-radius: 10px; padding: 6px 10px; }
+.tl-feed-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* --- reconnect banner --- */
+#tl-reconnect-banner {
+  position: fixed; left: 50%; top: 24px; transform: translateX(-50%);
+  background: #b91c1c; color: #fff; font-size: 20px; font-weight: 700;
+  padding: 10px 22px; border-radius: 999px; z-index: 9999; box-shadow: 0 4px 24px rgba(0,0,0,.5);
+}
+
+/* --- simulator dev panel (?sim=1 only) --- */
+#tl-sim-panel {
+  position: fixed; right: 12px; bottom: 12px; width: 340px; z-index: 9998;
+  background: rgba(10,10,20,.92); border: 1px solid #444; border-radius: 12px;
+  padding: 10px; font-size: 14px;
+}
+.tl-sim-title { font-weight: 800; letter-spacing: 1px; margin-bottom: 8px; }
+.tl-sim-row { display: flex; gap: 6px; margin-bottom: 6px; }
+.tl-sim-row input { flex: 1; min-width: 0; padding: 6px; border-radius: 6px; border: 1px solid #555; background: #1a1a2e; color: #fff; }
+.tl-sim-row button { flex: 1; padding: 7px 4px; border-radius: 6px; border: 1px solid #555; background: #2a2a44; color: #fff; cursor: pointer; font-size: 13px; }
+.tl-sim-row button:hover { background: #3a3a5c; }

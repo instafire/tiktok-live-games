@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Quiz Show — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="q-header">
+    <div id="q-title">🎙️ AI QUIZ SHOW 🏆</div>
+    <div id="q-subtitle">TYPE A, B, C OR D — fastest correct answers score most!</div>
+    <div id="q-hud">
+      <div class="q-hud-box"><span class="q-hud-k">❓ QUESTION</span><span id="q-num" class="q-hud-v">–</span></div>
+      <div class="q-hud-box"><span class="q-hud-k">⏱️ TIMER</span><span id="q-timer" class="q-hud-v">–</span></div>
+      <div class="q-hud-box"><span class="q-hud-k">🙋 ANSWERS</span><span id="q-answers" class="q-hud-v">0</span></div>
+      <div class="q-hud-box"><span class="q-hud-k">👑 LEADER</span><span id="q-leader" class="q-hud-v">—</span></div>
+    </div>
+    <div id="q-timerbar"><div id="q-timerfill"></div></div>
+  </div>
+  <div id="q-scene">
+    <div id="q-host"><span id="q-host-face">🤖</span><span id="q-host-line">Welcome to the show!</span></div>
+    <div id="q-card">
+      <div id="q-cat">GENERAL KNOWLEDGE</div>
+      <div id="q-question">Get ready…</div>
+    </div>
+    <div id="q-tiles"></div>
+    <div id="q-moment">💬 Answer with A, B, C or D — first answer counts!</div>
+    <div id="q-ceremony" class="hidden">
+      <div id="q-ceremony-emoji">🏆🎙️🎉</div>
+      <div id="q-ceremony-title">CHAMPION!</div>
+      <div id="q-ceremony-face"></div>
+      <div id="q-ceremony-sub"></div>
+      <div id="q-ceremony-stand"></div>
+    </div>
+    <div id="q-fx"></div>
+  </div>
+  <div id="q-mid">
+    <div id="q-last">🎙️ The host is warming up the studio…</div>
+    <div class="q-cols">
+      <div class="q-col"><div class="q-col-title">🏆 TOP 5</div><div id="q-board"></div></div>
+      <div class="q-col"><div class="q-col-title">🎙️ STUDIO FEED</div><div id="q-feed"></div></div>
+    </div>
+  </div>
+  <div id="q-bottom">
+    <div id="q-cta">💬 Comment <b>A / B / C / D</b> = answer (first counts) &nbsp;•&nbsp; 🎁 Small = 🃏 50/50 joker (type <b>JOKER</b>) &nbsp;•&nbsp; 🎁 Medium = ⏱️ +time for everyone &nbsp;•&nbsp; 🎁 Large = ✖️2 double points next correct &nbsp;•&nbsp; ❤️ 100 likes = +time &nbsp;•&nbsp; ➕ Follow = free 50/50 &nbsp;•&nbsp; 🔁 Share = hype</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

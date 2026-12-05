@@ -1,0 +1,63 @@
+/* Live Concert — night festival: indigo sky, magenta/cyan stage lights, dense crowd */
+#stage { background: linear-gradient(180deg, #0b0620 0%, #1e1b4b 34%, #4c1d95 62%, #111827 100%); display: flex; flex-direction: column; }
+#lc-header { padding: 18px 30px 4px; text-align: center; z-index: 2; }
+#lc-title { font-size: 56px; font-weight: 900; letter-spacing: 3px; color: #fdf4ff; text-shadow: 0 0 18px #d946ef, 0 0 44px #7c3aed, 0 3px 0 rgba(0,0,0,.4); }
+#lc-hud { display: flex; justify-content: center; gap: 12px; margin-top: 10px; }
+.lc-hud-box { background: rgba(0,0,0,.5); border-radius: 18px; padding: 8px 18px; display: flex; flex-direction: column; align-items: center; min-width: 200px; }
+.lc-hud-k { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #f0abfc; }
+.lc-hud-v { font-size: 38px; font-weight: 900; color: #fff; line-height: 1.1; }
+#lc-hype-bar { margin: 6px 60px 0; }
+#lc-hype-bar .tl-bar-fill { background: linear-gradient(90deg, #f59e0b, #ef4444, #d946ef); }
+#lc-hype-bar .tl-bar-label, #lc-hype-bar .tl-bar-value { display: none; }
+#lc-show-level { font-size: 26px; font-weight: 800; color: #fde68a; margin-top: 4px; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+
+#lc-venue { position: relative; margin: 8px 24px 0; border-radius: 24px; overflow: hidden; background: radial-gradient(ellipse at 50% 0%, #581c87 0%, #1e1b4b 55%, #0b0620 100%); border: 3px solid rgba(240,171,252,.55); box-shadow: 0 12px 40px rgba(0,0,0,.5); padding: 14px 20px 16px; }
+#lc-stage-area { position: relative; text-align: center; padding-top: 6px; }
+.lc-beam { position: absolute; top: -10px; width: 130px; height: 300px; pointer-events: none; opacity: .55; clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); }
+.lc-beam-l { left: 60px; background: linear-gradient(180deg, rgba(34,211,238,.9), rgba(34,211,238,0)); transform-origin: top center; animation: lc-sway 3.2s ease-in-out infinite alternate; }
+.lc-beam-r { right: 60px; background: linear-gradient(180deg, rgba(217,70,239,.9), rgba(217,70,239,0)); transform-origin: top center; animation: lc-sway 2.7s ease-in-out infinite alternate-reverse; }
+@keyframes lc-sway { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+#lc-venue.lvl-high .lc-beam { opacity: .9; }
+#lc-led { display: inline-block; background: rgba(0,0,0,.55); border: 3px solid #22d3ee; border-radius: 18px; padding: 12px 42px; box-shadow: 0 0 28px rgba(34,211,238,.55), inset 0 0 24px rgba(217,70,239,.35); }
+#lc-led-song { font-size: 46px; font-weight: 900; color: #fff; text-shadow: 0 0 14px #22d3ee; }
+#lc-led-sub { font-size: 25px; font-weight: 700; color: #f0abfc; margin-top: 2px; }
+#lc-band { font-size: 92px; line-height: 1.15; margin-top: 4px; }
+#lc-band span { display: inline-block; animation: lc-bob .5s ease-in-out infinite alternate; }
+#lc-band span:nth-child(2) { animation-delay: .12s; font-size: 108px; }
+#lc-band span:nth-child(3) { animation-delay: .24s; }
+#lc-band span:nth-child(4) { animation-delay: .36s; }
+@keyframes lc-bob { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+.lc-speaker { position: absolute; bottom: 6px; font-size: 64px; }
+.lc-speaker-l { left: 14px; } .lc-speaker-r { right: 14px; }
+#lc-crowd-label { font-size: 22px; font-weight: 900; letter-spacing: 2px; color: #f0abfc; text-align: center; margin: 8px 0 8px; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
+#lc-crowd-floor { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; min-height: 230px; align-content: flex-start; }
+.lc-fan { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; background: rgba(0,0,0,.45); border-radius: 16px; padding: 8px 10px; animation: lc-jump .5s ease-in-out infinite alternate; }
+@keyframes lc-jump { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+.lc-fan .tl-avatar, .lc-fan .tl-avatar-fallback { border: 3px solid #fff; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+.lc-fan.front-row { border: 2px solid #fbbf24; box-shadow: 0 0 18px rgba(251,191,36,.65); }
+.lc-fan.spotlit { border: 3px solid #22d3ee; box-shadow: 0 0 30px rgba(34,211,238,.95); background: rgba(8,47,73,.75); }
+.lc-fan-name { font-size: 22px; font-weight: 800; color: #fff; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-fan-badge { font-size: 20px; line-height: 1; min-height: 22px; }
+.lc-empty { font-size: 24px; font-weight: 700; color: rgba(255,255,255,.75); }
+#lc-surfer { position: absolute; left: 0; bottom: 120px; z-index: 8; display: flex; flex-direction: column; align-items: center; animation: lc-surf-move 3.6s linear forwards; pointer-events: none; }
+#lc-surfer.hidden { display: none; }
+#lc-surfer-avatar .tl-avatar, #lc-surfer-avatar .tl-avatar-fallback { border: 5px solid #fbbf24; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+#lc-surfer-name { font-size: 40px; font-weight: 900; color: #fde68a; background: rgba(0,0,0,.6); border-radius: 14px; padding: 4px 18px; margin-top: 6px; text-shadow: 0 2px 6px rgba(0,0,0,.6); white-space: nowrap; }
+@keyframes lc-surf-move { 0% { transform: translateX(-160px) rotate(-6deg); } 50% { transform: translateX(430px) translateY(-46px) rotate(5deg); } 100% { transform: translateX(1010px) rotate(-6deg); } }
+#lc-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 6; }
+.lc-burst { position: absolute; animation: lc-burst 1.6s ease-out forwards; }
+@keyframes lc-burst { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.25); opacity: 1; } 100% { transform: translateY(-60px) scale(1.6); opacity: 0; } }
+#lc-banner { position: absolute; inset: 0; background: rgba(11,6,32,.62); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; text-align: center; }
+#lc-banner.hidden { display: none; }
+#lc-banner-emoji { font-size: 110px; }
+#lc-banner-title { font-size: 58px; font-weight: 900; color: #fde68a; text-shadow: 0 0 22px #d946ef; }
+#lc-banner-sub { font-size: 30px; font-weight: 700; color: #fff; margin-top: 10px; padding: 0 40px; line-height: 1.4; }
+
+#lc-mid { padding: 12px 30px 0; }
+#lc-fan-title { font-size: 28px; font-weight: 900; color: #fde68a; background: rgba(0,0,0,.4); border-radius: 14px; padding: 10px 16px; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
+#lc-lb-title, #lc-roster-title { font-size: 25px; font-weight: 900; color: #fff; margin: 10px 0 6px; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
+#lc-leaderboard .tl-lb-row { font-size: 26px; }
+#lc-roster { font-size: 24px; font-weight: 700; color: #fff; background: rgba(0,0,0,.35); border-radius: 14px; padding: 10px 14px; line-height: 1.5; max-height: 92px; overflow: hidden; }
+#lc-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.4); margin-top: 8px; }
+#lc-bottom { padding: 12px 30px 26px; margin-top: auto; }
+#lc-cta { font-size: 25px; font-weight: 800; text-align: center; background: rgba(0,0,0,.5); border-radius: 16px; padding: 14px 10px; color: #fff; line-height: 1.35; }

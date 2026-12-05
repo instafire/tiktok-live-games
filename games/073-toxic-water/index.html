@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Toxic Water — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="tw-header">
+    <div id="tw-title">☣️ TOXIC WATER 🐙</div>
+    <div id="tw-subtitle">Gifts push me, lock me up — or release the monsters!</div>
+    <div id="tw-hud">
+      <div class="tw-hud-box"><span class="tw-hud-k">⏱️ RUN</span><span id="tw-timer" class="tw-hud-v">--</span></div>
+      <div class="tw-hud-box"><span class="tw-hud-k">🏁 COURSE</span><span id="tw-course" class="tw-hud-v">1</span></div>
+      <div class="tw-hud-box"><span class="tw-hud-k">🧱 BLOCK</span><span id="tw-block" class="tw-hud-v">0/10</span></div>
+      <div class="tw-hud-box"><span class="tw-hud-k">🏆 BEST</span><span id="tw-best" class="tw-hud-v">—</span></div>
+      <div class="tw-hud-box"><span class="tw-hud-k">💀 FALLS</span><span id="tw-falls" class="tw-hud-v">0</span></div>
+    </div>
+    <div id="tw-progress-wrap"><span>🏃</span><div id="tw-progress"><div id="tw-progress-fill"></div></div><span>🚪 EXIT</span></div>
+    <div id="tw-next">☣️ Jump block to block — don't touch the toxic water!</div>
+  </div>
+  <div id="tw-scene">
+    <div id="tw-fog">🌫️ &nbsp; 👁️ &nbsp;&nbsp; 🌫️ &nbsp;&nbsp;&nbsp; 👁️ 👁️ &nbsp; 🌫️</div>
+    <div id="tw-warning" class="hidden"></div>
+    <div id="tw-course-view">
+      <div id="tw-blocks"></div>
+      <div id="tw-player">🏃</div>
+      <div id="tw-cage" class="hidden">🔒<span id="tw-cage-count"></span></div>
+      <div id="tw-monster" class="hidden">🐙</div>
+      <div id="tw-floaters"></div>
+    </div>
+    <div id="tw-water"><span id="tw-water-eyes">👁️ &nbsp;&nbsp; 🫧 &nbsp; 👁️ 👁️ &nbsp;&nbsp; 🫧 &nbsp; 👁️</span></div>
+    <div id="tw-callout">🎁 No sabotage yet — gifts push, cage and release monsters!</div>
+    <div id="tw-moment">☣️ The water bubbles… monsters are watching from below.</div>
+    <div id="tw-results" class="hidden">
+      <div id="tw-results-emoji">🏆🚪🎉</div>
+      <div id="tw-results-title">COURSE CLEAR!</div>
+      <div id="tw-results-sub"></div>
+      <div id="tw-results-stats"></div>
+    </div>
+    <div id="tw-fx"></div>
+  </div>
+  <div id="tw-mid">
+    <div class="tw-cols">
+      <div class="tw-col"><div class="tw-col-title">😈 TOP SABOTEURS</div><div id="tw-saboteurs"></div></div>
+      <div class="tw-col"><div class="tw-col-title">💚 TOP HELPERS</div><div id="tw-helpers"></div></div>
+      <div class="tw-col"><div class="tw-col-title">☣️ COURSE FEED</div><div id="tw-feed"></div></div>
+    </div>
+  </div>
+  <div id="tw-bottom">
+    <div id="tw-cta">🎁 Small = PUSH 💨 &nbsp;•&nbsp; 🎁 Medium = LOCK-UP cage 🔒 &nbsp;•&nbsp; 🎁 Large = RELEASE THE MONSTER 🐙 &nbsp;•&nbsp; ❤️ Likes / 🔁 Share / ➕ Follow = steady buff 💚 &nbsp;•&nbsp; 💬 Comment = cheers &amp; taunts &nbsp;•&nbsp; ⌨️ SPACE = jump</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

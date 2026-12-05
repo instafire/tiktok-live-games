@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Border Control — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="bc-header">
+    <div id="bc-title">🛂 BORDER CONTROL 🧳</div>
+    <div id="bc-subtitle">Comment <b>ME</b> or your country to join the queue at the booth!</div>
+    <div id="bc-hud">
+      <div class="bc-hud-box"><span class="bc-hud-k">⏱️ SHIFT</span><span id="bc-timer" class="bc-hud-v">--</span></div>
+      <div class="bc-hud-box"><span class="bc-hud-k">⭐ SCORE</span><span id="bc-score" class="bc-hud-v">0</span></div>
+      <div class="bc-hud-box"><span class="bc-hud-k">✅ CORRECT</span><span id="bc-correct" class="bc-hud-v">0</span></div>
+      <div class="bc-hud-box"><span class="bc-hud-k">❌ MISTAKES</span><span id="bc-mistakes" class="bc-hud-v">0</span></div>
+      <div class="bc-hud-box"><span class="bc-hud-k">🧳 PROCESSED</span><span id="bc-processed" class="bc-hud-v">0/20</span></div>
+    </div>
+    <div id="bc-next">🛂 The booth is opening — comment <b>ME</b> to line up with your photo + country!</div>
+  </div>
+  <div id="bc-scene">
+    <div id="bc-booth-top">🏳️ BORDER CHECKPOINT 🏳️ <span id="bc-rank">🎖️ Rookie</span></div>
+    <div id="bc-main">
+      <div id="bc-traveller">
+        <div id="bc-face">🧍</div>
+        <div id="bc-trav-name">Waiting…</div>
+        <div id="bc-trav-flag">🌍</div>
+        <div id="bc-stamp" class="hidden"></div>
+      </div>
+      <div id="bc-passport">
+        <div id="bc-pass-title">🛂 PASSPORT</div>
+        <div id="bc-pass-photo">👤</div>
+        <div class="bc-pass-row"><span>Name</span><b id="bc-pass-name">—</b></div>
+        <div class="bc-pass-row"><span>Country</span><b id="bc-pass-country">—</b></div>
+        <div class="bc-pass-row"><span>Expiry</span><b id="bc-pass-expiry">—</b></div>
+        <div class="bc-pass-row"><span>Photo</span><b id="bc-pass-match">—</b></div>
+        <div id="bc-hint">🔎 Inspect: photo vs face, country vs flag, expiry, wanted board!</div>
+      </div>
+      <div id="bc-wanted">
+        <div id="bc-wanted-title">🚨 WANTED</div>
+        <div id="bc-wanted-list">—</div>
+        <div id="bc-advice">💬 Crowd: shout <b>APPROVE</b> or <b>DENY</b>!</div>
+      </div>
+    </div>
+    <div id="bc-queue-wrap"><span id="bc-queue-label">🧍 QUEUE</span><div id="bc-queue"></div></div>
+    <div id="bc-buttons">
+      <button id="bc-approve" type="button">✅ APPROVE <span>(A)</span></button>
+      <button id="bc-deny" type="button">⛔ DENY <span>(D)</span></button>
+    </div>
+    <div id="bc-moment">🛂 Papers, please! The first traveller steps up soon…</div>
+    <div id="bc-alarm" class="hidden">🚨 ALARM! A WANTED PERSON SLIPPED THROUGH! 🚨</div>
+    <div id="bc-results" class="hidden">
+      <div id="bc-results-emoji">🎖️🛂🏆</div>
+      <div id="bc-results-title">SHIFT OVER!</div>
+      <div id="bc-results-sub"></div>
+      <div id="bc-results-stats"></div>
+    </div>
+    <div id="bc-fx"></div>
+  </div>
+  <div id="bc-mid">
+    <div class="bc-cols">
+      <div class="bc-col"><div class="bc-col-title">🎁 TOP GIFTERS</div><div id="bc-leaderboard"></div></div>
+      <div class="bc-col"><div class="bc-col-title">🛂 BOOTH FEED</div><div id="bc-feed"></div></div>
+    </div>
+  </div>
+  <div id="bc-bottom">
+    <div id="bc-cta">💬 Comment <b>ME</b> / country = queue &nbsp;•&nbsp; 💬 <b>APPROVE</b>/<b>DENY</b> = crowd advice &nbsp;•&nbsp; 🎁 Small = hint 🔎 &nbsp;•&nbsp; 🎁 Medium = luggage search 🧳 &nbsp;•&nbsp; 🎁 Large = VIP lane 👑 &nbsp;•&nbsp; ❤️ Likes = overtime ⏱️ &nbsp;•&nbsp; 🔁 Share = queue + move up &nbsp;•&nbsp; ➕ Follow = queue</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

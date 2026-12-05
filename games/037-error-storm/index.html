@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error Storm — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="es-header">
+    <div id="es-title">💥 ERROR STORM</div>
+    <div id="es-subtitle">Send a gift = spawn an error. Can the streamer close them all?</div>
+    <div id="es-hud">
+      <div class="es-hud-box"><span class="es-hud-k">⏱ TIME</span><span id="es-timer" class="es-hud-v">0:20</span></div>
+      <div class="es-hud-box"><span class="es-hud-k">🪟 OPEN</span><span id="es-open" class="es-hud-v">0</span></div>
+      <div class="es-hud-box"><span class="es-hud-k">🌀 ROUND</span><span id="es-round" class="es-hud-v">1</span></div>
+      <div class="es-hud-box"><span class="es-hud-k">⭐ SCORE</span><span id="es-score" class="es-hud-v">0</span></div>
+      <div class="es-hud-box"><span class="es-hud-k">📥 QUEUED</span><span id="es-queued" class="es-hud-v">0</span></div>
+    </div>
+    <div id="es-controls">
+      <button id="es-start" type="button">▶ START ROUND</button>
+      <button id="es-pause" type="button">⏸ PAUSE</button>
+      <button id="es-reset" type="button">↺ RESET</button>
+      <span id="es-phase">IDLE — first gift auto-starts round 1</span>
+    </div>
+  </div>
+  <div id="es-desktop">
+    <div class="es-icon">🗂️<span>My Files</span></div>
+    <div class="es-icon es-icon-2">🌐<span>Browser</span></div>
+    <div class="es-icon es-icon-3">🎵<span>Music</span></div>
+    <div class="es-icon es-icon-4">🗑️<span>Recycle Bin</span></div>
+    <div id="es-windows"></div>
+    <div id="es-overlay">
+      <div id="es-overlay-card">
+        <div id="es-overlay-emoji">💥</div>
+        <div id="es-overlay-title">ERROR STORM</div>
+        <div id="es-overlay-sub">Gifts flood this desktop with fake error windows. Click Close on every one before the timer runs out — clicking a window body only shakes it.</div>
+        <button id="es-overlay-start" type="button">▶ START ROUND 1</button>
+      </div>
+    </div>
+  </div>
+  <div id="es-bottom">
+    <div id="es-latest">💬 No storm yet — send a gift to start one!</div>
+    <div id="es-top-title">🌪️ TOP STORM BRINGERS</div>
+    <div id="es-top"></div>
+    <div id="es-feed"></div>
+    <div id="es-taskbar"><span>🪟 Start</span><span id="es-clock">ERROR OS</span><span>🔊 🔋 📶</span></div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

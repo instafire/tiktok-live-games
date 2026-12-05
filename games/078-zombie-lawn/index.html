@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zombie Lawn — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="zl-header">
+    <div id="zl-title">🧟 ZOMBIE LAWN 🌻</div>
+    <div id="zl-subtitle">Villains send zombies for the brains — heroes plant fighting vegetables!</div>
+    <div id="zl-hud">
+      <div class="zl-hud-box"><span class="zl-hud-k">⏱️ ROUND</span><span id="zl-timer" class="zl-hud-v">--</span></div>
+      <div class="zl-hud-box"><span class="zl-hud-k">🧠 BRAINS</span><span id="zl-brains" class="zl-hud-v">1</span></div>
+      <div class="zl-hud-box"><span class="zl-hud-k">🌻 PLANTS</span><span id="zl-plants" class="zl-hud-v">0</span></div>
+      <div class="zl-hud-box"><span class="zl-hud-k">🧟 ZOMBIES</span><span id="zl-zombies" class="zl-hud-v">0</span></div>
+      <div class="zl-hud-box"><span class="zl-hud-k">🏆 SCORE H–V</span><span id="zl-score" class="zl-hud-v">0–0</span></div>
+    </div>
+    <div id="zl-energy">
+      <div id="zl-sunbar"></div>
+      <div id="zl-hordebar"></div>
+    </div>
+    <div id="zl-next">Comment <b>PLANT</b> / <b>HERO</b> 🌻 or <b>ZOMBIE</b> 🧟 to pick a side!</div>
+  </div>
+  <div id="zl-scene">
+    <div id="zl-fog">🌫️ 🪦 🌫️ 🚧 🌫️ 🪦 🌫️</div>
+    <div id="zl-lawn">
+      <div id="zl-units"></div>
+      <div id="zl-fx"></div>
+    </div>
+    <div id="zl-house">🏠 <span id="zl-brain">🧠</span> <span id="zl-house-label">THE HOUSE — protect the brains!</span> 🏡</div>
+    <div id="zl-moment">🌻 The lawn is quiet… comment PLANT or ZOMBIE and pick a side!</div>
+    <div id="zl-ceremony" class="hidden">
+      <div id="zl-ceremony-emoji">🏆🌻🧠</div>
+      <div id="zl-ceremony-title">HEROES WIN THE ROUND!</div>
+      <div id="zl-ceremony-sub"></div>
+      <div id="zl-ceremony-stand"></div>
+    </div>
+  </div>
+  <div id="zl-mid">
+    <div class="zl-cols">
+      <div class="zl-col"><div class="zl-col-title">🌻 TOP HEROES</div><div id="zl-hero-board"></div></div>
+      <div class="zl-col"><div class="zl-col-title">🧟 TOP VILLAINS</div><div id="zl-villain-board"></div></div>
+    </div>
+    <div id="zl-feed"></div>
+  </div>
+  <div id="zl-bottom">
+    <div id="zl-cta">💬 <b>PLANT</b>/<b>HERO</b> 🌻 vs <b>ZOMBIE</b> 🧟 &nbsp;•&nbsp; ❤️ 10 likes = ☀️ sun / 🦴 horde &nbsp;•&nbsp; 🎁 Small = basic unit &nbsp;•&nbsp; 🎁 Medium = multi-shooter / armoured &nbsp;•&nbsp; 🎁 Large = champion / giant &nbsp;•&nbsp; 🔁 Share = free unit &nbsp;•&nbsp; ➕ Follow = gold-trim unit</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

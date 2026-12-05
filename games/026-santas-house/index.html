@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Santa's House — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="sh-room">
+    <div id="sh-window"><div class="sh-snow">❄️</div><div class="sh-snow s2">❄️</div><div class="sh-snow s3">❄️</div><div id="sh-window-label">❄️ SNOW OUTSIDE ❄️</div></div>
+    <div id="sh-tree">🎄</div>
+    <div id="sh-fireplace"><div id="sh-fire">🔥</div><div id="sh-fire-label">FIREPLACE</div></div>
+    <div id="sh-title">🎅 SANTA'S HOUSE</div>
+    <div id="sh-subtitle">Line up, sit on Santa's lap, tell your Christmas wish</div>
+    <div id="sh-hud">
+      <span id="sh-queue-count">👧 0 children waiting</span>
+      <span id="sh-granted">🎁 0 wishes granted tonight</span>
+      <span id="sh-goal"></span>
+    </div>
+  </div>
+  <div id="sh-main">
+    <div id="sh-santa-area">
+      <div id="sh-santa">
+        <div id="sh-santa-body">🎅</div>
+        <div id="sh-chair">🪑</div>
+        <div id="sh-child">🧒</div>
+      </div>
+      <div id="sh-current">
+        <div id="sh-current-label">ON SANTA'S LAP NOW</div>
+        <div id="sh-current-who">Nobody yet — comment to join the line!</div>
+        <div id="sh-current-wish"></div>
+        <div id="sh-current-present"></div>
+      </div>
+      <button id="sh-answer-btn" type="button">🎅 SANTA ANSWERS</button>
+      <button id="sh-next-btn" type="button">🎁 GIVE PRESENT &amp; NEXT CHILD</button>
+    </div>
+    <div id="sh-side">
+      <div id="sh-queue-title">📋 THE LINE</div>
+      <div id="sh-queue"></div>
+      <div id="sh-queue-more"></div>
+      <div id="sh-quick">⚡ QUICK WISHES MODE</div>
+      <div id="sh-nice-title">😇 SANTA'S NICE LIST</div>
+      <div id="sh-nice-list"></div>
+    </div>
+  </div>
+  <div id="sh-mid">
+    <div id="sh-status">Santa is by the fire, waiting for the first child…</div>
+    <div id="sh-feed"></div>
+  </div>
+  <div id="sh-bottom">
+    <div id="sh-cta">💬 Comment = join the line (your comment is your wish) &nbsp;•&nbsp; 🎁 Gift (100+ coins) = skip to the front &nbsp;•&nbsp; 🎁 Gift (500+ coins) = reindeer sleigh ride &nbsp;•&nbsp; ❤️ Like = join the Nice List &nbsp;•&nbsp; ➕ Follow = join with a new-follower badge</div>
+  </div>
+  <div id="sh-sleigh" class="hidden">
+    <div id="sh-sleigh-scene">
+      <div id="sh-sleigh-sky">🌙 ⭐ ✨</div>
+      <div id="sh-sleigh-emoji">🦌🦌🛷🎅</div>
+      <div id="sh-sleigh-who"></div>
+      <div id="sh-sleigh-text">is riding the reindeer sleigh with Santa across the night sky!</div>
+    </div>
+  </div>
+  <div id="sh-goal-overlay" class="hidden">
+    <div id="sh-goal-card">
+      <div id="sh-goal-emoji">🎄</div>
+      <div id="sh-goal-title">SESSION GOAL REACHED!</div>
+      <div id="sh-goal-sub"></div>
+    </div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

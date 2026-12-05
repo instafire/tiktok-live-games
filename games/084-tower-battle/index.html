@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tower Battle — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="tb-header">
+    <div id="tb-title">🏗️ TOWER BATTLE 🧱</div>
+    <div id="tb-subtitle">TYPE 1 FOR RED 🔴 — TYPE 2 FOR BLUE 🔵 — first tower to the goal line wins!</div>
+    <div id="tb-hud">
+      <div class="tb-hud-box"><span class="tb-hud-k">🎭 PHASE</span><span id="tb-phase" class="tb-hud-v">LOBBY</span></div>
+      <div class="tb-hud-box"><span class="tb-hud-k">⏱️ TIMER</span><span id="tb-timer" class="tb-hud-v">--</span></div>
+      <div class="tb-hud-box"><span class="tb-hud-k">🔴 RED</span><span id="tb-red-h" class="tb-hud-v">0</span></div>
+      <div class="tb-hud-box"><span class="tb-hud-k">🔵 BLUE</span><span id="tb-blue-h" class="tb-hud-v">0</span></div>
+      <div class="tb-hud-box"><span class="tb-hud-k">🏆 MATCH</span><span id="tb-match" class="tb-hud-v">0 – 0</span></div>
+    </div>
+    <div id="tb-progress"></div>
+  </div>
+  <div id="tb-scene">
+    <div id="tb-banner" class="lobby">⏳ LOBBY — type 1 for RED, 2 for BLUE!</div>
+    <div id="tb-sky">☁️&nbsp;&nbsp;&nbsp;&nbsp;🏗️&nbsp;&nbsp;&nbsp;&nbsp;☁️</div>
+    <div id="tb-towers">
+      <div class="tb-side" id="tb-side-red">
+        <div class="tb-side-head">🔴 RED <span id="tb-red-sup" class="tb-sup">0 supporters</span></div>
+        <div class="tb-well" id="tb-well-red">
+          <div class="tb-goal-line"><span>🏁 GOAL</span></div>
+          <div class="tb-stack" id="tb-stack-red"></div>
+          <div class="tb-slider" id="tb-slider-red"></div>
+          <div class="tb-platform"></div>
+        </div>
+        <button class="tb-drop-btn red" id="tb-drop-red" type="button">⬇️ DROP RED (A / ←)</button>
+      </div>
+      <div class="tb-side" id="tb-side-blue">
+        <div class="tb-side-head">🔵 BLUE <span id="tb-blue-sup" class="tb-sup">0 supporters</span></div>
+        <div class="tb-well" id="tb-well-blue">
+          <div class="tb-goal-line"><span>🏁 GOAL</span></div>
+          <div class="tb-stack" id="tb-stack-blue"></div>
+          <div class="tb-slider" id="tb-slider-blue"></div>
+          <div class="tb-platform"></div>
+        </div>
+        <button class="tb-drop-btn blue" id="tb-drop-blue" type="button">⬇️ DROP BLUE (L / →)</button>
+      </div>
+    </div>
+    <div id="tb-moment">🧱 Type 1 or 2 to pick your tower — comments nudge the block to centre!</div>
+    <div id="tb-ceremony" class="hidden">
+      <div id="tb-ceremony-emoji">🏆🧱🎉</div>
+      <div id="tb-ceremony-title">RED WINS!</div>
+      <div id="tb-ceremony-sub"></div>
+      <div id="tb-ceremony-stand"></div>
+    </div>
+    <div id="tb-fx"></div>
+  </div>
+  <div id="tb-mid">
+    <div id="tb-last">🧱 No blocks dropped yet — gifts widen, lock and quake!</div>
+    <div class="tb-cols">
+      <div class="tb-col"><div class="tb-col-title">⭐ TOP SUPPORTERS</div><div id="tb-leaderboard"></div></div>
+      <div class="tb-col"><div class="tb-col-title">🏗️ BATTLE FEED</div><div id="tb-feed"></div></div>
+    </div>
+  </div>
+  <div id="tb-bottom">
+    <div id="tb-cta">💬 <b>1</b>/<b>RED</b> or <b>2</b>/<b>BLUE</b> = join a tower &nbsp;•&nbsp; 💬 Any comment = 🎯 nudge block to centre &nbsp;•&nbsp; ❤️ 20 likes = steady slide &nbsp;•&nbsp; 🎁 Small = wider block &nbsp;•&nbsp; 🎁 Medium = 🔒 lock + refund &nbsp;•&nbsp; 🎁 Large = 🌋 QUAKE rival tower &nbsp;•&nbsp; 🔁 Share = steady &nbsp;•&nbsp; ➕ Follow = wide block &nbsp;•&nbsp; ⌨️ Streamer: <b>A</b>/<b>←</b> drop RED, <b>L</b>/<b>→</b> drop BLUE</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

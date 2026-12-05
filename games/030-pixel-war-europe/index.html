@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pixel War Europe — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="pw-header">
+    <div id="pw-title">🌍✨ PIXEL WAR EUROPE</div>
+    <div id="pw-subtitle">Write your country and keep its lights on until morning</div>
+    <div id="pw-hud">
+      <div id="pw-dawn"><span id="pw-dawn-label">🌅 DAWN IN</span><span id="pw-countdown">0:15</span></div>
+      <div class="pw-hud-box"><span class="pw-hud-k">🌃 NIGHT</span><span id="pw-night" class="pw-hud-v">1</span></div>
+      <div class="pw-hud-box"><span class="pw-hud-k">💡 LIT</span><span id="pw-lit" class="pw-hud-v">21 / 21</span></div>
+      <div class="pw-hud-box"><span class="pw-hud-k">🌑 OUT</span><span id="pw-out" class="pw-hud-v">0</span></div>
+    </div>
+    <div id="pw-dawn-bar"><span id="pw-dawn-fill"></span></div>
+  </div>
+  <div id="pw-canvas-wrap">
+    <canvas id="pw-canvas" width="1080" height="1150"></canvas>
+    <div id="pw-dawn-overlay" class="hidden">
+      <div id="pw-dawn-card">
+        <div id="pw-dawn-emoji">🌅</div>
+        <div id="pw-dawn-title">MORNING!</div>
+        <div id="pw-dawn-sub"></div>
+      </div>
+    </div>
+  </div>
+  <div id="pw-mid">
+    <div id="pw-status">💬 Write your country to light it up — every comment, like and gift feeds your team!</div>
+    <div id="pw-top-title">🔝 BRIGHTEST COUNTRIES</div>
+    <div id="pw-top"></div>
+    <div id="pw-feed"></div>
+  </div>
+  <div id="pw-bottom">
+    <div id="pw-cta">💬 Comment your country = +light &nbsp;•&nbsp; 🎁 Gift = big boost (+neighbours on large) &nbsp;•&nbsp; ❤️ Likes = trickle &nbsp;•&nbsp; ➕ Follow = +light &nbsp;•&nbsp; 🏳️ Flags and accents work — "España", "🇩🇪", "UK" all match</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

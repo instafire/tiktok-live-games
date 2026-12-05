@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mya's Ice Cream Cart — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="ic-header">
+    <div id="ic-title">🍦 HELP MYA GROW!</div>
+    <div id="ic-level">LEVEL 1: CART CORNER</div>
+    <div id="ic-progress"></div>
+    <div id="ic-goal-line">250 scoops to go until: Plaza Stall</div>
+    <div id="ic-hud">
+      <div class="ic-hud-box"><span class="ic-hud-k">🍦 SCOOPS SOLD</span><span id="ic-scoops" class="ic-hud-v">0</span></div>
+      <div class="ic-hud-box"><span class="ic-hud-k">❤️ LIKES</span><span id="ic-likes" class="ic-hud-v">0</span></div>
+      <div class="ic-hud-box"><span class="ic-hud-k">🔁 SHARES</span><span id="ic-shares" class="ic-hud-v">0</span></div>
+    </div>
+    <div id="ic-goals">
+      <div id="ic-featured" title="Featured flavour sells for 2 scoops">⭐ Flavour of the Day: —</div>
+      <div class="ic-goalbar"><span class="ic-goalbar-k">💗 Follow</span><div class="ic-goalbar-track"><div id="ic-follow-fill" class="ic-goalbar-fill follow"></div></div><span id="ic-follow-num" class="ic-goalbar-num">0/50</span></div>
+      <div class="ic-goalbar"><span class="ic-goalbar-k">❤️ Likes</span><div class="ic-goalbar-track"><div id="ic-like-fill" class="ic-goalbar-fill like"></div></div><span id="ic-like-num" class="ic-goalbar-num">0/1,000</span></div>
+    </div>
+    <div id="ic-freeze"></div>
+  </div>
+  <div id="ic-scene">
+    <canvas id="ic-canvas" width="1032" height="980"></canvas>
+    <div id="ic-combo" class="hidden">
+      <div id="ic-combo-title">🚂 SHARE TRAIN x2</div>
+      <div class="ic-combo-track"><div id="ic-combo-fill"></div></div>
+      <div id="ic-combo-sub">keep sharing!</div>
+    </div>
+    <div id="ic-golden" class="hidden">✨ GOLDEN SCOOP is live — next share or flavour comment wins +10! ✨</div>
+    <div id="ic-top3">
+      <div id="ic-top3-title">🏆 TOP 3</div>
+      <div id="ic-top3-board"></div>
+      <div id="ic-race" class="hidden"></div>
+    </div>
+    <div id="ic-bubble" class="hidden"></div>
+    <div id="ic-queue"></div>
+    <div id="ic-command" class="hidden"></div>
+    <div id="ic-attract" class="hidden"></div>
+    <div id="ic-alert" class="hidden"></div>
+    <div id="ic-announce">Mya is scooping! Share the live to sell a scoop 🍦</div>
+    <div id="ic-party" class="hidden">
+      <div id="ic-party-emoji">🎉🍦🎉</div>
+      <div id="ic-party-title">PARTY IN THE PLAZA!</div>
+      <div id="ic-party-sub"></div>
+    </div>
+    <div id="ic-fx"></div>
+  </div>
+  <div id="ic-mid">
+    <div class="ic-cols">
+      <div class="ic-col"><div class="ic-col-title">🍦 SCOOP FEED</div><div id="ic-feed"></div></div>
+      <div class="ic-col"><div class="ic-col-title">🌹 IN THE LIVE</div><div id="ic-roses"></div></div>
+    </div>
+    <div id="ic-session">
+      <span id="ic-session-text">⏱ 0:00 · 🍦 0/min · 🔁 top sharer — · 🎁 biggest gift —</span>
+      <button id="ic-btn-session" type="button" title="Hide session stats">✕</button>
+    </div>
+  </div>
+  <div id="ic-bottom">
+    <div id="ic-banner-main">🌹 Send a Rose to appear in the live with Mya!</div>
+    <div id="ic-banner-free">or share the live — every share sells a scoop!</div>
+    <div id="ic-streamer">
+      <button id="ic-btn-reset" type="button">↺ Reset progress</button>
+      <button id="ic-btn-party" type="button">🎉 Party test</button>
+      <button id="ic-btn-sound" type="button">🔊 Sound on</button>
+      <button id="ic-btn-voice" type="button">🗣 Voice off</button>
+    </div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

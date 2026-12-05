@@ -1,0 +1,69 @@
+/* Airport Rush */
+#stage { background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 34%, #fef3c7 62%, #fde68a 100%); display: flex; flex-direction: column; }
+#ap-top { padding: 26px 30px 8px; text-align: center; color: #0c4a6e; }
+#ap-title { font-size: 62px; font-weight: 900; letter-spacing: 3px; text-shadow: 0 3px 0 rgba(255,255,255,.6); }
+#ap-flight-line { display: flex; justify-content: center; gap: 22px; margin-top: 8px; font-size: 32px; font-weight: 800; }
+#ap-flight { color: #b45309; }
+#ap-phase { background: rgba(12,74,110,.85); color: #fff; border-radius: 14px; padding: 2px 18px; }
+#ap-fuel { margin: 14px 10px 0; }
+#ap-fuel .tl-bar-label { font-size: 30px; font-weight: 800; color: #0c4a6e; }
+#ap-fuel .tl-bar-track { height: 30px; border-radius: 999px; background: rgba(255,255,255,.7); }
+#ap-fuel .tl-bar-fill { background: linear-gradient(90deg, #f59e0b, #ea580c); border-radius: 999px; }
+#ap-fuel .tl-bar-value { font-size: 26px; font-weight: 800; color: #0c4a6e; }
+#ap-votes { margin-top: 12px; }
+.ap-votes-head { font-size: 28px; font-weight: 800; color: #7c2d12; }
+#ap-vote-list { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 8px; min-height: 44px; }
+.ap-vote-chip { background: rgba(255,255,255,.9); border-radius: 999px; padding: 4px 16px; font-size: 28px; font-weight: 800; color: #111; }
+.ap-vote-lead { background: #fde047; border: 3px solid #f59e0b; }
+.ap-vote-none { font-size: 26px; font-weight: 700; color: #57534e; }
+
+#ap-scene { margin: 10px 24px 0; flex: 1; display: flex; flex-direction: column; min-height: 0; position: relative; }
+#ap-plane-wrap { position: relative; background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.15)); border-radius: 24px; padding: 18px 16px 0; overflow: hidden; }
+#ap-plane { position: relative; background: #f8fafc; border: 4px solid #334155; border-radius: 90px 220px 220px 90px; height: 150px; display: flex; align-items: center; padding-left: 30px; transition: transform 1.2s ease-in; }
+#ap-plane.ap-takeoff { transform: translateY(-14px) rotate(-4deg); }
+#ap-plane.ap-flying { animation: ap-bob 1.6s ease-in-out infinite alternate; }
+@keyframes ap-bob { from { transform: translateY(-6px) rotate(-2deg); } to { transform: translateY(-18px) rotate(-5deg); } }
+#ap-cockpit { flex: 0 0 auto; width: 84px; height: 84px; border-radius: 50%; background: #bae6fd; border: 4px solid #0c4a6e; display: flex; align-items: center; justify-content: center; font-size: 44px; overflow: hidden; }
+#ap-windows { flex: 1; display: flex; gap: 10px; align-items: center; padding: 0 18px; flex-wrap: nowrap; overflow: hidden; }
+.ap-window { display: inline-flex; border-radius: 50%; border: 4px solid #64748b; background: #e0f2fe; }
+.ap-window.ap-first { border-color: #f59e0b; box-shadow: 0 0 0 3px #fde047; }
+.ap-window-more { font-size: 28px; font-weight: 900; color: #334155; }
+#ap-tail { position: absolute; right: -6px; top: -58px; font-size: 90px; color: #ea580c; transform: rotate(18deg); }
+#ap-jets { display: flex; gap: 12px; justify-content: center; margin-top: 10px; min-height: 8px; flex-wrap: wrap; }
+.ap-jet { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.9); border: 3px solid #7c3aed; border-radius: 999px; padding: 4px 14px 4px 4px; font-size: 26px; font-weight: 800; color: #4c1d95; }
+#ap-runway { height: 26px; margin: 12px -16px 0; background: repeating-linear-gradient(90deg, #475569 0 60px, #f8fafc 60px 90px); }
+#ap-gate { margin-top: 14px; background: rgba(255,255,255,.85); border: 3px solid #0c4a6e; border-radius: 18px; padding: 12px 16px; }
+#ap-gate-label { font-size: 28px; font-weight: 800; color: #0c4a6e; text-align: center; }
+#ap-queue { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; min-height: 56px; align-items: center; }
+.ap-trav { display: inline-flex; align-items: center; gap: 6px; font-size: 24px; font-weight: 700; color: #111; background: rgba(12,74,110,.08); border-radius: 999px; padding: 2px 12px 2px 2px; }
+.ap-trav.ap-first { background: #fef3c7; border: 2px solid #f59e0b; }
+.ap-trav-pos { font-size: 22px; font-weight: 900; color: #b45309; min-width: 26px; text-align: center; }
+.ap-trav-name { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-trav-bag { font-size: 26px; }
+.ap-badge { font-size: 18px; font-weight: 900; background: #0ea5e9; color: #fff; border-radius: 999px; padding: 2px 10px; }
+.ap-badge-gold { background: #f59e0b; }
+.ap-badge-rank { background: #7c3aed; }
+.ap-bubble { font-size: 20px; font-weight: 600; color: #57534e; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-queue-empty { font-size: 26px; font-weight: 700; color: #57534e; }
+#ap-standby { font-size: 26px; font-weight: 800; color: #b45309; text-align: center; margin-top: 6px; min-height: 10px; }
+.ap-paper-plane { position: absolute; right: 30px; top: 60px; font-size: 64px; animation: ap-fly 2.5s ease-in forwards; z-index: 20; pointer-events: none; }
+@keyframes ap-fly { from { transform: translate(0,0) rotate(0deg); opacity: 1; } to { transform: translate(-700px,-160px) rotate(-30deg); opacity: 0; } }
+
+#ap-mid { padding: 12px 30px 0; }
+#ap-status { font-size: 30px; font-weight: 800; text-align: center; color: #7c2d12; margin-bottom: 10px; }
+#ap-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.45); }
+#ap-bottom { padding: 16px 30px 34px; }
+#ap-cta { font-size: 28px; font-weight: 800; text-align: center; background: linear-gradient(90deg, #0284c7, #0ea5e9); border-radius: 16px; padding: 14px 10px; color: #fff; }
+
+#ap-overlay { position: absolute; inset: 0; background: rgba(12,74,110,.72); display: flex; align-items: center; justify-content: center; z-index: 50; }
+#ap-overlay.hidden { display: none; }
+#ap-overlay-card { background: #fffbeb; color: #111; border: 4px solid #f59e0b; border-radius: 28px; padding: 44px 36px; width: 880px; text-align: center; }
+#ap-overlay-stamp { font-size: 30px; font-weight: 900; letter-spacing: 4px; color: #b45309; }
+#ap-overlay-dest { font-size: 72px; font-weight: 900; margin-top: 10px; line-height: 1.1; }
+#ap-overlay-sub { font-size: 30px; margin-top: 10px; color: #7c2d12; }
+#ap-overlay-pax { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-top: 24px; }
+.ap-pc-pax { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; font-size: 24px; font-weight: 700; max-width: 120px; }
+.ap-pc-pax span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px; }
+.ap-pc-none { font-size: 28px; color: #57534e; }
+#ap-overlay-jets { font-size: 28px; font-weight: 800; color: #4c1d95; margin-top: 20px; }
+#ap-overlay-note { font-size: 28px; margin-top: 24px; opacity: .8; }

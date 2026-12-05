@@ -1,0 +1,50 @@
+/* Territory War — dark strategic war-room map */
+#stage { background: linear-gradient(180deg, #111827 0%, #1f2937 30%, #374151 68%, #6b7280 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+#tw-header { padding: 12px 30px 0; text-align: center; z-index: 2; }
+#tw-title { font-size: 58px; font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.35), 0 0 26px rgba(56,189,248,.8); }
+#tw-subtitle { font-size: 27px; font-weight: 700; color: #fde68a; }
+#tw-hud { display: flex; justify-content: center; gap: 10px; margin-top: 9px; }
+.tw-hud-box { background: rgba(17,24,39,.78); border-radius: 16px; padding: 6px 10px; display: flex; flex-direction: column; align-items: center; min-width: 228px; border: 3px solid rgba(255,255,255,.3); }
+.tw-hud-k { font-size: 18px; font-weight: 800; letter-spacing: 1px; color: #fbbf24; }
+.tw-hud-v { font-size: 32px; font-weight: 900; color: #fff; line-height: 1.15; white-space: nowrap; }
+#tw-countries { display: flex; gap: 8px; margin-top: 10px; }
+.tw-country { flex: 1; border-radius: 16px; padding: 7px 4px 8px; color: #fff; border: 3px solid rgba(255,255,255,.45); text-align: center; transition: transform .25s ease, box-shadow .25s ease; }
+.tw-country.leading { transform: translateY(-4px) scale(1.04); box-shadow: 0 0 0 4px #fde047, 0 10px 24px rgba(0,0,0,.4); }
+.tw-country.flash { animation: tw-flash .5s ease-in-out 3 alternate; }
+@keyframes tw-flash { from { filter: brightness(1); } to { filter: brightness(1.65); } }
+.tw-country-num { font-size: 34px; font-weight: 900; line-height: 1; text-shadow: 0 2px 0 rgba(0,0,0,.4); }
+.tw-country-name { font-size: 21px; font-weight: 900; white-space: nowrap; overflow: hidden; }
+.tw-country-meta { font-size: 19px; font-weight: 800; opacity: .95; white-space: nowrap; }
+.tw-country-bar { height: 12px; background: rgba(0,0,0,.35); border-radius: 999px; margin: 5px 8px 0; overflow: hidden; }
+.tw-country-fill { height: 100%; background: #fff; border-radius: 999px; transition: width .4s ease; }
+#tw-scene { flex: 1; position: relative; margin: 10px 24px 0; border-radius: 24px; overflow: hidden; background: #1e3a5f; border: 3px solid rgba(255,255,255,.55); box-shadow: 0 12px 40px rgba(0,0,0,.45); }
+#tw-banner { position: absolute; top: 0; left: 0; right: 0; z-index: 9; text-align: center; font-size: 33px; font-weight: 900; padding: 10px; color: #fff; letter-spacing: 1px; background: rgba(17,24,39,.9); white-space: nowrap; overflow: hidden; }
+#tw-banner.final { background: rgba(153,27,27,.94); animation: tw-pulse .5s ease-in-out infinite alternate; }
+#tw-banner.win { background: rgba(21,101,52,.95); }
+@keyframes tw-pulse { from { filter: brightness(1); } to { filter: brightness(1.45); } }
+#tw-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tw-pop { position: absolute; transform: translate(-50%,-50%); font-size: 29px; font-weight: 900; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.5), 0 0 16px rgba(56,189,248,.9); white-space: nowrap; animation: tw-rise 2.6s ease-out forwards; pointer-events: none; z-index: 6; }
+@keyframes tw-rise { 0% { opacity: 0; transform: translate(-50%,-10%) scale(.6); } 18% { opacity: 1; transform: translate(-50%,-50%) scale(1.12); } 100% { opacity: 0; transform: translate(-50%,-190%) rotate(-4deg); } }
+#tw-status { position: absolute; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 8; width: 94%; text-align: center; font-size: 29px; font-weight: 900; color: #fff; background: rgba(17,24,39,.88); border: 3px solid rgba(255,255,255,.35); border-radius: 16px; padding: 8px 18px; }
+#tw-moment { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 8; width: 94%; text-align: center; font-size: 23px; font-weight: 800; color: #fde68a; background: rgba(0,0,0,.5); border-radius: 12px; padding: 6px 14px; }
+#tw-ceremony { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 36%, rgba(254,243,199,.94), rgba(31,41,55,.94) 82%); text-align: center; padding: 30px; }
+#tw-ceremony.hidden { display: none; }
+#tw-ceremony-emoji { font-size: 150px; line-height: 1.1; }
+#tw-ceremony-title { font-size: 68px; font-weight: 900; color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.35); }
+#tw-ceremony-sub { font-size: 33px; font-weight: 800; color: #fef9c3; margin-top: 10px; }
+#tw-ceremony-stand { font-size: 29px; font-weight: 800; color: #fff; margin-top: 20px; line-height: 1.55; background: rgba(0,0,0,.35); border-radius: 18px; padding: 16px 34px; }
+#tw-fx { position: absolute; inset: 0; z-index: 7; pointer-events: none; overflow: hidden; }
+.tw-fall { position: absolute; font-size: 40px; animation: tw-fall 2.2s linear forwards; }
+@keyframes tw-fall { from { transform: translateY(-70px) rotate(0deg); opacity: 1; } to { transform: translateY(960px) rotate(300deg); opacity: .3; } }
+#tw-mid { padding: 10px 30px 0; z-index: 2; }
+#tw-last { text-align: center; font-size: 25px; font-weight: 700; color: #fef3c7; background: rgba(17,24,39,.62); border-radius: 14px; padding: 8px 16px; }
+.tw-cols { display: flex; gap: 14px; margin-top: 10px; }
+.tw-col { flex: 1; background: rgba(17,24,39,.78); border: 3px solid rgba(255,255,255,.25); border-radius: 16px; padding: 8px 12px; min-height: 190px; }
+.tw-col-title { font-size: 21px; font-weight: 900; color: #fbbf24; text-align: center; margin-bottom: 5px; }
+.tw-col .tl-lb-row, .tw-col .tl-feed-row { font-size: 22px; color: #fff; }
+.tw-col .tl-lb-empty { font-size: 21px; color: #6b7280; text-align: center; }
+.tw-castle-row { font-size: 22px; font-weight: 800; color: #fde68a; padding: 2px 4px; white-space: nowrap; overflow: hidden; }
+#tw-bottom { padding: 10px 30px 16px; z-index: 2; }
+#tw-cta { text-align: center; font-size: 24px; font-weight: 700; color: #111827; background: rgba(254,243,199,.95); border-radius: 14px; padding: 9px 16px; }
+#tw-streamer { display: flex; justify-content: center; gap: 12px; margin-top: 10px; }
+#tw-streamer button { font-size: 24px; font-weight: 900; font-family: inherit; color: #fff; background: rgba(17,24,39,.92); border: 3px solid rgba(255,255,255,.45); border-radius: 14px; padding: 9px 22px; cursor: pointer; }

@@ -1,0 +1,46 @@
+/* Missile War — two castles on opposing hills at dusk */
+#stage { background: linear-gradient(180deg, #1e1b4b 0%, #7c2d12 55%, #451a03 100%); display: flex; flex-direction: column; }
+#mw-header { padding: 20px 30px 10px; text-align: center; z-index: 2; }
+#mw-title { font-size: 52px; font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 3px 0 rgba(0,0,40,.6), 0 0 30px rgba(249,115,22,.55); }
+#mw-subtitle { font-size: 26px; font-weight: 700; color: #fef9c3; margin-top: 6px; }
+#mw-hp-row { display: flex; align-items: stretch; gap: 14px; margin-top: 14px; }
+.mw-hp-side { flex: 1; background: rgba(0,0,0,.45); border-radius: 20px; padding: 12px 18px; text-align: left; }
+.mw-red { border: 3px solid #ef4444; } .mw-blue { border: 3px solid #3b82f6; }
+.mw-team-name { font-size: 30px; font-weight: 900; color: #fff; }
+.mw-count { font-size: 22px; font-weight: 700; color: #e2e8f0; float: right; }
+.mw-hp-track { height: 30px; background: rgba(255,255,255,.18); border-radius: 15px; overflow: hidden; margin-top: 8px; }
+.mw-hp-fill { display: block; height: 100%; width: 100%; transition: width .3s ease; }
+#mw-red-fill { background: #f97316; } #mw-blue-fill { background: #3b82f6; }
+.mw-hp-num { font-size: 28px; font-weight: 800; color: #fff; margin-top: 6px; }
+#mw-timer-box { background: rgba(0,0,0,.55); border: 3px solid #f59e0b; border-radius: 20px; padding: 8px 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 200px; }
+#mw-timer-label { font-size: 20px; font-weight: 800; letter-spacing: 2px; color: #fde68a; }
+#mw-timer { font-size: 52px; font-weight: 900; color: #fbbf24; line-height: 1; }
+#mw-banner { margin-top: 12px; font-size: 26px; font-weight: 800; color: #fef9c3; background: rgba(0,0,0,.45); border-radius: 14px; padding: 10px; }
+#mw-banner.hidden { display: none; }
+
+#mw-canvas-wrap { position: relative; flex: 1; min-height: 0; margin: 6px 24px 0; border-radius: 24px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.6); border: 3px solid rgba(255,255,255,.15); }
+#mw-canvas { display: block; width: 100%; height: 100%; }
+#mw-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 20; }
+#mw-overlay.hidden { display: none; }
+#mw-overlay-card { background: #fffbeb; border: 3px solid #f59e0b; border-radius: 28px; padding: 44px 40px; width: 840px; text-align: center; color: #111; }
+#mw-overlay-emoji { font-size: 100px; }
+#mw-overlay-title { font-size: 56px; font-weight: 900; margin-top: 10px; }
+#mw-overlay-sub { font-size: 29px; margin-top: 12px; color: #92400e; line-height: 1.4; }
+#mw-overlay-rematch { font-size: 26px; font-weight: 800; margin-top: 16px; color: #166534; }
+
+#mw-mid { padding: 12px 30px 0; }
+#mw-status { font-size: 28px; font-weight: 800; text-align: center; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.4); margin-bottom: 10px; }
+#mw-top-title { font-size: 26px; font-weight: 900; color: #fde68a; margin-bottom: 6px; }
+.mw-top-row { display: flex; align-items: center; gap: 10px; font-size: 26px; background: rgba(0,0,0,.45); border-radius: 12px; padding: 8px 12px; margin-top: 6px; }
+.mw-top-rank { font-weight: 800; width: 34px; text-align: center; color: #fbbf24; }
+.mw-top-dot { width: 22px; height: 22px; border-radius: 50%; flex: 0 0 auto; }
+.mw-top-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mw-top-val { font-weight: 800; }
+.mw-top-empty { font-size: 26px; opacity: .7; padding: 8px; }
+#mw-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.45); margin-top: 8px; }
+#mw-bottom { padding: 12px 30px 28px; }
+#mw-cta { font-size: 25px; font-weight: 800; text-align: center; background: rgba(0,0,0,.4); border-radius: 16px; padding: 14px 10px; color: #fff; line-height: 1.35; }
+#mw-controls { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 12px; }
+#mw-reset { font-size: 26px; font-weight: 800; color: #111; background: #fde68a; border: 3px solid #b45309; border-radius: 14px; padding: 10px 22px; cursor: pointer; }
+#mw-reset:hover { background: #fcd34d; }
+#mw-phase { font-size: 24px; font-weight: 800; color: #fff; }

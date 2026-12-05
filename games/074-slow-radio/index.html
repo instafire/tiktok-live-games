@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slow Radio — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="sr-header">
+    <div id="sr-onair">● ON AIR</div>
+    <div id="sr-title">📻 SLOW RADIO 🌙</div>
+    <div id="sr-subtitle">Slow songs, live portraits — every gift gets drawn on the easel!</div>
+    <div id="sr-songbar"></div>
+    <div id="sr-hud">
+      <div class="sr-hud-box"><span class="sr-hud-k">🎨 PORTRAITS DONE</span><span id="sr-done" class="sr-hud-v">0</span></div>
+      <div class="sr-hud-box"><span class="sr-hud-k">📶 SIGNAL</span><span id="sr-signal" class="sr-hud-v">40%</span></div>
+      <div class="sr-hud-box"><span class="sr-hud-k">🖼️ IN QUEUE</span><span id="sr-queue" class="sr-hud-v">0</span></div>
+      <div class="sr-hud-box"><span class="sr-hud-k">👑 PORTRAIT OF NIGHT</span><span id="sr-night" class="sr-hud-v">—</span></div>
+    </div>
+    <div id="sr-next">🎁 Send any gift — your portrait is drawn live, stroke by stroke!</div>
+  </div>
+  <div id="sr-scene">
+    <div id="sr-studio">🪔 🎙️ 📻 🕯️ 🎷</div>
+    <div id="sr-easel-wrap">
+      <div id="sr-easel" class="frame-decorative">
+        <canvas id="sr-canvas" width="560" height="560"></canvas>
+        <div id="sr-caption">🌙 Decorative portrait — the moon over the studio</div>
+      </div>
+      <div id="sr-easel-legs">╱&nbsp;&nbsp;│&nbsp;&nbsp;╲</div>
+    </div>
+    <div id="sr-dedication">💌 Dedications appear here — comment “for [name]” with your gift!</div>
+    <div id="sr-moment">🌙 The studio is warm and the vinyl is spinning…</div>
+    <div id="sr-gallery-title">🖼️ GALLERY WALL</div>
+    <div id="sr-gallery"><div class="sr-gallery-empty">Finished portraits hang here…</div></div>
+    <div id="sr-fx"></div>
+  </div>
+  <div id="sr-mid">
+    <div class="sr-cols">
+      <div class="sr-col"><div class="sr-col-title">🎵 SONG LIST — comment a title to request</div><div id="sr-songs"></div></div>
+      <div class="sr-col"><div class="sr-col-title">💌 REQUEST TICKER</div><div id="sr-feed"></div></div>
+    </div>
+  </div>
+  <div id="sr-bottom">
+    <div id="sr-controls">
+      <button id="sr-mute" type="button">🔊 Sound on</button>
+      <button id="sr-pick" type="button">👑 Pick portrait of the night</button>
+      <button id="sr-skip" type="button">⏭️ Next song</button>
+    </div>
+    <div id="sr-cta">🎁 Any gift = live portrait (bigger gift = bigger, gold frame) &nbsp;•&nbsp; 💬 Comment a <b>song title</b> = request &nbsp;•&nbsp; 💌 Comment <b>for [name]</b> = dedication &nbsp;•&nbsp; ❤️ Likes = signal strength &nbsp;•&nbsp; 🔁 Share / ➕ Follow = signal boost</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

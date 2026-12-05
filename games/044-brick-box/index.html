@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brick Box — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="bb-header">
+    <div id="bb-title">🧱 BRICK BOX 🧱</div>
+    <div id="bb-hud">
+      <div class="bb-hud-box"><span class="bb-hud-k">📦 BOX</span><span id="bb-boxnum" class="bb-hud-v">#1</span></div>
+      <div class="bb-hud-box"><span class="bb-hud-k">🧱 BLOCKS</span><span id="bb-blocks" class="bb-hud-v">0</span></div>
+      <div class="bb-hud-box"><span class="bb-hud-k">✅ COMPLETED</span><span id="bb-completed" class="bb-hud-v">0</span></div>
+      <div class="bb-hud-box"><span class="bb-hud-k">📈 FILL</span><span id="bb-fill-num" class="bb-hud-v">0%</span></div>
+    </div>
+    <div id="bb-fill-bar"><span id="bb-fill-fill"></span></div>
+    <div id="bb-status">💬 Comment anything to drop a block — fill the box to the TOP line!</div>
+  </div>
+  <div id="bb-scene">
+    <div id="bb-box">
+      <div id="bb-topline"><span id="bb-topline-flag">🚩 TOP</span></div>
+      <div id="bb-pile"></div>
+      <div id="bb-falling"></div>
+      <div id="bb-glass-shine"></div>
+    </div>
+    <div id="bb-hero"><span id="bb-hero-body">👷</span><span id="bb-hero-hammer">🔨</span></div>
+    <div id="bb-celebrate" class="hidden">
+      <div id="bb-celebrate-emoji">🎉</div>
+      <div id="bb-celebrate-title">BOX COMPLETE!</div>
+      <div id="bb-celebrate-sub"></div>
+    </div>
+    <div id="bb-fx"></div>
+  </div>
+  <div id="bb-mid">
+    <div id="bb-top-title">🏆 TOP BUILDERS</div>
+    <div id="bb-top"></div>
+    <div id="bb-feed"></div>
+  </div>
+  <div id="bb-bottom">
+    <div id="bb-cta">💬 Any comment = 1 block &nbsp;•&nbsp; Type <b>BIG</b> = double block (1/min) &nbsp;•&nbsp; ❤️ 20 likes = golden block &nbsp;•&nbsp; 🎁 Small 3 blocks, medium crane 5, large builder boost +10% &nbsp;•&nbsp; 🔁 Share +1 &nbsp;•&nbsp; ➕ Follow +2 gold</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

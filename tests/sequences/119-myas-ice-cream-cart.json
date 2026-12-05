@@ -1,0 +1,319 @@
+[
+  {
+    "delayMs": 200,
+    "event": {
+      "type": "join",
+      "viewer": {
+        "name": "Ava",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 350,
+    "event": {
+      "type": "share",
+      "viewer": {
+        "name": "Ava",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 350,
+    "event": {
+      "type": "share",
+      "viewer": {
+        "name": "Liam",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 350,
+    "event": {
+      "type": "share",
+      "viewer": {
+        "name": "Ava",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 350,
+    "event": {
+      "type": "share",
+      "viewer": {
+        "name": "Zoe",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 700,
+    "event": {
+      "type": "share",
+      "viewer": {
+        "name": "Kai",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 600,
+    "event": {
+      "type": "follow",
+      "viewer": {
+        "name": "Maya",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 800,
+    "event": {
+      "text": "!menu",
+      "type": "comment",
+      "viewer": {
+        "name": "Zoe",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 800,
+    "event": {
+      "text": "!top",
+      "type": "comment",
+      "viewer": {
+        "name": "Noah",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 800,
+    "event": {
+      "text": "!goal",
+      "type": "comment",
+      "viewer": {
+        "name": "Ivy",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 600,
+    "event": {
+      "text": "mango please!",
+      "type": "comment",
+      "viewer": {
+        "name": "Liam",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 900,
+    "event": {
+      "count": 1000,
+      "type": "like",
+      "viewer": {
+        "name": "Ivy",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 900,
+    "event": {
+      "coins": 1,
+      "type": "gift",
+      "viewer": {
+        "name": "Ruby",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 900,
+    "event": {
+      "coins": 199,
+      "type": "gift",
+      "viewer": {
+        "name": "Leo",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 1100,
+    "event": {
+      "coins": 999,
+      "type": "gift",
+      "viewer": {
+        "name": "Luna",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 1100,
+    "event": {
+      "coins": 999,
+      "type": "gift",
+      "viewer": {
+        "name": "Omar",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 900,
+    "event": {
+      "type": "share",
+      "viewer": {
+        "name": "Zoe",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 1200,
+    "event": {
+      "coins": 5000,
+      "type": "gift",
+      "viewer": {
+        "name": "Ethan",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 1100,
+    "event": {
+      "coins": 999,
+      "type": "gift",
+      "viewer": {
+        "name": "Ava",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 900,
+    "event": {
+      "count": 4000,
+      "type": "like",
+      "viewer": {
+        "name": "Maya",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 1200,
+    "event": {
+      "coins": 5000,
+      "type": "gift",
+      "viewer": {
+        "name": "Maya",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 1100,
+    "event": {
+      "coins": 999,
+      "type": "gift",
+      "viewer": {
+        "name": "Luna",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 1100,
+    "event": {
+      "coins": 999,
+      "type": "gift",
+      "viewer": {
+        "name": "Omar",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 900,
+    "event": {
+      "coins": 199,
+      "type": "gift",
+      "viewer": {
+        "name": "Leo",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 700,
+    "event": {
+      "text": "strawberry!",
+      "type": "comment",
+      "viewer": {
+        "name": "Liam",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 350,
+    "event": {
+      "type": "share",
+      "viewer": {
+        "name": "Ava",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 350,
+    "event": {
+      "type": "share",
+      "viewer": {
+        "name": "Ruby",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 350,
+    "event": {
+      "type": "share",
+      "viewer": {
+        "name": "Kai",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 350,
+    "event": {
+      "type": "share",
+      "viewer": {
+        "name": "Zoe",
+        "photoUrl": ""
+      }
+    }
+  },
+  {
+    "delayMs": 600,
+    "event": {
+      "type": "share",
+      "viewer": {
+        "name": "Liam",
+        "photoUrl": ""
+      }
+    }
+  }
+]

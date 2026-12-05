@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sky Rope — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="sr-header">
+    <div id="sr-title">🪢 SKY ROPE</div>
+    <div id="sr-subtitle">Keep the walker balanced all the way across — chat sends pigeons, balls, wind and storms</div>
+    <div id="sr-hud">
+      <div class="sr-hud-box"><span class="sr-hud-k">📏 DISTANCE</span><span id="sr-distance" class="sr-hud-v">0%</span></div>
+      <div class="sr-hud-box"><span class="sr-hud-k">🎯 ATTEMPTS</span><span id="sr-attempts" class="sr-hud-v">●●●</span></div>
+      <div class="sr-hud-box"><span class="sr-hud-k">💨 WIND</span><span id="sr-wind" class="sr-hud-v">Calm</span></div>
+      <div class="sr-hud-box"><span class="sr-hud-k">🏆 CROSSED</span><span id="sr-crossed" class="sr-hud-v">0</span></div>
+    </div>
+    <div id="sr-balance-wrap">
+      <div id="sr-balance-label">BALANCE — keep the walker centred</div>
+      <div id="sr-balance-track"><span id="sr-balance-danger-l"></span><span id="sr-balance-danger-r"></span><span id="sr-balance-marker"></span></div>
+      <div id="sr-balance-scale"><span>◀ FALL</span><span>SAFE ZONE</span><span>FALL ▶</span></div>
+    </div>
+    <div id="sr-round-line">Round 1 — rope 1× length, gentle breeze</div>
+  </div>
+  <div id="sr-canvas-wrap">
+    <canvas id="sr-canvas" width="1080" height="980"></canvas>
+    <div id="sr-hazard"></div>
+    <div id="sr-win-overlay" class="hidden">
+      <div id="sr-win-card">
+        <div id="sr-win-emoji">🎉</div>
+        <div id="sr-win-title">CROSSED!</div>
+        <div id="sr-win-sub"></div>
+      </div>
+    </div>
+    <div id="sr-fall-overlay" class="hidden">
+      <div id="sr-win-card">
+        <div id="sr-win-emoji">🕸️</div>
+        <div id="sr-win-title">INTO THE NET!</div>
+        <div id="sr-fall-sub"></div>
+      </div>
+    </div>
+  </div>
+  <div id="sr-mid">
+    <div id="sr-status">Move your mouse left / right (or ← → keys) to correct the sway. Walker only advances while balanced.</div>
+    <div id="sr-feed"></div>
+    <div id="sr-buttons">
+      <button id="sr-left-btn" type="button">◀ LEAN LEFT</button>
+      <button id="sr-right-btn" type="button">LEAN RIGHT ▶</button>
+    </div>
+  </div>
+  <div id="sr-bottom">
+    <div id="sr-cta">🎁 Small gift = pigeon / ball &nbsp;•&nbsp; Medium gift = wind gust &nbsp;•&nbsp; Large gift = storm &nbsp;•&nbsp; ❤️ Likes steady the walker &nbsp;•&nbsp; ➕ Follow = balance boost &nbsp;•&nbsp; 💬 Comments = skyline ticker</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

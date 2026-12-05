@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Car Wash — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="cw-header">
+    <div id="cw-title">🚗💦 CAR WASH</div>
+    <div id="cw-subtitle">Every comment throws a mud ball — wash the car clean before the timer ends</div>
+    <div id="cw-hud">
+      <div id="cw-clean-dial"><span id="cw-clean-num">45%</span><span id="cw-clean-label">CLEAN</span></div>
+      <div class="cw-hud-box"><span class="cw-hud-k">⏱ TIME</span><span id="cw-timer" class="cw-hud-v">3:00</span></div>
+      <div class="cw-hud-box"><span class="cw-hud-k">🚗 WASHED</span><span id="cw-washed" class="cw-hud-v">0</span></div>
+      <div class="cw-hud-box"><span class="cw-hud-k">🧱 DIRT</span><span id="cw-dirt" class="cw-hud-v">55</span></div>
+    </div>
+    <div id="cw-dirt-bar"><span id="cw-dirt-fill"></span></div>
+    <div id="cw-round-line">Round 1 — best clean this round: 45%</div>
+  </div>
+  <div id="cw-canvas-wrap">
+    <canvas id="cw-canvas" width="1080" height="880"></canvas>
+    <div id="cw-pressure"><span id="cw-pressure-label">PRESSURE ×1.0</span><span id="cw-pressure-fill"></span></div>
+    <div id="cw-done-overlay" class="hidden">
+      <div id="cw-done-card">
+        <div id="cw-done-emoji">✨</div>
+        <div id="cw-done-title">CAR SPOTLESS!</div>
+        <div id="cw-done-sub"></div>
+      </div>
+    </div>
+    <div id="cw-round-overlay" class="hidden">
+      <div id="cw-done-card">
+        <div id="cw-done-emoji">⏱️</div>
+        <div id="cw-done-title">TIME!</div>
+        <div id="cw-done-sub"></div>
+      </div>
+    </div>
+  </div>
+  <div id="cw-mid">
+    <div id="cw-status">Aim the nozzle with your mouse — hold click (or SPACE) to spray. Arrows move the nozzle too.</div>
+    <div id="cw-feed"></div>
+    <div id="cw-buttons">
+      <button id="cw-wash-btn" type="button">💦 HOLD TO WASH</button>
+      <button id="cw-reset-btn" type="button">🧽 RESET CAR</button>
+    </div>
+  </div>
+  <div id="cw-bottom">
+    <div id="cw-cta">💬 Comment = mud ball &nbsp;•&nbsp; 🎁 Small gift = foam cannon &nbsp;•&nbsp; Medium gift = mud bucket &nbsp;•&nbsp; Large gift = second washer &nbsp;•&nbsp; ❤️ Likes = more pressure &nbsp;•&nbsp; ➕ Follow = golden mud ball &nbsp;•&nbsp; 🔁 Share = foam burst</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

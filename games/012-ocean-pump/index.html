@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ocean Pump — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="op-top">
+    <div id="op-title">🌊 OCEAN PUMP</div>
+    <div id="op-cove-line"><span id="op-cove">COVE 1</span><span id="op-harpoons"></span></div>
+    <div id="op-litres-line"><span class="op-litres-label">LITRES LEFT</span><span id="op-litres">10,000,000</span></div>
+    <div id="op-bar"><div id="op-bar-fill"></div></div>
+    <div id="op-rate">Pumping: 0 L/s</div>
+  </div>
+  <div id="op-kraken" class="hidden">🦑 KRAKEN! <span id="op-kraken-secs">60</span>s — send a LARGE gift to harpoon it!</div>
+  <canvas id="op-scene" width="1080" height="960"></canvas>
+  <div id="op-mid">
+    <div id="op-status">Comment to drop YOUR buoy in the cove!</div>
+    <div id="op-feed"></div>
+  </div>
+  <div id="op-bottom">
+    <div id="op-cta">💬 Comment = buoy &nbsp;🎁 Gifts = pumps or sabotage &nbsp;❤️ Likes = faster pumping</div>
+  </div>
+  <div id="op-wheel" class="hidden">
+    <div id="op-wheel-card">
+      <div id="op-wheel-spin">🎡</div>
+      <div id="op-wheel-title">LUCKY WHEEL</div>
+      <div id="op-wheel-prize"></div>
+    </div>
+  </div>
+  <div id="op-overlay" class="hidden">
+    <div id="op-overlay-card">
+      <div id="op-overlay-flag">🏝️💦🏝️</div>
+      <div id="op-overlay-title">COVE DRY!</div>
+      <div id="op-overlay-sub"></div>
+      <div id="op-overlay-top"></div>
+      <div id="op-overlay-note"></div>
+    </div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

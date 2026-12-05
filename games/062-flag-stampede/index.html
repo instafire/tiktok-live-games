@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flag Stampede — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="fs-header">
+    <div id="fs-title">🏁 FLAG STAMPEDE 🐾</div>
+    <div id="fs-subtitle">Comment your country to join the race — gifts make your animal stampede!</div>
+    <div id="fs-hud">
+      <div class="fs-hud-box"><span class="fs-hud-k">🏁 PHASE</span><span id="fs-phase" class="fs-hud-v">Lobby</span></div>
+      <div class="fs-hud-box"><span class="fs-hud-k">⏱️ TIME</span><span id="fs-time" class="fs-hud-v">--</span></div>
+      <div class="fs-hud-box"><span class="fs-hud-k">👑 LEADER</span><span id="fs-leader" class="fs-hud-v">—</span></div>
+      <div class="fs-hud-box"><span class="fs-hud-k">🔥 HYPE</span><span id="fs-hype" class="fs-hud-v">0</span></div>
+    </div>
+    <div id="fs-strip"></div>
+    <div id="fs-next">Comment your country name, flag or ISO code — e.g. Mexico, 🇯🇵 or FR</div>
+  </div>
+  <div id="fs-scene">
+    <div id="fs-crowd">📣 🎉 📣 🎉 📣 🎉 📣</div>
+    <div id="fs-track"></div>
+    <div id="fs-moment">🐾 Animals are assembling at the start line — comment your country!</div>
+    <div id="fs-flash" class="hidden"></div>
+    <div id="fs-podium" class="hidden">
+      <div id="fs-podium-emoji">🏆</div>
+      <div id="fs-podium-title">WINNER!</div>
+      <div id="fs-podium-sub"></div>
+    </div>
+    <div id="fs-fx"></div>
+  </div>
+  <div id="fs-mid">
+    <div id="fs-standings"></div>
+    <div class="fs-cols">
+      <div class="fs-col">
+        <div class="fs-col-title">🏆 TOP SUPPORTERS</div>
+        <div id="fs-leaderboard"></div>
+      </div>
+      <div class="fs-col">
+        <div class="fs-col-title">📣 TRACK FEED</div>
+        <div id="fs-feed"></div>
+      </div>
+    </div>
+  </div>
+  <div id="fs-bottom">
+    <div id="fs-cta">💬 Comment <b>country / flag / ISO</b> = join team &nbsp;•&nbsp; ❤️ 10 likes = 1 step &nbsp;•&nbsp; 🎁 Small = sprint &nbsp;•&nbsp; 🎁 Medium = bigger dash + dust &nbsp;•&nbsp; 🌪️ Large = stampede surge &nbsp;•&nbsp; ➕ Follow / 🔁 Share = free dash &nbsp;•&nbsp; 🔥 Other chat = cheer hype</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

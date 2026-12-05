@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slime Lab — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="sl-header">
+    <div id="sl-title">🧪 SLIME LAB 🪳</div>
+    <div id="sl-subtitle">Send a gift — watch what goes in the bowl!</div>
+    <div id="sl-hud">
+      <div class="sl-hud-box"><span class="sl-hud-k">🫧 SLIME</span><span id="sl-name" class="sl-hud-v">Unnamed Goo</span></div>
+      <div class="sl-hud-box"><span class="sl-hud-k">🧂 INGREDIENTS</span><span id="sl-count" class="sl-hud-v">0/10</span></div>
+      <div class="sl-hud-box"><span class="sl-hud-k">🎨 COLOUR</span><span id="sl-swatch" class="sl-hud-v"><span id="sl-swatch-dot"></span><span id="sl-colour">mint</span></span></div>
+      <div class="sl-hud-box"><span class="sl-hud-k">✨ TEXTURE</span><span id="sl-texture" class="sl-hud-v">smooth</span></div>
+      <div class="sl-hud-box"><span class="sl-hud-k">🏆 FINISHED</span><span id="sl-finished" class="sl-hud-v">0</span></div>
+    </div>
+    <div id="sl-next">🎁 Every gift drops in an ingredient — 10 ingredients finish the slime!</div>
+  </div>
+  <div id="sl-scene">
+    <div id="sl-shelves">🧴 🫙 🧪 ⚗️ 🫙 🧴 &nbsp;&nbsp; 🧪 🫙 ⚗️ 🧴 🫙 🧪</div>
+    <div id="sl-bubble"><span id="sl-bubble-who">Gustav 🪳</span><span id="sl-bubble-text">Welcome to my lab! Send a gift and we shall make SCIENCE… squishy science.</span></div>
+    <div id="sl-lab">
+      <div id="sl-chemist">
+        <div id="sl-chemist-face">🪳</div>
+        <div id="sl-chemist-coat">🥼</div>
+        <div id="sl-chemist-name">Gustav</div>
+        <div id="sl-spoon">🥄</div>
+      </div>
+      <div id="sl-bowl-wrap">
+        <div id="sl-drop"></div>
+        <div id="sl-slime"><span id="sl-slime-face">◕‿◕</span><span id="sl-slime-sparkles"></span></div>
+        <div id="sl-bowl"></div>
+        <div id="sl-bench"></div>
+      </div>
+    </div>
+    <div id="sl-callout">🎁 No ingredient yet — your gift, your ingredient, your callout card!</div>
+    <div id="sl-moment">🫧 The bowl bubbles gently — send a gift to start the recipe!</div>
+    <div id="sl-showcase" class="hidden">
+      <div id="sl-show-emoji">🏆🫧✨</div>
+      <div id="sl-show-title">SLIME FINISHED!</div>
+      <div id="sl-show-sub"></div>
+      <div id="sl-show-blob">◕‿◕</div>
+    </div>
+    <div id="sl-fx"></div>
+  </div>
+  <div id="sl-mid">
+    <div id="sl-gallery-wrap"><div class="sl-col-title">🏆 SLIME GALLERY</div><div id="sl-gallery"><span class="sl-gallery-empty">Finished slimes will line up here…</span></div></div>
+    <div class="sl-cols">
+      <div class="sl-col"><div class="sl-col-title">🎁 TOP GIFTERS</div><div id="sl-leaderboard"></div></div>
+      <div class="sl-col"><div class="sl-col-title">🧪 LAB FEED</div><div id="sl-feed"></div></div>
+    </div>
+  </div>
+  <div id="sl-bottom">
+    <div id="sl-cta">🎁 Small = basic ingredient ✨ &nbsp;•&nbsp; 🎁 Medium = special ingredient + colour change 🌈 &nbsp;•&nbsp; 🎁 Large = WILD mystery goo + bubble explosion 💥 &nbsp;•&nbsp; ❤️ Likes = stir faster &nbsp;•&nbsp; 💬 Comment = chemist reacts &nbsp;•&nbsp; 🔁 Share / ➕ Follow = sprinkle</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

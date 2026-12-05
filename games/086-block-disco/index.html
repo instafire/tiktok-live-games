@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Block Disco — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="bd-header">
+    <div id="bd-title">🪩 BLOCK DISCO 👑</div>
+    <div id="bd-subtitle">TYPE DANCE TO JOIN THE FLOOR — gifts buy seats up to the KING'S THRONE!</div>
+    <div id="bd-hud">
+      <div class="bd-hud-box"><span class="bd-hud-k">🎭 MODE</span><span id="bd-mode" class="bd-hud-v">VOXEL</span></div>
+      <div class="bd-hud-box"><span class="bd-hud-k">⚡ ENERGY</span><span id="bd-energy" class="bd-hud-v">0%</span></div>
+      <div class="bd-hud-box"><span class="bd-hud-k">🕺 DANCERS</span><span id="bd-dancers" class="bd-hud-v">0</span></div>
+      <div class="bd-hud-box"><span class="bd-hud-k">👑 KING</span><span id="bd-king" class="bd-hud-v">—</span></div>
+      <div class="bd-hud-box"><span class="bd-hud-k">💥 DROPS</span><span id="bd-drops" class="bd-hud-v">0</span></div>
+    </div>
+    <div id="bd-progress"></div>
+  </div>
+  <div id="bd-scene" class="mode-voxel">
+    <div id="bd-banner">🪩 TYPE DANCE — fill the energy meter for the DROP!</div>
+    <div id="bd-laser-a" class="bd-laser"></div>
+    <div id="bd-laser-b" class="bd-laser"></div>
+    <div id="bd-ball">🪩</div>
+    <div id="bd-throne">
+      <div id="bd-throne-title">👑 KING'S THRONE 👑</div>
+      <div id="bd-throne-face"></div>
+      <div id="bd-throne-name">Empty — large gift takes it!</div>
+      <div id="bd-throne-queue"></div>
+    </div>
+    <div id="bd-floor"></div>
+    <div id="bd-dancer-layer"></div>
+    <div id="bd-seats"></div>
+    <button id="bd-mode-btn" type="button">🔀 SWITCH MODE (M)</button>
+    <div id="bd-moment">🪩 Type DANCE and your voxel dancer hits the glowing floor!</div>
+    <div id="bd-drop" class="hidden">
+      <div id="bd-drop-emoji">🪩💥🎉</div>
+      <div id="bd-drop-title">THE DROP!!</div>
+      <div id="bd-drop-sub"></div>
+    </div>
+    <div id="bd-fx"></div>
+  </div>
+  <div id="bd-mid">
+    <div id="bd-last">🪩 The floor is warming up — likes and gifts raise the energy!</div>
+    <div class="bd-cols">
+      <div class="bd-col"><div class="bd-col-title">👑 TOP SEAT HOLDERS</div><div id="bd-leaderboard"></div></div>
+      <div class="bd-col"><div class="bd-col-title">🪩 PARTY FEED</div><div id="bd-feed"></div></div>
+    </div>
+  </div>
+  <div id="bd-bottom">
+    <div id="bd-cta">💬 <b>DANCE</b>/<b>ME</b>/any comment = join + dance move &nbsp;•&nbsp; ❤️ 20 likes = ⚡ energy &nbsp;•&nbsp; 🎁 Small = 🪑 bar stool / spotlight &nbsp;•&nbsp; 🎁 Medium = 🛋️ VIP table + 🔥 flaming order &nbsp;•&nbsp; 🎁 Large = 👑 KING'S THRONE (bigger gift dethrones!) &nbsp;•&nbsp; 🔁 Share = ✨ glow join &nbsp;•&nbsp; ➕ Follow = front row &nbsp;•&nbsp; ⌨️ Streamer: <b>M</b> switches voxel/nightclub</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

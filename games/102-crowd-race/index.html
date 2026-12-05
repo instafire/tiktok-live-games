@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crowd Race — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="cr-header">
+    <div id="cr-title">🏃 CROWD RACE 🏁</div>
+    <div id="cr-subtitle">COMMENT TO JOIN AS A RUNNER — gifts = boosts, jetpacks, karts &amp; rockets!</div>
+    <div id="cr-hud">
+      <div class="cr-hud-box"><span class="cr-hud-k">📏 DISTANCE</span><span id="cr-dist" class="cr-hud-v">0 m</span></div>
+      <div class="cr-hud-box"><span class="cr-hud-k">👑 LEADER</span><span id="cr-leader" class="cr-hud-v">—</span></div>
+      <div class="cr-hud-box"><span class="cr-hud-k">⏱️ RACE</span><span id="cr-timer" class="cr-hud-v">0:00</span></div>
+      <div class="cr-hud-box"><span class="cr-hud-k">🏃 RUNNERS</span><span id="cr-grid-count" class="cr-hud-v">0</span></div>
+    </div>
+    <div id="cr-bars">
+      <div id="cr-fuel-bar"></div>
+      <div id="cr-boost-bar"></div>
+    </div>
+  </div>
+  <div id="cr-scene">
+    <canvas id="cr-canvas" width="1032" height="980"></canvas>
+    <div id="cr-banner">💬 COMMENT TO JOIN THE RACE!</div>
+    <div id="cr-countdown" class="hidden">3</div>
+    <div id="cr-tower"></div>
+    <div id="cr-status">🏃 Runners lining up — comment to join before the pistol!</div>
+    <div id="cr-moment">🎁 Small = boost · medium = jetpack/kart · large = rocket!</div>
+    <div id="cr-ceremony" class="hidden">
+      <div id="cr-ceremony-emoji">🏆🏃🎉</div>
+      <div id="cr-ceremony-title">WINNER!</div>
+      <div id="cr-ceremony-face"></div>
+      <div id="cr-ceremony-sub"></div>
+      <div id="cr-ceremony-stand"></div>
+    </div>
+    <div id="cr-fx"></div>
+  </div>
+  <div id="cr-mid">
+    <div id="cr-last">🏁 First three across the line take the podium — everyone else stays on the results board!</div>
+    <div class="cr-cols">
+      <div class="cr-col"><div class="cr-col-title">🎁 TOP SPONSORS</div><div id="cr-sponsors"></div></div>
+      <div class="cr-col"><div class="cr-col-title">🏆 RACE WINS</div><div id="cr-wins"></div></div>
+      <div class="cr-col"><div class="cr-col-title">📣 TRACKSIDE</div><div id="cr-feed"></div></div>
+    </div>
+  </div>
+  <div id="cr-bottom">
+    <div id="cr-cta">💬 <b>Comment</b> = join as a runner &nbsp;•&nbsp; 🎁 small = <b>boost +30%</b> · medium = <b>jetpack/kart</b> 🚀🏎️ · large = <b>rocket +100%</b> &nbsp;•&nbsp; ❤️ 50 likes = +10% &nbsp;•&nbsp; 🔁 Share = free boost &nbsp;•&nbsp; ➕ Follow = 5 m head start</div>
+    <div id="cr-streamer"><button id="cr-btn-start" type="button">🔫 Start Race (Space)</button><button id="cr-btn-next" type="button">⏭️ Next Race</button><button id="cr-btn-pause" type="button">⏸️ Pause</button></div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

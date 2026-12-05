@@ -1,0 +1,47 @@
+/* Blade Arena — riveted steel pit, sparks, spinning saw blades */
+#stage { background: linear-gradient(180deg, #111827 0%, #1f2937 40%, #450a0a 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+#ba-header { padding: 12px 30px 0; text-align: center; z-index: 2; }
+#ba-title { font-size: 58px; font-weight: 900; letter-spacing: 2px; color: #f8fafc; text-shadow: 0 3px 0 rgba(0,0,0,.5), 0 0 28px rgba(248,113,113,.8); }
+#ba-subtitle { font-size: 27px; font-weight: 700; color: #fecaca; }
+#ba-hud { display: flex; justify-content: center; gap: 10px; margin-top: 9px; }
+.ba-hud-box { background: rgba(3,7,18,.8); border-radius: 16px; padding: 6px 10px; display: flex; flex-direction: column; align-items: center; min-width: 228px; border: 3px solid rgba(248,113,113,.45); }
+.ba-hud-k { font-size: 18px; font-weight: 800; letter-spacing: 1px; color: #fca5a5; }
+.ba-hud-v { font-size: 32px; font-weight: 900; color: #fff; line-height: 1.15; white-space: nowrap; }
+#ba-timer-bar { margin: 2px 40px 0; }
+#ba-timer-bar .tl-bar-label { font-size: 22px; text-align: left; color: #fecaca; }
+#ba-timer-bar .tl-bar-track { height: 20px; }
+#ba-timer-bar .tl-bar-value { font-size: 21px; text-align: right; margin-top: 1px; color: #fecaca; }
+#ba-timer-bar .tl-bar-fill { background: linear-gradient(90deg, #dc2626, #f59e0b, #fde047); }
+#ba-scene { flex: 1; position: relative; margin: 8px 24px 0; border-radius: 24px; overflow: hidden; background: radial-gradient(circle at 50% 44%, #374151 0%, #111827 62%, #030712 100%); border: 3px solid rgba(248,113,113,.55); box-shadow: 0 12px 40px rgba(0,0,0,.55); }
+#ba-banner { position: absolute; top: 0; left: 0; right: 0; z-index: 9; text-align: center; font-size: 34px; font-weight: 900; padding: 11px 10px; color: #fff; letter-spacing: 1px; background: rgba(69,10,10,.94); transition: background .5s ease; white-space: nowrap; overflow: hidden; }
+#ba-banner.battle { background: rgba(153,27,27,.96); animation: ba-flash .55s ease-in-out infinite alternate; }
+#ba-banner.champion { background: rgba(146,64,14,.97); }
+@keyframes ba-flash { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+#ba-canvas { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); width: 1000px; height: 1000px; }
+#ba-status { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); z-index: 8; width: 94%; text-align: center; font-size: 30px; font-weight: 900; color: #fff; background: rgba(69,10,10,.9); border: 3px solid rgba(248,113,113,.45); border-radius: 16px; padding: 8px 18px; }
+#ba-moment { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 8; width: 94%; text-align: center; font-size: 24px; font-weight: 800; color: #fde68a; background: rgba(0,0,0,.55); border-radius: 12px; padding: 6px 14px; }
+.ba-cheer { position: absolute; transform: translate(-50%, -50%); font-size: 27px; font-weight: 900; color: #fff; text-shadow: 0 0 14px #f59e0b, 0 2px 0 rgba(0,0,0,.5); white-space: nowrap; animation: ba-rise 3s ease-out forwards; pointer-events: none; z-index: 6; }
+@keyframes ba-rise { 0% { opacity: 0; transform: translate(-50%,-20%) scale(.6); } 16% { opacity: 1; transform: translate(-50%,-50%) scale(1.1); } 100% { opacity: 0; transform: translate(-30%,-180%) rotate(10deg); } }
+#ba-ceremony { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 34%, rgba(254,243,199,.95), rgba(153,27,27,.9) 82%); text-align: center; padding: 30px; }
+#ba-ceremony.hidden { display: none; }
+#ba-ceremony-emoji { font-size: 150px; line-height: 1.1; animation: ba-crown 1s ease-in-out infinite alternate; }
+@keyframes ba-crown { from { transform: translateY(0) rotate(-5deg); } to { transform: translateY(-18px) rotate(5deg); } }
+#ba-ceremony-title { font-size: 76px; font-weight: 900; color: #fff; letter-spacing: 2px; text-shadow: 0 4px 0 rgba(0,0,0,.4); }
+#ba-ceremony-champ { display: flex; align-items: center; gap: 18px; font-size: 54px; font-weight: 900; color: #451a03; margin-top: 12px; }
+#ba-ceremony-champ .tl-avatar, #ba-ceremony-champ .tl-avatar-fallback { border: 5px solid #d4af37; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+#ba-ceremony-stand { font-size: 31px; font-weight: 800; color: #fff; margin-top: 24px; line-height: 1.55; background: rgba(0,0,0,.38); border-radius: 18px; padding: 16px 34px; }
+#ba-fx { position: absolute; inset: 0; z-index: 7; pointer-events: none; overflow: hidden; }
+.ba-fall { position: absolute; font-size: 42px; animation: ba-fall 2.3s linear forwards; }
+@keyframes ba-fall { from { transform: translateY(-70px) rotate(0deg); opacity: 1; } to { transform: translateY(1120px) rotate(300deg); opacity: .3; } }
+#ba-mid { padding: 10px 30px 0; z-index: 2; }
+#ba-last { text-align: center; font-size: 26px; font-weight: 800; color: #fde68a; background: rgba(69,10,10,.7); border: 2px solid rgba(248,113,113,.4); border-radius: 14px; padding: 8px 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ba-cols { display: flex; gap: 14px; margin-top: 10px; }
+.ba-col { flex: 1; background: rgba(3,7,18,.82); border: 3px solid rgba(248,113,113,.32); border-radius: 16px; padding: 8px 12px; min-height: 196px; overflow: hidden; }
+.ba-col-title { font-size: 21px; font-weight: 900; color: #fca5a5; text-align: center; margin-bottom: 5px; }
+.ba-col .tl-lb-row, .ba-col .tl-feed-row { font-size: 23px; color: #fff; }
+.ba-col .tl-lb-empty { font-size: 22px; color: #fecaca; text-align: center; }
+.ba-champ-row { display: flex; align-items: center; gap: 8px; font-size: 23px; font-weight: 800; color: #fde68a; background: rgba(255,255,255,.07); border-radius: 10px; padding: 4px 10px; margin-bottom: 5px; white-space: nowrap; overflow: hidden; }
+#ba-bottom { padding: 10px 30px 16px; z-index: 2; }
+#ba-cta { text-align: center; font-size: 25px; font-weight: 700; color: #450a0a; background: rgba(254,243,199,.96); border-radius: 14px; padding: 9px 16px; }
+#ba-streamer { display: flex; justify-content: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+#ba-streamer button { font-size: 25px; font-weight: 900; font-family: inherit; color: #fff; background: rgba(153,27,27,.95); border: 3px solid rgba(248,113,113,.6); border-radius: 14px; padding: 9px 22px; cursor: pointer; }

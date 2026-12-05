@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spray Wall — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="sw-header">
+    <div id="sw-title">🎨 SPRAY WALL 🧱</div>
+    <div id="sw-subtitle">Comment <b>ME</b> to get your face sprayed on the mural!</div>
+    <div id="sw-hud">
+      <div class="sw-hud-box"><span class="sw-hud-k">🖼️ ON THE WALL</span><span id="sw-completed" class="sw-hud-v">0</span></div>
+      <div class="sw-hud-box"><span class="sw-hud-k">🧑‍🎨 IN QUEUE</span><span id="sw-queue-count" class="sw-hud-v">0</span></div>
+      <div class="sw-hud-box"><span class="sw-hud-k">🧱 WALL</span><span id="sw-wall-num" class="sw-hud-v">#1</span></div>
+      <div class="sw-hud-box"><span class="sw-hud-k">❤️ SPRAY SPEED</span><span id="sw-speed" class="sw-hud-v">×1.0</span></div>
+    </div>
+    <div id="sw-current">
+      <span id="sw-current-avatar"></span>
+      <div id="sw-current-text">
+        <div id="sw-current-name">Warming up the cans…</div>
+        <div id="sw-current-sub">The painter is working on a decorative piece</div>
+      </div>
+      <div id="sw-ring-wrap">
+        <svg id="sw-ring" width="96" height="96" viewBox="0 0 96 96">
+          <circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="10"/>
+          <circle id="sw-ring-fill" cx="48" cy="48" r="40" fill="none" stroke="#f472b6" stroke-width="10"
+                  stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3"
+                  transform="rotate(-90 48 48)"/>
+        </svg>
+        <span id="sw-ring-pct">0%</span>
+      </div>
+    </div>
+  </div>
+  <div id="sw-wall-wrap">
+    <canvas id="sw-wall" width="1000" height="800"></canvas>
+    <div id="sw-spotlight" class="hidden"></div>
+    <div id="sw-painter"><span id="sw-painter-emoji">🧑‍🎨</span><span id="sw-can">🖍️</span></div>
+    <div id="sw-welcome" class="hidden"></div>
+    <div id="sw-fx"></div>
+  </div>
+  <div id="sw-queue-strip">
+    <div id="sw-queue-title">⏭️ UP NEXT</div>
+    <div id="sw-queue-list"><span class="sw-queue-empty">Queue empty — comment ME to be first!</span></div>
+  </div>
+  <div id="sw-mid">
+    <div class="sw-col">
+      <div class="sw-col-title">🏆 WALL OF FAME</div>
+      <div id="sw-leaderboard"></div>
+    </div>
+    <div class="sw-col">
+      <div class="sw-col-title">🎨 STREET FEED</div>
+      <div id="sw-feed"></div>
+    </div>
+  </div>
+  <div id="sw-bottom">
+    <div id="sw-cta">💬 Comment <b>ME</b> = join the queue &nbsp;•&nbsp; ➕ Follow = join &nbsp;•&nbsp; 🔁 Share = join + move up 1 &nbsp;•&nbsp; ❤️ Likes = faster spraying &nbsp;•&nbsp; 🎁 Small gift = jump the queue in colour &nbsp;•&nbsp; 🎁 Medium = bigger + splash &nbsp;•&nbsp; 🎁 Large = biggest, gold outline + spotlight ✨</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

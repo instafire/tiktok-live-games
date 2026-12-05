@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Push Battle — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="pb-header">
+    <div id="pb-title">💥 PUSH BATTLE 💥</div>
+    <div id="pb-subtitle">Comment A or B to push!</div>
+    <div id="pb-hud">
+      <div class="pb-hud-box red"><span class="pb-hud-k">🔴 TEAM A</span><span id="pb-count-a" class="pb-hud-v">0</span></div>
+      <div class="pb-hud-box"><span class="pb-hud-k">⏱️ TIMER</span><span id="pb-timer" class="pb-hud-v">0:25</span></div>
+      <div class="pb-hud-box"><span class="pb-hud-k">🏆 ROUNDS</span><span id="pb-round" class="pb-hud-v">1 · 0–0</span></div>
+      <div class="pb-hud-box blue"><span class="pb-hud-k">🔵 TEAM B</span><span id="pb-count-b" class="pb-hud-v">0</span></div>
+    </div>
+    <div id="pb-meter">
+      <span id="pb-meter-a">🔴 A</span>
+      <div id="pb-meter-track"><div id="pb-meter-center"></div><div id="pb-meter-fill"></div><div id="pb-meter-marker">💥</div></div>
+      <span id="pb-meter-b">B 🔵</span>
+    </div>
+    <div id="pb-power">
+      <div id="pb-power-a"></div>
+      <div id="pb-power-b"></div>
+    </div>
+  </div>
+  <div id="pb-scene">
+    <div id="pb-banner">💥 Comment A or B to push!</div>
+    <div id="pb-clouds">☁️ ☁️ ☁️ ☁️ ☁️</div>
+    <div id="pb-arena">
+      <div id="pb-edge-a">⬅️ EDGE</div>
+      <div id="pb-edge-b">EDGE ➡️</div>
+      <div id="pb-pushers-a" class="pb-pushers"></div>
+      <div id="pb-champ-a" class="pb-champ"><span class="pb-champ-face"></span><span class="pb-champ-emoji">🦍</span><span class="pb-champ-name">🔴 A CHAMP</span></div>
+      <div id="pb-clash">💥</div>
+      <div id="pb-champ-b" class="pb-champ"><span class="pb-champ-face"></span><span class="pb-champ-emoji">🦏</span><span class="pb-champ-name">🔵 B CHAMP</span></div>
+      <div id="pb-pushers-b" class="pb-pushers"></div>
+      <div id="pb-platform"></div>
+    </div>
+    <div id="pb-lava">🌋🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🌋</div>
+    <div id="pb-callout" class="hidden"></div>
+    <div id="pb-moment">💪 Type A or B — every comment and gift shoves your champion!</div>
+    <div id="pb-ceremony" class="hidden">
+      <div id="pb-ceremony-emoji">🏆💥🎉</div>
+      <div id="pb-ceremony-title">TEAM A WINS THE ROUND!</div>
+      <div id="pb-ceremony-face"></div>
+      <div id="pb-ceremony-sub"></div>
+      <div id="pb-ceremony-stand"></div>
+    </div>
+    <div id="pb-fx"></div>
+  </div>
+  <div id="pb-mid">
+    <div id="pb-last">💥 The champions lock horns — comment <b>A</b> or <b>B</b> to push!</div>
+    <div class="pb-cols">
+      <div class="pb-col"><div class="pb-col-title">🔴 TOP PUSHERS A</div><div id="pb-board-a"></div></div>
+      <div class="pb-col"><div class="pb-col-title">🔵 TOP PUSHERS B</div><div id="pb-board-b"></div></div>
+      <div class="pb-col"><div class="pb-col-title">💥 BATTLE FEED</div><div id="pb-feed"></div></div>
+    </div>
+  </div>
+  <div id="pb-bottom">
+    <div id="pb-cta">💬 Comment <b>A</b> or <b>B</b> = join + push &nbsp;•&nbsp; 💬 any comment = +1 push &nbsp;•&nbsp; ❤️ 10 likes = +1 &nbsp;•&nbsp; 🎁 small +3 · medium +8 · large +20 + screen shake &nbsp;•&nbsp; 🔁 Share +5 &nbsp;•&nbsp; ➕ Follow +5 &nbsp;•&nbsp; shove their champ off the edge — best of 3!</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

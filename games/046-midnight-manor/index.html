@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Midnight Manor — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="mm-header">
+    <div id="mm-title">🌙 MIDNIGHT MANOR 🌙</div>
+    <div id="mm-lamps"></div>
+    <div id="mm-hud">
+      <div class="mm-hud-box"><span class="mm-hud-k">⏱️ ROUND</span><span id="mm-timer" class="mm-hud-v">—</span></div>
+      <div class="mm-hud-box"><span class="mm-hud-k">🚪 ESCAPE DOOR</span><span id="mm-door" class="mm-hud-v">LOCKED</span></div>
+      <div class="mm-hud-box"><span class="mm-hud-k">👥 SURVIVORS</span><span id="mm-survivors" class="mm-hud-v">0</span></div>
+      <div class="mm-hud-box"><span class="mm-hud-k">😱 CAUGHT</span><span id="mm-caught" class="mm-hud-v">0</span></div>
+    </div>
+    <div id="mm-threat-wrap"><span id="mm-threat-k">👁️ WARDEN THREAT</span><div id="mm-threat-bar"><span id="mm-threat-fill"></span></div></div>
+    <div id="mm-status">💬 Comment anything to join as a survivor — light the Great Lamps and escape!</div>
+  </div>
+  <div id="mm-scene">
+    <div id="mm-windows"></div>
+    <div id="mm-warden">🧛</div>
+    <div id="mm-door-big">🚪</div>
+    <div id="mm-hall-title">🕯️ SURVIVORS IN THE HALL</div>
+    <div id="mm-hall"></div>
+    <div id="mm-caught-list"></div>
+    <div id="mm-results" class="hidden">
+      <div id="mm-results-emoji">🚪✨</div>
+      <div id="mm-results-title">ESCAPE!</div>
+      <div id="mm-results-sub"></div>
+    </div>
+    <div id="mm-fx"></div>
+  </div>
+  <div id="mm-mid">
+    <div id="mm-top-title">🏆 TOP LAMP-LIGHTERS</div>
+    <div id="mm-top"></div>
+    <div id="mm-feed"></div>
+  </div>
+  <div id="mm-bottom">
+    <div id="mm-cta">💬 Any comment = join as survivor &nbsp;•&nbsp; ❤️ 10 likes = +1% lamp &nbsp;•&nbsp; 🎁 Small +5%, medium +15% &amp; speed, large lights a lamp &nbsp;•&nbsp; 🔁 Share = speed boost &nbsp;•&nbsp; ➕ Follow = spawn with a lit candle</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

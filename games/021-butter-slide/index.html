@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Butter Slide — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="bs-top">
+    <div id="bs-title">🧈 BUTTER SLIDE</div>
+    <div id="bs-sub">Tilt the pan — coat all 4 corners before the butter melts!</div>
+    <div id="bs-hud">
+      <span id="bs-round">ROUND 1</span>
+      <span id="bs-timer">⏱ 1:30</span>
+      <span id="bs-wins">🏆 0 pans coated</span>
+      <span id="bs-losses">💧 0 pans lost</span>
+    </div>
+    <div id="bs-corners">
+      <span class="bs-corner-icon" data-corner="0">⬢ NW</span>
+      <span class="bs-corner-icon" data-corner="1">⬢ NE</span>
+      <span class="bs-corner-icon" data-corner="2">⬢ SW</span>
+      <span class="bs-corner-icon" data-corner="3">⬢ SE</span>
+    </div>
+  </div>
+  <div id="bs-stove">
+    <div id="bs-pan">
+      <div id="bs-ring"></div>
+      <div class="bs-corner-zone" data-corner="0"><span>NW</span></div>
+      <div class="bs-corner-zone" data-corner="1"><span>NE</span></div>
+      <div class="bs-corner-zone" data-corner="2"><span>SW</span></div>
+      <div class="bs-corner-zone" data-corner="3"><span>SE</span></div>
+      <div id="bs-wet"></div>
+      <div id="bs-butter"><div class="bs-butter-shine"></div><div id="bs-freeze-badge">❄️</div></div>
+      <div id="bs-tags"></div>
+      <div id="bs-handle"></div>
+      <div id="bs-sizzle"><span>~</span><span>~</span><span>~</span><span>~</span><span>~</span></div>
+    </div>
+  </div>
+  <div id="bs-bars">
+    <div id="bs-butter-bar"></div>
+    <div id="bs-temp-bar"></div>
+  </div>
+  <div id="bs-status">Drag the pan or use arrow keys to tilt — likes tilt toward the crowd's favourite direction!</div>
+  <div id="bs-feed"></div>
+  <div id="bs-ticker">🎁 Last gift: —</div>
+  <div id="bs-bottom">
+    <div id="bs-cta">🎁 Small gift = butter pat &nbsp;•&nbsp; 🎁 Medium gift = spatula nudge &nbsp;•&nbsp; 🎁 Large gift = ice cubes &nbsp;•&nbsp; ❤️ Likes tilt the pan &nbsp;•&nbsp; 💬 Comment a direction (left / right / up / down) to vote &nbsp;•&nbsp; ➕ Follow = butter top-up</div>
+  </div>
+  <div id="bs-overlay" class="hidden">
+    <div id="bs-overlay-card">
+      <div id="bs-overlay-emoji">🎉</div>
+      <div id="bs-overlay-title">PAN COATED!</div>
+      <div id="bs-overlay-sub"></div>
+    </div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

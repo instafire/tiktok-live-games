@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moon Sweep — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="ms-header">
+    <div id="ms-title">🌕 MOON SWEEP 🧹</div>
+    <div id="ms-subtitle">TYPE MOON TO LAND — sweep the sector 100% clean!</div>
+    <div id="ms-hud">
+      <div class="ms-hud-box"><span class="ms-hud-k">✨ CLEAN</span><span id="ms-clean" class="ms-hud-v">0%</span></div>
+      <div class="ms-hud-box"><span class="ms-hud-k">🗺️ SECTOR</span><span id="ms-sector" class="ms-hud-v">1/3</span></div>
+      <div class="ms-hud-box"><span class="ms-hud-k">🧑‍🚀 CREW</span><span id="ms-crew" class="ms-hud-v">0</span></div>
+      <div class="ms-hud-box"><span class="ms-hud-k">🤖 ROBOTS</span><span id="ms-robots" class="ms-hud-v">0/3</span></div>
+      <div class="ms-hud-box"><span class="ms-hud-k">🚩 FLAGS</span><span id="ms-flags" class="ms-hud-v">0</span></div>
+    </div>
+    <div id="ms-progress"></div>
+  </div>
+  <div id="ms-scene">
+    <div id="ms-sky"><div id="ms-earth">🌍</div><div id="ms-lander">🛸</div></div>
+    <div id="ms-banner" class="sweeping">🧹 SWEEP THE SECTOR — type MOON to land!</div>
+    <div id="ms-grid"></div>
+    <div id="ms-astro-layer"></div>
+    <div id="ms-hint">🎁 Medium gift = 🤖 giant robot &nbsp;•&nbsp; Large gift = 🕳️ black hole vacuum</div>
+    <div id="ms-moment">🌕 Type MOON and your astronaut lands with a broom!</div>
+    <div id="ms-ceremony" class="hidden">
+      <div id="ms-ceremony-emoji">🚩🌕🎉</div>
+      <div id="ms-ceremony-title">SECTOR CLEAN!</div>
+      <div id="ms-ceremony-face"></div>
+      <div id="ms-ceremony-sub"></div>
+      <div id="ms-ceremony-stand"></div>
+    </div>
+    <div id="ms-fx"></div>
+  </div>
+  <div id="ms-mid">
+    <div id="ms-last">🧹 No patches swept yet — every comment sweeps dust!</div>
+    <div class="ms-cols">
+      <div class="ms-col"><div class="ms-col-title">🧹 TOP SWEEPERS</div><div id="ms-leaderboard"></div></div>
+      <div class="ms-col"><div class="ms-col-title">🌕 MOON FEED</div><div id="ms-feed"></div></div>
+    </div>
+  </div>
+  <div id="ms-bottom">
+    <div id="ms-cta">💬 Comment <b>MOON</b> / <b>ME</b> = land &nbsp;•&nbsp; 💬 Any comment = 🧹 sweep a patch &nbsp;•&nbsp; ❤️ 10 likes = powered brooms &nbsp;•&nbsp; 🎁 Small = ⚡ turbo broom 15s &nbsp;•&nbsp; 🎁 Medium = 🤖 robot sweeps a strip &nbsp;•&nbsp; 🎁 Large = 🕳️ black hole vacuums dust &nbsp;•&nbsp; 🔁 Share = 📦 supply crate &nbsp;•&nbsp; ➕ Follow = land with gold visor</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

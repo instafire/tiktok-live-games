@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sky Hop Saga — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="sh-header">
+    <div id="sh-title">☁️ SKY HOP SAGA ☁️</div>
+    <div id="sh-island-big">ISLAND <span id="sh-island">1</span> / 20</div>
+    <div id="sh-hud">
+      <div class="sh-hud-box"><span class="sh-hud-k">🏆 HIGHEST</span><span id="sh-highest" class="sh-hud-v">1</span></div>
+      <div class="sh-hud-box"><span class="sh-hud-k">⭐ SESSION BEST</span><span id="sh-best" class="sh-hud-v">1</span></div>
+      <div class="sh-hud-box"><span class="sh-hud-k">👥 SABOTEURS</span><span id="sh-sab-count" class="sh-hud-v">0</span></div>
+      <div class="sh-hud-box"><span class="sh-hud-k">👥 RESCUERS</span><span id="sh-res-count" class="sh-hud-v">0</span></div>
+    </div>
+    <div id="sh-height-bar"><span id="sh-height-fill">🧒</span></div>
+    <div id="sh-status">💬 Type SABOTAGE (or 1) to trip the hero — or RESCUE (or 2) to lift them up!</div>
+  </div>
+  <div id="sh-scene">
+    <div id="sh-meter-sab">
+      <div class="sh-meter-label">😈 SABOTAGE <span id="sh-sab-pts">0</span></div>
+      <div class="sh-meter-track"><span id="sh-sab-fill"></span></div>
+    </div>
+    <div id="sh-track">
+      <div id="sh-islands"></div>
+      <div id="sh-hero">🧒</div>
+      <div id="sh-whale" class="hidden">🐳</div>
+      <div id="sh-fx"></div>
+    </div>
+    <div id="sh-meter-res">
+      <div class="sh-meter-label">😇 RESCUE <span id="sh-res-pts">0</span></div>
+      <div class="sh-meter-track"><span id="sh-res-fill"></span></div>
+    </div>
+    <div id="sh-result" class="hidden">
+      <div id="sh-result-emoji">🏆</div>
+      <div id="sh-result-title">TOP OF THE SKY!</div>
+      <div id="sh-result-sub"></div>
+    </div>
+  </div>
+  <div id="sh-mid">
+    <div class="sh-side-col">
+      <div class="sh-side-title sh-sab-title">😈 TOP SABOTEURS</div>
+      <div id="sh-sab-top"></div>
+      <div class="sh-side-title">😈 SABOTAGE ROSTER</div>
+      <div id="sh-sab-roster"></div>
+    </div>
+    <div class="sh-side-col">
+      <div class="sh-side-title sh-res-title">😇 TOP RESCUERS</div>
+      <div id="sh-res-top"></div>
+      <div class="sh-side-title">😇 RESCUE ROSTER</div>
+      <div id="sh-res-roster"></div>
+    </div>
+  </div>
+  <div id="sh-feed"></div>
+  <div id="sh-bottom">
+    <div id="sh-cta">💬 <b>SABOTAGE / 1</b> = sabotage +1 &nbsp;•&nbsp; <b>RESCUE / 2</b> = rescue +1 &nbsp;•&nbsp; ❤️ 50 likes = 10 pts to your side &nbsp;•&nbsp; 🎁 Small ±1 island, medium giant kick / airship ±3, large whale / storm ±5 &nbsp;•&nbsp; 🔁 Share +20 &nbsp;•&nbsp; ➕ Follow = first side pick counts double</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

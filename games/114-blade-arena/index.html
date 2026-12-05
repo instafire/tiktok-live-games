@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blade Arena — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="ba-header">
+    <div id="ba-title">⚔️ BLADE ARENA ⚔️</div>
+    <div id="ba-subtitle">Tap, or comment “join” / “blade” — your photo becomes a spinning saw</div>
+    <div id="ba-hud">
+      <div class="ba-hud-box"><span class="ba-hud-k">🏟️ ROUND</span><span id="ba-round" class="ba-hud-v">1</span></div>
+      <div class="ba-hud-box"><span class="ba-hud-k">🪚 BLADES ALIVE</span><span id="ba-alive" class="ba-hud-v">0</span></div>
+      <div class="ba-hud-box"><span class="ba-hud-k">⏱️ TIMER</span><span id="ba-timer" class="ba-hud-v">—</span></div>
+      <div class="ba-hud-box"><span class="ba-hud-k">💥 KNOCKOUTS</span><span id="ba-kos" class="ba-hud-v">0</span></div>
+    </div>
+    <div id="ba-timer-bar"></div>
+  </div>
+  <div id="ba-scene">
+    <div id="ba-banner">🪚 WAITING FOR BLADES — TAP OR COMMENT “JOIN” 🪚</div>
+    <canvas id="ba-canvas" width="1032" height="1032"></canvas>
+    <div id="ba-status">⚔️ Blades spawn at the arena edge. Last blade spinning wins the crown!</div>
+    <div id="ba-moment">🎁 small = spin-up · medium = sharp edge · large = shield ring · 2000+ = golden blade</div>
+    <div id="ba-ceremony" class="hidden">
+      <div id="ba-ceremony-emoji">👑</div>
+      <div id="ba-ceremony-title">CHAMPION!</div>
+      <div id="ba-ceremony-champ"></div>
+      <div id="ba-ceremony-stand"></div>
+    </div>
+    <div id="ba-fx"></div>
+  </div>
+  <div id="ba-mid">
+    <div id="ba-last">👑 No champion yet tonight — be the first blade standing.</div>
+    <div class="ba-cols">
+      <div class="ba-col"><div class="ba-col-title">🪚 TOP BLADES</div><div id="ba-board"></div></div>
+      <div class="ba-col"><div class="ba-col-title">👑 HALL OF CHAMPIONS</div><div id="ba-champs"></div></div>
+      <div class="ba-col"><div class="ba-col-title">💥 ARENA FEED</div><div id="ba-feed"></div></div>
+    </div>
+  </div>
+  <div id="ba-bottom">
+    <div id="ba-cta">❤️ tap / 💬 “join” or “blade” = spawn &nbsp;•&nbsp; 🎁 spin-up / sharp edge / shield / golden &nbsp;•&nbsp; ❤️ likes spin you faster &nbsp;•&nbsp; ➕ Follow = sparkle spawn &nbsp;•&nbsp; 🔁 Share = shield</div>
+    <div id="ba-streamer">
+      <button id="ba-btn-start" type="button">⚔️ Start battle (Space)</button>
+      <button id="ba-btn-end" type="button">👑 Crown now (E)</button>
+      <button id="ba-btn-auto" type="button">🤖 Auto-rounds: ON</button>
+    </div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

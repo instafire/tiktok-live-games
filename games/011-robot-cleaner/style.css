@@ -1,0 +1,30 @@
+/* Robot Cleaner */
+#stage { background: #e8e0d0; display: flex; flex-direction: column; }
+#rc-top { padding: 26px 30px 8px; text-align: center; color: #451a03; background: linear-gradient(180deg, #fef3c7, #fde68a); }
+#rc-title { font-size: 62px; font-weight: 900; letter-spacing: 3px; }
+#rc-round-line { display: flex; justify-content: center; gap: 24px; margin-top: 6px; font-size: 32px; font-weight: 800; }
+#rc-round { color: #b45309; }
+#rc-jam { color: #dc2626; }
+#rc-dirt-line { display: flex; justify-content: center; align-items: baseline; gap: 16px; margin-top: 6px; }
+.rc-dirt-label { font-size: 30px; font-weight: 800; letter-spacing: 2px; }
+#rc-dirt { font-size: 64px; font-weight: 900; color: #7c2d12; line-height: 1; }
+#rc-bar { margin: 10px auto 0; width: 92%; height: 26px; background: rgba(0,0,0,.18); border-radius: 13px; overflow: hidden; }
+#rc-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #4ade80); transition: width .25s ease; }
+#rc-rate { margin-top: 8px; font-size: 26px; font-weight: 700; color: #78350f; }
+
+#rc-scene { width: 1080px; height: 960px; display: block; }
+#rc-mid { padding: 10px 30px 0; }
+#rc-status { font-size: 30px; font-weight: 800; text-align: center; color: #7c2d12; margin-bottom: 10px; }
+#rc-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.45); }
+#rc-bottom { padding: 14px 30px 34px; }
+#rc-cta { font-size: 28px; font-weight: 800; text-align: center; background: linear-gradient(90deg, #dc2626, #f59e0b); border-radius: 16px; padding: 14px 10px; color: #fff; }
+
+#rc-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.65); display: flex; align-items: center; justify-content: center; z-index: 50; }
+#rc-overlay.hidden { display: none; }
+#rc-overlay-card { background: #fffbeb; color: #111; border: 3px solid #f59e0b; border-radius: 28px; padding: 48px 40px; width: 880px; text-align: center; }
+#rc-overlay-flag { font-size: 100px; line-height: 1; }
+#rc-overlay-title { font-size: 52px; font-weight: 900; margin-top: 16px; line-height: 1.15; }
+#rc-overlay-sub { font-size: 30px; margin-top: 12px; color: #7c2d12; }
+.rc-ov-head { font-size: 28px; font-weight: 800; letter-spacing: 2px; margin-top: 28px; color: #b45309; }
+.rc-ov-row { font-size: 30px; margin-top: 10px; }
+#rc-overlay-note { font-size: 28px; margin-top: 28px; opacity: .8; }

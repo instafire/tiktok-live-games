@@ -1,0 +1,37 @@
+/* Car Wash — bright wash bay */
+#stage { background: linear-gradient(180deg, #0e7490 0%, #155e75 40%, #1e3a4c 100%); display: flex; flex-direction: column; }
+#cw-header { padding: 22px 30px 12px; text-align: center; z-index: 2; }
+#cw-title { font-size: 56px; font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 3px 0 rgba(0,60,90,.5), 0 0 30px rgba(34,211,238,.6); }
+#cw-subtitle { font-size: 26px; font-weight: 700; color: #cffafe; margin-top: 6px; }
+#cw-hud { display: flex; justify-content: center; align-items: stretch; gap: 16px; margin-top: 14px; }
+#cw-clean-dial { background: rgba(0,0,0,.4); border: 3px solid #22d3ee; border-radius: 20px; padding: 8px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 220px; }
+#cw-clean-num { font-size: 64px; font-weight: 900; color: #67e8f9; line-height: 1; }
+#cw-clean-label { font-size: 22px; font-weight: 800; letter-spacing: 3px; color: #a5f3fc; }
+.cw-hud-box { background: rgba(0,0,0,.4); border-radius: 20px; padding: 10px 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 170px; }
+.cw-hud-k { font-size: 22px; font-weight: 800; letter-spacing: 1px; color: #bae6fd; }
+.cw-hud-v { font-size: 44px; font-weight: 900; color: #fff; line-height: 1.1; }
+#cw-dirt-bar { height: 18px; background: rgba(0,0,0,.35); border-radius: 9px; margin: 12px 40px 0; overflow: hidden; }
+#cw-dirt-fill { display: block; height: 100%; width: 55%; background: linear-gradient(90deg, #a16207, #92400e); transition: width .3s ease; }
+#cw-round-line { font-size: 25px; font-weight: 700; color: #e0f2fe; margin-top: 8px; }
+
+#cw-canvas-wrap { position: relative; flex: 1; min-height: 0; margin: 0 24px; border-radius: 24px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.5); border: 3px solid rgba(255,255,255,.25); }
+#cw-canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+#cw-pressure { position: absolute; left: 18px; bottom: 16px; background: rgba(0,0,0,.55); border-radius: 999px; padding: 8px 18px; font-size: 25px; font-weight: 800; color: #7dd3fc; }
+#cw-pressure-fill { display: inline-block; }
+#cw-done-overlay, #cw-round-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 20; }
+#cw-done-overlay.hidden, #cw-round-overlay.hidden { display: none; }
+#cw-done-card { background: #f0fdff; border: 3px solid #22d3ee; border-radius: 28px; padding: 44px 40px; width: 820px; text-align: center; color: #111; }
+#cw-done-emoji { font-size: 100px; }
+#cw-done-title { font-size: 56px; font-weight: 900; margin-top: 10px; }
+#cw-done-sub { font-size: 29px; margin-top: 12px; color: #155e75; }
+
+#cw-mid { padding: 12px 30px 0; }
+#cw-status { font-size: 28px; font-weight: 800; text-align: center; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.4); margin-bottom: 10px; }
+#cw-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.45); }
+#cw-buttons { display: flex; gap: 14px; margin: 12px 0 4px; }
+#cw-buttons button { flex: 1; font-size: 30px; font-weight: 800; padding: 16px; border-radius: 16px; border: none; cursor: pointer; color: #fff; }
+#cw-wash-btn { background: linear-gradient(90deg, #0284c7, #22d3ee); }
+#cw-wash-btn.spraying { background: linear-gradient(90deg, #0369a1, #0ea5e9); box-shadow: 0 0 24px rgba(34,211,238,.9); }
+#cw-reset-btn { background: linear-gradient(90deg, #b45309, #d97706); flex: 0 0 300px; }
+#cw-bottom { padding: 12px 30px 28px; }
+#cw-cta { font-size: 26px; font-weight: 800; text-align: center; background: rgba(0,0,0,.4); border-radius: 16px; padding: 14px 10px; color: #fff; line-height: 1.35; }

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Snake Duel — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="sd-header">
+    <div id="sd-title">🐍 SNAKE DUEL ⚔️</div>
+    <div id="sd-hud">
+      <div class="sd-hud-box"><span class="sd-hud-k">🏁 ROUND</span><span id="sd-round" class="sd-hud-v">Lobby</span></div>
+      <div class="sd-hud-box"><span class="sd-hud-k">⏱️ TIMER</span><span id="sd-timer" class="sd-hud-v">--</span></div>
+      <div class="sd-hud-box"><span class="sd-hud-k">🏆 DUEL WINS</span><span id="sd-wins" class="sd-hud-v">0 — 0</span></div>
+    </div>
+    <div id="sd-scorebar"></div>
+    <div id="sd-next">Comment <b>A</b> or <b>B</b> to join a side!</div>
+  </div>
+  <div id="sd-scene">
+    <canvas id="sd-arena" width="960" height="800"></canvas>
+    <div id="sd-banner" class="hidden">
+      <div id="sd-banner-emoji">🏆</div>
+      <div id="sd-banner-title"></div>
+      <div id="sd-banner-sub"></div>
+    </div>
+    <div id="sd-fx"></div>
+  </div>
+  <div id="sd-mid">
+    <div class="sd-col">
+      <div class="sd-col-title" id="sd-side-a-title">🅰️ SUPPORTERS</div>
+      <div id="sd-supporters-a" class="sd-supporters"></div>
+    </div>
+    <div class="sd-col">
+      <div class="sd-col-title">👑 TOP FEEDERS</div>
+      <div id="sd-leaderboard"></div>
+      <div class="sd-col-title" style="margin-top:10px">⚡ DUEL FEED</div>
+      <div id="sd-feed"></div>
+    </div>
+    <div class="sd-col">
+      <div class="sd-col-title" id="sd-side-b-title">🅱️ SUPPORTERS</div>
+      <div id="sd-supporters-b" class="sd-supporters"></div>
+    </div>
+  </div>
+  <div id="sd-bottom">
+    <div id="sd-cta">💬 Comment <b>A</b> / <b>B</b> or a country name = join that snake &nbsp;•&nbsp; ❤️ 10 likes = food orb &nbsp;•&nbsp; 🎁 Small +10 &amp; grow &nbsp;•&nbsp; 🎁 Medium +30 orb burst + speed &nbsp;•&nbsp; 🎁 Large +100 golden orb 👑 &nbsp;•&nbsp; 🔁 Share / ➕ Follow = free orb</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

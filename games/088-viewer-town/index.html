@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Viewer Town — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="vt-header">
+    <div id="vt-title">🏘️ VIEWER TOWN 🏙️</div>
+    <div id="vt-subtitle">TYPE ANYTHING TO CLAIM YOUR HOUSE — grow it to a landmark!</div>
+    <div id="vt-hud">
+      <div class="vt-hud-box"><span class="vt-hud-k">🏠 HOUSES</span><span id="vt-houses" class="vt-hud-v">0</span></div>
+      <div class="vt-hud-box"><span class="vt-hud-k">🎯 CITY GOAL</span><span id="vt-goal" class="vt-hud-v">0</span></div>
+      <div class="vt-hud-box"><span class="vt-hud-k">🎉 EVENTS</span><span id="vt-events" class="vt-hud-v">0</span></div>
+      <div class="vt-hud-box"><span class="vt-hud-k">🏆 TALLEST</span><span id="vt-tallest" class="vt-hud-v">—</span></div>
+      <div class="vt-hud-box"><span class="vt-hud-k">⏳ WAITING</span><span id="vt-waiting" class="vt-hud-v">0</span></div>
+    </div>
+    <div id="vt-progress"></div>
+  </div>
+  <div id="vt-scene">
+    <div id="vt-banner">🏘️ Claim a plot — every viewer gets a house!</div>
+    <div id="vt-town"></div>
+    <div id="vt-event"></div>
+    <div id="vt-waitlist"></div>
+    <div id="vt-tier-banner" class="hidden"></div>
+    <div id="vt-moment">🏠 Comment, like, follow or gift — your house appears in town!</div>
+    <div id="vt-fx"></div>
+  </div>
+  <div id="vt-mid">
+    <div id="vt-last">🏘️ No tier-ups yet — gifts grow houses fastest, big gifts jump a tier!</div>
+    <div class="vt-cols">
+      <div class="vt-col"><div class="vt-col-title">🏙️ TALLEST HOUSES</div><div id="vt-leaderboard"></div></div>
+      <div class="vt-col"><div class="vt-col-title">🏘️ TOWN FEED</div><div id="vt-feed"></div></div>
+    </div>
+  </div>
+  <div id="vt-bottom">
+    <div id="vt-cta">💬 Comment = +1 growth &nbsp;•&nbsp; ❤️ 10 likes = +1 &nbsp;•&nbsp; 🎁 Small = +10 &nbsp;•&nbsp; 🎁 Medium = +30 + decoration 🌻 &nbsp;•&nbsp; 🎁 Large = +100 + TIER JUMP 🏗️🎆 &nbsp;•&nbsp; 🔁 Share = +5 &nbsp;•&nbsp; ➕ Follow = start at Cottage 🏡 &nbsp;•&nbsp; 🎯 City goals = sky parade 🎈 / decorations ✨ / rush hour 🚗</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

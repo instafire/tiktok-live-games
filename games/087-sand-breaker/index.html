@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sand Breaker — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="sdb-header">
+    <div id="sdb-title">🏖️ SAND BREAKER ⛏️</div>
+    <div id="sdb-subtitle">EVERY COMMENT BURIES ME IN SAND — streamer digs, chat piles!</div>
+    <div id="sdb-hud">
+      <div class="sdb-hud-box"><span class="sdb-hud-k">🎭 PHASE</span><span id="sdb-phase" class="sdb-hud-v">DIGGING</span></div>
+      <div class="sdb-hud-box"><span class="sdb-hud-k">⏱️ TIMER</span><span id="sdb-timer" class="sdb-hud-v">--</span></div>
+      <div class="sdb-hud-box"><span class="sdb-hud-k">🧱 BLOCKS</span><span id="sdb-blocks" class="sdb-hud-v">0</span></div>
+      <div class="sdb-hud-box"><span class="sdb-hud-k">⛏️ DUG</span><span id="sdb-dug" class="sdb-hud-v">0</span></div>
+      <div class="sdb-hud-box"><span class="sdb-hud-k">🏆 SCORE ⛏️–🌊</span><span id="sdb-score" class="sdb-hud-v">0–0</span></div>
+    </div>
+    <div id="sdb-progress"></div>
+  </div>
+  <div id="sdb-scene">
+    <div id="sdb-banner" class="digging">⛏️ DIG! Clear the field before the pile hits the limit!</div>
+    <div id="sdb-sky"><span id="sdb-sun">☀️</span><span class="sdb-palm left">🌴</span><span class="sdb-palm right">🌴</span></div>
+    <div id="sdb-field"></div>
+    <div id="sdb-queue"></div>
+    <div id="sdb-shovel">🪏</div>
+    <div id="sdb-moment">🏖️ Every comment drops a sand block with your photo on it!</div>
+    <div id="sdb-ceremony" class="hidden">
+      <div id="sdb-ceremony-emoji">🏖️⛏️🎉</div>
+      <div id="sdb-ceremony-title">FIELD CLEARED!</div>
+      <div id="sdb-ceremony-face"></div>
+      <div id="sdb-ceremony-sub"></div>
+      <div id="sdb-ceremony-stand"></div>
+    </div>
+    <div id="sdb-fx"></div>
+  </div>
+  <div id="sdb-mid">
+    <div id="sdb-last">🏖️ No round finished yet — chat piles the sand, the streamer digs it clear!</div>
+    <div class="sdb-cols">
+      <div class="sdb-col"><div class="sdb-col-title">🧱 TOP BURIERS</div><div id="sdb-leaderboard"></div></div>
+      <div class="sdb-col"><div class="sdb-col-title">🌊 SAND FEED</div><div id="sdb-feed"></div></div>
+    </div>
+  </div>
+  <div id="sdb-bottom">
+    <div id="sdb-cta">💬 Comment = +1 🧱 sand block &nbsp;•&nbsp; ❤️ 10 likes = +1 🧱 &nbsp;•&nbsp; 🎁 Small = +5 🧱 &nbsp;•&nbsp; 🎁 Medium = +15 🧱 cluster &nbsp;•&nbsp; 🎁 Large = +40 🧱 SANDSTORM 🌪️ &nbsp;•&nbsp; 🔁 Share = +3 🧱 &nbsp;•&nbsp; ➕ Follow = +5 gold-trimmed 🧱✨ &nbsp;•&nbsp; ⛏️ Streamer: click a block / SPACE digs, hold SPACE = charged dig</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>City Tram — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="ct-header">
+    <div id="ct-title">🚋 CITY TRAM</div>
+    <div id="ct-theme-line"><span id="ct-theme">📍 London</span> <span id="ct-route">Route 1</span></div>
+    <div id="ct-hud">
+      <div class="ct-hud-box"><span class="ct-hud-k">⛽ GAS</span><span id="ct-gas-num" class="ct-hud-v">100 / 100</span></div>
+      <div class="ct-hud-box"><span class="ct-hud-k">🚏 STATION</span><span id="ct-station" class="ct-hud-v">3 / 8</span></div>
+      <div class="ct-hud-box"><span class="ct-hud-k">🧑‍🤝‍🧑 RIDERS</span><span id="ct-riders" class="ct-hud-v">0</span></div>
+      <div class="ct-hud-box"><span class="ct-hud-k">👨‍✈️ DRIVER</span><span id="ct-driver" class="ct-hud-v">—</span></div>
+    </div>
+    <div id="ct-gas-bar"><span id="ct-gas-fill"></span></div>
+    <div id="ct-status">🚋 All aboard! Type RIDE to board the tram.</div>
+  </div>
+  <div id="ct-canvas-wrap">
+    <canvas id="ct-canvas" width="1080" height="880"></canvas>
+    <div id="ct-station-card" class="hidden">
+      <div id="ct-station-emoji">🚏</div>
+      <div id="ct-station-name">Station</div>
+      <div id="ct-station-sub">Doors open — stamps earned!</div>
+    </div>
+    <div id="ct-celebration" class="hidden">
+      <div id="ct-celebration-card">
+        <div id="ct-celebration-emoji">🎉</div>
+        <div id="ct-celebration-title">ROUTE COMPLETE!</div>
+        <div id="ct-celebration-sub"></div>
+      </div>
+    </div>
+  </div>
+  <div id="ct-mid">
+    <div id="ct-next">Next stop: <span id="ct-next-name">—</span></div>
+    <div id="ct-passengers-title">🧑‍🤝‍🧑 ON BOARD</div>
+    <div id="ct-passengers"></div>
+    <div id="ct-feed"></div>
+  </div>
+  <div id="ct-bottom">
+    <div id="ct-cta">💬 Type <b>RIDE</b> to board &nbsp;•&nbsp; ❤️ Likes = gas &nbsp;•&nbsp; 🎁 Small gift = fuel can +25 &nbsp;•&nbsp; Medium = express pass &nbsp;•&nbsp; Large = golden tram +100 gas &nbsp;•&nbsp; 🔁 Share +10 gas &nbsp;•&nbsp; ➕ Follow = board +10 gas</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+/* Pagoda Builders — warm Thai sky, golden chedi, team colours, lanterns */
+#stage { background: linear-gradient(180deg, #7c2d12 0%, #b45309 30%, #f59e0b 55%, #365314 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", sans-serif; }
+#pb-header { padding: 16px 30px 6px; text-align: center; z-index: 2; }
+#pb-title { font-size: 54px; font-weight: 900; letter-spacing: 2px; color: #fffbeb; text-shadow: 0 0 18px #fbbf24, 0 0 44px #d97706, 0 3px 0 rgba(0,0,0,.35); }
+#pb-subtitle { font-size: 27px; font-weight: 700; color: #fef3c7; margin-top: 2px; }
+#pb-hud { display: flex; justify-content: center; gap: 12px; margin-top: 12px; }
+.pb-hud-box { background: rgba(0,0,0,.42); border-radius: 18px; padding: 8px 16px; display: flex; flex-direction: column; align-items: center; min-width: 175px; }
+.pb-hud-k { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #fde68a; }
+.pb-hud-v { font-size: 36px; font-weight: 900; color: #fff; line-height: 1.15; }
+#pb-build-bar { height: 32px; background: rgba(0,0,0,.4); border-radius: 16px; margin: 12px 60px 0; overflow: hidden; border: 2px solid rgba(255,255,255,.65); }
+#pb-build-fill { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #d97706, #fbbf24, #fef08a); transition: width .4s ease; font-size: 21px; line-height: 28px; text-align: right; padding-right: 8px; }
+#pb-next { font-size: 26px; font-weight: 800; color: #fff; margin-top: 8px; text-shadow: 0 2px 6px rgba(0,0,0,.45); }
+#pb-scene { position: relative; margin: 8px 24px 0; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, #fde68a 0%, #f59e0b 45%, #92400e 78%, #365314 100%); border: 3px solid rgba(255,255,255,.55); box-shadow: 0 12px 40px rgba(0,0,0,.4); padding: 8px 20px 12px; }
+#pb-scene.complete { background: linear-gradient(180deg, #fef08a 0%, #fbbf24 45%, #b45309 78%, #365314 100%); box-shadow: 0 0 60px rgba(251,191,36,.85); }
+#pb-flags { font-size: 34px; text-align: center; letter-spacing: 22px; }
+#pb-temples { display: flex; justify-content: space-between; font-size: 56px; line-height: 1; padding: 0 26px; margin-bottom: -44px; opacity: .9; }
+#pb-chedi { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.pb-spire { width: 80px; height: 70px; background: rgba(0,0,0,.22); clip-path: polygon(50% 0, 88% 100%, 12% 100%); display: flex; align-items: flex-end; justify-content: center; border: none; }
+.pb-spire.built { background: linear-gradient(180deg, #fef08a, #f59e0b); }
+.pb-spire.glow { filter: drop-shadow(0 0 22px #fde68a); }
+.pb-spire-icon { font-size: 34px; margin-bottom: 4px; }
+.pb-tier { position: relative; height: 45px; border-radius: 12px; background: rgba(69,26,3,.45); border: 3px dashed rgba(255,251,235,.75); overflow: hidden; }
+.pb-tier.partial { border-style: solid; border-color: #fde68a; }
+.pb-tier.built { border-style: solid; border-color: #fffbeb; box-shadow: 0 4px 18px rgba(217,119,6,.55); }
+.pb-tier-fill { position: absolute; left: 0; top: 0; height: 100%; width: 0%; background: linear-gradient(180deg, #fde68a, #f59e0b 60%, #d97706); transition: width .5s ease; }
+.pb-tier-label { position: relative; display: block; text-align: center; font-size: 27px; line-height: 42px; }
+.pb-base { font-size: 27px; font-weight: 900; color: #fffbeb; background: rgba(0,0,0,.4); border-radius: 999px; padding: 5px 26px; margin-top: 2px; }
+#pb-moment { font-size: 27px; font-weight: 900; color: #fffbeb; text-align: center; margin: 10px 10px 4px; text-shadow: 0 2px 8px rgba(0,0,0,.55); line-height: 1.3; min-height: 52px; display: flex; align-items: center; justify-content: center; }
+#pb-builders-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; min-height: 92px; align-items: flex-start; }
+.pb-builder { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 1px; background: rgba(0,0,0,.42); border: 3px solid #fff; border-radius: 16px; padding: 5px 6px; width: 118px; }
+.pb-builder .tl-avatar, .pb-builder .tl-avatar-fallback { border: 3px solid #fff; }
+.pb-helmet { position: absolute; top: -18px; right: 2px; font-size: 30px; z-index: 2; }
+.pb-builder-name { font-size: 19px; font-weight: 800; color: #fff; max-width: 118px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pb-builder-pts { font-size: 18px; font-weight: 700; color: #fde68a; }
+.pb-empty { font-size: 25px; font-weight: 700; color: rgba(255,255,255,.85); }
+#pb-celebration { position: absolute; inset: 0; background: rgba(69,26,3,.52); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; text-align: center; padding: 0 50px; }
+#pb-celebration.hidden { display: none; }
+#pb-celeb-emoji { font-size: 100px; }
+#pb-celeb-title { font-size: 56px; font-weight: 900; color: #fde68a; line-height: 1.2; text-shadow: 0 0 26px #d97706; }
+#pb-celeb-sub { font-size: 28px; color: #fff; margin-top: 14px; line-height: 1.45; }
+#pb-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 11; }
+.pb-burst { position: absolute; animation: pb-burst 1.6s ease-out forwards; }
+@keyframes pb-burst { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+#pb-mid { padding: 12px 30px 0; }
+#pb-teams { display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,.38); border-radius: 16px; padding: 12px 18px; }
+.pb-team { display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 800; color: #fff; }
+.pb-team-name { width: 300px; white-space: nowrap; }
+.pb-team-name small { font-size: 21px; color: #e7e5e4; }
+.pb-team-track { flex: 1; height: 26px; background: rgba(255,255,255,.18); border-radius: 13px; overflow: hidden; }
+.pb-team-fill { display: block; height: 100%; width: 0%; border-radius: 13px; transition: width .4s ease; }
+.pb-team-pts { width: 330px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-cols { display: flex; gap: 18px; margin-top: 10px; }
+.pb-col { flex: 1; min-width: 0; }
+.pb-col-title { font-size: 25px; font-weight: 900; color: #fff; margin-bottom: 6px; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
+#pb-leaderboard .tl-lb-row { font-size: 25px; }
+#pb-feed .tl-feed-row { font-size: 24px; background: rgba(0,0,0,.4); margin-top: 7px; }
+#pb-bottom { padding: 12px 30px 26px; }
+#pb-cta { font-size: 24px; font-weight: 800; text-align: center; background: rgba(0,0,0,.45); border-radius: 16px; padding: 14px 12px; color: #fff; line-height: 1.4; }

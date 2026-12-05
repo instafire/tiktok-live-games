@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Airport Rush — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="ap-top">
+    <div id="ap-title">✈️ AIRPORT RUSH</div>
+    <div id="ap-flight-line"><span id="ap-flight">FLIGHT 1</span><span id="ap-phase">BOARDING</span><span id="ap-pax"></span></div>
+    <div id="ap-fuel"></div>
+    <div id="ap-votes">
+      <div class="ap-votes-head">🗳️ DESTINATION VOTE — comment a city name</div>
+      <div id="ap-vote-list"></div>
+    </div>
+  </div>
+  <div id="ap-scene">
+    <div id="ap-plane-wrap">
+      <div id="ap-plane">
+        <div id="ap-cockpit"><span id="ap-captain" class="ap-cap-empty">👨‍✈️</span></div>
+        <div id="ap-windows"></div>
+        <div id="ap-tail">✈</div>
+      </div>
+      <div id="ap-jets"></div>
+      <div id="ap-runway"></div>
+    </div>
+    <div id="ap-gate">
+      <div id="ap-gate-label">🛂 SECURITY &nbsp;→&nbsp; GATE A1 — boarding now</div>
+      <div id="ap-queue"></div>
+      <div id="ap-standby"></div>
+    </div>
+  </div>
+  <div id="ap-mid">
+    <div id="ap-status">Comment to board! Likes fill the tank, gifts buy fast track &amp; first class.</div>
+    <div id="ap-feed"></div>
+  </div>
+  <div id="ap-bottom">
+    <div id="ap-cta">💬 Comment to board &amp; vote a city &nbsp;❤️ Likes = fuel &nbsp;🎁 Gifts = fast track / fuel truck / first class / captain / private jet</div>
+  </div>
+  <div id="ap-overlay" class="hidden">
+    <div id="ap-overlay-card">
+      <div id="ap-overlay-stamp">✈️ ARRIVED</div>
+      <div id="ap-overlay-dest"></div>
+      <div id="ap-overlay-sub"></div>
+      <div id="ap-overlay-pax"></div>
+      <div id="ap-overlay-jets"></div>
+      <div id="ap-overlay-note"></div>
+    </div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

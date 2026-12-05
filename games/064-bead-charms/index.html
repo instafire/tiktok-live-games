@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bead Charms — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="bc-header">
+    <div id="bc-title">🧵 BEAD CHARMS 🌸</div>
+    <div id="bc-subtitle">Your photo, built bead by bead into a fuse-bead charm ✨</div>
+    <div id="bc-hud">
+      <div class="bc-hud-box"><span class="bc-hud-k">🎨 NOW MAKING</span><span id="bc-current" class="bc-hud-v">—</span></div>
+      <div class="bc-hud-box"><span class="bc-hud-k">🧮 BEADS</span><span id="bc-beads" class="bc-hud-v">0 / 0</span></div>
+      <div class="bc-hud-box"><span class="bc-hud-k">🧍 QUEUE</span><span id="bc-queue-count" class="bc-hud-v">0</span></div>
+      <div class="bc-hud-box"><span class="bc-hud-k">🖼️ GALLERY</span><span id="bc-gallery-count" class="bc-hud-v">0 / 3</span></div>
+    </div>
+    <div id="bc-next">Comment <b>me</b>, follow or share for a FREE charm 🌸</div>
+  </div>
+  <div id="bc-scene">
+    <div id="bc-board-wrap">
+      <canvas id="bc-board" width="700" height="700"></canvas>
+      <div id="bc-shine" class="hidden"></div>
+      <div id="bc-showcase" class="hidden"></div>
+    </div>
+    <div id="bc-side">
+      <div id="bc-ref"></div>
+      <svg id="bc-ring" width="170" height="170" viewBox="0 0 170 170">
+        <circle cx="85" cy="85" r="72" class="bc-ring-bg"></circle>
+        <circle id="bc-ring-fill" cx="85" cy="85" r="72"></circle>
+        <text id="bc-ring-text" x="85" y="96" text-anchor="middle">0%</text>
+      </svg>
+      <div id="bc-shape-label">⭕ round charm</div>
+      <div id="bc-queue-title">🧍 UP NEXT</div>
+      <div id="bc-queue"></div>
+    </div>
+    <div id="bc-session" class="hidden">
+      <div id="bc-session-emoji">🖼️🌸✨</div>
+      <div id="bc-session-title">GALLERY COMPLETE!</div>
+      <div id="bc-session-sub"></div>
+    </div>
+    <div id="bc-fx"></div>
+  </div>
+  <div id="bc-gallery-wrap">
+    <div id="bc-gallery-title">🖼️ FINISHED CHARMS</div>
+    <div id="bc-gallery"></div>
+  </div>
+  <div id="bc-mid">
+    <div class="bc-col">
+      <div class="bc-col-title">💖 TOP SUPPORTERS</div>
+      <div id="bc-leaderboard"></div>
+    </div>
+    <div class="bc-col">
+      <div class="bc-col-title">🧵 STUDIO FEED</div>
+      <div id="bc-feed"></div>
+    </div>
+  </div>
+  <div id="bc-bottom">
+    <div id="bc-cta">💬 Comment <b>me</b> / ➕ Follow / 🔁 Share = free charm queue &nbsp;•&nbsp; ❤️ Likes = beads placed faster &nbsp;•&nbsp; 🎁 Small gift = queue-jump ❤️ heart &nbsp;•&nbsp; 🎁 Medium = ⭐ star + sparkle &nbsp;•&nbsp; 🎁 Large = 🌈 rainbow glitter showcase</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

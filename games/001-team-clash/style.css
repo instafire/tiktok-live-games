@@ -1,0 +1,135 @@
+/* TEAM CLASH — bright cartoonish arena, 1080x1920 */
+:root { --team-a: #ff4757; --team-b: #2e86ff; }
+[hidden] { display: none !important; }
+
+#stage {
+  background: linear-gradient(180deg, #7ed6ff 0%, #aee9ff 34%, #8fd694 55%, #5da85f 100%);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.tc-top {
+  display: flex; gap: 16px; align-items: flex-start;
+  padding: 28px 24px 10px;
+}
+.tc-team { flex: 1; }
+.tc-team-name { font-size: 44px; font-weight: 900; letter-spacing: 1px; text-shadow: 0 3px 0 rgba(0,0,0,.35); }
+.tc-team-a .tc-team-name { color: var(--team-a); }
+.tc-team-b .tc-team-name { color: var(--team-b); text-align: right; }
+.tc-team-count { font-size: 26px; font-weight: 700; color: #123; margin: 2px 0 6px; }
+.tc-team-b .tc-team-count { text-align: right; }
+.tc-team-a .tl-bar-fill { background: linear-gradient(90deg, #ff6b81, var(--team-a)); }
+.tc-team-b .tl-bar-fill { background: linear-gradient(90deg, #70a1ff, var(--team-b)); }
+.tc-team .tl-bar-label, .tc-team .tl-bar-value { color: #123; text-shadow: none; }
+.tc-morale { font-size: 26px; font-weight: 800; color: #b45309; min-height: 34px; }
+.tc-team-b .tc-morale { text-align: right; }
+
+.tc-timer-wrap { text-align: center; padding-top: 4px; min-width: 200px; }
+.tc-timer {
+  font-size: 84px; font-weight: 900; line-height: 1; color: #fff;
+  background: #123; border-radius: 20px; padding: 8px 18px;
+  box-shadow: 0 6px 0 rgba(0,0,0,.3);
+}
+.tc-round { font-size: 30px; font-weight: 900; color: #123; margin-top: 8px; }
+.tc-phase { font-size: 28px; font-weight: 800; color: #b91c1c; }
+
+/* --- arena --- */
+.tc-arena {
+  position: relative; height: 880px; margin: 6px 24px 0;
+  background: linear-gradient(180deg, #ffe9a8 0%, #ffcf6e 45%, #7ec850 46%, #4e9e3f 100%);
+  border: 6px solid #123; border-radius: 28px; overflow: hidden;
+  box-shadow: 0 10px 0 rgba(0,0,0,.25);
+}
+.tc-ground {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 120px;
+  background: repeating-linear-gradient(90deg, #6ab04c 0 60px, #5da244 60px 120px);
+  opacity: .5;
+}
+.tc-side {
+  position: absolute; top: 60px; bottom: 130px; width: 400px;
+  display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center;
+  gap: 18px; padding: 10px;
+}
+.tc-side-a { left: 16px; }
+.tc-side-b { right: 16px; }
+.tc-mid { position: absolute; left: 50%; top: 300px; transform: translateX(-50%); }
+.tc-vs {
+  font-size: 96px; font-weight: 900; color: #fff; -webkit-text-stroke: 4px #123;
+  text-shadow: 0 6px 0 rgba(0,0,0,.35);
+  animation: tc-pulse 1.2s ease-in-out infinite;
+}
+@keyframes tc-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+
+.tc-fighter {
+  width: 108px; text-align: center; position: relative;
+  animation: tc-bob 1.6s ease-in-out infinite;
+}
+@keyframes tc-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.tc-fighter.lunge { animation: tc-lunge .45s ease; }
+.tc-side-a .tc-fighter.lunge { --lx: 26px; }
+.tc-side-b .tc-fighter.lunge { --lx: -26px; }
+@keyframes tc-lunge { 0% { transform: translateX(0); } 40% { transform: translateX(var(--lx, 20px)) scale(1.08); } 100% { transform: translateX(0); } }
+.tc-fighter-av span { border: 4px solid #fff; box-shadow: 0 4px 0 rgba(0,0,0,.3); }
+.tc-side-a .tc-fighter-av span { outline: 4px solid var(--team-a); }
+.tc-side-b .tc-fighter-av span { outline: 4px solid var(--team-b); }
+.tc-fighter-name {
+  font-size: 22px; font-weight: 800; color: #123; margin-top: 6px;
+  background: rgba(255,255,255,.85); border-radius: 8px; padding: 2px 4px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.tc-fighter-tag { font-size: 18px; font-weight: 900; color: #555; }
+.tc-ai { opacity: .92; }
+
+.tc-banner {
+  position: absolute; left: 50%; top: 24px; transform: translateX(-50%);
+  background: #123; color: #ffd32a; font-size: 32px; font-weight: 800;
+  padding: 12px 26px; border-radius: 999px; white-space: nowrap; z-index: 5;
+  box-shadow: 0 6px 20px rgba(0,0,0,.4);
+}
+.tc-confetti {
+  position: absolute; width: 18px; height: 26px; border-radius: 4px; z-index: 6;
+  animation: tc-fall 1.8s ease-in forwards;
+}
+@keyframes tc-fall { to { transform: translateY(560px) rotate(540deg); opacity: 0; } }
+
+.tc-arena.shake { animation: tc-shake .4s ease; }
+.tc-arena.shake-big { animation: tc-shake .7s ease; }
+@keyframes tc-shake {
+  0%,100% { transform: translate(0,0); }
+  20% { transform: translate(-10px, 6px); }
+  40% { transform: translate(10px, -6px); }
+  60% { transform: translate(-8px, -4px); }
+  80% { transform: translate(8px, 4px); }
+}
+
+.tc-victory {
+  position: absolute; inset: 0; z-index: 10;
+  background: rgba(10,10,30,.88);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  text-align: center; padding: 40px;
+}
+.tc-victory-title { font-size: 84px; font-weight: 900; color: #ffd32a; text-shadow: 0 4px 0 rgba(0,0,0,.5); }
+.tc-victory-sub { font-size: 34px; font-weight: 700; color: #fff; }
+.tc-victory-top { font-size: 32px; color: #fff; }
+.tc-victory-top .tc-h { color: #ffd32a; font-size: 32px; margin-bottom: 8px; }
+.tc-vrow { padding: 4px 0; }
+.tc-victory-next { font-size: 28px; color: #ccc; }
+
+/* --- bottom --- */
+.tc-bottom { padding: 14px 24px 20px; }
+.tc-join {
+  font-size: 40px; font-weight: 900; text-align: center; color: #fff;
+  background: #123; border-radius: 18px; padding: 14px 10px; margin-bottom: 14px;
+  box-shadow: 0 5px 0 rgba(0,0,0,.3);
+}
+.tc-cols { display: flex; gap: 16px; }
+.tc-feed-col, .tc-lb-col { flex: 1; min-width: 0; }
+.tc-h { font-size: 26px; font-weight: 900; letter-spacing: 1px; color: #ffd32a; margin-bottom: 8px; }
+.tc-feed-col .tl-feed-row, .tc-lb-col .tl-lb-row { background: rgba(0,0,0,.55); }
+.tc-controls { display: flex; gap: 12px; align-items: center; margin-top: 16px; }
+.tc-controls button {
+  font-size: 28px; font-weight: 800; padding: 12px 24px; border-radius: 14px;
+  border: none; background: #fff; color: #123; cursor: pointer;
+  box-shadow: 0 4px 0 rgba(0,0,0,.3);
+}
+.tc-controls button:active { transform: translateY(3px); box-shadow: none; }
+.tc-queue { font-size: 26px; font-weight: 700; color: #ffd32a; margin-left: auto; }

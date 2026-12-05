@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Word Galaxy — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="wg-header">
+    <div id="wg-title">🌌 WORD GALAXY 🌌</div>
+    <div id="wg-hud">
+      <div class="wg-hud-box"><span class="wg-hud-k">⏱️ TIME</span><span id="wg-timer" class="wg-hud-v">12s</span></div>
+      <div class="wg-hud-box"><span class="wg-hud-k">🗂️ CATEGORY</span><span id="wg-category" class="wg-hud-v">—</span></div>
+      <div class="wg-hud-box"><span class="wg-hud-k">🔤 WORD</span><span id="wg-wordnum" class="wg-hud-v">1/10</span></div>
+      <div class="wg-hud-box"><span class="wg-hud-k">📈 PROGRESS</span><span id="wg-progress" class="wg-hud-v">0/3</span></div>
+    </div>
+    <div id="wg-status">💬 Guess the hidden word in the chat!</div>
+  </div>
+  <div id="wg-scene">
+    <div id="wg-stars"></div>
+    <div id="wg-planet">🪐</div>
+    <div id="wg-rocket">🚀</div>
+    <div id="wg-tiles"></div>
+    <div id="wg-callout">Likes and follows reveal letters!</div>
+    <div id="wg-fx"></div>
+  </div>
+  <div id="wg-mid">
+    <div id="wg-top-title">🏆 TOP 5 — POINTS</div>
+    <div id="wg-top"></div>
+    <div id="wg-feed"></div>
+  </div>
+  <div id="wg-bottom">
+    <div id="wg-cta">💬 Type the full word to win (+1) or one letter (+0.5) &nbsp;•&nbsp; ❤️ Every 10 likes reveals a letter &nbsp;•&nbsp; ➕ Follow reveals a letter &nbsp;•&nbsp; 🎁 Small reveals 1, medium 2, large half the word &nbsp;•&nbsp; 🔁 Share reveals 1</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+/* Sky Tower — vertical tower, shared climber, UP vs DOWN gift flights */
+#stage { background: linear-gradient(180deg, #020617 0%, #1e3a8a 34%, #0369a1 68%, #164e63 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+#st-header { padding: 14px 30px 2px; text-align: center; z-index: 2; }
+#st-title { font-size: 58px; font-weight: 900; letter-spacing: 2px; color: #e0f2fe; text-shadow: 0 0 18px #38bdf8, 0 3px 0 rgba(0,0,0,.35); }
+#st-subtitle { font-size: 27px; font-weight: 700; color: #bae6fd; }
+#st-hud { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+.st-hud-box { background: rgba(0,0,0,.42); border-radius: 18px; padding: 7px 12px; display: flex; flex-direction: column; align-items: center; min-width: 168px; }
+.st-hud-k { font-size: 18px; font-weight: 800; letter-spacing: 1px; color: #7dd3fc; }
+.st-hud-v { font-size: 31px; font-weight: 900; color: #fff; line-height: 1.15; max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#st-power { display: flex; gap: 22px; margin: 4px 60px 0; }
+#st-power-up, #st-power-down { flex: 1; }
+#st-power .tl-bar-label { font-size: 23px; text-align: left; }
+#st-power .tl-bar-track { height: 22px; }
+#st-power .tl-bar-value { font-size: 23px; text-align: right; margin-top: 2px; }
+#st-power-up .tl-bar-label, #st-power-up .tl-bar-value { color: #bbf7d0; }
+#st-power-up .tl-bar-fill { background: linear-gradient(90deg, #22c55e, #a3e635); }
+#st-power-down .tl-bar-label, #st-power-down .tl-bar-value { color: #fecaca; }
+#st-power-down .tl-bar-fill { background: linear-gradient(90deg, #ef4444, #f97316); }
+#st-scene { flex: 1; position: relative; margin: 6px 24px 0; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, #0f172a 0%, #1d4ed8 30%, #38bdf8 62%, #bae6fd 88%, #fef9c3 100%); border: 3px solid rgba(255,255,255,.6); box-shadow: 0 12px 40px rgba(0,0,0,.4); }
+#st-banner { position: absolute; top: 0; left: 0; right: 0; z-index: 6; text-align: center; font-size: 34px; font-weight: 900; padding: 12px 10px; color: #fff; letter-spacing: 1px; }
+#st-banner.climb { background: rgba(3,105,161,.92); }
+#st-banner.hold { background: rgba(180,83,9,.96); animation: st-flash .5s ease-in-out infinite alternate; }
+#st-banner.roundend { background: rgba(21,101,52,.94); }
+@keyframes st-flash { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+#st-weather { position: absolute; top: 76px; left: 22px; z-index: 5; font-size: 27px; font-weight: 900; color: #fff; background: rgba(0,0,0,.38); border-radius: 999px; padding: 6px 20px; text-shadow: 0 2px 5px rgba(0,0,0,.5); }
+#st-summit { position: absolute; top: 128px; left: 50%; transform: translateX(-50%); z-index: 5; font-size: 34px; font-weight: 900; color: #713f12; background: linear-gradient(180deg, #fde68a, #f59e0b); border: 4px solid #fff7ed; border-radius: 16px; padding: 6px 28px; box-shadow: 0 0 34px rgba(245,158,11,.85); white-space: nowrap; }
+#st-tower { position: absolute; left: 50%; transform: translateX(-50%); top: 196px; bottom: 150px; width: 230px; background: repeating-linear-gradient(180deg, #78716c 0 46px, #57534e 46px 52px); border: 5px solid #44403c; border-radius: 18px; box-shadow: 0 18px 50px rgba(0,0,0,.45), inset 0 0 34px rgba(0,0,0,.4); }
+#st-tower-fill { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, rgba(74,222,128,.85), rgba(21,128,61,.9)); border-radius: 0 0 13px 13px; transition: height .8s ease; }
+#st-ticks { position: absolute; inset: 0; }
+.st-tick { position: absolute; left: -118px; width: 104px; text-align: right; font-size: 21px; font-weight: 900; color: #fff; text-shadow: 0 2px 5px rgba(0,0,0,.65); transform: translateY(50%); }
+.st-tick::after { content: ''; position: absolute; right: -14px; top: 50%; width: 12px; height: 4px; background: #fff; }
+#st-climber { position: absolute; left: 50%; transform: translate(-50%, 50%); z-index: 4; display: flex; flex-direction: column; align-items: center; transition: bottom .8s ease; }
+#st-climber-face .tl-avatar, #st-climber-face .tl-avatar-fallback { border: 4px solid #fde047; background: #fff; box-shadow: 0 0 22px rgba(253,224,71,.9); }
+#st-climber-emoji { font-size: 74px; line-height: 1; filter: drop-shadow(0 6px 6px rgba(0,0,0,.45)); }
+#st-ground { position: absolute; left: 50%; transform: translateX(-50%); bottom: 96px; z-index: 5; font-size: 28px; font-weight: 900; color: #fff; background: rgba(69,26,3,.85); border: 3px solid #a16207; border-radius: 14px; padding: 5px 24px; white-space: nowrap; }
+#st-counter { position: absolute; right: 26px; top: 150px; z-index: 5; font-size: 54px; font-weight: 900; color: #fff; background: rgba(0,0,0,.45); border: 3px solid rgba(255,255,255,.7); border-radius: 20px; padding: 10px 26px; text-shadow: 0 3px 8px rgba(0,0,0,.5); }
+#st-flight { position: absolute; z-index: 7; font-size: 130px; line-height: 1; pointer-events: none; filter: drop-shadow(0 10px 14px rgba(0,0,0,.5)); }
+#st-flight.hidden { display: none; }
+#st-flight.fly-up { animation: st-fly-up 1.6s ease-in forwards; }
+#st-flight.fly-down { animation: st-fly-down 1.6s ease-in forwards; }
+@keyframes st-fly-up { 0% { left: 8%; bottom: 12%; transform: scale(.7) rotate(-8deg); opacity: 0; } 18% { opacity: 1; } 100% { left: 62%; bottom: 78%; transform: scale(1.25) rotate(6deg); opacity: 0; } }
+@keyframes st-fly-down { 0% { left: 68%; bottom: 82%; transform: scale(.7) rotate(10deg); opacity: 0; } 18% { opacity: 1; } 100% { left: 24%; bottom: 16%; transform: scale(1.25) rotate(-8deg); opacity: 0; } }
+#st-callout { position: absolute; left: 50%; transform: translateX(-50%); top: 76px; z-index: 6; font-size: 29px; font-weight: 900; color: #fff; background: rgba(185,28,28,.92); border-radius: 999px; padding: 8px 28px; white-space: nowrap; animation: st-flash .6s ease-in-out infinite alternate; }
+#st-callout.hidden { display: none; }
+#st-moment { position: absolute; left: 16px; right: 16px; bottom: 8px; z-index: 6; font-size: 28px; font-weight: 900; color: #fff; text-align: center; text-shadow: 0 2px 8px rgba(0,0,0,.65); min-height: 66px; display: flex; align-items: center; justify-content: center; line-height: 1.25; }
+#st-ceremony { position: absolute; inset: 0; background: rgba(8,47,73,.76); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; text-align: center; padding: 0 50px; }
+#st-ceremony.hidden { display: none; }
+#st-ceremony-emoji { font-size: 84px; }
+#st-ceremony-title { font-size: 52px; font-weight: 900; color: #fde68a; line-height: 1.15; text-shadow: 0 0 26px #f59e0b; }
+#st-ceremony-face { margin: 14px 0 4px; }
+#st-ceremony-face .tl-avatar, #st-ceremony-face .tl-avatar-fallback { border: 8px solid #fbbf24; box-shadow: 0 0 44px rgba(251,191,36,.9); }
+#st-ceremony-sub { font-size: 30px; color: #fff; margin-top: 10px; line-height: 1.45; }
+#st-ceremony-stand { display: flex; gap: 16px; align-items: flex-end; margin-top: 20px; }
+.st-stand { background: rgba(0,0,0,.5); border: 3px solid #38bdf8; border-radius: 18px; padding: 12px 16px; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #fff; font-weight: 900; }
+.st-stand .st-stand-medal { font-size: 44px; }
+.st-stand .st-stand-name { font-size: 26px; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-stand .st-stand-kg { font-size: 21px; color: #bae6fd; }
+.st-stand.first { padding-bottom: 32px; border-color: #fde68a; box-shadow: 0 0 30px rgba(253,230,138,.8); }
+#st-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 9; }
+.st-burst { position: absolute; animation: st-burst 1.5s ease-out forwards; }
+@keyframes st-burst { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1.6) translateY(-40px); opacity: 0; } }
+#st-mid { padding: 12px 30px 0; }
+#st-last { font-size: 29px; font-weight: 900; text-align: center; background: rgba(0,0,0,.45); border: 3px solid #38bdf8; border-radius: 18px; padding: 13px 16px; color: #e0f2fe; min-height: 76px; display: flex; align-items: center; justify-content: center; gap: 12px; line-height: 1.3; }
+.st-cols { display: flex; gap: 18px; margin-top: 10px; }
+.st-col { flex: 1; min-width: 0; }
+.st-col-title { font-size: 25px; font-weight: 900; color: #fff; margin-bottom: 6px; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
+#st-lifters .tl-lb-row, #st-draggers .tl-lb-row { font-size: 23px; }
+#st-feed .tl-feed-row { font-size: 22px; background: rgba(0,0,0,.4); margin-top: 7px; }
+#st-bottom { padding: 10px 30px 24px; }
+#st-cta { font-size: 23px; font-weight: 800; text-align: center; background: rgba(0,0,0,.45); border-radius: 16px; padding: 13px 12px; color: #fff; line-height: 1.4; }

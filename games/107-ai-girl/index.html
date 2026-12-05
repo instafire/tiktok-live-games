@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Girl — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="ag-header">
+    <div id="ag-title">💖 AI GIRL 💖</div>
+    <div id="ag-subtitle">Send a gift — Mia checks your profile: MY TYPE or NOT MY TYPE?</div>
+    <div id="ag-hud">
+      <div class="ag-hud-box"><span class="ag-hud-k">💘 MY TYPE</span><span id="ag-types" class="ag-hud-v">0</span></div>
+      <div class="ag-hud-box"><span class="ag-hud-k">🙈 NOT MY TYPE</span><span id="ag-nots" class="ag-hud-v">0</span></div>
+      <div class="ag-hud-box"><span class="ag-hud-k">🔥 STREAK</span><span id="ag-streak" class="ag-hud-v">—</span></div>
+      <div class="ag-hud-box"><span class="ag-hud-k">📋 QUEUE</span><span id="ag-queuecount" class="ag-hud-v">0</span></div>
+      <div class="ag-hud-box"><span class="ag-hud-k">👗 LOOK</span><span id="ag-look" class="ag-hud-v">—</span></div>
+    </div>
+    <div id="ag-like-bar"></div>
+  </div>
+  <div id="ag-scene">
+    <div id="ag-banner" class="idle">🎁 Send a gift and I'll check you!</div>
+    <div id="ag-set">
+      <div id="ag-neon">✨ MIA ✨</div>
+      <div id="ag-girl"></div>
+      <div id="ag-profile" class="hidden">
+        <div id="ag-profile-photo"></div>
+        <div id="ag-profile-name">—</div>
+        <div id="ag-profile-tag">profile check</div>
+      </div>
+      <div id="ag-queue-list"></div>
+    </div>
+    <div id="ag-meter-wrap">
+      <div id="ag-meter-label">💞 COMPATIBILITY</div>
+      <div id="ag-meter-track"><div id="ag-meter-fill"></div><div id="ag-meter-needle"></div></div>
+      <div id="ag-meter-value">— %</div>
+    </div>
+    <div id="ag-caption-card">
+      <div id="ag-caption-who">💖 Mia</div>
+      <div id="ag-caption-text">Hi hi! Gift me and I'll check your profile…</div>
+    </div>
+    <div id="ag-verdict" class="hidden"></div>
+    <div id="ag-ceremony" class="hidden">
+      <div id="ag-ceremony-emoji">👑💖🎉</div>
+      <div id="ag-ceremony-title">TYPE OF THE HOUR</div>
+      <div id="ag-ceremony-face"></div>
+      <div id="ag-ceremony-sub"></div>
+    </div>
+    <div id="ag-fx"></div>
+  </div>
+  <div id="ag-mid">
+    <div id="ag-last">💖 No checks yet — be the first profile Mia checks!</div>
+    <div class="ag-cols">
+      <div class="ag-col"><div class="ag-col-title">💘 TYPE BOARD</div><div id="ag-leaderboard"></div></div>
+      <div class="ag-col"><div class="ag-col-title">💬 CHAT SAYS</div><div id="ag-feed"></div></div>
+    </div>
+  </div>
+  <div id="ag-bottom">
+    <div id="ag-cta">🎁 Any gift = profile check &nbsp;•&nbsp; 👑 Big gift = VIP check + new look &nbsp;•&nbsp; 💬 <b>check me</b> = free-check queue &nbsp;•&nbsp; ❤️ 200 likes = kiss &nbsp;•&nbsp; ➕ Follow / 🔁 Share = wave by name</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

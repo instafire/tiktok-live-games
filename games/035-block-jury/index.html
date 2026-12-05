@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Block Jury — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="bj-header">
+    <div id="bj-title">⚖️🔨 BLOCK JURY</div>
+    <div id="bj-subtitle">The chat is the jury — rate them, duel them, crown one!</div>
+    <div id="bj-hud">
+      <div id="bj-phase"><span id="bj-phase-label">PHASE</span><span id="bj-phase-name">LOBBY</span></div>
+      <div id="bj-timer"><span id="bj-timer-label">⏱</span><span id="bj-countdown">0:08</span></div>
+      <div id="bj-champ"><span id="bj-champ-label">👑 REIGNING CHAMPION</span><span id="bj-champ-name">— none yet —</span></div>
+    </div>
+  </div>
+  <div id="bj-main">
+    <div id="bj-stand" class="bj-panel">
+      <div class="bj-panel-title">🎤 ON THE STAND</div>
+      <div id="bj-stand-avatar"></div>
+      <div id="bj-stand-name">Waiting for contestants…</div>
+      <div id="bj-stand-avg">—</div>
+      <div id="bj-stand-count">0 ratings</div>
+      <div id="bj-stand-bars"></div>
+      <div id="bj-stand-cheer">👏 Cheers: 0</div>
+    </div>
+    <div id="bj-duel" class="bj-panel hidden">
+      <div class="bj-panel-title">⚔️ DUEL</div>
+      <div id="bj-duel-cards">
+        <div class="bj-duelist" id="bj-duelist-a">
+          <div class="bj-duel-letter">A</div>
+          <div class="bj-duel-avatar"></div>
+          <div class="bj-duel-name">—</div>
+          <div class="bj-duel-avg">avg —</div>
+          <div class="bj-duel-votes">0 votes</div>
+        </div>
+        <div id="bj-vs">VS</div>
+        <div class="bj-duelist" id="bj-duelist-b">
+          <div class="bj-duel-letter">B</div>
+          <div class="bj-duel-avatar"></div>
+          <div class="bj-duel-name">—</div>
+          <div class="bj-duel-avg">avg —</div>
+          <div class="bj-duel-votes">0 votes</div>
+        </div>
+      </div>
+      <div id="bj-votebar"><span id="bj-vote-a"></span><span id="bj-vote-b"></span></div>
+      <div id="bj-vote-pct"><span id="bj-pct-a">A 0%</span><span id="bj-pct-b">B 0%</span></div>
+      <div id="bj-duel-note">💬 Comment A or B (or their name) to vote — switching allowed!</div>
+    </div>
+    <div id="bj-bracket" class="bj-panel">
+      <div class="bj-panel-title">🏆 BRACKET</div>
+      <div id="bj-bracket-tree"></div>
+    </div>
+    <div id="bj-gavel" class="hidden">
+      <div id="bj-gavel-emoji">🔨</div>
+      <div id="bj-gavel-text"></div>
+    </div>
+    <div id="bj-crown-overlay" class="hidden">
+      <div id="bj-crown-card">
+        <div id="bj-crown-emoji">👑</div>
+        <div id="bj-crown-title">CHAMPION!</div>
+        <div id="bj-crown-sub"></div>
+      </div>
+    </div>
+  </div>
+  <div id="bj-mid">
+    <div id="bj-status">💬 Type ME or JOIN to enter — chat rates each contestant 1–10!</div>
+    <div id="bj-top-title">⭐ TOP RATED</div>
+    <div id="bj-top"></div>
+    <div id="bj-feed"></div>
+  </div>
+  <div id="bj-bottom">
+    <div id="bj-cta">💬 ME / JOIN = enter &nbsp;•&nbsp; 1–10 = rate the contestant on the stand &nbsp;•&nbsp; A / B = vote in a duel &nbsp;•&nbsp; ❤️ 20 likes = +1 comeback vote &nbsp;•&nbsp; 🎁 Small +3 / Medium +10 / Large +25 jury bribe &nbsp;•&nbsp; 🔁 Share +1 &nbsp;•&nbsp; ➕ Follow +2 to the underdog</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

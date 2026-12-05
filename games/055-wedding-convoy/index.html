@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wedding Convoy — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="wc-header">
+    <div id="wc-title">💒 WEDDING CONVOY 🚗💨</div>
+    <div id="wc-hud">
+      <div class="wc-hud-box"><span class="wc-hud-k">📍 STAGE</span><span id="wc-stage" class="wc-hud-v wc-small">Ceremony</span></div>
+      <div class="wc-hud-box"><span class="wc-hud-k">🚗 CARS</span><span id="wc-cars" class="wc-hud-v">0</span></div>
+      <div class="wc-hud-box"><span class="wc-hud-k">🛣️ ROUTE</span><span id="wc-route" class="wc-hud-v">#1</span></div>
+      <div class="wc-hud-box"><span class="wc-hud-k">📯 HONKS</span><span id="wc-honks" class="wc-hud-v">0</span></div>
+    </div>
+    <div id="wc-route-bar"><span id="wc-route-steps"></span></div>
+    <div id="wc-party"></div>
+  </div>
+
+  <div id="wc-scene">
+    <div class="wc-city wc-city-left">🏪🌳🏠⛪🌳🏢🏪🌳</div>
+    <div class="wc-city wc-city-right">🌳🏢🏪🌳🏠🏪🌳⛪</div>
+    <div id="wc-road">
+      <div id="wc-lead">
+        <div id="wc-lead-emoji">👰🤵</div>
+        <div id="wc-lead-car">🚗💐🎀</div>
+        <div id="wc-lead-label">Just Married! 💍</div>
+      </div>
+      <div id="wc-convoy"></div>
+      <div id="wc-ghosts"></div>
+    </div>
+    <div id="wc-finale" class="hidden">
+      <div id="wc-finale-emoji">🎆📸🎆</div>
+      <div id="wc-finale-title">RECEPTION! GROUP PHOTO!</div>
+      <div id="wc-finale-sub"></div>
+    </div>
+    <div id="wc-fx"></div>
+  </div>
+
+  <div id="wc-mid">
+    <div class="wc-panel-title">🚗 CONVOY ROSTER</div>
+    <div id="wc-roster">No cars yet — comment to join the convoy!</div>
+    <div class="wc-panel-title">🏆 TOP GIFTERS</div>
+    <div id="wc-leaderboard"></div>
+    <div id="wc-feed"></div>
+  </div>
+
+  <div id="wc-bottom">
+    <div id="wc-cta">💬 Comment = join with your car &nbsp;•&nbsp; ❤️ 25 likes = +1 party &amp; honk &nbsp;•&nbsp; 🎁 Small = confetti &nbsp;•&nbsp; 🎁 Medium = horn melody + petals &nbsp;•&nbsp; 🎁 Large = fireworks +25 party &nbsp;•&nbsp; 🔁 Share +5 &nbsp;•&nbsp; ➕ Follow = 🎀🎈 decorated car</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

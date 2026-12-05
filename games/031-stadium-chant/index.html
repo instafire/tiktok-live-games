@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stadium Chant — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="sc-header">
+    <div id="sc-title">📣🏟️ STADIUM CHANT</div>
+    <div id="sc-subtitle">Two stands. One chant duel. Make your side the loudest!</div>
+    <div id="sc-scoreboard">
+      <div class="sc-team-box" id="sc-box-a">
+        <span class="sc-team-name" id="sc-name-a">RED</span>
+        <span class="sc-team-fans" id="sc-fans-a">0 fans</span>
+        <span class="sc-round-wins" id="sc-wins-a">●●</span>
+      </div>
+      <div id="sc-timer-box">
+        <span id="sc-phase">LOBBY</span>
+        <span id="sc-timer">0:20</span>
+        <span id="sc-round">ROUND 1</span>
+      </div>
+      <div class="sc-team-box" id="sc-box-b">
+        <span class="sc-team-name" id="sc-name-b">BLUE</span>
+        <span class="sc-team-fans" id="sc-fans-b">0 fans</span>
+        <span class="sc-round-wins" id="sc-wins-b">●●</span>
+      </div>
+    </div>
+    <div id="sc-meters">
+      <div class="sc-meter" id="sc-meter-a-wrap">
+        <div class="sc-meter-label"><span id="sc-meter-a-label">RED CHANT</span><span id="sc-meter-a-val">0</span></div>
+        <div class="sc-meter-track"><span class="sc-meter-fill" id="sc-meter-a-fill"></span></div>
+      </div>
+      <div id="sc-vs">VS</div>
+      <div class="sc-meter" id="sc-meter-b-wrap">
+        <div class="sc-meter-label"><span id="sc-meter-b-label">BLUE CHANT</span><span id="sc-meter-b-val">0</span></div>
+        <div class="sc-meter-track"><span class="sc-meter-fill" id="sc-meter-b-fill"></span></div>
+      </div>
+    </div>
+  </div>
+  <div id="sc-canvas-wrap">
+    <canvas id="sc-canvas" width="1080" height="900"></canvas>
+    <div id="sc-tifo" class="hidden">
+      <div id="sc-tifo-card">
+        <div id="sc-tifo-emoji">🚩</div>
+        <div id="sc-tifo-title">TIFO!</div>
+        <div id="sc-tifo-sub"></div>
+      </div>
+    </div>
+    <div id="sc-result-overlay" class="hidden">
+      <div id="sc-result-card">
+        <div id="sc-result-emoji">🏆</div>
+        <div id="sc-result-title"></div>
+        <div id="sc-result-sub"></div>
+      </div>
+    </div>
+  </div>
+  <div id="sc-mid">
+    <div id="sc-status">💬 Comment RED or BLUE to pick your stand — no word? You get seated on the smaller side!</div>
+    <div id="sc-loud-title">🔊 LOUDEST FANS</div>
+    <div id="sc-loud"></div>
+    <div id="sc-feed"></div>
+  </div>
+  <div id="sc-bottom">
+    <div id="sc-cta">💬 RED / BLUE = join a stand &nbsp;•&nbsp; ❤️ Likes = louder chant (capped per second) &nbsp;•&nbsp; 🎁 Gift = flag wave / flare / tifo &nbsp;•&nbsp; 🔁 Share +3 &nbsp;•&nbsp; ➕ Follow +5 &nbsp;•&nbsp; First to 2 round wins takes the match</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

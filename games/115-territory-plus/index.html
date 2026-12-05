@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Territory Plus — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="tp-header">
+    <div id="tp-title">🗺️ TERRITORY PLUS ⚪</div>
+    <div id="tp-subtitle">Comment your country's NUMBER — your ball paints the map &amp; storms castles!</div>
+    <div id="tp-hud">
+      <div class="tp-hud-box"><span class="tp-hud-k">⏱️ ROUND</span><span id="tp-timer" class="tp-hud-v">--</span></div>
+      <div class="tp-hud-box"><span class="tp-hud-k">🏆 LEADER</span><span id="tp-leader" class="tp-hud-v">—</span></div>
+      <div class="tp-hud-box"><span class="tp-hud-k">🏰 CASTLES TAKEN</span><span id="tp-castles" class="tp-hud-v">0</span></div>
+      <div class="tp-hud-box"><span class="tp-hud-k">⚪ BALLS ROLLING</span><span id="tp-balls" class="tp-hud-v">0</span></div>
+    </div>
+    <div id="tp-countries"></div>
+  </div>
+  <div id="tp-scene">
+    <div id="tp-banner">💬 COMMENT A NUMBER TO JOIN!</div>
+    <canvas id="tp-canvas" width="1032" height="880"></canvas>
+    <div id="tp-status">Pick a number above — your glossy ball spawns in that colour.</div>
+    <div id="tp-moment">🎁 gift = castle-storm squad · ❤️ 50 likes = paint patch · 🔁 share = bonus ball · ➕ follow = flag ball</div>
+    <div id="tp-ceremony" class="hidden">
+      <div id="tp-ceremony-emoji">🏆</div>
+      <div id="tp-ceremony-title">WINNER!</div>
+      <div id="tp-ceremony-sub"></div>
+      <div id="tp-ceremony-stand"></div>
+    </div>
+    <div id="tp-fx"></div>
+  </div>
+  <div id="tp-mid">
+    <div id="tp-last">⚪ Balls paint every cell they roll over. Gifts send them storming the nearest enemy castle.</div>
+    <div class="tp-cols">
+      <div class="tp-col"><div class="tp-col-title">🎨 TOP PAINTERS</div><div id="tp-board"></div></div>
+      <div class="tp-col"><div class="tp-col-title">🏰 CASTLE WATCH</div><div id="tp-castlewatch"></div></div>
+      <div class="tp-col"><div class="tp-col-title">📣 WAR FEED</div><div id="tp-feed"></div></div>
+    </div>
+  </div>
+  <div id="tp-bottom">
+    <div id="tp-cta">💬 comment <b>1–6</b> to join / switch &nbsp;•&nbsp; 🎁 small 1 ball · medium 3 · large 6 · 2000+ 10 storm balls &nbsp;•&nbsp; most map painted wins</div>
+    <div id="tp-streamer">
+      <button id="tp-btn-start" type="button">▶️ Start war (S)</button>
+      <button id="tp-btn-end" type="button">🏁 End round (E)</button>
+      <button id="tp-btn-bots" type="button">🤖 Bots: ON</button>
+      <button id="tp-btn-reset" type="button">↺ Reset (R)</button>
+    </div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

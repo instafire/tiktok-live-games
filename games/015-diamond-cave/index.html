@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Diamond Cave — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="dc-top">
+    <div id="dc-title">💎 DIAMOND CAVE</div>
+    <div id="dc-counter"><span id="dc-remaining">100,000</span><span id="dc-counter-label">diamonds left</span></div>
+    <div id="dc-progress"></div>
+    <div id="dc-stats"><span id="dc-banked">🏦 Banked: 0</span><span id="dc-rate">Suction: 0/s</span><span id="dc-mountain">Mountain 1</span></div>
+    <div id="dc-power"></div>
+  </div>
+  <canvas id="dc-scene" width="1080" height="760"></canvas>
+  <div id="dc-mid">
+    <div id="dc-shop-head"><span>🛒 SHOP — click to buy with banked diamonds</span><button id="dc-autobuy" type="button">Auto-buy: OFF</button></div>
+    <div id="dc-shop"></div>
+    <div id="dc-strips">
+      <div class="dc-strip"><span class="dc-strip-label">💪 Helpers</span><span id="dc-helpers"></span></div>
+      <div class="dc-strip"><span class="dc-strip-label">😈 Saboteurs</span><span id="dc-saboteurs"></span></div>
+    </div>
+    <div id="dc-feed"></div>
+  </div>
+  <div id="dc-bottom">
+    <div id="dc-cta">💬 Comment to drop YOUR diamond! &nbsp;❤️ Likes = suction &nbsp;🎁 Gifts = drones / buckets / tornadoes… or showers, avalanches &amp; power cuts!</div>
+  </div>
+  <div id="dc-win" class="hidden">
+    <div id="dc-win-card">
+      <div id="dc-win-gems">💎💎💎</div>
+      <div id="dc-win-title">MOUNTAIN CLEARED!</div>
+      <div id="dc-win-sub"></div>
+      <div id="dc-win-lists"></div>
+      <div id="dc-win-note"></div>
+    </div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

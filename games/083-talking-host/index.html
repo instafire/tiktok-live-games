@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Talking Host — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="th-header">
+    <div id="th-title">🎙️ TALKING HOST ✨</div>
+    <div id="th-subtitle">COMMENT ANYTHING — Nova reads it and answers out loud!</div>
+    <div id="th-hud">
+      <div class="th-hud-box"><span class="th-hud-k">🎙️ HOST</span><span id="th-hostname" class="th-hud-v">Nova</span></div>
+      <div class="th-hud-box"><span class="th-hud-k">👗 LOOK</span><span id="th-look" class="th-hud-v">—</span></div>
+      <div class="th-hud-box"><span class="th-hud-k">💬 QUEUE</span><span id="th-queuecount" class="th-hud-v">0</span></div>
+      <div class="th-hud-box"><span class="th-hud-k">🔥 HYPE</span><span id="th-hype" class="th-hud-v">0</span></div>
+      <div class="th-hud-box"><span class="th-hud-k">🗣️ ANSWERED</span><span id="th-answered" class="th-hud-v">0</span></div>
+    </div>
+    <div id="th-progress"></div>
+  </div>
+  <div id="th-scene">
+    <div id="th-banner" class="idle">🎙️ NOVA IS LIVE — comment to talk to her!</div>
+    <div id="th-set">
+      <div id="th-neon">✨ NOVA ✨</div>
+      <div id="th-host"></div>
+      <div id="th-queue-list"></div>
+    </div>
+    <div id="th-caption-card">
+      <div id="th-caption-who">🎙️ Nova</div>
+      <div id="th-caption-comment">Waiting for your comment…</div>
+      <div id="th-caption-answer"></div>
+    </div>
+    <div id="th-moment">🎙️ Nova never dead-airs — ask her anything in chat!</div>
+    <div id="th-fx"></div>
+  </div>
+  <div id="th-mid">
+    <div id="th-last">🎙️ No comments answered yet — be the first Nova talks to!</div>
+    <div class="th-cols">
+      <div class="th-col"><div class="th-col-title">🗣️ TOP TALKERS</div><div id="th-leaderboard"></div></div>
+      <div class="th-col"><div class="th-col-title">🎙️ HOST FEED</div><div id="th-feed"></div></div>
+    </div>
+  </div>
+  <div id="th-bottom">
+    <div id="th-cta">💬 Comment = Nova answers you &nbsp;•&nbsp; ❤️ 50 likes = hype + reaction &nbsp;•&nbsp; 🎁 Small = ⏭️ jump the queue &nbsp;•&nbsp; 🎁 Medium = 📣 personal shout-out &nbsp;•&nbsp; 🎁 Large = 👗 Nova switches look &nbsp;•&nbsp; 🔁 Share = name read-out &nbsp;•&nbsp; ➕ Follow = welcome by name</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

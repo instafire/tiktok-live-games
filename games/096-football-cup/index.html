@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Football Cup — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="fc-header">
+    <div id="fc-title">⚽ FOOTBALL CUP 🏆</div>
+    <div id="fc-subtitle">TYPE BRAZIL OR FRANCE — your gifts send YOU on a run at goal!</div>
+    <div id="fc-scoreboard">
+      <div class="fc-team" id="fc-team-a">
+        <span class="fc-flag" id="fc-flag-a">🇧🇷</span>
+        <span class="fc-name" id="fc-name-a">BRAZIL</span>
+        <span class="fc-score" id="fc-score-a">0</span>
+        <span class="fc-fans" id="fc-fans-a">0 fans</span>
+      </div>
+      <div id="fc-clockbox">
+        <span id="fc-clock">0:00</span>
+        <span id="fc-phase">KICKOFF</span>
+        <span id="fc-match">Match 1 · cups 0–0</span>
+      </div>
+      <div class="fc-team" id="fc-team-b">
+        <span class="fc-flag" id="fc-flag-b">🇫🇷</span>
+        <span class="fc-name" id="fc-name-b">FRANCE</span>
+        <span class="fc-score" id="fc-score-b">0</span>
+        <span class="fc-fans" id="fc-fans-b">0 fans</span>
+      </div>
+    </div>
+    <div id="fc-momentum">
+      <div id="fc-mom-a"></div>
+      <div id="fc-mom-b"></div>
+    </div>
+  </div>
+  <div id="fc-scene">
+    <div id="fc-banner" class="play">⚽ KICKOFF — TYPE BRAZIL OR FRANCE TO JOIN!</div>
+    <div id="fc-pitch">
+      <div class="fc-goal fc-goal-top" id="fc-goal-a">🥅</div>
+      <div class="fc-box fc-box-top"></div>
+      <div class="fc-halfway"></div>
+      <div class="fc-circle"></div>
+      <div class="fc-box fc-box-bottom"></div>
+      <div class="fc-goal fc-goal-bottom" id="fc-goal-b">🥅</div>
+      <div id="fc-stands-a" class="fc-stands fc-stands-left"></div>
+      <div id="fc-stands-b" class="fc-stands fc-stands-right"></div>
+      <div id="fc-runner" class="hidden"><span id="fc-runner-face"></span><span id="fc-runner-ball">⚽</span></div>
+      <div id="fc-goalflash" class="hidden"></div>
+      <div id="fc-moment">🏟️ The stadium is filling — pick your team, then gift to attack!</div>
+    </div>
+    <div id="fc-ceremony" class="hidden">
+      <div id="fc-ceremony-emoji">🏆⚽🎉</div>
+      <div id="fc-ceremony-title">BRAZIL WIN THE CUP!</div>
+      <div id="fc-ceremony-face"></div>
+      <div id="fc-ceremony-sub"></div>
+      <div id="fc-ceremony-stand"></div>
+    </div>
+    <div id="fc-fx"></div>
+  </div>
+  <div id="fc-mid">
+    <div id="fc-last">⚽ Type BRAZIL or FRANCE — gifts put your photo on the player!</div>
+    <div class="fc-cols">
+      <div class="fc-col"><div class="fc-col-title" id="fc-col-a">🇧🇷 TOP SCORERS</div><div id="fc-board-a"></div></div>
+      <div class="fc-col"><div class="fc-col-title" id="fc-col-b">🇫🇷 TOP SCORERS</div><div id="fc-board-b"></div></div>
+      <div class="fc-col"><div class="fc-col-title">🏟️ MATCH FEED</div><div id="fc-feed"></div></div>
+    </div>
+  </div>
+  <div id="fc-bottom">
+    <div id="fc-cta">💬 Comment <b>BRAZIL</b> 🇧🇷 / <b>FRANCE</b> 🇫🇷 = join team &nbsp;•&nbsp; 🎁 Small = player run (~40% goal) &nbsp;•&nbsp; 🎁 Medium = ⭐ star run (~70%) &nbsp;•&nbsp; 🎁 Large = 🎯 guaranteed goal &nbsp;•&nbsp; ❤️ Likes fill momentum → attack surge &nbsp;•&nbsp; ➕ Follow = fan in the stands &nbsp;•&nbsp; 🔁 Share = crowd wave</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+/* Snake Duel — neon arcade arena, two glowing country snakes */
+#stage { background: linear-gradient(180deg, #050510 0%, #0b1030 45%, #160a2e 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+#sd-header { padding: 16px 30px 4px; text-align: center; z-index: 2; }
+#sd-title { font-size: 56px; font-weight: 900; letter-spacing: 3px; color: #fff; text-shadow: 0 0 18px #22d3ee, 0 0 44px #a855f7; }
+#sd-hud { display: flex; justify-content: center; gap: 12px; margin-top: 10px; }
+.sd-hud-box { background: rgba(255,255,255,.08); border: 2px solid rgba(34,211,238,.45); border-radius: 18px; padding: 8px 20px; display: flex; flex-direction: column; align-items: center; min-width: 220px; }
+.sd-hud-k { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #67e8f9; }
+.sd-hud-v { font-size: 36px; font-weight: 900; color: #fff; line-height: 1.15; }
+#sd-scorebar { display: flex; gap: 14px; margin-top: 12px; }
+.sd-score { flex: 1; border-radius: 18px; padding: 10px 16px; background: rgba(0,0,0,.5); border: 3px solid #fff; }
+.sd-score-name { font-size: 30px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-score-pts { font-size: 48px; font-weight: 900; line-height: 1.1; }
+.sd-score-meta { font-size: 22px; font-weight: 700; color: #e2e8f0; }
+#sd-next { font-size: 27px; font-weight: 800; color: #fde68a; margin-top: 10px; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+#sd-scene { position: relative; margin: 10px 24px 0; border-radius: 24px; overflow: hidden; border: 3px solid rgba(34,211,238,.55); box-shadow: 0 0 44px rgba(34,211,238,.35), 0 12px 40px rgba(0,0,0,.5); }
+#sd-arena { display: block; width: 100%; background: #070718; }
+#sd-banner { position: absolute; inset: 0; background: rgba(5,5,20,.62); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; text-align: center; padding: 0 50px; }
+#sd-banner.hidden { display: none; }
+#sd-banner-emoji { font-size: 110px; }
+#sd-banner-title { font-size: 62px; font-weight: 900; color: #fde68a; line-height: 1.15; text-shadow: 0 0 30px #f59e0b; }
+#sd-banner-sub { font-size: 30px; color: #fff; margin-top: 14px; line-height: 1.45; font-weight: 700; }
+#sd-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 11; }
+.sd-burst { position: absolute; animation: sd-burst 1.4s ease-out forwards; }
+@keyframes sd-burst { 0% { transform: scale(.4); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(1.6) translateY(-70px); opacity: 0; } }
+#sd-mid { display: flex; gap: 16px; padding: 14px 30px 0; }
+.sd-col { flex: 1; min-width: 0; }
+.sd-col-title { font-size: 25px; font-weight: 900; color: #fff; margin-bottom: 6px; text-shadow: 0 2px 4px rgba(0,0,0,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-supporters { display: flex; flex-direction: column; gap: 7px; }
+.sd-sup-row { display: flex; align-items: center; gap: 9px; background: rgba(255,255,255,.09); border-radius: 14px; padding: 6px 10px; font-size: 24px; font-weight: 800; color: #fff; }
+.sd-sup-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sd-sup-pts { color: #fde68a; }
+.sd-sup-empty { font-size: 23px; font-weight: 700; color: rgba(255,255,255,.65); }
+#sd-leaderboard .tl-lb-row { font-size: 24px; }
+#sd-feed .tl-feed-row { font-size: 23px; background: rgba(0,0,0,.45); margin-top: 7px; }
+#sd-bottom { padding: 12px 30px 26px; margin-top: auto; }
+#sd-cta { font-size: 24px; font-weight: 800; text-align: center; background: rgba(0,0,0,.5); border: 2px solid rgba(168,85,247,.5); border-radius: 16px; padding: 14px 12px; color: #fff; line-height: 1.4; }

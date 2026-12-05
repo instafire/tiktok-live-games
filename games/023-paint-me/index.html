@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paint Me! — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="pm-header">
+    <div id="pm-title">🎨 PAINT ME!</div>
+    <div id="pm-subtitle">Comment and the street painter paints your portrait — live, stroke by stroke</div>
+    <div id="pm-hud">
+      <span id="pm-queue-count">🪑 0 in line</span>
+      <span id="pm-painted-count">🖼️ 0 painted tonight</span>
+      <span id="pm-goal"></span>
+    </div>
+    <div id="pm-goal-bar"><span id="pm-goal-fill"></span></div>
+  </div>
+  <div id="pm-gallery-wrap">
+    <div id="pm-line"></div>
+    <div id="pm-gallery"></div>
+    <div id="pm-gallery-empty">Finished portraits will be pegged up here on the washing line</div>
+  </div>
+  <div id="pm-scene">
+    <div id="pm-painter">
+      <div class="pm-painter-head"><span class="pm-beret"></span><span class="pm-face">🙂</span></div>
+      <div class="pm-painter-body"></div>
+      <div class="pm-painter-arm"><span class="pm-brush">🖌️</span></div>
+      <div class="pm-painter-label">Maya the painter</div>
+    </div>
+    <div id="pm-easel">
+      <div id="pm-easel-frame">
+        <canvas id="pm-canvas" width="520" height="640"></canvas>
+        <div id="pm-painting-badge"></div>
+      </div>
+      <div class="pm-easel-leg l1"></div>
+      <div class="pm-easel-leg l2"></div>
+      <div class="pm-easel-leg l3"></div>
+    </div>
+    <div id="pm-sitter">
+      <div id="pm-sitter-who"></div>
+      <div id="pm-sitter-name">No sitter yet</div>
+      <div id="pm-progress"><span id="pm-progress-fill"></span></div>
+      <div id="pm-progress-label"></div>
+      <div id="pm-status">Waiting for the first comment…</div>
+    </div>
+    <div id="pm-idle" class="hidden">💬 Comment anything to get your portrait painted!</div>
+  </div>
+  <div id="pm-queue-wrap">
+    <div id="pm-queue-label">IN LINE — next portraits</div>
+    <div id="pm-queue"></div>
+    <div id="pm-queue-more"></div>
+  </div>
+  <div id="pm-mid">
+    <div id="pm-feed"></div>
+  </div>
+  <div id="pm-bottom">
+    <div id="pm-cta">💬 Comment = join the line &nbsp;•&nbsp; 🎁 Gift = jump to the front + gold frame &nbsp;•&nbsp; ❤️ Likes = applause, faster brush</div>
+  </div>
+  <div id="pm-goal-overlay" class="hidden">
+    <div id="pm-goal-card">
+      <div id="pm-goal-emoji">🎉</div>
+      <div id="pm-goal-title">GOAL REACHED!</div>
+      <div id="pm-goal-sub"></div>
+    </div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

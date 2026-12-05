@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Penalty — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="pn-header">
+    <div id="pn-title">⚽ PENALTY 🧤</div>
+    <div id="pn-subtitle">EVERY GIFT IS A KICK — your name on the shirt, RED vs BLUE shootout!</div>
+    <div id="pn-hud">
+      <div class="pn-hud-box red"><span class="pn-hud-k">🔴 RED</span><span id="pn-red-score" class="pn-hud-v">0</span><span id="pn-red-dots" class="pn-dots">• • • • •</span></div>
+      <div class="pn-hud-box"><span class="pn-hud-k">🎭 PHASE</span><span id="pn-phase" class="pn-hud-v">SHOOTOUT</span><span id="pn-clock" class="pn-dots">0:00</span></div>
+      <div class="pn-hud-box"><span class="pn-hud-k">👟 KICK</span><span id="pn-kick-count" class="pn-hud-v">0 / 10</span><span id="pn-queue-count" class="pn-dots">queue 0</span></div>
+      <div class="pn-hud-box blue"><span class="pn-hud-k">🔵 BLUE</span><span id="pn-blue-score" class="pn-hud-v">0</span><span id="pn-blue-dots" class="pn-dots">• • • • •</span></div>
+    </div>
+    <div id="pn-momentum"></div>
+  </div>
+  <div id="pn-scene">
+    <div id="pn-banner">🎁 SEND A GIFT TO TAKE A KICK!</div>
+    <div id="pn-crowd">🙌 📣 🙌 🎉 🙌 📣 🙌 🎉 🙌 📣 🙌</div>
+    <div id="pn-flood left">💡</div><div id="pn-flood right">💡</div>
+    <div id="pn-goal">
+      <div id="pn-net"></div>
+      <div id="pn-keeper"><span id="pn-keeper-emoji">🧍</span><span id="pn-keeper-gloves">🧤🧤</span></div>
+      <div id="pn-ball">⚽</div>
+      <div id="pn-result" class="hidden">GOAL!</div>
+    </div>
+    <div id="pn-pitch">
+      <div id="pn-spot"></div>
+      <div id="pn-striker">
+        <div id="pn-striker-face"></div>
+        <div id="pn-shirt"><span id="pn-shirt-name">YOUR NAME</span><span id="pn-shirt-num">9</span></div>
+        <div id="pn-striker-legs">🦵🦵</div>
+      </div>
+      <div id="pn-kicker-card">🧤 The keeper juggles the ball — send a gift to step up!</div>
+    </div>
+    <div id="pn-queue-strip"><span id="pn-queue-label">⏭️ NEXT KICKERS</span><span id="pn-queue-list"></span></div>
+    <div id="pn-moment">⚽ Gift = kick! Bigger gift = better placement = higher goal chance!</div>
+    <div id="pn-ceremony" class="hidden">
+      <div id="pn-ceremony-emoji">🏆⚽🎉</div>
+      <div id="pn-ceremony-title">RED WINS THE SHOOTOUT!</div>
+      <div id="pn-ceremony-face"></div>
+      <div id="pn-ceremony-sub"></div>
+      <div id="pn-ceremony-stand"></div>
+    </div>
+    <div id="pn-fx"></div>
+  </div>
+  <div id="pn-mid">
+    <div id="pn-last">⚽ The shootout is live — every gift queues a kick with your name on the shirt!</div>
+    <div class="pn-cols">
+      <div class="pn-col"><div class="pn-col-title">⚽ TOP SCORERS</div><div id="pn-scorers"></div></div>
+      <div class="pn-col"><div class="pn-col-title">🎁 TOP GIFTERS</div><div id="pn-gifters"></div></div>
+      <div class="pn-col"><div class="pn-col-title">🏟️ STADIUM FEED</div><div id="pn-feed"></div></div>
+    </div>
+  </div>
+  <div id="pn-bottom">
+    <div id="pn-cta">🎁 Gift = <b>YOUR KICK</b> (small 40% · medium 70% · large 90% goal) &nbsp;•&nbsp; 💬 Comment <b>RED</b>/<b>BLUE</b> to pick your side, <b>KICK</b> = free kick &nbsp;•&nbsp; ❤️ 100 likes = momentum +10% next kick &nbsp;•&nbsp; 🔁 Share / ➕ Follow = free kick</div>
+    <div id="pn-streamer"><button id="pn-btn-next" type="button">⏭️ Next shootout (N)</button><button id="pn-btn-kick" type="button">👟 Kick now (Space)</button></div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

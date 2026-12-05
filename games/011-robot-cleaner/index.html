@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Robot Cleaner — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="rc-top">
+    <div id="rc-title">🤖 ROBOT CLEANER</div>
+    <div id="rc-round-line"><span id="rc-round">FLOOR 1</span><span id="rc-jam"></span></div>
+    <div id="rc-dirt-line"><span class="rc-dirt-label">DIRT LEFT</span><span id="rc-dirt">1,000</span></div>
+    <div id="rc-bar"><div id="rc-bar-fill"></div></div>
+    <div id="rc-rate">Cleaning: 0/s</div>
+  </div>
+  <canvas id="rc-scene" width="1080" height="960"></canvas>
+  <div id="rc-mid">
+    <div id="rc-status">Your first comment drops a crumbs spot with your name!</div>
+    <div id="rc-feed"></div>
+  </div>
+  <div id="rc-bottom">
+    <div id="rc-cta">💬 Comment = crumbs spot &nbsp;🎁 Gifts = helpers or sabotage &nbsp;❤️ Likes = faster cleaning</div>
+  </div>
+  <div id="rc-overlay" class="hidden">
+    <div id="rc-overlay-card">
+      <div id="rc-overlay-flag">✨🧹✨</div>
+      <div id="rc-overlay-title">FLOOR SPOTLESS!</div>
+      <div id="rc-overlay-sub"></div>
+      <div id="rc-overlay-top"></div>
+      <div id="rc-overlay-note"></div>
+    </div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

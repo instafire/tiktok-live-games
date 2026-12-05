@@ -1,0 +1,57 @@
+/* Midnight Delivery — 2 AM horror chase, wet asphalt and fog */
+#stage { background: linear-gradient(180deg, #020617 0%, #0f172a 38%, #1e1b4b 74%, #111827 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+#md-header { padding: 12px 30px 0; text-align: center; z-index: 2; }
+#md-title { font-size: 56px; font-weight: 900; letter-spacing: 2px; color: #e0e7ff; text-shadow: 0 3px 0 rgba(0,0,0,.6), 0 0 26px rgba(129,140,248,.85); }
+#md-subtitle { font-size: 27px; font-weight: 700; color: #c7d2fe; }
+#md-sides { display: flex; justify-content: center; align-items: stretch; gap: 12px; margin-top: 9px; }
+.md-side { flex: 1; border-radius: 16px; padding: 6px 10px; display: flex; flex-direction: column; align-items: center; border: 3px solid rgba(255,255,255,.28); }
+.md-haunt { background: rgba(76,29,149,.82); }
+.md-protect { background: rgba(21,94,117,.85); }
+.md-side-k { font-size: 24px; font-weight: 900; letter-spacing: 2px; color: #fff; }
+.md-side-v { font-size: 44px; font-weight: 900; color: #fff; line-height: 1.05; }
+.md-side-c { font-size: 20px; font-weight: 800; color: #e0e7ff; }
+.md-vs { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 240px; }
+#md-round { font-size: 30px; font-weight: 900; color: #fde68a; letter-spacing: 1px; }
+#md-series { font-size: 19px; font-weight: 700; color: #a5b4fc; text-align: center; }
+#md-bars { display: flex; gap: 22px; margin: 2px 40px 0; }
+#md-dist-bar, #md-health-bar { flex: 1; }
+#md-bars .tl-bar-label { font-size: 22px; text-align: left; color: #e0e7ff; }
+#md-bars .tl-bar-track { height: 20px; }
+#md-bars .tl-bar-value { font-size: 21px; text-align: right; margin-top: 1px; color: #e0e7ff; }
+#md-dist-bar .tl-bar-fill { background: linear-gradient(90deg, #f59e0b, #fde047); }
+#md-health-bar .tl-bar-fill { background: linear-gradient(90deg, #22d3ee, #34d399); }
+#md-hud { display: flex; justify-content: center; gap: 10px; margin-top: 2px; }
+.md-hud-box { background: rgba(2,6,23,.78); border-radius: 16px; padding: 5px 10px; display: flex; flex-direction: column; align-items: center; min-width: 228px; border: 3px solid rgba(255,255,255,.24); }
+.md-hud-k { font-size: 18px; font-weight: 800; letter-spacing: 1px; color: #a5b4fc; }
+.md-hud-v { font-size: 31px; font-weight: 900; color: #fff; line-height: 1.15; white-space: nowrap; }
+#md-scene { flex: 1; position: relative; margin: 8px 24px 0; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, #020617, #1e293b); border: 3px solid rgba(165,180,252,.5); box-shadow: 0 12px 40px rgba(0,0,0,.6); }
+#md-banner { position: absolute; top: 0; left: 0; right: 0; z-index: 9; text-align: center; font-size: 33px; font-weight: 900; padding: 11px 10px; color: #fff; letter-spacing: 1px; background: rgba(30,27,75,.92); transition: background .6s ease; }
+#md-banner.chase { background: rgba(76,29,149,.94); }
+#md-banner.danger { background: rgba(153,27,27,.95); animation: md-flash .4s ease-in-out infinite alternate; }
+#md-banner.delivered { background: rgba(21,101,52,.95); animation: md-flash .5s ease-in-out infinite alternate; }
+@keyframes md-flash { from { filter: brightness(1); } to { filter: brightness(1.45); } }
+#md-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.md-float { position: absolute; transform: translate(-50%, -50%); font-size: 28px; font-weight: 900; color: #fff; text-shadow: 0 0 14px #818cf8, 0 2px 0 rgba(0,0,0,.6); white-space: nowrap; animation: md-rise 3.2s ease-out forwards; pointer-events: none; z-index: 6; }
+@keyframes md-rise { 0% { opacity: 0; transform: translate(-50%,-10%) scale(.6); } 16% { opacity: 1; transform: translate(-50%,-50%) scale(1.1); } 100% { opacity: 0; transform: translate(-42%,-220%) rotate(-6deg); } }
+#md-status { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); z-index: 8; width: 94%; text-align: center; font-size: 30px; font-weight: 900; color: #fff; background: rgba(30,27,75,.9); border: 3px solid rgba(255,255,255,.32); border-radius: 16px; padding: 8px 18px; }
+#md-moment { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 8; width: 94%; text-align: center; font-size: 24px; font-weight: 800; color: #fef9c3; background: rgba(0,0,0,.55); border-radius: 12px; padding: 6px 14px; }
+#md-ceremony { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 36%, rgba(49,46,129,.94), rgba(2,6,23,.94) 82%); text-align: center; padding: 30px; }
+#md-ceremony.hidden { display: none; }
+#md-ceremony-emoji { font-size: 155px; line-height: 1.1; }
+#md-ceremony-title { font-size: 76px; font-weight: 900; color: #fff; letter-spacing: 1px; text-shadow: 0 4px 0 rgba(0,0,0,.5); }
+#md-ceremony-sub { font-size: 34px; font-weight: 800; color: #fef9c3; margin-top: 10px; }
+#md-ceremony-stand { font-size: 29px; font-weight: 800; color: #fff; margin-top: 22px; line-height: 1.55; background: rgba(0,0,0,.4); border-radius: 18px; padding: 16px 34px; }
+#md-fx { position: absolute; inset: 0; z-index: 7; pointer-events: none; overflow: hidden; }
+.md-fall { position: absolute; font-size: 42px; animation: md-fall 2.4s linear forwards; }
+@keyframes md-fall { from { transform: translateY(-70px) rotate(0deg); opacity: 1; } to { transform: translateY(980px) rotate(280deg); opacity: .3; } }
+#md-mid { padding: 10px 30px 0; z-index: 2; }
+#md-roster { text-align: center; font-size: 24px; font-weight: 800; color: #e0e7ff; background: rgba(30,27,75,.72); border-radius: 14px; padding: 8px 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.md-cols { display: flex; gap: 14px; margin-top: 10px; }
+.md-col { flex: 1; background: rgba(2,6,23,.78); border: 3px solid rgba(255,255,255,.22); border-radius: 16px; padding: 8px 12px; min-height: 196px; }
+.md-col-title { font-size: 21px; font-weight: 900; color: #a5b4fc; text-align: center; margin-bottom: 5px; }
+.md-col .tl-lb-row, .md-col .tl-feed-row { font-size: 23px; color: #fff; }
+.md-col .tl-lb-empty { font-size: 22px; color: #a5b4fc; text-align: center; }
+#md-bottom { padding: 10px 30px 16px; z-index: 2; }
+#md-cta { text-align: center; font-size: 24px; font-weight: 700; color: #1e1b4b; background: rgba(224,231,255,.95); border-radius: 14px; padding: 9px 16px; }
+#md-streamer { display: flex; justify-content: center; gap: 12px; margin-top: 10px; }
+#md-streamer button { font-size: 24px; font-weight: 900; font-family: inherit; color: #fff; background: rgba(49,46,129,.94); border: 3px solid rgba(255,255,255,.4); border-radius: 14px; padding: 9px 22px; cursor: pointer; }

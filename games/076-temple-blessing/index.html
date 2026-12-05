@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Temple Blessing — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="tb-header">
+    <div id="tb-title">🪷 TEMPLE BLESSING 🔔</div>
+    <div id="tb-subtitle">Kneel in prayer — every gift becomes an offering and a blessing</div>
+    <div id="tb-devotion"></div>
+    <div id="tb-hud">
+      <div class="tb-hud-box"><span class="tb-hud-k">🙏 OFFERINGS</span><span id="tb-offerings" class="tb-hud-v">0</span></div>
+      <div class="tb-hud-box"><span class="tb-hud-k">👑 TEMPLE PATRON</span><span id="tb-patron" class="tb-hud-v">—</span></div>
+      <div class="tb-hud-box"><span class="tb-hud-k">⏳ BLESSING ROUND</span><span id="tb-timer" class="tb-hud-v">--</span></div>
+      <div class="tb-hud-box"><span class="tb-hud-k">🧎 IN THE HALL</span><span id="tb-figures" class="tb-hud-v">0</span></div>
+    </div>
+    <div id="tb-next">✨ Join automatically — gift, like or comment and take your place in the hall</div>
+  </div>
+  <div id="tb-scene">
+    <div id="tb-lanterns">🏮 🏮 🏮 🏮 🏮</div>
+    <div id="tb-altar">
+      <div id="tb-buddha">🧘</div>
+      <div id="tb-altar-row">🕯️ 🪷 🔔 🪷 🕯️</div>
+      <div id="tb-incense"></div>
+      <div id="tb-lamps"></div>
+    </div>
+    <div id="tb-banner" class="hidden"></div>
+    <div id="tb-pond">🪷 <span id="tb-lotus"></span> 🪷</div>
+    <div id="tb-hall"></div>
+    <div id="tb-moment">🕯️ Candles flicker. The hall is calm — make an offering.</div>
+    <div id="tb-ceremony" class="hidden">
+      <div id="tb-ceremony-emoji">🔔🪷🕯️</div>
+      <div id="tb-ceremony-title">CEREMONY</div>
+      <div id="tb-ceremony-sub"></div>
+    </div>
+    <div id="tb-fx"></div>
+  </div>
+  <div id="tb-mid">
+    <div class="tb-cols">
+      <div class="tb-col"><div class="tb-col-title">👑 TOP PATRONS</div><div id="tb-leaderboard"></div></div>
+      <div class="tb-col"><div class="tb-col-title">🙏 BLESSING FEED</div><div id="tb-feed"></div></div>
+    </div>
+  </div>
+  <div id="tb-bottom">
+    <div id="tb-cta">🎁 Small = incense stick lit &nbsp;•&nbsp; 🎁 Medium = lotus blooms + lamp lit &nbsp;•&nbsp; 🎁 Large = great bell + personal blessing &nbsp;•&nbsp; ❤️ Likes = incense smoke &nbsp;•&nbsp; 💬 Comment <b>bless</b> = falling petal &nbsp;•&nbsp; 🔁 Share = sky lantern &nbsp;•&nbsp; ➕ Follow = front row</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

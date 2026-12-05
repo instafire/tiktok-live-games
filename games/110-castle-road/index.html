@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Castle Road — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="cr-header">
+    <div id="cr-title">🚴 CASTLE ROAD 🏰</div>
+    <div id="cr-subtitle">A calm ride to the giant castle before sunset</div>
+    <div id="cr-hud">
+      <div class="cr-hud-box"><span class="cr-hud-k">🗺️ LAND</span><span id="cr-land" class="cr-hud-v">Meadows</span></div>
+      <div class="cr-hud-box"><span class="cr-hud-k">🏰 CASTLES REACHED</span><span id="cr-castles" class="cr-hud-v">0</span></div>
+      <div class="cr-hud-box"><span class="cr-hud-k">🛣️ DISTANCE</span><span id="cr-distance" class="cr-hud-v">0 m</span></div>
+      <div class="cr-hud-box"><span class="cr-hud-k">💨 SPEED</span><span id="cr-speed" class="cr-hud-v">0</span></div>
+    </div>
+    <div id="cr-bars">
+      <div id="cr-progress-bar"></div>
+      <div id="cr-scenery-bar"></div>
+    </div>
+  </div>
+  <div id="cr-scene">
+    <div id="cr-banner">🌿 GREEN MEADOWS</div>
+    <canvas id="cr-canvas" width="1032" height="1060"></canvas>
+    <div id="cr-seats" class="hidden"></div>
+    <div id="cr-status">🚴 The road is quiet and golden — comment for petals, gift for magic.</div>
+    <div id="cr-moment">💨 small = tailwind · 🛡️ medium = shield · 🎈 large = balloon · 🐉 2000+ = sky dragon</div>
+    <div id="cr-ceremony" class="hidden">
+      <div id="cr-ceremony-emoji">🏰🌅🎉</div>
+      <div id="cr-ceremony-title">YOU REACHED THE CASTLE!</div>
+      <div id="cr-ceremony-sub"></div>
+      <div id="cr-ceremony-stand"></div>
+    </div>
+    <div id="cr-fx"></div>
+  </div>
+  <div id="cr-mid">
+    <div id="cr-last">🏕️ When the rider rests, comment to sit at the campfire by name. No traps, no losing — just the journey.</div>
+    <div class="cr-cols">
+      <div class="cr-col"><div class="cr-col-title">✨ TOP HELPERS</div><div id="cr-helpers"></div></div>
+      <div class="cr-col"><div class="cr-col-title">🏮 LANTERNS LIT</div><div id="cr-lanterns"></div></div>
+      <div class="cr-col"><div class="cr-col-title">🌸 ROAD FEED</div><div id="cr-feed"></div></div>
+    </div>
+  </div>
+  <div id="cr-bottom">
+    <div id="cr-cta">💬 comment = petal (seat at the fire when resting) &nbsp;•&nbsp; 🎁 tailwind / shield / balloon / dragon &nbsp;•&nbsp; ❤️ likes fill the scenery &nbsp;•&nbsp; 🔁 Share = petal burst &nbsp;•&nbsp; ➕ Follow = lantern</div>
+    <div id="cr-streamer"><button id="cr-btn-auto" type="button">🤖 Autopilot: ON</button><button id="cr-btn-pedal" type="button">🚴 Pedal (hold Space)</button><button id="cr-btn-rest" type="button">🏕️ Rest now (C)</button></div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

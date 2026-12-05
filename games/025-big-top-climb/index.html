@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Big Top Climb — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="bt-tent">
+    <div id="bt-stripes"></div>
+    <div id="bt-spotlights"><span class="bt-spot s1"></span><span class="bt-spot s2"></span><span class="bt-spot s3"></span></div>
+    <div id="bt-title">🎪 BIG TOP CLIMB</div>
+    <div id="bt-subtitle">Jump drum to drum — reach the exit before the music stops</div>
+    <div id="bt-hud">
+      <span id="bt-lives">❤️❤️❤️</span>
+      <span id="bt-drums">🥁 12 drums to go</span>
+      <span id="bt-music">🎵 MUSIC PLAYING</span>
+      <span id="bt-run">Run 1</span>
+    </div>
+    <div id="bt-clown-bar" class="hidden">
+      <div id="bt-clown-label">🤡 THE HUSH CLOWN IS COMING — <span id="bt-stopper"></span> stopped the music!</div>
+      <div id="bt-clown-track"><span id="bt-clown-fill"></span></div>
+      <div id="bt-clown-hint">Gift, like or comment “music” to restart the band!</div>
+    </div>
+  </div>
+  <div id="bt-course">
+    <div id="bt-exit">🚪 EXIT</div>
+    <div id="bt-clown" class="hidden">🤡</div>
+    <div id="bt-drums-row"></div>
+    <div id="bt-player">
+      <div id="bt-hands"><span class="bt-hand">🤚</span><span class="bt-hand">🤚</span></div>
+      <div id="bt-player-body">🧑‍🎤</div>
+    </div>
+    <div id="bt-status">The band is playing. Jump!</div>
+  </div>
+  <div id="bt-band">
+    <div class="bt-musician">🎺</div>
+    <div class="bt-musician">🥁</div>
+    <div class="bt-musician">🎷</div>
+    <div class="bt-musician">🪗</div>
+    <div id="bt-band-label">🎶 THE BRASS BAND</div>
+  </div>
+  <div id="bt-mid">
+    <div id="bt-meter-label">🎵 MUSIC METER — likes &amp; “music” comments restart the band</div>
+    <div id="bt-meter-track"><span id="bt-meter-fill"></span></div>
+    <div id="bt-feed"></div>
+    <button id="bt-jump-btn" type="button">⬆️ JUMP TO NEXT DRUM</button>
+  </div>
+  <div id="bt-bottom">
+    <div id="bt-cta">🎁 Gift (100+ coins) = stop the music &amp; summon the clown &nbsp;•&nbsp; 🎁 Any gift while stopped = restart the band &nbsp;•&nbsp; ❤️ Likes fill the music meter &nbsp;•&nbsp; 💬 “music” helps too</div>
+  </div>
+  <div id="bt-overlay" class="hidden">
+    <div id="bt-overlay-card">
+      <div id="bt-overlay-emoji">🎉</div>
+      <div id="bt-overlay-title"></div>
+      <div id="bt-overlay-sub"></div>
+    </div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

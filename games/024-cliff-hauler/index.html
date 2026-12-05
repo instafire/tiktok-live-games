@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cliff Hauler — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="ch-header">
+    <div id="ch-title">🚚 CLIFF HAULER</div>
+    <div id="ch-subtitle">Haul the long trailer along the foggy cliff road — don't fall off</div>
+    <div id="ch-hud">
+      <span id="ch-deliveries">📦 0 deliveries</span>
+      <span id="ch-checkpoint">🚩 Checkpoint 0/3</span>
+      <span id="ch-speed">💨 0 km/h</span>
+      <span id="ch-rails">🛡️ 0 rails ahead</span>
+      <span id="ch-falls">💥 0 falls</span>
+    </div>
+    <div id="ch-progress"></div>
+  </div>
+  <div id="ch-scene">
+    <canvas id="ch-canvas" width="1080" height="1180"></canvas>
+    <div id="ch-fog"></div>
+    <div id="ch-warning" class="hidden">⚠️ TOO CLOSE TO THE EDGE!</div>
+    <div id="ch-status">Engine warming up…</div>
+    <div id="ch-hazards"></div>
+  </div>
+  <div id="ch-steer">
+    <button id="ch-steer-left" type="button">⬅️ STEER LEFT</button>
+    <button id="ch-steer-right" type="button">STEER RIGHT ➡️</button>
+  </div>
+  <div id="ch-mid">
+    <div id="ch-feed"></div>
+  </div>
+  <div id="ch-bottom">
+    <div id="ch-cta">🎁 Small gift = guard rail &nbsp;•&nbsp; 🎁 Medium gift = goat / rockfall &nbsp;•&nbsp; 🎁 Large gift = road-crew convoy &nbsp;•&nbsp; ❤️ Likes = speed boost &nbsp;•&nbsp; Follow = free rail</div>
+  </div>
+  <div id="ch-fall-overlay" class="hidden">
+    <div id="ch-fall-card">
+      <div id="ch-fall-emoji">😱</div>
+      <div id="ch-fall-title">OFF THE CLIFF!</div>
+      <div id="ch-fall-sub"></div>
+    </div>
+  </div>
+  <div id="ch-delivery-overlay" class="hidden">
+    <div id="ch-delivery-card">
+      <div id="ch-delivery-emoji">🎉</div>
+      <div id="ch-delivery-title">DELIVERY COMPLETE!</div>
+      <div id="ch-delivery-sub"></div>
+    </div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

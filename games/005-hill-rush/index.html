@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hill Rush — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="hud-top">
+    <div id="fuel-wrap">
+      <div id="fuel-label">⛽ FUEL</div>
+      <div id="fuel-track"><div id="fuel-fill"></div><div id="fuel-text">100%</div></div>
+    </div>
+    <div id="dist-wrap">
+      <div id="dist-big"><span id="dist">0</span> m</div>
+      <div id="best-line">🏆 BEST <span id="best">0</span> m</div>
+    </div>
+  </div>
+  <canvas id="scene" width="1080" height="1180"></canvas>
+  <div id="hud-mid">
+    <div class="stat"><span class="stat-label">SPEED</span><span id="speed">0</span> km/h</div>
+    <div class="stat"><span class="stat-label">SLOPE</span><span id="slope">0°</span></div>
+    <div class="stat"><span class="stat-label">NITRO</span><span id="nitro">—</span></div>
+  </div>
+  <div id="donors-wrap">
+    <div class="panel-title">⛽ TOP FUEL DONORS</div>
+    <div id="donors"></div>
+  </div>
+  <div id="feed-wrap"><div id="feed"></div></div>
+  <div id="prompt">Send a gift for gas! 💬 Comment to plant your flag</div>
+  <div id="results" class="hidden">
+    <div id="results-title">OUT OF FUEL!</div>
+    <div id="results-dist">0 m</div>
+    <div id="results-best"></div>
+    <div id="results-donors"></div>
+    <div id="results-count">New run in <span id="results-timer">10</span>s…</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

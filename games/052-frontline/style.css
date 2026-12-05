@@ -1,0 +1,61 @@
+/* Frontline — sunny small town, red vs blue soldiers, gift war machines */
+#stage { background: linear-gradient(180deg, #082f49 0%, #0c4a6e 22%, #166534 68%, #14532d 100%); display: flex; flex-direction: column; }
+#fl-header { padding: 18px 30px 6px; text-align: center; z-index: 2; }
+#fl-title { font-size: 60px; font-weight: 900; letter-spacing: 4px; color: #fef3c7; text-shadow: 0 0 18px #f59e0b, 0 3px 0 rgba(0,0,0,.45); }
+#fl-scorebar { display: flex; gap: 14px; margin-top: 12px; align-items: stretch; }
+.fl-team-score { flex: 1; border-radius: 20px; padding: 10px 16px; display: flex; flex-direction: column; align-items: center; border: 3px solid rgba(255,255,255,.55); }
+.fl-team-score.red { background: linear-gradient(180deg, #b91c1c, #7f1d1d); }
+.fl-team-score.blue { background: linear-gradient(180deg, #1d4ed8, #1e3a8a); }
+.fl-team-name { font-size: 26px; font-weight: 900; letter-spacing: 2px; color: #fff; }
+.fl-team-num { font-size: 64px; font-weight: 900; color: #fff; line-height: 1.05; text-shadow: 0 3px 0 rgba(0,0,0,.35); }
+.fl-team-count { font-size: 22px; font-weight: 800; color: rgba(255,255,255,.85); }
+#fl-clock { width: 300px; background: rgba(0,0,0,.52); border-radius: 20px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#fl-phase { font-size: 26px; font-weight: 900; color: #fde68a; }
+#fl-timer { font-size: 56px; font-weight: 900; color: #fff; line-height: 1.1; }
+#fl-round { font-size: 22px; font-weight: 800; color: rgba(255,255,255,.85); }
+#fl-tug { position: relative; height: 30px; margin: 14px 8px 0; background: linear-gradient(90deg, #1d4ed8 0%, #1d4ed8 100%); border-radius: 15px; border: 2px solid rgba(255,255,255,.65); overflow: visible; }
+#fl-tug-red { height: 100%; width: 50%; background: linear-gradient(90deg, #dc2626, #ef4444); border-radius: 15px 0 0 15px; transition: width .35s ease; }
+#fl-tug-marker { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 36px; transition: left .35s ease; filter: drop-shadow(0 3px 5px rgba(0,0,0,.5)); }
+#fl-session { font-size: 25px; font-weight: 900; color: #fff; margin-top: 10px; text-shadow: 0 2px 5px rgba(0,0,0,.45); }
+
+#fl-town { position: relative; margin: 10px 24px 0; height: 760px; border-radius: 24px; overflow: hidden; border: 3px solid rgba(255,255,255,.55); box-shadow: 0 12px 40px rgba(0,0,0,.4); background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 24%, #d9f99d 42%, #65a30d 72%, #3f6212 100%); }
+#fl-sky { position: absolute; top: 14px; right: 34px; font-size: 84px; }
+#fl-buildings { position: absolute; top: 66px; left: 0; right: 0; text-align: center; font-size: 104px; line-height: 1; letter-spacing: 6px; filter: drop-shadow(0 8px 10px rgba(0,0,0,.25)); }
+#fl-square { position: absolute; top: 300px; left: 50%; transform: translateX(-50%); font-size: 96px; background: radial-gradient(circle, rgba(254,243,199,.95) 0%, rgba(217,119,6,.55) 62%, transparent 72%); border-radius: 50%; padding: 26px 40px; }
+.fl-side { position: absolute; top: 210px; bottom: 14px; width: 330px; display: flex; flex-wrap: wrap; gap: 10px; align-content: flex-start; z-index: 4; }
+#fl-red-side { left: 14px; }
+#fl-blue-side { right: 14px; justify-content: flex-end; }
+.fl-soldier { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; border-radius: 16px; padding: 7px 9px; max-width: 150px; box-shadow: 0 5px 16px rgba(0,0,0,.35); animation: fl-march 1.1s ease-in-out infinite alternate; }
+.fl-soldier.red { background: rgba(185,28,28,.92); border: 3px solid #fca5a5; }
+.fl-soldier.blue { background: rgba(29,78,216,.92); border: 3px solid #93c5fd; }
+.fl-soldier .tl-avatar, .fl-soldier .tl-avatar-fallback { border: 3px solid #fff; }
+.fl-soldier-name { font-size: 20px; font-weight: 900; color: #fff; max-width: 128px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fl-soldier-role { font-size: 18px; font-weight: 800; color: #fde68a; }
+@keyframes fl-march { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+#fl-machine { position: absolute; z-index: 6; font-size: 128px; line-height: 1; text-align: center; filter: drop-shadow(0 12px 14px rgba(0,0,0,.4)); transition: all .8s ease; }
+#fl-machine.hidden { display: none; }
+#fl-machine .fl-machine-name { display: block; font-size: 26px; font-weight: 900; color: #fff; background: rgba(0,0,0,.65); border-radius: 999px; padding: 4px 20px; margin-top: 2px; }
+#fl-banner { position: absolute; top: 176px; left: 50%; transform: translateX(-50%); z-index: 8; font-size: 34px; font-weight: 900; color: #fff; background: rgba(0,0,0,.7); border: 3px solid #fbbf24; border-radius: 999px; padding: 10px 30px; white-space: nowrap; max-width: 96%; overflow: hidden; text-overflow: ellipsis; }
+#fl-banner.hidden { display: none; }
+#fl-victory { position: absolute; inset: 0; background: rgba(0,0,0,.72); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; text-align: center; padding: 0 50px; }
+#fl-victory.hidden { display: none; }
+#fl-victory-emoji { font-size: 120px; }
+#fl-victory-title { font-size: 66px; font-weight: 900; color: #fde68a; line-height: 1.15; }
+#fl-victory-sub { font-size: 30px; font-weight: 700; color: #fff; margin-top: 14px; line-height: 1.45; }
+#fl-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 7; }
+.fl-burst { position: absolute; animation: fl-burst 1.4s ease-out forwards; }
+@keyframes fl-burst { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1.55) translateY(-60px); opacity: 0; } }
+
+#fl-mid { padding: 12px 30px 0; }
+#fl-mvps { display: flex; gap: 14px; }
+.fl-mvp { flex: 1; border-radius: 16px; padding: 10px 16px; display: flex; flex-direction: column; }
+.fl-mvp.red { background: rgba(127,29,29,.75); }
+.fl-mvp.blue { background: rgba(30,58,138,.75); }
+.fl-mvp-k { font-size: 21px; font-weight: 900; letter-spacing: 1px; color: #fde68a; }
+.fl-mvp-v { font-size: 30px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fl-section-title { font-size: 25px; font-weight: 900; color: #fff; margin: 10px 0 6px; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
+#fl-leaderboard .tl-lb-row { font-size: 26px; }
+#fl-feed { margin-top: 8px; }
+#fl-feed .tl-feed-row { font-size: 25px; background: rgba(0,0,0,.42); margin-top: 7px; }
+#fl-bottom { padding: 12px 30px 26px; }
+#fl-cta { font-size: 25px; font-weight: 800; text-align: center; background: rgba(0,0,0,.5); border-radius: 16px; padding: 14px 12px; color: #fff; line-height: 1.4; }

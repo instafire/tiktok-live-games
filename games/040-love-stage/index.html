@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Love Stage — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="ls-header">
+    <div id="ls-neon">💖 LOVE STAGE 💖</div>
+    <div id="ls-hud">
+      <div class="ls-hud-box"><span class="ls-hud-k">⏱️ DATE</span><span id="ls-timer" class="ls-hud-v">—</span></div>
+      <div class="ls-hud-box"><span class="ls-hud-k">💘 MATCH METER</span><span id="ls-meter-num" class="ls-hud-v">0%</span></div>
+      <div class="ls-hud-box"><span class="ls-hud-k">👥 AUDIENCE</span><span id="ls-audience" class="ls-hud-v">0</span></div>
+      <div class="ls-hud-box"><span class="ls-hud-k">💑 MATCHES</span><span id="ls-matches" class="ls-hud-v">0</span></div>
+    </div>
+    <div id="ls-meter-bar"><span id="ls-meter-fill">💘</span></div>
+    <div id="ls-status">💬 Type DATE to take a seat — the audience decides with likes and hearts!</div>
+  </div>
+  <div id="ls-stage-wrap">
+    <div id="ls-spotlight"></div>
+    <div id="ls-daters">
+      <div class="ls-dater" id="ls-dater-a">
+        <div class="ls-chair">🪑</div>
+        <div class="ls-dater-avatar"></div>
+        <div class="ls-dater-name">Seat A — waiting…</div>
+      </div>
+      <div id="ls-heart">💖</div>
+      <div class="ls-dater" id="ls-dater-b">
+        <div class="ls-chair">🪑</div>
+        <div class="ls-dater-avatar"></div>
+        <div class="ls-dater-name">Seat B — waiting…</div>
+      </div>
+    </div>
+    <div id="ls-question" class="hidden">❓ <span id="ls-question-text"></span></div>
+    <div id="ls-verdict" class="hidden">
+      <div id="ls-verdict-emoji">💘</div>
+      <div id="ls-verdict-title">MATCH!</div>
+      <div id="ls-verdict-sub"></div>
+    </div>
+    <div id="ls-fx"></div>
+  </div>
+  <div id="ls-mid">
+    <div id="ls-nextup-title">⏭️ NEXT UP</div>
+    <div id="ls-nextup">No volunteers yet — type DATE!</div>
+    <div id="ls-audience-title">👥 STUDIO AUDIENCE</div>
+    <div id="ls-audience-grid"></div>
+    <div id="ls-wall-title">💘 WALL OF LOVE</div>
+    <div id="ls-wall">No couples yet — be the first match!</div>
+    <div id="ls-feed"></div>
+  </div>
+  <div id="ls-bottom">
+    <div id="ls-cta">💬 Any comment = audience seat &nbsp;•&nbsp; Type <b>DATE</b> to volunteer &nbsp;•&nbsp; ❤️ Likes +1 match &nbsp;•&nbsp; 🎁 Small +5, medium serenade +20, large rose shower +40 &nbsp;•&nbsp; 🔁 Share +5 &nbsp;•&nbsp; ➕ Follow +5 (waves!)</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

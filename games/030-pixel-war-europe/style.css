@@ -1,0 +1,31 @@
+/* Pixel War Europe — glowing night map */
+#stage { background: linear-gradient(180deg, #020617 0%, #0f172a 60%, #1e1b4b 100%); display: flex; flex-direction: column; }
+#pw-header { padding: 22px 30px 10px; text-align: center; z-index: 2; }
+#pw-title { font-size: 52px; font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 3px 0 rgba(0,0,40,.6), 0 0 30px rgba(250,204,21,.55); }
+#pw-subtitle { font-size: 26px; font-weight: 700; color: #fef9c3; margin-top: 6px; }
+#pw-hud { display: flex; justify-content: center; align-items: stretch; gap: 14px; margin-top: 14px; }
+#pw-dawn { background: rgba(0,0,0,.45); border: 3px solid #f59e0b; border-radius: 20px; padding: 8px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 260px; }
+#pw-dawn-label { font-size: 22px; font-weight: 800; letter-spacing: 2px; color: #fde68a; }
+#pw-countdown { font-size: 58px; font-weight: 900; color: #fbbf24; line-height: 1; }
+.pw-hud-box { background: rgba(0,0,0,.45); border-radius: 20px; padding: 10px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 160px; }
+.pw-hud-k { font-size: 22px; font-weight: 800; letter-spacing: 1px; color: #bae6fd; }
+.pw-hud-v { font-size: 42px; font-weight: 900; color: #fff; line-height: 1.1; }
+#pw-dawn-bar { height: 16px; background: rgba(0,0,0,.4); border-radius: 8px; margin: 12px 60px 0; overflow: hidden; }
+#pw-dawn-fill { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #fde68a); transition: width .3s linear; }
+
+#pw-canvas-wrap { position: relative; flex: 1; min-height: 0; margin: 0 24px; border-radius: 24px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.6); border: 3px solid rgba(255,255,255,.15); }
+#pw-canvas { display: block; width: 100%; height: 100%; }
+#pw-dawn-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 20; }
+#pw-dawn-overlay.hidden { display: none; }
+#pw-dawn-card { background: #fffbeb; border: 3px solid #f59e0b; border-radius: 28px; padding: 44px 40px; width: 840px; text-align: center; color: #111; }
+#pw-dawn-emoji { font-size: 100px; }
+#pw-dawn-title { font-size: 56px; font-weight: 900; margin-top: 10px; }
+#pw-dawn-sub { font-size: 29px; margin-top: 12px; color: #92400e; line-height: 1.4; }
+
+#pw-mid { padding: 12px 30px 0; }
+#pw-status { font-size: 28px; font-weight: 800; text-align: center; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.4); margin-bottom: 10px; }
+#pw-top-title { font-size: 26px; font-weight: 900; color: #fde68a; margin-bottom: 6px; }
+#pw-top .tl-lb-row { font-size: 26px; }
+#pw-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.45); margin-top: 8px; }
+#pw-bottom { padding: 12px 30px 28px; }
+#pw-cta { font-size: 26px; font-weight: 800; text-align: center; background: rgba(0,0,0,.4); border-radius: 16px; padding: 14px 10px; color: #fff; line-height: 1.35; }

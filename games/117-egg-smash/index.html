@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Egg Smash — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="es-header">
+    <div id="es-title">🥚 EGG SMASH 👑</div>
+    <div id="es-subtitle">Hit the giant egg by name — whoever breaks it takes the golden crown</div>
+    <div id="es-hud">
+      <div class="es-hud-box"><span class="es-hud-k">🥚 EGG HP</span><span id="es-hp" class="es-hud-v">32</span></div>
+      <div class="es-hud-box"><span class="es-hud-k">💥 HITS</span><span id="es-hits" class="es-hud-v">0</span></div>
+      <div class="es-hud-box"><span class="es-hud-k">🍳 EGGS BROKEN</span><span id="es-broken" class="es-hud-v">0</span></div>
+      <div class="es-hud-box"><span class="es-hud-k">👑 CROWN HOLDER</span><span id="es-crown" class="es-hud-v">—</span></div>
+    </div>
+    <div id="es-bars">
+      <div id="es-hp-bar"></div>
+      <div id="es-like-bar"></div>
+    </div>
+  </div>
+  <div id="es-scene">
+    <div id="es-banner">🥚 COMMENT “HIT” TO SMASH THE EGG!</div>
+    <canvas id="es-canvas" width="1032" height="1060"></canvas>
+    <div id="es-strip"></div>
+    <div id="es-status">🥚 The egg hangs over the steel tray, swaying. Comment HIT or SMASH!</div>
+    <div id="es-moment">🗡️ hit/smash spike · 🎁 gift ball · ❤️ 50 likes tap · 🔁 share ball · ➕ follow tap</div>
+    <div id="es-ceremony" class="hidden">
+      <div id="es-ceremony-emoji">👑</div>
+      <div id="es-ceremony-avatar"></div>
+      <div id="es-ceremony-title">EGG BREAKER!</div>
+      <div id="es-ceremony-sub"></div>
+      <div id="es-ceremony-stand"></div>
+    </div>
+    <div id="es-fx"></div>
+  </div>
+  <div id="es-mid">
+    <div id="es-last">👑 First action per viewer puts your name on the hitters strip. Final hit takes the crown.</div>
+    <div class="es-cols">
+      <div class="es-col"><div class="es-col-title">💥 TOP HITTERS</div><div id="es-hitters"></div></div>
+      <div class="es-col"><div class="es-col-title">👑 HALL OF FAME</div><div id="es-fame"></div></div>
+      <div class="es-col"><div class="es-col-title">🥚 HIT FEED</div><div id="es-feed"></div></div>
+    </div>
+  </div>
+  <div id="es-bottom">
+    <div id="es-cta">💬 “hit” / “smash” = spike strike &nbsp;•&nbsp; 🎁 steel ball (large = BIG ball) &nbsp;•&nbsp; ❤️ likes tap &nbsp;•&nbsp; 🔁 share = steel ball &nbsp;•&nbsp; ➕ follow = welcome tap</div>
+    <div id="es-streamer"><button id="es-btn-spike" type="button">🗡️ Streamer spike (Space)</button><button id="es-btn-new" type="button">🥚 New egg (N)</button><button id="es-btn-auto" type="button">🤖 Idle tap: ON</button></div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

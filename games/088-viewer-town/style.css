@@ -1,0 +1,80 @@
+/* Viewer Town — CSS miniature town grid, six CSS-drawn house tiers */
+#stage { background: linear-gradient(180deg, #082f49 0%, #0c4a6e 34%, #14532d 84%, #052e16 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+#vt-header { padding: 14px 30px 2px; text-align: center; z-index: 2; }
+#vt-title { font-size: 58px; font-weight: 900; letter-spacing: 2px; color: #fef9c3; text-shadow: 0 0 18px #22c55e, 0 3px 0 rgba(0,0,0,.35); }
+#vt-subtitle { font-size: 27px; font-weight: 700; color: #bbf7d0; }
+#vt-hud { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+.vt-hud-box { background: rgba(0,0,0,.42); border-radius: 18px; padding: 7px 12px; display: flex; flex-direction: column; align-items: center; min-width: 168px; }
+.vt-hud-k { font-size: 18px; font-weight: 800; letter-spacing: 1px; color: #86efac; }
+.vt-hud-v { font-size: 31px; font-weight: 900; color: #fff; line-height: 1.15; max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#vt-progress { margin: 4px 60px 0; }
+#vt-progress .tl-bar-label { font-size: 23px; color: #fef9c3; text-align: left; }
+#vt-progress .tl-bar-track { height: 22px; }
+#vt-progress .tl-bar-fill { background: linear-gradient(90deg, #22c55e, #facc15); }
+#vt-progress .tl-bar-value { font-size: 23px; color: #fef9c3; text-align: right; margin-top: 2px; }
+#vt-scene { flex: 1; position: relative; margin: 6px 24px 0; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 15%, #86efac 30%, #22c55e 78%, #15803d 100%); border: 3px solid rgba(255,255,255,.6); box-shadow: 0 12px 40px rgba(0,0,0,.4); }
+#vt-banner { position: absolute; top: 0; left: 0; right: 0; z-index: 6; text-align: center; font-size: 34px; font-weight: 900; padding: 12px 10px; color: #fff; letter-spacing: 1px; background: rgba(21,128,61,.92); }
+#vt-banner.event { background: rgba(190,24,93,.94); animation: vt-flash .5s ease-in-out infinite alternate; }
+@keyframes vt-flash { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+#vt-town { position: absolute; left: 22px; right: 22px; top: 196px; bottom: 118px; z-index: 3; display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(4, 1fr); gap: 8px; }
+.vt-plot { position: relative; border-radius: 16px; background: linear-gradient(180deg, rgba(255,255,255,.20), rgba(0,0,0,.10)); border: 2px dashed rgba(255,255,255,.55); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; overflow: hidden; }
+.vt-plot.empty { align-items: center; justify-content: center; font-size: 30px; color: rgba(20,83,45,.65); font-weight: 900; }
+.vt-house { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; filter: drop-shadow(0 8px 8px rgba(0,0,0,.35)); }
+.vt-house.pop { animation: vt-pop .9s ease-out; }
+@keyframes vt-pop { 0% { transform: scale(.55) translateY(26px); } 55% { transform: scale(1.14) translateY(-8px); } 100% { transform: scale(1) translateY(0); } }
+.vt-roof { width: 112%; flex: none; }
+.vt-body { width: 100%; flex: 1; border: 3px solid rgba(0,0,0,.35); border-bottom: none; border-radius: 5px 5px 0 0; background-image: radial-gradient(circle, #fef9c3 3.5px, rgba(0,0,0,.25) 4.5px, transparent 5.5px); background-size: 24px 28px; background-position: 6px 8px; position: relative; }
+.vt-body::after { content: "🚪"; position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); font-size: 27px; }
+/* Tier 0 — gecekondu (tin-roof shanty) */
+.vt-t0 { width: 76px; height: 58px; }
+.vt-t0 .vt-roof { height: 18px; background: repeating-linear-gradient(90deg, #9ca3af 0 10px, #6b7280 10px 20px); clip-path: polygon(0 100%, 12% 30%, 100% 0, 100% 100%); }
+.vt-t0 .vt-body { background-color: #a8a29e; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 7px, transparent 7px 14px); }
+/* Tier 1 — cottage */
+.vt-t1 { width: 90px; height: 84px; }
+.vt-t1 .vt-roof { height: 30px; background: #b45309; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.vt-t1 .vt-body { background-color: #fde68a; }
+/* Tier 2 — house */
+.vt-t2 { width: 102px; height: 112px; }
+.vt-t2 .vt-roof { height: 36px; background: #7f1d1d; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+/* Tier 3 — apartment */
+.vt-t3 { width: 106px; height: 146px; }
+.vt-t3 .vt-roof { height: 14px; background: #374151; border-radius: 4px; }
+.vt-t3 .vt-body { background-size: 22px 24px; }
+/* Tier 4 — tower */
+.vt-t4 { width: 96px; height: 180px; }
+.vt-t4 .vt-roof { height: 26px; background: #1e3a8a; clip-path: polygon(46% 0, 54% 0, 62% 100%, 38% 100%); }
+.vt-t4 .vt-body { background-color: #38bdf8; background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.55) 0 9px, rgba(30,58,138,.45) 9px 13px); }
+/* Tier 5 — landmark skyscraper */
+.vt-t5 { width: 104px; height: 208px; }
+.vt-t5 .vt-roof { height: 44px; background: linear-gradient(180deg, #fde047, #d97706); clip-path: polygon(50% 0, 66% 100%, 34% 100%); }
+.vt-t5 .vt-body { background-color: #f59e0b; background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.65) 0 8px, rgba(146,64,14,.4) 8px 13px); box-shadow: 0 0 30px rgba(251,191,36,.9); }
+.vt-deco { position: absolute; top: 3px; right: 5px; font-size: 27px; z-index: 4; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
+.vt-crane { position: absolute; top: -4px; left: 2px; font-size: 58px; z-index: 5; animation: vt-crane 1s ease-in-out infinite alternate; }
+@keyframes vt-crane { from { transform: rotate(-5deg); } to { transform: rotate(6deg); } }
+.vt-sign { position: absolute; left: 4px; bottom: 4px; z-index: 4; display: flex; align-items: center; gap: 5px; background: rgba(255,255,255,.92); border: 2px solid #166534; border-radius: 999px; padding: 1px 9px 1px 2px; max-width: 96%; }
+.vt-sign.gold { border-color: #f59e0b; box-shadow: 0 0 14px rgba(251,191,36,.95); }
+.vt-sign .tl-avatar, .vt-sign .tl-avatar-fallback { border: 2px solid #166534; background: #fff; }
+.vt-sign-name { font-size: 17px; font-weight: 900; color: #14532d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vt-tier-tag { position: absolute; left: 4px; top: 4px; z-index: 4; font-size: 16px; font-weight: 900; color: #fff; background: rgba(0,0,0,.55); border-radius: 999px; padding: 1px 8px; }
+#vt-event { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 8; }
+.vt-balloon { position: absolute; left: -90px; animation: vt-parade 7.6s linear forwards; filter: drop-shadow(0 6px 8px rgba(0,0,0,.3)); }
+@keyframes vt-parade { 0% { transform: translate(0, 30px); } 50% { transform: translate(560px, -46px); } 100% { transform: translate(1180px, 16px); } }
+.vt-car { position: absolute; left: -110px; font-size: 62px; animation: vt-drive 3.4s linear infinite; }
+@keyframes vt-drive { 0% { transform: translateX(0) scaleX(-1); } 100% { transform: translateX(1220px) scaleX(-1); } }
+.vt-lights { position: absolute; top: 66px; left: 0; right: 0; text-align: center; font-size: 46px; letter-spacing: 16px; text-shadow: 0 0 18px #fde047; animation: vt-flash .6s ease-in-out infinite alternate; }
+#vt-waitlist { position: absolute; left: 16px; right: 16px; bottom: 112px; z-index: 6; font-size: 24px; font-weight: 900; color: #fff; text-align: center; text-shadow: 0 2px 6px rgba(0,0,0,.65); }
+#vt-tier-banner { position: absolute; left: 60px; right: 60px; bottom: 146px; z-index: 9; text-align: center; font-size: 36px; font-weight: 900; color: #451a03; background: linear-gradient(90deg, #fde047, #f59e0b); border: 4px solid #fff7ed; border-radius: 20px; padding: 13px 16px; box-shadow: 0 14px 34px rgba(0,0,0,.45); }
+#vt-tier-banner.hidden { display: none; }
+#vt-moment { position: absolute; left: 16px; right: 16px; bottom: 6px; z-index: 6; font-size: 28px; font-weight: 900; color: #fff; text-align: center; text-shadow: 0 2px 8px rgba(0,0,0,.7); min-height: 62px; display: flex; align-items: center; justify-content: center; line-height: 1.25; }
+#vt-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 9; }
+.vt-burst { position: absolute; animation: vt-burst 1.5s ease-out forwards; }
+@keyframes vt-burst { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1.6) translateY(-40px); opacity: 0; } }
+#vt-mid { padding: 12px 30px 0; }
+#vt-last { font-size: 29px; font-weight: 900; text-align: center; background: rgba(0,0,0,.45); border: 3px solid #22c55e; border-radius: 18px; padding: 13px 16px; color: #f0fdf4; min-height: 76px; display: flex; align-items: center; justify-content: center; gap: 12px; line-height: 1.3; }
+.vt-cols { display: flex; gap: 18px; margin-top: 10px; }
+.vt-col { flex: 1; min-width: 0; }
+.vt-col-title { font-size: 25px; font-weight: 900; color: #fff; margin-bottom: 6px; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
+#vt-leaderboard .tl-lb-row { font-size: 25px; }
+#vt-feed .tl-feed-row { font-size: 24px; background: rgba(0,0,0,.4); margin-top: 7px; }
+#vt-bottom { padding: 10px 30px 24px; }
+#vt-cta { font-size: 23px; font-weight: 800; text-align: center; background: rgba(0,0,0,.45); border-radius: 16px; padding: 13px 12px; color: #fff; line-height: 1.4; }

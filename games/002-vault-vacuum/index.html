@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vault Vacuum — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <header class="vv-top">
+    <div class="vv-cash-box">
+      <div class="vv-label">CASH BANKED</div>
+      <div class="vv-cash" id="cashTotal">$0</div>
+      <div class="vv-sub" id="cashSub">Pile #1 — vault run</div>
+    </div>
+    <div class="vv-pile-box">
+      <div id="barPile"></div>
+    </div>
+    <div class="vv-suction-box">
+      <div id="barSuction"></div>
+      <div class="vv-suction-num" id="suctionNum">2 /s</div>
+    </div>
+  </header>
+
+  <div class="vv-vault" id="vault">
+    <div class="vv-door-ring"></div>
+    <div class="vv-door">
+      <div class="vv-door-spokes"></div>
+      <div class="vv-door-hub">VAULT</div>
+    </div>
+    <div class="vv-pile-wrap" id="pileWrap">
+      <div class="vv-pile" id="pile"></div>
+    </div>
+    <div class="vv-hose"></div>
+    <div class="vv-nozzle" id="nozzle"></div>
+    <div class="vv-bundles" id="bundles"></div>
+    <div class="vv-fx" id="fx"></div>
+    <div class="vv-banner" id="banner" hidden></div>
+    <div class="vv-win" id="winOverlay" hidden>
+      <div class="vv-win-title">GOLDEN TRUCK UNLOCKED!</div>
+      <div class="vv-win-sub" id="winSub"></div>
+      <div class="vv-win-top" id="winTop"></div>
+      <button class="vv-win-btn" id="btnKeepGoing" type="button">Keep vacuuming</button>
+    </div>
+  </div>
+
+  <div class="vv-mid">
+    <div class="vv-machine-col">
+      <div class="vv-h">MACHINE LADDER</div>
+      <div id="ladder"></div>
+      <div class="vv-helpers" id="helpers"></div>
+    </div>
+    <div class="vv-side-col">
+      <div class="vv-h">TOP GIFTERS</div>
+      <div id="lb"></div>
+      <div class="vv-h vv-feed-h">LIVE FEED</div>
+      <div id="feed"></div>
+    </div>
+  </div>
+
+  <footer class="vv-bottom">
+    <div class="vv-join" id="joinText">Tap LIKE to speed the vacuum! Comment to drop your own cash bundle — or comment ME to join in!</div>
+    <div class="vv-controls">
+      <button id="btnBuy" type="button">Buy next machine</button>
+      <button id="btnPause" type="button">Pause</button>
+      <button id="btnReset" type="button">Reset</button>
+      <button id="btnMute" type="button">Mute</button>
+      <span class="vv-session" id="sessionInfo"></span>
+    </div>
+  </footer>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

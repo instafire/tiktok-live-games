@@ -1,0 +1,46 @@
+/* Hill Clash — chunky toy hill, two slopes, tug-of-war gauge */
+#stage { background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 30%, #86efac 55%, #4ade80 78%, #166534 100%); display: flex; flex-direction: column; }
+#hc-header { padding: 20px 30px 6px; text-align: center; z-index: 2; }
+#hc-title { font-size: 58px; font-weight: 900; letter-spacing: 3px; color: #fff; text-shadow: 0 0 18px #0284c7, 0 3px 0 rgba(0,0,0,.35); }
+#hc-hud { display: flex; justify-content: center; gap: 12px; margin-top: 12px; }
+.hc-hud-box { background: rgba(0,0,0,.5); border-radius: 18px; padding: 8px 18px; display: flex; flex-direction: column; align-items: center; min-width: 170px; }
+.hc-hud-k { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #bae6fd; }
+.hc-hud-v { font-size: 38px; font-weight: 900; color: #fff; line-height: 1.1; }
+#hc-status { font-size: 27px; font-weight: 800; text-align: center; color: #fff; margin-top: 10px; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+#hc-gauge-wrap { display: flex; align-items: center; gap: 12px; padding: 10px 30px 0; }
+#hc-gauge-label-a, #hc-gauge-label-b { font-size: 26px; font-weight: 900; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.5); white-space: nowrap; }
+#hc-gauge { position: relative; flex: 1; height: 34px; background: linear-gradient(90deg, #ef4444 0%, #fca5a5 45%, #fff 50%, #93c5fd 55%, #3b82f6 100%); border-radius: 17px; border: 3px solid rgba(255,255,255,.8); overflow: visible; }
+#hc-gauge-centre { position: absolute; left: 50%; top: -6px; bottom: -6px; width: 4px; background: #fff; transform: translateX(-50%); }
+#hc-gauge-marker { position: absolute; left: 50%; top: -34px; transform: translateX(-50%); font-size: 40px; transition: left .3s linear; }
+#hc-pushbars { padding: 8px 30px 0; display: flex; flex-direction: column; gap: 6px; }
+.hc-push { display: flex; align-items: center; gap: 10px; }
+.hc-push-name { font-size: 24px; font-weight: 900; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.5); width: 150px; }
+.hc-push-track { flex: 1; height: 22px; background: rgba(0,0,0,.35); border-radius: 11px; overflow: hidden; }
+#hc-push-a-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #dc2626, #f87171); transition: width .3s linear; }
+#hc-push-b-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2563eb, #60a5fa); transition: width .3s linear; }
+.hc-push-num { font-size: 26px; font-weight: 900; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.5); width: 90px; text-align: right; }
+#hc-hill { position: relative; margin: 14px 24px 0; flex: 1; min-height: 560px; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, #fef9c3 0%, #a16207 0%); background: radial-gradient(ellipse at 50% 118%, #65a30d 0%, #3f6212 45%, #14532d 100%); border: 3px solid rgba(255,255,255,.5); box-shadow: 0 12px 40px rgba(0,0,0,.4); }
+#hc-hill::before { content: ''; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 0; height: 0; border-left: 480px solid transparent; border-right: 480px solid transparent; border-bottom: 420px solid #854d0e; }
+#hc-hill::after { content: ''; position: absolute; left: 50%; bottom: 380px; transform: translateX(-50%); width: 0; height: 0; border-left: 90px solid transparent; border-right: 90px solid transparent; border-bottom: 70px solid #a16207; }
+#hc-summit { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); font-size: 90px; z-index: 2; text-shadow: 0 4px 12px rgba(0,0,0,.4); }
+#hc-lane-a, #hc-lane-b { position: absolute; bottom: 16px; width: 46%; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; z-index: 3; }
+#hc-lane-a { left: 16px; justify-content: flex-start; }
+#hc-lane-b { right: 16px; justify-content: flex-end; }
+.hc-veh { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.92); border: 3px solid #ef4444; border-radius: 999px; padding: 4px 12px 4px 4px; font-size: 22px; font-weight: 800; color: #111827; animation: hc-bounce .7s ease-in-out infinite alternate; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+.hc-veh.turbo { background: #fef08a; }
+.hc-veh.monster { background: #fdba74; font-size: 24px; }
+.hc-veh.npc { opacity: .75; }
+@keyframes hc-bounce { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+.hc-veh-emoji { font-size: 34px; }
+.hc-veh-name { max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hc-badge { font-size: 16px; background: #111827; color: #fde68a; border-radius: 8px; padding: 2px 6px; }
+.hc-veh-more { font-size: 24px; font-weight: 800; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
+#hc-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+.hc-float { position: absolute; bottom: 10px; animation: hc-float-up 2.2s ease-out forwards; }
+@keyframes hc-float-up { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-420px); opacity: 0; } }
+#hc-mid { padding: 12px 30px 0; }
+#hc-top-title { font-size: 25px; font-weight: 900; color: #fff; margin: 4px 0 6px; text-shadow: 0 2px 4px rgba(0,0,0,.5); }
+#hc-top .tl-lb-row { font-size: 26px; }
+#hc-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.45); margin-top: 8px; }
+#hc-bottom { padding: 12px 30px 28px; }
+#hc-cta { font-size: 25px; font-weight: 800; text-align: center; background: rgba(0,0,0,.5); border-radius: 16px; padding: 14px 10px; color: #fff; line-height: 1.35; }

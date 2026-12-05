@@ -1,0 +1,59 @@
+/* Micro Manager — playful office desk, interruption pop-up cards */
+#stage { background:linear-gradient(180deg,#164e63 0%,#155e75 34%,#334155 74%,#1e293b 100%); display:flex; flex-direction:column; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+#mm-header { padding:14px 30px 4px; text-align:center; z-index:2; }
+#mm-title { font-size:58px; font-weight:900; letter-spacing:2px; color:#fef9c3; text-shadow:0 0 20px rgba(250,204,21,.65),0 3px 0 rgba(0,0,0,.4); }
+#mm-subtitle { font-size:27px; font-weight:700; color:#cffafe; }
+#mm-hud { display:flex; justify-content:center; gap:10px; margin-top:12px; }
+.mm-hud-box { background:rgba(0,0,0,.45); border-radius:18px; padding:8px 12px; display:flex; flex-direction:column; align-items:center; min-width:178px; }
+.mm-hud-k { font-size:18px; font-weight:800; letter-spacing:1px; color:#a5f3fc; }
+.mm-hud-v { font-size:32px; font-weight:900; color:#fff; line-height:1.15; max-width:230px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mm-hud-v.urgent { color:#fca5a5; animation:mm-blink .5s steps(2) infinite; }
+@keyframes mm-blink { 50% { opacity:.45; } }
+#mm-progress { margin:10px 6px 0; text-align:left; }
+#mm-progress .tl-bar-label { color:#fef9c3; font-size:27px; }
+#mm-progress .tl-bar-fill { background:linear-gradient(90deg,#22d3ee,#a3e635); }
+#mm-next { font-size:27px; font-weight:800; color:#fff; margin-top:6px; text-shadow:0 2px 6px rgba(0,0,0,.5); min-height:36px; }
+#mm-scene { flex:1; display:flex; flex-direction:column; position:relative; margin:6px 24px 0; border-radius:24px; overflow:hidden; background:linear-gradient(180deg,#bae6fd 0%,#e0f2fe 34%,#fef3c7 62%,#d6a860 100%); border:3px solid rgba(255,255,255,.6); box-shadow:0 12px 40px rgba(0,0,0,.45); padding:10px 18px 12px; }
+#mm-office { font-size:46px; text-align:center; letter-spacing:34px; line-height:1.1; }
+#mm-desk { position:relative; margin-top:10px; background:repeating-linear-gradient(90deg,#b45309 0 90px,#92400e 90px 96px); border-radius:20px; border:4px solid rgba(0,0,0,.3); padding:18px 16px 14px; min-height:300px; }
+#mm-worker { font-size:130px; text-align:center; line-height:1.05; animation:mm-type .45s ease-in-out infinite alternate; }
+#mm-worker.paused { animation:none; filter:grayscale(.5); }
+@keyframes mm-type { from{transform:translateY(0) rotate(-1.5deg)} to{transform:translateY(-8px) rotate(1.5deg)} }
+#mm-worker-label { display:block; font-size:24px; font-weight:900; color:#fff; text-shadow:0 2px 6px rgba(0,0,0,.6); }
+#mm-desk-items { font-size:56px; text-align:center; letter-spacing:18px; margin-top:6px; }
+#mm-stickies { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:12px; min-height:74px; }
+.mm-sticky { background:#fde047; color:#713f12; font-size:22px; font-weight:800; border-radius:4px; padding:10px 14px; max-width:300px; box-shadow:0 6px 14px rgba(0,0,0,.35); transform:rotate(-2deg); }
+.mm-sticky:nth-child(even) { background:#fbcfe8; transform:rotate(2deg); }
+.mm-sticky .who { display:block; font-size:18px; color:#92400e; }
+#mm-popups { position:relative; display:flex; flex-direction:column; gap:12px; margin-top:14px; z-index:5; }
+.mm-popup { background:#fff; color:#1e293b; border-radius:20px; border:4px solid #0ea5e9; padding:16px 20px; box-shadow:0 16px 40px rgba(0,0,0,.45); animation:mm-pop .3s ease-out; }
+.mm-popup.medium { border-color:#f59e0b; }
+.mm-popup.large { border-color:#dc2626; background:#fef2f2; }
+@keyframes mm-pop { from{transform:scale(.8) translateY(20px);opacity:0} to{transform:scale(1);opacity:1} }
+.mm-popup-head { display:flex; align-items:center; gap:12px; font-size:29px; font-weight:900; }
+.mm-popup-body { font-size:27px; font-weight:700; margin-top:8px; line-height:1.35; }
+.mm-popup-bar { height:14px; background:#e2e8f0; border-radius:7px; overflow:hidden; margin-top:12px; }
+.mm-popup-bar-fill { height:100%; background:#dc2626; border-radius:7px; }
+.mm-dismiss { margin-top:14px; font-size:27px; font-weight:900; color:#fff; background:linear-gradient(180deg,#22c55e,#15803d); border:none; border-radius:999px; padding:14px 34px; cursor:pointer; box-shadow:0 8px 20px rgba(0,0,0,.35); width:100%; }
+.mm-popup.large .mm-dismiss { background:linear-gradient(180deg,#f59e0b,#b45309); }
+#mm-moment { font-size:28px; font-weight:900; color:#164e63; text-align:center; margin:12px 10px 2px; min-height:54px; display:flex; align-items:center; justify-content:center; line-height:1.25; }
+#mm-results { position:absolute; inset:0; background:rgba(15,23,42,.78); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:10; text-align:center; padding:0 50px; }
+#mm-results.hidden { display:none; }
+#mm-results-emoji { font-size:110px; }
+#mm-results-title { font-size:64px; font-weight:900; color:#a3e635; line-height:1.1; text-shadow:0 0 28px rgba(163,230,53,.7); transform:rotate(-3deg); border:6px solid currentColor; border-radius:18px; padding:10px 34px; }
+#mm-results-title.lose { color:#f87171; text-shadow:0 0 28px rgba(248,113,113,.7); }
+#mm-results-sub { font-size:30px; color:#fff; margin-top:20px; line-height:1.5; }
+#mm-results-top { font-size:27px; color:#fef9c3; margin-top:14px; line-height:1.5; font-weight:800; }
+#mm-fx { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:9; }
+.mm-burst { position:absolute; animation:mm-burst 1.5s ease-out forwards; }
+@keyframes mm-burst { 0%{transform:scale(.4);opacity:0} 25%{transform:scale(1.25);opacity:1} 100%{transform:scale(1.6) translateY(-44px);opacity:0} }
+#mm-mid { padding:12px 30px 0; }
+.mm-cols { display:flex; gap:18px; }
+.mm-col { flex:1; min-width:0; }
+.mm-col-title { font-size:25px; font-weight:900; color:#fff; margin-bottom:6px; text-shadow:0 2px 4px rgba(0,0,0,.4); }
+#mm-leaderboard .tl-lb-row { font-size:25px; }
+#mm-feed .tl-feed-row { font-size:24px; background:rgba(0,0,0,.4); margin-top:7px; }
+#mm-bottom { padding:10px 30px 22px; }
+#mm-controls { display:flex; gap:12px; justify-content:center; margin-bottom:10px; }
+#mm-controls button { font-size:26px; font-weight:900; color:#fff; background:linear-gradient(180deg,#0ea5e9,#0369a1); border:none; border-radius:999px; padding:14px 32px; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.4); }
+#mm-cta { font-size:24px; font-weight:800; text-align:center; background:rgba(0,0,0,.45); border-radius:16px; padding:14px 12px; color:#fff; line-height:1.4; }

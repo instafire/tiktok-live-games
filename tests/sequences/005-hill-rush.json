@@ -1,0 +1,98 @@
+[
+  {
+    "event": {
+      "type": "join",
+      "viewer": {
+        "name": "Ava",
+        "photoUrl": ""
+      }
+    },
+    "delayMs": 200
+  },
+  {
+    "event": {
+      "type": "comment",
+      "viewer": {
+        "name": "Ava",
+        "photoUrl": ""
+      },
+      "text": "go go go!"
+    },
+    "delayMs": 200
+  },
+  {
+    "event": {
+      "type": "like",
+      "viewer": {
+        "name": "Liam",
+        "photoUrl": ""
+      },
+      "count": 200
+    },
+    "delayMs": 300
+  },
+  {
+    "event": {
+      "type": "gift",
+      "viewer": {
+        "name": "Noah",
+        "photoUrl": ""
+      },
+      "coins": 10
+    },
+    "delayMs": 300
+  },
+  {
+    "event": {
+      "type": "gift",
+      "viewer": {
+        "name": "Zoe",
+        "photoUrl": ""
+      },
+      "coins": 199
+    },
+    "delayMs": 300
+  },
+  {
+    "event": {
+      "type": "gift",
+      "viewer": {
+        "name": "Ethan",
+        "photoUrl": ""
+      },
+      "coins": 999
+    },
+    "delayMs": 300
+  },
+  {
+    "event": {
+      "type": "follow",
+      "viewer": {
+        "name": "Maya",
+        "photoUrl": ""
+      }
+    },
+    "delayMs": 200
+  },
+  {
+    "event": {
+      "type": "share",
+      "viewer": {
+        "name": "Leo",
+        "photoUrl": ""
+      }
+    },
+    "delayMs": 200
+  },
+  {
+    "event": {
+      "type": "comment",
+      "viewer": {
+        "name": "Ruby",
+        "photoUrl": ""
+      },
+      "text": "my flag!"
+    },
+    "delayMs": 200
+  }
+]

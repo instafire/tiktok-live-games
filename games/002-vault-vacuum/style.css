@@ -1,0 +1,174 @@
+/* VAULT VACUUM — steel bank vault interior, 1080x1920 */
+[hidden] { display: none !important; }
+#stage {
+  background: linear-gradient(180deg, #1a1d29 0%, #2b3245 40%, #171a24 100%);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.vv-top { padding: 20px 24px 6px; }
+.vv-cash-box {
+  text-align: center; background: rgba(0,0,0,.45); border: 3px solid #ffd700;
+  border-radius: 22px; padding: 14px 20px 10px;
+  box-shadow: 0 0 30px rgba(255,215,0,.25) inset;
+}
+.vv-label { font-size: 26px; font-weight: 900; letter-spacing: 3px; color: #ffd700; }
+.vv-cash { font-size: 84px; font-weight: 900; line-height: 1.05; color: #7CFC00; text-shadow: 0 0 24px rgba(124,252,0,.45); }
+.vv-sub { font-size: 26px; font-weight: 700; color: #cbd5e1; }
+.vv-pile-box, .vv-suction-box { margin-top: 10px; }
+.vv-pile-box .tl-bar-label, .vv-suction-box .tl-bar-label { color: #fff; }
+.vv-pile-box .tl-bar-value, .vv-suction-box .tl-bar-value { color: #e2e8f0; }
+.vv-pile-box .tl-bar-fill { background: linear-gradient(90deg, #22c55e, #7CFC00); }
+.vv-suction-box .tl-bar-fill { background: linear-gradient(90deg, #38bdf8, #818cf8); }
+.vv-suction-num { font-size: 28px; font-weight: 800; color: #7dd3fc; margin-top: 2px; }
+
+/* --- vault --- */
+.vv-vault {
+  position: relative; height: 620px; margin: 8px 24px 0;
+  background: radial-gradient(circle at 50% 30%, #4b5563 0%, #2f3644 55%, #1c2029 100%);
+  border: 6px solid #94a3b8; border-radius: 28px; overflow: hidden;
+  box-shadow: 0 10px 0 rgba(0,0,0,.35);
+}
+.vv-door-ring {
+  position: absolute; left: 50%; top: 20px; transform: translateX(-50%);
+  width: 260px; height: 260px; border-radius: 50%;
+  border: 18px solid #64748b; background: #334155;
+  box-shadow: inset 0 0 0 8px #475569, 0 8px 24px rgba(0,0,0,.5);
+}
+.vv-door {
+  position: absolute; left: 50%; top: 52px; transform: translateX(-50%);
+  width: 196px; height: 196px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #94a3b8, #475569 70%);
+  border: 6px solid #1e293b;
+}
+.vv-door-spokes {
+  position: absolute; inset: 28px; border-radius: 50%;
+  background:
+    linear-gradient(0deg, transparent 46%, #1e293b 46% 54%, transparent 54%),
+    linear-gradient(60deg, transparent 46%, #1e293b 46% 54%, transparent 54%),
+    linear-gradient(120deg, transparent 46%, #1e293b 46% 54%, transparent 54%);
+}
+.vv-door-hub {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+  width: 84px; height: 84px; border-radius: 50%; background: #ffd700; color: #123;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 900; border: 5px solid #1e293b;
+  box-shadow: 0 0 20px rgba(255,215,0,.5);
+}
+.vv-pile-wrap {
+  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+  width: 560px; height: 400px;
+  transition: height .3s ease;
+}
+.vv-pile { position: absolute; inset: 0; }
+.vv-bill {
+  position: absolute; width: 150px; height: 62px;
+  background: linear-gradient(180deg, #86efac, #22c55e);
+  border: 3px solid #166534; border-radius: 8px;
+  color: #14532d; font-size: 34px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 0 rgba(0,0,0,.35);
+}
+.vv-hose {
+  position: absolute; left: 30px; bottom: 0; width: 90px; height: 340px;
+  background: linear-gradient(90deg, #475569, #94a3b8 50%, #475569);
+  border: 4px solid #1e293b; border-bottom: none;
+  border-radius: 45px 45px 0 0;
+  transform: rotate(-14deg); transform-origin: bottom left;
+}
+.vv-nozzle {
+  position: absolute; left: 190px; bottom: 230px; width: 130px; height: 84px;
+  background: linear-gradient(180deg, #cbd5e1, #64748b);
+  border: 4px solid #1e293b; border-radius: 18px;
+  animation: vv-wiggle 1s ease-in-out infinite;
+}
+.vv-nozzle::after {
+  content: ""; position: absolute; right: -34px; top: 18px;
+  border-left: 36px solid #94a3b8; border-top: 22px solid transparent; border-bottom: 22px solid transparent;
+}
+@keyframes vv-wiggle { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg) translateY(-6px); } }
+.vv-chip {
+  position: absolute; width: 44px; height: 44px; border-radius: 50%;
+  background: #ffd700; color: #123; font-size: 28px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+  animation: vv-suck .85s ease-in forwards; z-index: 4;
+}
+@keyframes vv-suck { to { transform: translate(-260px, -160px) scale(.3); opacity: 0; } }
+.vv-bundles { position: absolute; right: 20px; top: 250px; width: 340px; z-index: 5; display: flex; flex-direction: column; gap: 8px; }
+.vv-bundle {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(20,83,45,.9); border: 2px solid #4ade80; border-radius: 14px;
+  padding: 6px 10px; animation: vv-float 4.5s ease-in forwards;
+}
+.vv-bundle-name { font-size: 24px; font-weight: 800; color: #fff; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vv-bundle-cash { font-size: 24px; font-weight: 900; color: #7CFC00; }
+@keyframes vv-float { 0% { opacity: 0; transform: translateY(12px); } 10% { opacity: 1; transform: translateY(0); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+.vv-spark {
+  position: absolute; width: 16px; height: 16px; border-radius: 50%; z-index: 6;
+  animation: vv-spark 1.5s ease-out forwards;
+}
+@keyframes vv-spark { to { transform: translateY(-160px) scale(.2); opacity: 0; } }
+.vv-banner {
+  position: absolute; left: 50%; top: 250px; transform: translateX(-50%);
+  background: #123; color: #ffd32a; font-size: 30px; font-weight: 800;
+  padding: 12px 26px; border-radius: 999px; white-space: nowrap; z-index: 7;
+  box-shadow: 0 6px 20px rgba(0,0,0,.5);
+}
+.vv-win {
+  position: absolute; inset: 0; z-index: 10;
+  background: rgba(20,16,0,.92);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  text-align: center; padding: 40px;
+}
+.vv-win-title { font-size: 72px; font-weight: 900; color: #ffd700; text-shadow: 0 0 30px rgba(255,215,0,.6); }
+.vv-win-sub { font-size: 32px; font-weight: 700; color: #fff; }
+.vv-win-top { font-size: 30px; color: #fff; }
+.vv-vrow { padding: 4px 0; }
+.vv-win-btn {
+  font-size: 32px; font-weight: 900; padding: 14px 34px; border-radius: 16px;
+  border: none; background: #ffd700; color: #123; cursor: pointer;
+  box-shadow: 0 5px 0 rgba(0,0,0,.4);
+}
+
+/* --- middle --- */
+.vv-mid { display: flex; gap: 16px; padding: 10px 24px 0; }
+.vv-machine-col, .vv-side-col { flex: 1; min-width: 0; }
+.vv-h { font-size: 26px; font-weight: 900; letter-spacing: 1px; color: #ffd700; margin-bottom: 8px; }
+.vv-machine {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,.08); border-radius: 12px; padding: 8px 12px;
+  font-size: 24px; margin-bottom: 6px; border: 3px solid transparent;
+}
+.vv-machine.vv-current { border-color: #ffd700; background: rgba(255,215,0,.16); }
+.vv-machine.vv-owned { opacity: .65; }
+.vv-machine.vv-next { border-color: #7CFC00; }
+.vv-machine.vv-locked { opacity: .45; }
+.vv-m-name { flex: 1; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vv-m-suction { font-weight: 700; color: #7dd3fc; }
+.vv-m-price { font-weight: 900; color: #ffd700; }
+.vv-helper {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(124,252,0,.14); border: 2px solid #4ade80; border-radius: 12px;
+  padding: 6px 12px; font-size: 24px; margin-bottom: 6px;
+}
+.vv-helper-name { flex: 1; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vv-helper-time { font-weight: 900; color: #7CFC00; }
+.vv-helper-queue { font-size: 24px; font-weight: 700; color: #fbbf24; }
+.vv-feed-h { margin-top: 14px; }
+.vv-side-col .tl-feed-row, .vv-side-col .tl-lb-row { background: rgba(255,255,255,.08); }
+
+/* --- bottom --- */
+.vv-bottom { padding: 10px 24px 16px; }
+.vv-join {
+  font-size: 30px; font-weight: 800; text-align: center; color: #fff;
+  background: rgba(0,0,0,.5); border: 2px solid #ffd700; border-radius: 16px;
+  padding: 10px 14px; margin-bottom: 10px;
+}
+.vv-controls { display: flex; gap: 12px; align-items: center; }
+.vv-controls button {
+  font-size: 28px; font-weight: 800; padding: 12px 22px; border-radius: 14px;
+  border: none; background: #ffd700; color: #123; cursor: pointer;
+  box-shadow: 0 4px 0 rgba(0,0,0,.3);
+}
+.vv-controls button:disabled { opacity: .45; cursor: default; }
+.vv-controls button:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+.vv-session { font-size: 26px; font-weight: 700; color: #cbd5e1; margin-left: auto; }

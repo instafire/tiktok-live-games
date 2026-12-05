@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ludo War — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="lw-header">
+    <div id="lw-title">🎲⚔️ LUDO WAR</div>
+    <div id="lw-subtitle">Four neon teams, one board — likes roll the dice!</div>
+    <div id="lw-teams"></div>
+    <div id="lw-turnbar">
+      <div id="lw-turn"><span id="lw-turn-label">TURN</span><span id="lw-turn-team">RED</span></div>
+      <div id="lw-timer"><span id="lw-timer-label">⏱ TURN ENDS IN</span><span id="lw-countdown">8s</span></div>
+      <div id="lw-dicebox"><span id="lw-dice-label">DICE</span><span id="lw-dice">🎲</span></div>
+    </div>
+    <div id="lw-meter"></div>
+    <div id="lw-votes">💬 Vote 1–4 to pick which pin moves</div>
+  </div>
+  <div id="lw-canvas-wrap">
+    <canvas id="lw-canvas" width="1080" height="1080"></canvas>
+    <div id="lw-winner-overlay" class="hidden">
+      <div id="lw-winner-card">
+        <div id="lw-winner-emoji">🏆</div>
+        <div id="lw-winner-title">WINNER!</div>
+        <div id="lw-winner-sub"></div>
+      </div>
+    </div>
+  </div>
+  <div id="lw-mid">
+    <div id="lw-status">💬 Comment RED / BLUE / GREEN / YELLOW to join a team — ❤️ likes fill the dice meter!</div>
+    <div id="lw-top-title">🔝 TOP PLAYERS</div>
+    <div id="lw-top"></div>
+    <div id="lw-feed"></div>
+  </div>
+  <div id="lw-bottom">
+    <div id="lw-cta">💬 Colour word = join team &nbsp;•&nbsp; ❤️ 10 likes = 1 dice roll &nbsp;•&nbsp; 🎁 Small = +1 step &nbsp;•&nbsp; Medium = roll again &nbsp;•&nbsp; Large = shield a pin &nbsp;•&nbsp; 🔁 Share = +5 charge &nbsp;•&nbsp; ➕ Follow = +10 charge &nbsp;•&nbsp; 🏠 Restart House sends pins back to base!</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

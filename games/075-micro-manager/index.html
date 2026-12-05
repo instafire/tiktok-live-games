@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Micro Manager — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="mm-header">
+    <div id="mm-title">🧑‍💼 MICRO MANAGER 📎</div>
+    <div id="mm-subtitle">Gifts are my boss — interrupt me! Can I finish before the deadline?</div>
+    <div id="mm-hud">
+      <div class="mm-hud-box"><span class="mm-hud-k">⏰ DEADLINE</span><span id="mm-timer" class="mm-hud-v">--</span></div>
+      <div class="mm-hud-box"><span class="mm-hud-k">📄 TASK</span><span id="mm-task" class="mm-hud-v">—</span></div>
+      <div class="mm-hud-box"><span class="mm-hud-k">🛎️ INTERRUPTIONS</span><span id="mm-count" class="mm-hud-v">0</span></div>
+      <div class="mm-hud-box"><span class="mm-hud-k">😤 MELTDOWN</span><span id="mm-melt" class="mm-hud-v">0/3</span></div>
+      <div class="mm-hud-box"><span class="mm-hud-k">🏆 TASKS DONE</span><span id="mm-done" class="mm-hud-v">0</span></div>
+    </div>
+    <div id="mm-progress"></div>
+    <div id="mm-next">📋 Picking today's boring task…</div>
+  </div>
+  <div id="mm-scene">
+    <div id="mm-office">🪟 🗄️ 🪴 🖼️ 🕐</div>
+    <div id="mm-desk">
+      <div id="mm-worker">🧑‍💻<span id="mm-worker-label">the streamer, working…</span></div>
+      <div id="mm-desk-items">🖥️ ⌨️ 📄📄 ☕ 📎 🗂️</div>
+      <div id="mm-stickies"></div>
+    </div>
+    <div id="mm-popups"></div>
+    <div id="mm-moment">💼 A quiet office… for now. Gifts interrupt!</div>
+    <div id="mm-results" class="hidden">
+      <div id="mm-results-emoji">✅</div>
+      <div id="mm-results-title">TASK DONE!</div>
+      <div id="mm-results-sub"></div>
+      <div id="mm-results-top"></div>
+    </div>
+    <div id="mm-fx"></div>
+  </div>
+  <div id="mm-mid">
+    <div class="mm-cols">
+      <div class="mm-col"><div class="mm-col-title">🧑‍💼 TOP INTERRUPTERS</div><div id="mm-leaderboard"></div></div>
+      <div class="mm-col"><div class="mm-col-title">📎 OFFICE FEED</div><div id="mm-feed"></div></div>
+    </div>
+  </div>
+  <div id="mm-bottom">
+    <div id="mm-controls">
+      <button id="mm-work" type="button">⌨️ WORK! (streamer tap)</button>
+      <button id="mm-mute" type="button">🔊 Sound on</button>
+    </div>
+    <div id="mm-cta">🎁 Small = “quick question” pop-up &nbsp;•&nbsp; 🎁 Medium = meeting request &nbsp;•&nbsp; 🎁 Large = THE MANAGER demands a status update &nbsp;•&nbsp; ❤️ Likes / 🔁 Share / ➕ Follow = focus boost &nbsp;•&nbsp; 💬 Comments = sticky notes</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

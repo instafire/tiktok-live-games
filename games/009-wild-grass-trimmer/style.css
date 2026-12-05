@@ -1,0 +1,25 @@
+/* Wild Grass Trimmer */
+#stage { background: #7ec8f7; }
+#gt-canvas { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+#gt-top { position: absolute; top: 0; left: 0; right: 0; padding: 28px 30px 10px; text-align: center; text-shadow: 0 2px 6px rgba(0,0,0,.45); z-index: 5; }
+#gt-title { font-size: 52px; font-weight: 900; letter-spacing: 2px; }
+#gt-counter { font-size: 96px; font-weight: 900; line-height: 1.05; margin-top: 6px; }
+#gt-bar { margin-top: 10px; }
+#gt-bar .tl-bar-label { text-shadow: 0 2px 4px rgba(0,0,0,.5); }
+#gt-bar .tl-bar-track { background: rgba(0,0,0,.35); }
+#gt-bar .tl-bar-fill { background: linear-gradient(90deg, #a3e635, #22c55e); }
+#gt-rate { font-size: 32px; font-weight: 700; margin-top: 8px; }
+#gt-machines { position: absolute; top: 400px; left: 0; right: 0; display: flex; gap: 10px; justify-content: center; z-index: 5; }
+.gt-machine-chip { background: rgba(0,0,0,.55); border-radius: 999px; padding: 8px 18px; font-size: 26px; font-weight: 700; }
+#gt-bottom { position: absolute; bottom: 0; left: 0; right: 0; padding: 0 30px 30px; z-index: 5; }
+#gt-feed .tl-feed-row { font-size: 26px; }
+#gt-cta { margin-top: 12px; font-size: 30px; font-weight: 800; text-align: center; background: rgba(22,101,52,.85); border-radius: 16px; padding: 14px 10px; }
+#gt-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 50; }
+#gt-overlay.hidden { display: none; }
+#gt-overlay-card { background: #14532d; border: 3px solid #facc15; border-radius: 28px; padding: 48px 40px; width: 880px; text-align: center; }
+#gt-overlay-emoji { font-size: 110px; line-height: 1; }
+#gt-overlay-title { font-size: 56px; font-weight: 900; margin-top: 16px; }
+#gt-overlay-sub { font-size: 32px; margin-top: 12px; color: #fde68a; }
+.gt-ov-head { font-size: 28px; font-weight: 800; letter-spacing: 2px; margin-top: 28px; color: #a3e635; }
+.gt-ov-row { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 30px; margin-top: 10px; }
+#gt-overlay-note { font-size: 28px; margin-top: 28px; opacity: .85; }

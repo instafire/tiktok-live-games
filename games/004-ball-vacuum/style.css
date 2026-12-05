@@ -1,0 +1,23 @@
+/* Ball Vacuum — bright funfair, canvas ball pit + DOM HUD. */
+#stage { background: linear-gradient(#ff9a9e 0%, #fecfef 30%, #a18cd1 70%, #fbc2eb 100%); }
+#game { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+#hud-top { position: absolute; left: 0; top: 0; width: 100%; padding: 28px 36px 0; z-index: 5; text-align: center; }
+#balls-label { font-size: 44px; font-weight: 900; letter-spacing: 6px; color: #fff; text-shadow: 0 3px 0 #d946ef, 0 6px 18px rgba(0,0,0,.35); }
+#balls-count { font-size: 150px; font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 4px 0 #be185d, 0 10px 30px rgba(0,0,0,.4); }
+#balls-wrap { margin-top: 10px; }
+#balls-wrap .tl-bar-track { height: 34px; border-radius: 17px; background: rgba(0,0,0,.3); border: 3px solid #fff; }
+#balls-wrap .tl-bar-fill { background: linear-gradient(90deg, #f472b6, #a78bfa, #38bdf8); }
+#balls-wrap .tl-bar-value { color: #fff; font-size: 30px; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+#balls-wrap .tl-bar-label { display: none; }
+#round-line { margin-top: 12px; font-size: 34px; font-weight: 800; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+#status-line { margin-top: 8px; display: inline-block; font-size: 30px; font-weight: 700; color: #4c1d95; background: rgba(255,255,255,.85); padding: 6px 18px; border-radius: 999px; }
+#bottom-panel { position: absolute; left: 36px; right: 36px; bottom: 36px; z-index: 5; }
+.panel-title { font-size: 26px; font-weight: 800; letter-spacing: 2px; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.5); margin: 10px 0 8px; }
+#feed .tl-feed-row { font-size: 28px; }
+#banner { position: absolute; left: 50%; top: 34%; transform: translateX(-50%); z-index: 8; text-align: center; font-size: 48px; font-weight: 900; color: #fff; background: rgba(0,0,0,.72); border-radius: 20px; padding: 24px 34px; max-width: 92%; }
+#win-screen { position: absolute; inset: 0; z-index: 9; background: rgba(76,29,149,.85); display: flex; align-items: center; justify-content: center; }
+.win-inner { text-align: center; padding: 40px; }
+.win-title { font-size: 88px; font-weight: 900; color: #fde047; text-shadow: 0 4px 0 #92400e; }
+#win-detail { font-size: 48px; font-weight: 800; margin-top: 18px; }
+.win-sub { font-size: 32px; opacity: .9; margin-top: 28px; }
+.hidden { display: none !important; }

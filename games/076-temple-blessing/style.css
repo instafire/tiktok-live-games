@@ -1,0 +1,58 @@
+/* Temple Blessing — warm reverent hall, golden altar, kneeling crowd */
+#stage { background:linear-gradient(180deg,#3b0d0d 0%,#7f1d1d 36%,#92400e 74%,#451a03 100%); display:flex; flex-direction:column; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+#tb-header { padding:14px 30px 4px; text-align:center; z-index:2; }
+#tb-title { font-size:58px; font-weight:900; letter-spacing:2px; color:#fde68a; text-shadow:0 0 22px rgba(251,191,36,.85),0 3px 0 rgba(0,0,0,.45); }
+#tb-subtitle { font-size:27px; font-weight:700; color:#fecaca; }
+#tb-devotion { margin:10px 6px 0; text-align:left; }
+#tb-devotion .tl-bar-label { color:#fde68a; font-size:27px; }
+#tb-devotion .tl-bar-fill { background:linear-gradient(90deg,#f59e0b,#fde68a); }
+#tb-hud { display:flex; justify-content:center; gap:10px; margin-top:8px; }
+.tb-hud-box { background:rgba(0,0,0,.48); border-radius:18px; padding:8px 14px; display:flex; flex-direction:column; align-items:center; min-width:215px; }
+.tb-hud-k { font-size:18px; font-weight:800; letter-spacing:1px; color:#fcd34d; }
+.tb-hud-v { font-size:32px; font-weight:900; color:#fff; line-height:1.15; max-width:255px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#tb-next { font-size:26px; font-weight:800; color:#fff; margin-top:8px; text-shadow:0 2px 6px rgba(0,0,0,.55); min-height:34px; }
+#tb-scene { flex:1; display:flex; flex-direction:column; position:relative; margin:6px 24px 0; border-radius:24px; overflow:hidden; background:radial-gradient(ellipse at 50% 26%,rgba(251,191,36,.5),rgba(127,29,29,.25) 55%,rgba(0,0,0,.5)),linear-gradient(180deg,#991b1b,#5b2108); border:3px solid rgba(253,230,138,.6); box-shadow:0 12px 40px rgba(0,0,0,.5); padding:8px 18px 10px; }
+#tb-scene.golden { box-shadow:0 0 90px rgba(251,191,36,.95),inset 0 0 120px rgba(251,191,36,.55); }
+#tb-lanterns { font-size:46px; text-align:center; letter-spacing:52px; line-height:1.1; animation:tb-sway 3.4s ease-in-out infinite alternate; }
+@keyframes tb-sway { from{transform:rotate(-1deg)} to{transform:rotate(1deg)} }
+#tb-altar { text-align:center; margin-top:2px; }
+#tb-buddha { font-size:190px; line-height:1.05; filter:drop-shadow(0 0 42px rgba(251,191,36,.95)); animation:tb-breathe 4.5s ease-in-out infinite alternate; }
+@keyframes tb-breathe { from{transform:scale(1)} to{transform:scale(1.03)} }
+#tb-altar-row { font-size:52px; letter-spacing:22px; }
+#tb-incense { font-size:34px; min-height:44px; letter-spacing:6px; }
+#tb-lamps { font-size:34px; min-height:44px; letter-spacing:8px; }
+#tb-banner { background:linear-gradient(90deg,#fde68a,#fff7e6,#fde68a); color:#451a03; border-radius:18px; padding:14px 20px; font-size:30px; font-weight:900; text-align:center; margin-top:8px; display:flex; align-items:center; justify-content:center; gap:14px; box-shadow:0 10px 34px rgba(0,0,0,.45); line-height:1.3; }
+#tb-banner.hidden { display:none; }
+#tb-pond { text-align:center; font-size:40px; margin-top:10px; background:radial-gradient(ellipse at 50% 50%,rgba(45,212,191,.5),rgba(13,84,84,.55)); border-radius:50%/60%; padding:12px 10px; border:3px solid rgba(153,246,228,.6); min-height:82px; }
+#tb-hall { display:flex; flex-wrap:wrap; gap:9px; justify-content:center; margin-top:12px; min-height:150px; align-content:flex-start; }
+.tb-figure { display:inline-flex; flex-direction:column; align-items:center; gap:1px; background:rgba(0,0,0,.42); border:3px solid rgba(253,230,138,.75); border-radius:16px; padding:6px 7px; width:118px; animation:tb-fadein .6s ease-out; }
+.tb-figure.front { border-color:#fbbf24; box-shadow:0 0 18px rgba(251,191,36,.7); }
+.tb-figure.patron { border-color:#fff; box-shadow:0 0 26px rgba(255,255,255,.9); }
+@keyframes tb-fadein { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:none} }
+.tb-figure .kneel { font-size:38px; line-height:1.05; }
+.tb-figure.bow .kneel { animation:tb-bow 1.1s ease-in-out; }
+@keyframes tb-bow { 0%,100%{transform:rotate(0)} 45%{transform:rotate(26deg) translateY(8px)} }
+.tb-figure-name { font-size:18px; font-weight:800; color:#fff; max-width:112px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tb-figure-dev { font-size:16px; font-weight:800; color:#fcd34d; }
+.tb-empty { font-size:25px; font-weight:800; color:#fef3c7; text-align:center; padding:22px 14px; text-shadow:0 2px 6px rgba(0,0,0,.6); }
+#tb-moment { font-size:28px; font-weight:900; color:#fef3c7; text-align:center; margin:10px 10px 2px; text-shadow:0 2px 8px rgba(0,0,0,.65); min-height:54px; display:flex; align-items:center; justify-content:center; line-height:1.25; }
+#tb-ceremony { position:absolute; inset:0; background:rgba(69,26,3,.72); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:10; text-align:center; padding:0 50px; }
+#tb-ceremony.hidden { display:none; }
+#tb-ceremony-emoji { font-size:100px; }
+#tb-ceremony-title { font-size:56px; font-weight:900; color:#fde68a; line-height:1.12; text-shadow:0 0 30px rgba(245,158,11,.9); }
+#tb-ceremony-sub { font-size:30px; color:#fff; margin-top:14px; line-height:1.5; }
+#tb-fx { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:9; }
+.tb-fall { position:absolute; animation:tb-fall 2.6s ease-in forwards; }
+@keyframes tb-fall { 0%{transform:translateY(-30px) rotate(0);opacity:0} 15%{opacity:1} 100%{transform:translateY(560px) rotate(300deg);opacity:.15} }
+.tb-rise { position:absolute; animation:tb-rise 3s ease-out forwards; }
+@keyframes tb-rise { 0%{transform:translateY(0);opacity:0} 15%{opacity:1} 100%{transform:translateY(-520px);opacity:0} }
+.tb-smoke { position:absolute; animation:tb-smoke 2.4s ease-out forwards; }
+@keyframes tb-smoke { 0%{transform:translateY(0) scale(.6);opacity:0} 25%{opacity:.85} 100%{transform:translateY(-190px) scale(1.7);opacity:0} }
+#tb-mid { padding:12px 30px 0; }
+.tb-cols { display:flex; gap:18px; }
+.tb-col { flex:1; min-width:0; }
+.tb-col-title { font-size:25px; font-weight:900; color:#fff; margin-bottom:6px; text-shadow:0 2px 4px rgba(0,0,0,.4); }
+#tb-leaderboard .tl-lb-row { font-size:25px; }
+#tb-feed .tl-feed-row { font-size:24px; background:rgba(0,0,0,.42); margin-top:7px; }
+#tb-bottom { padding:10px 30px 22px; }
+#tb-cta { font-size:24px; font-weight:800; text-align:center; background:rgba(0,0,0,.48); border-radius:16px; padding:14px 12px; color:#fff; line-height:1.4; }

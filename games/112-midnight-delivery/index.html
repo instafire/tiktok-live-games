@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Midnight Delivery — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="md-header">
+    <div id="md-title">🌙 MIDNIGHT DELIVERY 👻</div>
+    <div id="md-subtitle">2 AM. One rider. A horde of ghosts. Pick a side!</div>
+    <div id="md-sides">
+      <div class="md-side md-haunt"><span class="md-side-k">👻 HAUNT</span><span id="md-haunt-score" class="md-side-v">0</span><span id="md-haunt-count" class="md-side-c">0 haunters</span></div>
+      <div class="md-vs"><span id="md-round">ROUND 1</span><span id="md-series">first to 3 takes the night</span></div>
+      <div class="md-side md-protect"><span class="md-side-k">🛡️ PROTECT</span><span id="md-protect-score" class="md-side-v">0</span><span id="md-protect-count" class="md-side-c">0 protectors</span></div>
+    </div>
+    <div id="md-bars">
+      <div id="md-dist-bar"></div>
+      <div id="md-health-bar"></div>
+    </div>
+    <div id="md-hud">
+      <div class="md-hud-box"><span class="md-hud-k">📦 TO DELIVERY</span><span id="md-dist" class="md-hud-v">400 m</span></div>
+      <div class="md-hud-box"><span class="md-hud-k">👻 GHOSTS</span><span id="md-ghosts" class="md-hud-v">0</span></div>
+      <div class="md-hud-box"><span class="md-hud-k">⏱️ ROUND TIMER</span><span id="md-timer" class="md-hud-v">—</span></div>
+      <div class="md-hud-box"><span class="md-hud-k">💨 RIDER SPEED</span><span id="md-speed" class="md-hud-v">0</span></div>
+    </div>
+  </div>
+  <div id="md-scene">
+    <div id="md-banner">🌙 PICK A SIDE — comment HAUNT or PROTECT!</div>
+    <canvas id="md-canvas" width="1032" height="940"></canvas>
+    <div id="md-status">🛵 The rider waits under a flickering streetlight. Whose side are you on?</div>
+    <div id="md-moment">👻 HAUNT = send a ghost · 🛡️ PROTECT = shield + speed · 🎁 gifts help YOUR side</div>
+    <div id="md-ceremony" class="hidden">
+      <div id="md-ceremony-emoji">📦🎉</div>
+      <div id="md-ceremony-title">DELIVERED!</div>
+      <div id="md-ceremony-sub"></div>
+      <div id="md-ceremony-stand"></div>
+    </div>
+    <div id="md-fx"></div>
+  </div>
+  <div id="md-mid">
+    <div id="md-roster">👻 — &nbsp;·&nbsp; 🛡️ —</div>
+    <div class="md-cols">
+      <div class="md-col"><div class="md-col-title">👻 TOP HAUNTERS</div><div id="md-haunters"></div></div>
+      <div class="md-col"><div class="md-col-title">🛡️ TOP PROTECTORS</div><div id="md-protectors"></div></div>
+      <div class="md-col"><div class="md-col-title">🌙 NIGHT FEED</div><div id="md-feed"></div></div>
+    </div>
+  </div>
+  <div id="md-bottom">
+    <div id="md-cta">💬 <b>HAUNT</b> = ghost &nbsp;•&nbsp; <b>PROTECT</b> = shield/speed &nbsp;•&nbsp; 🎁 gifts boost your side &nbsp;•&nbsp; ❤️ 100 likes = streetlight speed &nbsp;•&nbsp; 🔁 Share = side burst &nbsp;•&nbsp; ➕ Follow = join a side</div>
+    <div id="md-streamer"><button id="md-btn-start" type="button">▶️ Start chase (S)</button><button id="md-btn-auto" type="button">🤖 Autopilot: ON</button><button id="md-btn-horn" type="button">📯 Horn (Space)</button><button id="md-btn-reset" type="button">↺ Reset night</button></div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

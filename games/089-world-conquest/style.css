@@ -1,0 +1,68 @@
+/* World Conquest — territory grid map, dice battles, ruler ceremony */
+#stage { background: linear-gradient(180deg, #020617 0%, #172554 38%, #14532d 78%, #052e16 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+#wc-header { padding: 14px 30px 2px; text-align: center; z-index: 2; }
+#wc-title { font-size: 58px; font-weight: 900; letter-spacing: 2px; color: #fef9c3; text-shadow: 0 0 18px #eab308, 0 3px 0 rgba(0,0,0,.35); }
+#wc-subtitle { font-size: 27px; font-weight: 700; color: #bbf7d0; }
+#wc-hud { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+.wc-hud-box { background: rgba(0,0,0,.42); border-radius: 18px; padding: 7px 12px; display: flex; flex-direction: column; align-items: center; min-width: 168px; }
+.wc-hud-k { font-size: 18px; font-weight: 800; letter-spacing: 1px; color: #86efac; }
+.wc-hud-v { font-size: 31px; font-weight: 900; color: #fff; line-height: 1.15; max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#wc-progress { margin: 4px 60px 0; }
+#wc-progress .tl-bar-label { font-size: 23px; color: #bbf7d0; text-align: left; }
+#wc-progress .tl-bar-track { height: 22px; }
+#wc-progress .tl-bar-fill { background: linear-gradient(90deg, #eab308, #f97316); }
+#wc-progress .tl-bar-value { font-size: 23px; color: #bbf7d0; text-align: right; margin-top: 2px; }
+#wc-scene { flex: 1; position: relative; margin: 6px 24px 0; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, #0c4a6e 0%, #075985 30%, #166534 72%, #14532d 100%); border: 3px solid rgba(255,255,255,.6); box-shadow: 0 12px 40px rgba(0,0,0,.4); }
+#wc-banner { position: absolute; top: 0; left: 0; right: 0; z-index: 6; text-align: center; font-size: 34px; font-weight: 900; padding: 12px 10px; color: #fff; letter-spacing: 1px; }
+#wc-banner.war { background: rgba(21,101,52,.92); }
+#wc-banner.final { background: rgba(185,28,28,.94); animation: wc-flash .5s ease-in-out infinite alternate; }
+#wc-banner.ruler { background: rgba(180,83,9,.96); }
+@keyframes wc-flash { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+#wc-map-grid { position: absolute; left: 26px; right: 26px; top: 84px; bottom: 92px; display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(5, 1fr); gap: 7px; }
+.wc-terr { border-radius: 14px; border: 3px solid rgba(255,255,255,.75); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.65); overflow: hidden; padding: 2px; transition: background .5s ease; }
+.wc-terr.neutral { background: linear-gradient(160deg, #475569, #334155); }
+.wc-terr.battle { border-color: #fde047; box-shadow: 0 0 26px rgba(253,224,71,.95); animation: wc-flash .35s ease-in-out infinite alternate; }
+.wc-terr-name { font-size: 19px; font-weight: 900; line-height: 1.05; text-align: center; }
+.wc-terr-owner { font-size: 17px; font-weight: 800; line-height: 1.05; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-terr-force { font-size: 19px; font-weight: 900; line-height: 1.1; white-space: nowrap; }
+.wc-terr-cap { display: flex; align-items: center; gap: 4px; font-size: 26px; }
+.wc-terr-cap .tl-avatar, .wc-terr-cap .tl-avatar-fallback { border: 3px solid #fde047; background: #fff; }
+#wc-dice { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); z-index: 8; width: 860px; max-width: 92%; background: rgba(2,6,23,.92); border: 4px solid #fde047; border-radius: 26px; padding: 22px 30px; text-align: center; color: #fff; box-shadow: 0 24px 70px rgba(0,0,0,.65); }
+#wc-dice.hidden { display: none; }
+#wc-dice-title { font-size: 40px; font-weight: 900; color: #fde047; letter-spacing: 2px; }
+#wc-dice-vs { font-size: 28px; font-weight: 800; color: #bbf7d0; margin: 4px 0 10px; }
+#wc-dice-row { display: flex; align-items: center; justify-content: center; gap: 26px; }
+.wc-dice-side { flex: 1; }
+.wc-dice-name { font-size: 26px; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-dice-faces { font-size: 92px; line-height: 1.1; letter-spacing: 6px; }
+.wc-dice-faces.tumbling { animation: wc-tumble .18s linear infinite; }
+@keyframes wc-tumble { 0% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(4deg) translateY(-8px); } 100% { transform: rotate(-4deg) translateY(0); } }
+.wc-dice-total { font-size: 34px; font-weight: 900; color: #fde047; min-height: 44px; }
+#wc-dice-mid { font-size: 40px; font-weight: 900; color: #f97316; }
+#wc-dice-result { font-size: 32px; font-weight: 900; color: #fff; min-height: 44px; margin-top: 6px; }
+#wc-moment { position: absolute; left: 16px; right: 16px; bottom: 8px; z-index: 6; font-size: 28px; font-weight: 900; color: #fef9c3; text-align: center; text-shadow: 0 2px 8px rgba(0,0,0,.65); min-height: 66px; display: flex; align-items: center; justify-content: center; line-height: 1.25; }
+#wc-ceremony { position: absolute; inset: 0; background: rgba(69,26,3,.74); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; text-align: center; padding: 0 50px; }
+#wc-ceremony.hidden { display: none; }
+#wc-ceremony-emoji { font-size: 84px; }
+#wc-ceremony-title { font-size: 52px; font-weight: 900; color: #fde68a; line-height: 1.15; text-shadow: 0 0 26px #f59e0b; }
+#wc-ceremony-face { margin: 14px 0 4px; }
+#wc-ceremony-face .tl-avatar, #wc-ceremony-face .tl-avatar-fallback { border: 8px solid #fbbf24; box-shadow: 0 0 44px rgba(251,191,36,.9); }
+#wc-ceremony-sub { font-size: 30px; color: #fff; margin-top: 10px; line-height: 1.45; }
+#wc-ceremony-stand { display: flex; gap: 16px; align-items: flex-end; margin-top: 20px; }
+.wc-stand { background: rgba(0,0,0,.5); border: 3px solid #4ade80; border-radius: 18px; padding: 12px 16px; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #fff; font-weight: 900; }
+.wc-stand .wc-stand-medal { font-size: 44px; }
+.wc-stand .wc-stand-name { font-size: 26px; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-stand .wc-stand-kg { font-size: 21px; color: #bbf7d0; }
+.wc-stand.first { padding-bottom: 32px; border-color: #fde68a; box-shadow: 0 0 30px rgba(253,230,138,.8); }
+#wc-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 9; }
+.wc-burst { position: absolute; animation: wc-burst 1.5s ease-out forwards; }
+@keyframes wc-burst { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1.6) translateY(-40px); opacity: 0; } }
+#wc-mid { padding: 12px 30px 0; }
+#wc-last { font-size: 29px; font-weight: 900; text-align: center; background: rgba(0,0,0,.45); border: 3px solid #22c55e; border-radius: 18px; padding: 13px 16px; color: #fef9c3; min-height: 76px; display: flex; align-items: center; justify-content: center; gap: 12px; line-height: 1.3; }
+.wc-cols { display: flex; gap: 18px; margin-top: 10px; }
+.wc-col { flex: 1; min-width: 0; }
+.wc-col-title { font-size: 25px; font-weight: 900; color: #fff; margin-bottom: 6px; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
+#wc-leaderboard .tl-lb-row { font-size: 25px; }
+#wc-feed .tl-feed-row { font-size: 24px; background: rgba(0,0,0,.4); margin-top: 7px; }
+#wc-bottom { padding: 10px 30px 24px; }
+#wc-cta { font-size: 23px; font-weight: 800; text-align: center; background: rgba(0,0,0,.45); border-radius: 16px; padding: 13px 12px; color: #fff; line-height: 1.4; }

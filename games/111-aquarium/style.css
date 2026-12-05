@@ -1,0 +1,46 @@
+/* Aquarium — bright blue tank, sandy floor, glassy HUD */
+#stage { background: linear-gradient(180deg, #075985 0%, #0369a1 34%, #0ea5e9 72%, #7dd3fc 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+#aq-header { padding: 12px 30px 0; text-align: center; z-index: 2; }
+#aq-title { font-size: 58px; font-weight: 900; letter-spacing: 3px; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.35), 0 0 26px rgba(125,211,252,.9); }
+#aq-subtitle { font-size: 27px; font-weight: 700; color: #e0f2fe; }
+#aq-hud { display: flex; justify-content: center; gap: 10px; margin-top: 9px; }
+.aq-hud-box { background: rgba(8,47,73,.78); border-radius: 16px; padding: 6px 10px; display: flex; flex-direction: column; align-items: center; min-width: 228px; border: 3px solid rgba(255,255,255,.32); }
+.aq-hud-k { font-size: 18px; font-weight: 800; letter-spacing: 1px; color: #7dd3fc; }
+.aq-hud-v { font-size: 31px; font-weight: 900; color: #fff; line-height: 1.15; white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+#aq-bars { display: flex; gap: 22px; margin: 4px 40px 0; }
+#aq-like-bar, #aq-frenzy-bar { flex: 1; }
+#aq-bars .tl-bar-label { font-size: 22px; text-align: left; color: #e0f2fe; }
+#aq-bars .tl-bar-track { height: 20px; }
+#aq-bars .tl-bar-value { font-size: 21px; text-align: right; margin-top: 1px; color: #e0f2fe; }
+#aq-like-bar .tl-bar-fill { background: linear-gradient(90deg, #ec4899, #f9a8d4); }
+#aq-frenzy-bar .tl-bar-fill { background: linear-gradient(90deg, #f59e0b, #fde047); }
+#aq-scene { flex: 1; position: relative; margin: 8px 24px 0; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, #38bdf8, #075985); border: 4px solid rgba(224,242,254,.75); box-shadow: 0 12px 40px rgba(0,0,0,.45), inset 0 0 60px rgba(255,255,255,.18); }
+#aq-banner { position: absolute; top: 0; left: 0; right: 0; z-index: 9; text-align: center; font-size: 32px; font-weight: 900; padding: 11px 10px; color: #fff; letter-spacing: 1px; background: rgba(8,47,73,.9); transition: background .6s ease; }
+#aq-banner.frenzy { background: rgba(180,83,9,.94); animation: aq-flash .5s ease-in-out infinite alternate; }
+#aq-banner.crowning { background: rgba(133,77,14,.95); animation: aq-flash .45s ease-in-out infinite alternate; }
+@keyframes aq-flash { from { filter: brightness(1); } to { filter: brightness(1.45); } }
+#aq-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.aq-float { position: absolute; transform: translate(-50%, -50%); font-size: 28px; font-weight: 900; color: #fff; text-shadow: 0 0 14px #0ea5e9, 0 2px 0 rgba(0,0,0,.45); white-space: nowrap; animation: aq-rise 3.2s ease-out forwards; pointer-events: none; z-index: 6; }
+@keyframes aq-rise { 0% { opacity: 0; transform: translate(-50%,-10%) scale(.6); } 16% { opacity: 1; transform: translate(-50%,-50%) scale(1.1); } 100% { opacity: 0; transform: translate(-42%,-220%) rotate(-8deg); } }
+#aq-status { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); z-index: 8; width: 94%; text-align: center; font-size: 30px; font-weight: 900; color: #fff; background: rgba(8,47,73,.88); border: 3px solid rgba(255,255,255,.35); border-radius: 16px; padding: 8px 18px; }
+#aq-moment { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 8; width: 94%; text-align: center; font-size: 24px; font-weight: 800; color: #fef9c3; background: rgba(0,0,0,.5); border-radius: 12px; padding: 6px 14px; }
+#aq-ceremony { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 36%, rgba(254,249,195,.95), rgba(3,105,161,.9) 82%); text-align: center; padding: 30px; }
+#aq-ceremony.hidden { display: none; }
+#aq-ceremony-emoji { font-size: 155px; line-height: 1.1; }
+#aq-ceremony-title { font-size: 76px; font-weight: 900; color: #fff; letter-spacing: 1px; text-shadow: 0 4px 0 rgba(0,0,0,.35); }
+#aq-ceremony-sub { font-size: 36px; font-weight: 800; color: #fef9c3; margin-top: 10px; }
+#aq-ceremony-stand { font-size: 30px; font-weight: 800; color: #fff; margin-top: 22px; line-height: 1.55; background: rgba(0,0,0,.35); border-radius: 18px; padding: 16px 34px; }
+#aq-fx { position: absolute; inset: 0; z-index: 7; pointer-events: none; overflow: hidden; }
+.aq-bubble { position: absolute; font-size: 40px; animation: aq-bubble-up 2.6s linear forwards; }
+@keyframes aq-bubble-up { from { transform: translateY(40px); opacity: 0; } 18% { opacity: 1; } to { transform: translateY(-1080px) translateX(30px); opacity: .25; } }
+#aq-mid { padding: 10px 30px 0; z-index: 2; }
+#aq-legend { text-align: center; font-size: 26px; font-weight: 800; color: #082f49; background: rgba(224,242,254,.94); border-radius: 14px; padding: 8px 16px; }
+.aq-cols { display: flex; gap: 14px; margin-top: 10px; }
+.aq-col { flex: 1; background: rgba(8,47,73,.78); border: 3px solid rgba(255,255,255,.25); border-radius: 16px; padding: 8px 12px; min-height: 196px; }
+.aq-col-title { font-size: 21px; font-weight: 900; color: #7dd3fc; text-align: center; margin-bottom: 5px; }
+.aq-col .tl-lb-row, .aq-col .tl-feed-row { font-size: 23px; color: #fff; }
+.aq-col .tl-lb-empty { font-size: 22px; color: #bae6fd; text-align: center; }
+#aq-bottom { padding: 10px 30px 16px; z-index: 2; }
+#aq-cta { text-align: center; font-size: 24px; font-weight: 700; color: #082f49; background: rgba(254,249,195,.95); border-radius: 14px; padding: 9px 16px; }
+#aq-streamer { display: flex; justify-content: center; gap: 12px; margin-top: 10px; }
+#aq-streamer button { font-size: 24px; font-weight: 900; font-family: inherit; color: #fff; background: rgba(8,47,73,.92); border: 3px solid rgba(255,255,255,.45); border-radius: 14px; padding: 9px 22px; cursor: pointer; }

@@ -1,0 +1,46 @@
+/* Love Stage — glossy pink TV dating-show studio */
+#stage { background: linear-gradient(180deg, #831843 0%, #be185d 45%, #f472b6 80%, #fbcfe8 100%); display: flex; flex-direction: column; }
+#ls-header { padding: 20px 30px 10px; text-align: center; z-index: 2; }
+#ls-neon { font-size: 56px; font-weight: 900; letter-spacing: 3px; color: #fff; text-shadow: 0 0 18px #f472b6, 0 0 42px #ec4899, 0 3px 0 rgba(0,0,0,.4); }
+#ls-hud { display: flex; justify-content: center; gap: 12px; margin-top: 12px; }
+.ls-hud-box { background: rgba(0,0,0,.45); border-radius: 18px; padding: 8px 18px; display: flex; flex-direction: column; align-items: center; min-width: 170px; }
+.ls-hud-k { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #fbcfe8; }
+.ls-hud-v { font-size: 38px; font-weight: 900; color: #fff; line-height: 1.1; }
+#ls-meter-bar { height: 30px; background: rgba(0,0,0,.4); border-radius: 15px; margin: 12px 60px 0; overflow: hidden; border: 2px solid rgba(255,255,255,.6); position: relative; }
+#ls-meter-fill { display: block; height: 100%; width: 30%; background: linear-gradient(90deg, #f59e0b, #fbbf24); transition: width .3s linear; font-size: 20px; line-height: 26px; text-align: right; padding-right: 8px; }
+#ls-status { font-size: 27px; font-weight: 800; text-align: center; color: #fff; margin-top: 10px; text-shadow: 0 2px 6px rgba(0,0,0,.4); }
+#ls-stage-wrap { position: relative; margin: 10px 24px 0; border-radius: 24px; overflow: hidden; background: radial-gradient(ellipse at 50% 0%, #f9a8d4 0%, #be185d 55%, #831843 100%); border: 3px solid rgba(255,255,255,.5); box-shadow: 0 12px 40px rgba(0,0,0,.4); padding: 18px 20px 10px; }
+#ls-spotlight { position: absolute; left: 50%; top: -40px; transform: translateX(-50%); width: 520px; height: 420px; background: radial-gradient(ellipse at center, rgba(255,255,255,.35) 0%, rgba(255,255,255,0) 70%); pointer-events: none; }
+#ls-daters { display: flex; align-items: flex-start; justify-content: center; gap: 30px; position: relative; z-index: 2; }
+.ls-dater { display: flex; flex-direction: column; align-items: center; width: 380px; }
+.ls-chair { font-size: 110px; line-height: 1; }
+.ls-dater-avatar { margin-top: -78px; }
+.ls-dater-avatar .tl-avatar, .ls-dater-avatar .tl-avatar-fallback { border: 5px solid #fff; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+.ls-empty-seat { font-size: 90px; }
+.ls-dater-name { font-size: 32px; font-weight: 900; color: #fff; margin-top: 10px; text-shadow: 0 2px 6px rgba(0,0,0,.5); text-align: center; }
+.ls-dater.seated .ls-dater-name { color: #fde68a; }
+#ls-heart { font-size: 90px; align-self: center; animation: ls-pulse 1.2s ease-in-out infinite; }
+@keyframes ls-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+#ls-question { margin-top: 12px; background: #fff; color: #9d174d; font-size: 30px; font-weight: 800; border-radius: 18px; padding: 14px 20px; text-align: center; position: relative; z-index: 2; }
+#ls-question.hidden, #ls-verdict.hidden { display: none; }
+#ls-verdict { position: absolute; inset: 0; background: rgba(0,0,0,.5); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; text-align: center; }
+#ls-verdict-emoji { font-size: 110px; }
+#ls-verdict-title { font-size: 60px; font-weight: 900; color: #fff; }
+#ls-verdict-sub { font-size: 28px; color: #fbcfe8; margin-top: 10px; padding: 0 40px; line-height: 1.4; }
+#ls-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+.ls-float { position: absolute; bottom: 10px; animation: ls-float-up 2.2s ease-out forwards; }
+@keyframes ls-float-up { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-420px); opacity: 0; } }
+#ls-mid { padding: 12px 30px 0; }
+#ls-nextup-title, #ls-audience-title, #ls-wall-title, .ls-lb-title { font-size: 25px; font-weight: 900; color: #fff; margin: 8px 0 6px; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
+#ls-nextup { font-size: 27px; font-weight: 800; color: #fde68a; background: rgba(0,0,0,.35); border-radius: 14px; padding: 10px 14px; }
+#ls-audience-grid { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; min-height: 56px; }
+.ls-aud { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.85); border-radius: 999px; padding: 5px 14px 5px 5px; font-size: 23px; font-weight: 700; color: #111827; position: relative; }
+.ls-aud-note { font-size: 24px; font-weight: 700; color: #fff; }
+.ls-bubble { position: absolute; bottom: 52px; left: 0; background: #fff; color: #111827; font-size: 20px; font-weight: 700; border-radius: 12px; padding: 6px 10px; white-space: nowrap; z-index: 5; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+#ls-wall { font-size: 26px; font-weight: 800; color: #fff; background: rgba(0,0,0,.35); border-radius: 14px; padding: 10px 14px; line-height: 1.5; }
+.ls-couple { margin-right: 14px; }
+#ls-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.4); margin-top: 8px; }
+#ls-lb { margin-top: 8px; }
+#ls-lb .tl-lb-row { font-size: 26px; }
+#ls-bottom { padding: 12px 30px 28px; }
+#ls-cta { font-size: 25px; font-weight: 800; text-align: center; background: rgba(0,0,0,.45); border-radius: 16px; padding: 14px 10px; color: #fff; line-height: 1.35; }

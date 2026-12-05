@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Balloon Battle — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="bb-header">
+    <div id="bb-title">🎈 BALLOON BATTLE 🎈</div>
+    <div id="bb-hud">
+      <div class="bb-hud-box"><span class="bb-hud-k">⏱️ TIME</span><span id="bb-timer" class="bb-hud-v">Lobby</span></div>
+      <div class="bb-hud-box"><span class="bb-hud-k">👑 LEADER</span><span id="bb-leader" class="bb-hud-v">—</span></div>
+      <div class="bb-hud-box"><span class="bb-hud-k">🏁 TARGET</span><span id="bb-target" class="bb-hud-v">1000</span></div>
+    </div>
+    <div id="bb-status">💬 Comment your country to join its balloon!</div>
+  </div>
+  <div id="bb-sky">
+    <div id="bb-sun">☀️</div>
+    <div class="bb-cloud" style="top:60px;left:60px;">☁️</div>
+    <div class="bb-cloud" style="top:150px;right:80px;">☁️</div>
+    <div class="bb-cloud" style="top:280px;left:180px;">☁️</div>
+    <div id="bb-finish">🏁 FINISH 🏁</div>
+    <div id="bb-track"></div>
+    <div id="bb-mountains">⛰️⛰️⛰️</div>
+    <div id="bb-fx"></div>
+  </div>
+  <div id="bb-mid">
+    <div id="bb-ticker">No gifts yet — send one to lift your balloon!</div>
+    <div id="bb-bars-title">📊 ALTITUDE</div>
+    <div id="bb-bars"></div>
+    <div id="bb-feed"></div>
+  </div>
+  <div id="bb-bottom">
+    <div id="bb-cta">💬 Comment your country (name, code or flag — e.g. Brazil, BR, 🇧🇷) &nbsp;•&nbsp; ❤️ Likes +0.2 altitude &nbsp;•&nbsp; 🎁 Small +2, medium +8 + flame, large +25 + super burner &nbsp;•&nbsp; 🔁 Share +3 &nbsp;•&nbsp; ➕ Follow +5 &nbsp;•&nbsp; 💥 Cannons fire every 8s at the leader!</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

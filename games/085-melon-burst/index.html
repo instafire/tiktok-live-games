@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Melon Burst — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="mb-header">
+    <div id="mb-title">🍉 MELON BURST 💥</div>
+    <div id="mb-subtitle">EVERY COMMENT = A RUBBER BAND — whose band POPS the melon?</div>
+    <div id="mb-hud">
+      <div class="mb-hud-box"><span class="mb-hud-k">🎭 PHASE</span><span id="mb-phase" class="mb-hud-v">BANDING</span></div>
+      <div class="mb-hud-box"><span class="mb-hud-k">🎗️ BANDS</span><span id="mb-bands" class="mb-hud-v">0/36</span></div>
+      <div class="mb-hud-box"><span class="mb-hud-k">📈 STRAIN</span><span id="mb-strain" class="mb-hud-v">0%</span></div>
+      <div class="mb-hud-box"><span class="mb-hud-k">🍉 MELON</span><span id="mb-melon-no" class="mb-hud-v">#1</span></div>
+      <div class="mb-hud-box"><span class="mb-hud-k">💥 POPPER</span><span id="mb-popper" class="mb-hud-v">—</span></div>
+    </div>
+    <div id="mb-progress"></div>
+  </div>
+  <div id="mb-scene">
+    <div id="mb-banner" class="banding">🎗️ SNAP BANDS ON THE MELON — every comment counts!</div>
+    <div id="mb-kitchen">🪟&nbsp;&nbsp;🧂&nbsp;&nbsp;🔪&nbsp;&nbsp;🪴</div>
+    <div id="mb-melon-wrap">
+      <div id="mb-melon">
+        <div id="mb-melon-stripes"></div>
+        <div id="mb-cracks"></div>
+        <div id="mb-band-layer"></div>
+        <div id="mb-stem">🌿</div>
+      </div>
+      <div id="mb-counter"></div>
+      <div id="mb-queue"></div>
+    </div>
+    <div id="mb-moment">🍉 Comment anything and your named rubber band snaps onto the melon!</div>
+    <div id="mb-ceremony" class="hidden">
+      <div id="mb-ceremony-emoji">💥🍉🎉</div>
+      <div id="mb-ceremony-title">POP!!</div>
+      <div id="mb-ceremony-face"></div>
+      <div id="mb-ceremony-sub"></div>
+      <div id="mb-ceremony-stand"></div>
+    </div>
+    <div id="mb-fx"></div>
+  </div>
+  <div id="mb-mid">
+    <div id="mb-last">🍉 Fresh melon on the counter — first band wins the glory race!</div>
+    <div class="mb-cols">
+      <div class="mb-col"><div class="mb-col-title">🎗️ TOP BANDERS</div><div id="mb-leaderboard"></div></div>
+      <div class="mb-col"><div class="mb-col-title">🍉 BAND FEED</div><div id="mb-feed"></div></div>
+    </div>
+  </div>
+  <div id="mb-bottom">
+    <div id="mb-cta">💬 Any comment = 🎗️ +1 named band &nbsp;•&nbsp; ❤️ 10 likes = +1 band &nbsp;•&nbsp; 🎁 Small = +3 bands &nbsp;•&nbsp; 🎁 Medium = +10 bands + squeeze &nbsp;•&nbsp; 🎁 Large = +25 bands + pressure spike &nbsp;•&nbsp; 🔁 Share = +2 bands &nbsp;•&nbsp; ➕ Follow = +5 bands, one GOLD ✨</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grand Prix — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="gp-header">
+    <div id="gp-title">🏎️ GRAND PRIX 🏁</div>
+    <div id="gp-subtitle">COMMENT TO CLAIM A CAR — gifts = DRS, nitro &amp; rockets!</div>
+    <div id="gp-hud">
+      <div class="gp-hud-box"><span class="gp-hud-k">🏁 LAP</span><span id="gp-lap" class="gp-hud-v">– / 3</span></div>
+      <div class="gp-hud-box"><span class="gp-hud-k">👑 LEADER</span><span id="gp-leader" class="gp-hud-v">—</span></div>
+      <div class="gp-hud-box"><span class="gp-hud-k">⏱️ RACE</span><span id="gp-timer" class="gp-hud-v">0:00</span></div>
+      <div class="gp-hud-box"><span class="gp-hud-k">🏎️ GRID</span><span id="gp-grid-count" class="gp-hud-v">0</span></div>
+    </div>
+    <div id="gp-bars">
+      <div id="gp-fuel-bar"></div>
+      <div id="gp-boost-bar"></div>
+    </div>
+  </div>
+  <div id="gp-scene">
+    <canvas id="gp-canvas" width="1032" height="980"></canvas>
+    <div id="gp-banner">💬 COMMENT TO CLAIM YOUR CAR!</div>
+    <div id="gp-lights" class="hidden"><span></span><span></span><span></span><span></span><span></span></div>
+    <div id="gp-tower"></div>
+    <div id="gp-status">🏎️ Cars on the grid — comment to claim one before lights out!</div>
+    <div id="gp-moment">🎁 Small = DRS · medium = nitro · large = rocket overtake!</div>
+    <div id="gp-ceremony" class="hidden">
+      <div id="gp-ceremony-emoji">🏆🏎️🎉</div>
+      <div id="gp-ceremony-title">WINNER!</div>
+      <div id="gp-ceremony-face"></div>
+      <div id="gp-ceremony-sub"></div>
+      <div id="gp-ceremony-stand"></div>
+    </div>
+    <div id="gp-fx"></div>
+  </div>
+  <div id="gp-mid">
+    <div id="gp-last">🏁 First car home after 3 laps takes the trophy — the timing tower shows live gaps!</div>
+    <div class="gp-cols">
+      <div class="gp-col"><div class="gp-col-title">🎁 TOP SPONSORS</div><div id="gp-sponsors"></div></div>
+      <div class="gp-col"><div class="gp-col-title">🏆 RACE WINS</div><div id="gp-wins"></div></div>
+      <div class="gp-col"><div class="gp-col-title">📻 PIT RADIO</div><div id="gp-feed"></div></div>
+    </div>
+  </div>
+  <div id="gp-bottom">
+    <div id="gp-cta">💬 <b>Comment</b> = claim a car &nbsp;•&nbsp; 🎁 small = <b>DRS +25%</b> · medium = <b>nitro +50%</b> 🔥 · large = <b>rocket overtake</b> 🚀 &nbsp;•&nbsp; ❤️ 50 likes = +5% &nbsp;•&nbsp; 🔁 Share = slipstream +15% &nbsp;•&nbsp; ➕ Follow = pit crew bonus</div>
+    <div id="gp-streamer"><button id="gp-btn-start" type="button">🚦 Lights Out (Space)</button><button id="gp-btn-next" type="button">⏭️ Next Race</button><button id="gp-btn-pause" type="button">⏸️ Pause</button></div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

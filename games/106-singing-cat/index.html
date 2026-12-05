@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Singing Cat — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="sc-header">
+    <div id="sc-title">🐱 SINGING CAT 🎤</div>
+    <div id="sc-subtitle">SEND A GIFT — SHE SINGS FOR YOU IN 20 LANGUAGES!</div>
+    <div id="sc-hud">
+      <div class="sc-hud-box"><span class="sc-hud-k">🎵 SONGS</span><span id="sc-songs" class="sc-hud-v">0</span></div>
+      <div class="sc-hud-box"><span class="sc-hud-k">🎯 SET GOAL</span><span id="sc-goal" class="sc-hud-v">0 / 3</span></div>
+      <div class="sc-hud-box"><span class="sc-hud-k">🧾 QUEUE</span><span id="sc-queue" class="sc-hud-v">0</span></div>
+      <div class="sc-hud-box"><span class="sc-hud-k">🌍 LANGUAGES</span><span id="sc-langs" class="sc-hud-v">20</span></div>
+    </div>
+    <div id="sc-goal-bar"></div>
+  </div>
+  <div id="sc-scene">
+    <div id="sc-banner">🎁 GIFT = A SONG WITH YOUR NAME ON IT!</div>
+    <div id="sc-lights">✨💡✨💡✨💡✨💡✨💡✨</div>
+    <div id="sc-curtain-left"></div>
+    <div id="sc-curtain-right"></div>
+    <div id="sc-spotlight"></div>
+    <div id="sc-song-title">🎵 Send a gift to make me sing!</div>
+    <div id="sc-cat-wrap">
+      <span id="sc-costume"></span>
+      <span id="sc-cat">🐱</span>
+      <span id="sc-mic">🎤</span>
+      <span id="sc-eyes"></span>
+    </div>
+    <div id="sc-lyrics">♪ mrrp… ♪</div>
+    <div id="sc-gifter"></div>
+    <div id="sc-stage-floor"></div>
+    <div id="sc-status">🐾 She idles between gifts — tail swishing, watching the chat.</div>
+    <div id="sc-moment">🎁 Small = song · 🎩 medium = costume + song · 🌟 large = SHOWSTOPPER</div>
+    <div id="sc-ceremony" class="hidden">
+      <div id="sc-ceremony-emoji">🏆🐱🎤</div>
+      <div id="sc-ceremony-title">SET COMPLETE — FINALE!</div>
+      <div id="sc-ceremony-face"></div>
+      <div id="sc-ceremony-sub"></div>
+      <div id="sc-ceremony-stand"></div>
+    </div>
+    <div id="sc-fx"></div>
+  </div>
+  <div id="sc-mid">
+    <div id="sc-last">💬 Comment "sing" + a language to request a song!</div>
+    <div class="sc-cols">
+      <div class="sc-col"><div class="sc-col-title">🎁 TOP GIFTERS</div><div id="sc-gifters"></div></div>
+      <div class="sc-col"><div class="sc-col-title">🎵 REQUESTS</div><div id="sc-requests"></div></div>
+      <div class="sc-col"><div class="sc-col-title">🎤 STAGE FEED</div><div id="sc-feed"></div></div>
+    </div>
+    <div id="sc-friends-title">💖 NEW FRIENDS</div>
+    <div id="sc-friends"></div>
+  </div>
+  <div id="sc-bottom">
+    <div id="sc-cta">🎁 Gift = song + your name on stage &nbsp;•&nbsp; 💬 <b>sing</b> + language = request &nbsp;•&nbsp; ❤️ 100 likes = heart-eyes reaction &nbsp;•&nbsp; ➕ Follow = welcome meow &nbsp;•&nbsp; 🔁 Share = confetti</div>
+    <div id="sc-streamer"><button id="sc-btn-sing" type="button">🎤 Sing now</button><button id="sc-btn-costume" type="button">🎩 Costume</button><button id="sc-btn-mute" type="button">🔇 Mute</button></div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

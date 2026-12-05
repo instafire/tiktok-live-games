@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dish Pan-ic! — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="dp-header">
+    <div id="dp-title">🍽️ DISH PAN-IC! 🧽</div>
+    <div id="dp-subtitle">Gifts sabotage the kitchen — likes help wash!</div>
+    <div id="dp-hud">
+      <div class="dp-hud-box"><span class="dp-hud-k">⏱️ SHIFT</span><span id="dp-timer" class="dp-hud-v">--</span></div>
+      <div class="dp-hud-box"><span class="dp-hud-k">🍽️ STACKED</span><span id="dp-stacked" class="dp-hud-v">0 / 5</span></div>
+      <div class="dp-hud-box"><span class="dp-hud-k">💥 FAILED</span><span id="dp-fails" class="dp-hud-v">0</span></div>
+      <div class="dp-hud-box"><span class="dp-hud-k">👨‍💼 BOSS MOOD</span><span id="dp-mood" class="dp-hud-v">😐</span></div>
+    </div>
+    <div id="dp-target-bar"></div>
+    <div id="dp-banner">👨‍💼 The boss is coming — get ready to wash!</div>
+  </div>
+  <div id="dp-kitchen">
+    <div id="dp-conveyor">
+      <span id="dp-conveyor-label">🛎️ DIRTY PLATES</span>
+      <div id="dp-waiting"></div>
+    </div>
+    <div id="dp-scene">
+      <div id="dp-boss">
+        <div id="dp-boss-bubble">Wash those plates!</div>
+        <div id="dp-boss-emoji">👨‍💼</div>
+        <div id="dp-boss-name">THE BOSS 📋</div>
+        <div id="dp-mood-track"><span id="dp-mood-fill"></span></div>
+      </div>
+      <div id="dp-sink-wrap">
+        <div id="dp-sink">
+          <div id="dp-faucet">🚿</div>
+          <div id="dp-plate">
+            <div id="dp-plate-inner"></div>
+            <div id="dp-dirt">🍝🧀🍅</div>
+            <div id="dp-bubbles">🫧🫧🫧</div>
+          </div>
+          <div id="dp-plate-label">Waiting for plates…</div>
+          <div id="dp-scrub-track"><span id="dp-scrub-fill"></span></div>
+          <div id="dp-roaches"></div>
+        </div>
+        <div id="dp-power">🧽 Scrub power ×1.0</div>
+      </div>
+      <div id="dp-stack-wrap">
+        <div id="dp-stack"></div>
+        <div id="dp-stack-label">✨ CLEAN STACK</div>
+      </div>
+      <div id="dp-blackout" class="hidden"></div>
+      <div id="dp-welcome" class="hidden"></div>
+      <div id="dp-results" class="hidden">
+        <div id="dp-results-emoji">🏆</div>
+        <div id="dp-results-title">SHIFT PASSED!</div>
+        <div id="dp-results-body"></div>
+        <div id="dp-results-next"></div>
+      </div>
+      <div id="dp-fx"></div>
+    </div>
+    <div id="dp-controls">
+      <button id="dp-btn-scrub" class="dp-btn">🧽 HOLD TO SCRUB<br><small>hold button / SPACE / hold sink</small></button>
+      <button id="dp-btn-rinse" class="dp-btn">🚿 RINSE<br><small>tap / R key</small></button>
+      <button id="dp-btn-stack" class="dp-btn">🍽️ STACK<br><small>tap / S key</small></button>
+    </div>
+    <div id="dp-assist-note">🤖 Idle assist ON: a kitchen helper scrubs/shoos/rinses slowly only while the streamer is not touching the controls. Manual play is always faster.</div>
+  </div>
+  <div id="dp-mid">
+    <div class="dp-col">
+      <div class="dp-col-title">😈 TOP SABOTEURS</div>
+      <div id="dp-saboteurs"></div>
+    </div>
+    <div class="dp-col">
+      <div class="dp-col-title">😇 TOP HELPERS</div>
+      <div id="dp-helpers"></div>
+    </div>
+    <div class="dp-col dp-col-feed">
+      <div class="dp-col-title">🍳 KITCHEN FEED</div>
+      <div id="dp-feed"></div>
+    </div>
+  </div>
+  <div id="dp-bottom">
+    <div id="dp-cta">❤️ Likes = scrub power &nbsp;•&nbsp; 💬 Chat = boss reacts + hype &nbsp;•&nbsp; 🎁 Small gift = 🪳 cockroaches (click to shoo!) &nbsp;•&nbsp; 🎁 Medium = 🌑 blackout &nbsp;•&nbsp; 🎁 Large = 🌍 earthquake &nbsp;•&nbsp; 🔁 Share / ➕ Follow = clean-plate auto-rinse bonus ✨</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

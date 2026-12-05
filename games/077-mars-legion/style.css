@@ -1,0 +1,76 @@
+/* Mars Legion — red dunes, metallic track, gate vote, Titan Walker boss */
+#stage { background: linear-gradient(180deg, #2b0a12 0%, #7c1d12 34%, #c2410c 62%, #431407 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+#ml-header { padding: 16px 30px 6px; text-align: center; z-index: 2; }
+#ml-title { font-size: 60px; font-weight: 900; letter-spacing: 2px; color: #ffedd5; text-shadow: 0 0 20px #f97316, 0 3px 0 rgba(0,0,0,.4); }
+#ml-subtitle { font-size: 27px; font-weight: 700; color: #fed7aa; }
+#ml-hud { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+.ml-hud-box { background: rgba(0,0,0,.45); border-radius: 18px; padding: 8px 12px; display: flex; flex-direction: column; align-items: center; min-width: 178px; }
+.ml-hud-k { font-size: 19px; font-weight: 800; letter-spacing: 1px; color: #fdba74; }
+.ml-hud-v { font-size: 34px; font-weight: 900; color: #fff; line-height: 1.15; }
+#ml-bossbar { margin: 10px 8px 0; text-align: left; }
+#ml-bossbar .tl-bar-label { color: #fecaca; font-size: 24px; }
+#ml-bossbar .tl-bar-track { height: 30px; border: 2px solid rgba(255,255,255,.5); }
+#ml-bossbar .tl-bar-fill { background: linear-gradient(90deg, #ef4444, #f97316, #facc15); }
+#ml-bossbar .tl-bar-value { display: none; }
+#ml-next { font-size: 28px; font-weight: 900; color: #fff; margin-top: 6px; text-shadow: 0 2px 6px rgba(0,0,0,.5); min-height: 38px; }
+#ml-scene { flex: 1; display: flex; flex-direction: column; position: relative; margin: 8px 24px 0; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, #fda4af 0%, #fb923c 26%, #ea580c 52%, #9a3412 78%, #7c2d12 100%); border: 3px solid rgba(255,237,213,.6); box-shadow: 0 12px 40px rgba(0,0,0,.45); padding: 8px 18px 12px; }
+#ml-sky { font-size: 40px; text-align: center; letter-spacing: 18px; line-height: 1.1; }
+#ml-mesas { font-size: 54px; text-align: center; letter-spacing: 30px; line-height: 1.05; opacity: .9; }
+#ml-gates { display: flex; gap: 16px; margin-top: 8px; }
+.ml-gate { flex: 1; border-radius: 20px; padding: 14px 12px; text-align: center; color: #fff; border: 4px solid rgba(255,255,255,.65); background: rgba(0,0,0,.42); min-height: 168px; transition: box-shadow .25s, transform .25s; }
+#ml-gate1 { border-color: #38bdf8; }
+#ml-gate2 { border-color: #facc15; }
+.ml-gate.winner { box-shadow: 0 0 34px rgba(255,255,255,.95); transform: scale(1.04); }
+.ml-gate-num { font-size: 54px; font-weight: 900; line-height: 1; }
+#ml-gate1 .ml-gate-num { color: #7dd3fc; }
+#ml-gate2 .ml-gate-num { color: #fde047; }
+.ml-gate-label { font-size: 29px; font-weight: 900; margin-top: 4px; line-height: 1.2; }
+.ml-gate-effect { font-size: 24px; font-weight: 800; color: #ffedd5; margin-top: 4px; line-height: 1.3; }
+.ml-gate-votes { font-size: 25px; font-weight: 900; margin-top: 6px; }
+#ml-votebar { display: flex; height: 46px; border-radius: 999px; overflow: hidden; margin-top: 12px; border: 3px solid rgba(255,255,255,.7); background: rgba(0,0,0,.4); }
+#ml-vote1, #ml-vote2 { display: flex; align-items: center; justify-content: center; font-size: 25px; font-weight: 900; color: #082f49; transition: width .35s ease; min-width: 0; overflow: hidden; white-space: nowrap; }
+#ml-vote1 { background: linear-gradient(90deg, #38bdf8, #7dd3fc); width: 50%; }
+#ml-vote2 { background: linear-gradient(90deg, #fde047, #facc15); color: #422006; width: 50%; }
+#ml-boss { text-align: center; margin-top: 6px; animation: ml-stomp 1.1s ease-in-out infinite alternate; }
+#ml-boss.hidden { display: none; }
+#ml-boss-emoji { font-size: 118px; line-height: 1.05; filter: drop-shadow(0 14px 14px rgba(0,0,0,.55)); }
+#ml-boss-name { font-size: 34px; font-weight: 900; letter-spacing: 3px; color: #fff; text-shadow: 0 0 18px #dc2626, 0 3px 0 rgba(0,0,0,.5); }
+@keyframes ml-stomp { from { transform: translateY(0) rotate(-1.2deg); } to { transform: translateY(12px) rotate(1.2deg); } }
+#ml-track { flex: 1; position: relative; margin-top: 12px; background: repeating-linear-gradient(180deg, rgba(30,41,59,.92) 0 58px, rgba(71,85,105,.92) 58px 66px); border-left: 8px solid #f97316; border-right: 8px solid #f97316; border-radius: 18px; padding: 16px 14px 8px; overflow: hidden; min-height: 300px; }
+#ml-legion { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-content: flex-start; }
+.ml-soldier { display: inline-flex; flex-direction: column; align-items: center; gap: 0; background: rgba(0,0,0,.5); border: 3px solid #38bdf8; border-radius: 16px; padding: 4px 4px 2px; width: 104px; animation: ml-march .55s ease-in-out infinite alternate; }
+.ml-soldier.g2 { border-color: #facc15; }
+.ml-soldier.gold { border-color: #fbbf24; box-shadow: 0 0 18px rgba(251,191,36,.95); }
+.ml-soldier .tl-avatar, .ml-soldier .tl-avatar-fallback { border: 3px solid #fff; }
+.ml-soldier-icon { font-size: 30px; line-height: 1.05; }
+.ml-soldier-name { font-size: 17px; font-weight: 800; color: #fff; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes ml-march { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+.ml-more { font-size: 27px; font-weight: 900; color: #ffedd5; align-self: center; background: rgba(0,0,0,.5); border-radius: 999px; padding: 8px 18px; }
+.ml-empty { font-size: 27px; font-weight: 800; color: #ffedd5; text-align: center; padding: 30px 16px; }
+#ml-dust { text-align: center; font-size: 34px; margin-top: 8px; opacity: .85; animation: ml-dust 1.6s ease-in-out infinite alternate; }
+@keyframes ml-dust { from { transform: translateX(-26px); opacity: .5; } to { transform: translateX(26px); opacity: .95; } }
+#ml-moment { font-size: 28px; font-weight: 900; color: #fff7ed; text-align: center; margin: 10px 10px 2px; text-shadow: 0 2px 8px rgba(0,0,0,.6); min-height: 56px; display: flex; align-items: center; justify-content: center; line-height: 1.25; }
+#ml-ceremony { position: absolute; inset: 0; background: rgba(67,20,7,.72); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; text-align: center; padding: 0 50px; }
+#ml-ceremony.hidden { display: none; }
+#ml-ceremony-emoji { font-size: 96px; }
+#ml-ceremony-title { font-size: 54px; font-weight: 900; color: #fdba74; line-height: 1.15; text-shadow: 0 0 26px #ea580c; }
+#ml-ceremony-sub { font-size: 29px; color: #fff; margin-top: 12px; line-height: 1.45; }
+#ml-ceremony-stand { display: flex; gap: 16px; align-items: flex-end; margin-top: 22px; }
+.ml-stand { background: rgba(0,0,0,.55); border: 3px solid #f97316; border-radius: 18px; padding: 12px 16px; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #fff; font-weight: 900; }
+.ml-stand-medal { font-size: 46px; }
+.ml-stand-name { font-size: 27px; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ml-stand-pts { font-size: 22px; color: #fdba74; }
+.ml-stand.first { padding-bottom: 34px; border-color: #fde68a; box-shadow: 0 0 30px rgba(253,230,138,.85); }
+#ml-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 9; }
+.ml-burst { position: absolute; animation: ml-burst 1.5s ease-out forwards; }
+@keyframes ml-burst { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.3); opacity: 1; } 100% { transform: scale(1.7) translateY(-46px); opacity: 0; } }
+.ml-strike { position: absolute; font-size: 92px; animation: ml-strike .9s ease-in forwards; }
+@keyframes ml-strike { 0% { transform: translateY(-320px) rotate(-18deg); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(60px) scale(1.5); opacity: 0; } }
+#ml-mid { padding: 12px 30px 0; }
+.ml-cols { display: flex; gap: 18px; }
+.ml-col { flex: 1; min-width: 0; }
+.ml-col-title { font-size: 25px; font-weight: 900; color: #fff; margin-bottom: 6px; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
+#ml-leaderboard .tl-lb-row { font-size: 25px; }
+#ml-feed .tl-feed-row { font-size: 24px; background: rgba(0,0,0,.42); margin-top: 7px; }
+#ml-bottom { padding: 10px 30px 24px; }
+#ml-cta { font-size: 24px; font-weight: 800; text-align: center; background: rgba(0,0,0,.48); border-radius: 16px; padding: 14px 12px; color: #fff; line-height: 1.4; }

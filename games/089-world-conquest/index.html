@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>World Conquest — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="wc-header">
+    <div id="wc-title">🌍 WORLD CONQUEST ⚔️</div>
+    <div id="wc-subtitle">TYPE YOUR COUNTRY TO CONQUER — or ME for an independent army!</div>
+    <div id="wc-hud">
+      <div class="wc-hud-box"><span class="wc-hud-k">🎭 PHASE</span><span id="wc-phase" class="wc-hud-v">WAR</span></div>
+      <div class="wc-hud-box"><span class="wc-hud-k">⏱️ SESSION</span><span id="wc-timer" class="wc-hud-v">--</span></div>
+      <div class="wc-hud-box"><span class="wc-hud-k">🗺️ MAP</span><span id="wc-map" class="wc-hud-v">1</span></div>
+      <div class="wc-hud-box"><span class="wc-hud-k">⚔️ ARMIES</span><span id="wc-armies" class="wc-hud-v">0</span></div>
+      <div class="wc-hud-box"><span class="wc-hud-k">👑 RULER</span><span id="wc-ruler" class="wc-hud-v">—</span></div>
+    </div>
+    <div id="wc-progress"></div>
+  </div>
+  <div id="wc-scene">
+    <div id="wc-banner" class="war">⚔️ TYPE YOUR COUNTRY TO LAND YOUR ARMY!</div>
+    <div id="wc-map-grid"></div>
+    <div id="wc-dice" class="hidden">
+      <div id="wc-dice-title">🎲 DICE BATTLE 🎲</div>
+      <div id="wc-dice-vs"></div>
+      <div id="wc-dice-row">
+        <div class="wc-dice-side"><div id="wc-dice-atk-name" class="wc-dice-name">Attacker</div><div id="wc-dice-atk" class="wc-dice-faces">⚀⚀⚀</div><div id="wc-dice-atk-total" class="wc-dice-total">?</div></div>
+        <div id="wc-dice-mid">VS</div>
+        <div class="wc-dice-side"><div id="wc-dice-def-name" class="wc-dice-name">Defender</div><div id="wc-dice-def" class="wc-dice-faces">⚀⚀⚀</div><div id="wc-dice-def-total" class="wc-dice-total">?</div></div>
+      </div>
+      <div id="wc-dice-result"></div>
+    </div>
+    <div id="wc-moment">🌍 Type your country (e.g. CANADA) or ME and your army lands on the map!</div>
+    <div id="wc-ceremony" class="hidden">
+      <div id="wc-ceremony-emoji">👑🌍🎉</div>
+      <div id="wc-ceremony-title">WORLD RULER!</div>
+      <div id="wc-ceremony-face"></div>
+      <div id="wc-ceremony-sub"></div>
+      <div id="wc-ceremony-stand"></div>
+    </div>
+    <div id="wc-fx"></div>
+  </div>
+  <div id="wc-mid">
+    <div id="wc-last">🎲 No battles yet — land your army, then comment to march on a neighbour!</div>
+    <div class="wc-cols">
+      <div class="wc-col"><div class="wc-col-title">🗺️ TERRITORIES HELD</div><div id="wc-leaderboard"></div></div>
+      <div class="wc-col"><div class="wc-col-title">⚔️ WAR FEED</div><div id="wc-feed"></div></div>
+    </div>
+  </div>
+  <div id="wc-bottom">
+    <div id="wc-cta">💬 Comment your <b>COUNTRY</b> / <b>ME</b> = land army &nbsp;•&nbsp; 💬 Any comment = 🥾 march &amp; dice battle &nbsp;•&nbsp; 🎁 Small = +10 🪖 &nbsp;•&nbsp; 🎁 Medium = +25 🪖 + 🛡️ tank &nbsp;•&nbsp; 🎁 Large = +60 🪖 + ✈️ plane + instant battle &nbsp;•&nbsp; ❤️ 10 likes = +1 🪖 &nbsp;•&nbsp; 🔁 Share = +5 🪖 &nbsp;•&nbsp; ➕ Follow = land with 20 🪖</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

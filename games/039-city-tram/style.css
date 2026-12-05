@@ -1,0 +1,34 @@
+/* City Tram — bright toy-like streetcar */
+#stage { background: linear-gradient(180deg, #7fb3d5 0%, #d6eaf8 55%, #f5e6c8 100%); display: flex; flex-direction: column; }
+#ct-header { padding: 20px 30px 10px; text-align: center; z-index: 2; }
+#ct-title { font-size: 54px; font-weight: 900; letter-spacing: 2px; color: #1f2937; text-shadow: 0 2px 0 rgba(255,255,255,.6); }
+#ct-theme-line { font-size: 28px; font-weight: 800; color: #374151; margin-top: 4px; }
+#ct-theme-line span { margin: 0 10px; }
+#ct-hud { display: flex; justify-content: center; gap: 12px; margin-top: 12px; }
+.ct-hud-box { background: rgba(255,255,255,.85); border-radius: 18px; padding: 8px 18px; display: flex; flex-direction: column; align-items: center; min-width: 170px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+.ct-hud-k { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #6b7280; }
+.ct-hud-v { font-size: 36px; font-weight: 900; color: #111827; line-height: 1.1; }
+#ct-gas-bar { height: 26px; background: rgba(0,0,0,.25); border-radius: 13px; margin: 12px 60px 0; overflow: hidden; border: 2px solid rgba(255,255,255,.7); }
+#ct-gas-fill { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #22c55e, #86efac); transition: width .3s linear; }
+#ct-status { font-size: 27px; font-weight: 800; text-align: center; color: #1f2937; margin-top: 10px; }
+#ct-canvas-wrap { position: relative; flex: 1; min-height: 0; margin: 0 24px; border-radius: 24px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.35); border: 3px solid rgba(255,255,255,.6); }
+#ct-canvas { display: block; width: 100%; height: 100%; }
+#ct-station-card { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); background: rgba(255,255,255,.95); border: 3px solid #1f2937; border-radius: 20px; padding: 16px 36px; text-align: center; z-index: 10; box-shadow: 0 8px 30px rgba(0,0,0,.3); }
+#ct-station-card.hidden, #ct-celebration.hidden { display: none; }
+#ct-station-emoji { font-size: 52px; }
+#ct-station-name { font-size: 44px; font-weight: 900; color: #111827; }
+#ct-station-sub { font-size: 24px; color: #6b7280; margin-top: 4px; }
+#ct-celebration { position: absolute; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 20; }
+#ct-celebration-card { background: #fffbeb; border: 3px solid #f59e0b; border-radius: 28px; padding: 40px; width: 840px; text-align: center; color: #111; }
+#ct-celebration-emoji { font-size: 96px; }
+#ct-celebration-title { font-size: 54px; font-weight: 900; margin-top: 8px; }
+#ct-celebration-sub { font-size: 28px; margin-top: 12px; color: #92400e; line-height: 1.4; }
+#ct-mid { padding: 12px 30px 0; }
+#ct-next { font-size: 28px; font-weight: 800; text-align: center; color: #1f2937; }
+#ct-passengers-title { font-size: 25px; font-weight: 900; color: #374151; margin: 10px 0 6px; }
+#ct-passengers { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; min-height: 56px; }
+.ct-rider { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.85); border-radius: 999px; padding: 5px 14px 5px 5px; font-size: 24px; font-weight: 700; color: #111827; }
+.ct-rider-note { font-size: 24px; font-weight: 700; color: #4b5563; }
+#ct-feed .tl-feed-row { font-size: 26px; background: rgba(255,255,255,.8); color: #111827; margin-top: 8px; }
+#ct-bottom { padding: 12px 30px 28px; }
+#ct-cta { font-size: 25px; font-weight: 800; text-align: center; background: rgba(31,41,55,.85); border-radius: 16px; padding: 14px 10px; color: #fff; line-height: 1.35; }

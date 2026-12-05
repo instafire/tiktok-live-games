@@ -1,0 +1,58 @@
+/* Dance Stage — neon club */
+#stage { background: linear-gradient(180deg, #0f0520 0%, #1b0633 40%, #2a0a4a 70%, #12041f 100%); display: flex; flex-direction: column; }
+#ds-top { padding: 28px 30px 6px; text-align: center; }
+#ds-title { font-size: 68px; font-weight: 900; letter-spacing: 4px; color: #ff2d78; text-shadow: 0 0 24px #ff2d78, 0 0 60px #a855f7; }
+#ds-sub { display: flex; justify-content: center; gap: 30px; margin-top: 8px; font-size: 32px; font-weight: 800; color: #e9d5ff; }
+#ds-queue { color: #fbbf24; }
+#ds-energy { margin: 12px 10px 0; text-align: left; }
+#ds-energy .tl-bar-label { color: #fde68a; }
+#ds-screen { margin: 14px 30px 0; background: #000; border: 3px solid #22d3ee; border-radius: 14px; padding: 12px 16px; text-align: center; font-size: 32px; font-weight: 800; color: #67e8f9; text-shadow: 0 0 14px #22d3ee; min-height: 66px; }
+#ds-stage { position: relative; flex: 1; margin: 16px 24px 0; background: radial-gradient(ellipse at 50% 0%, rgba(168,85,247,.45), transparent 60%), linear-gradient(180deg, #1e0a3c, #0d0218); border: 3px solid #a855f7; border-radius: 24px; overflow: hidden; min-height: 0; }
+.ds-spot { position: absolute; top: -40px; width: 260px; height: 560px; opacity: .35; pointer-events: none; }
+.ds-spot-l { left: 60px; background: linear-gradient(180deg, #ff2d78, transparent); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); animation: ds-sweep 5s ease-in-out infinite alternate; }
+.ds-spot-r { right: 60px; background: linear-gradient(180deg, #22d3ee, transparent); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); animation: ds-sweep 5s ease-in-out infinite alternate-reverse; }
+@keyframes ds-sweep { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+#ds-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 20; transition: opacity .2s; }
+#ds-flash.ds-flash-on { opacity: .85; }
+#ds-dancers { position: absolute; left: 0; right: 0; bottom: 120px; display: flex; justify-content: space-evenly; align-items: flex-end; z-index: 5; }
+.ds-dancer { width: 200px; text-align: center; transition: transform .3s ease, filter .3s ease; }
+.ds-dancer.ds-active { transform: scale(1.35) translateY(-30px); z-index: 10; filter: drop-shadow(0 0 26px rgba(255,255,255,.8)); }
+.ds-figure { position: relative; width: 120px; height: 260px; margin: 0 auto; }
+.ds-head { position: absolute; top: 0; left: 25px; width: 70px; height: 70px; border-radius: 50%; }
+.ds-hair { position: absolute; top: -6px; left: 0; width: 70px; height: 34px; border-radius: 35px 35px 0 0; }
+.ds-torso { position: absolute; top: 76px; left: 15px; width: 90px; height: 104px; border-radius: 34px 34px 12px 12px; }
+.ds-arm { position: absolute; top: 84px; width: 20px; height: 96px; border-radius: 10px; }
+.ds-arm-l { left: -2px; transform-origin: top center; }
+.ds-arm-r { right: -2px; transform-origin: top center; }
+.ds-leg { position: absolute; top: 180px; width: 26px; height: 80px; border-radius: 12px; }
+.ds-leg-l { left: 28px; }
+.ds-leg-r { right: 28px; }
+.ds-name { margin-top: 8px; display: inline-block; font-size: 30px; font-weight: 900; background: rgba(0,0,0,.6); border: 2px solid; border-radius: 999px; padding: 2px 18px; }
+.ds-move-label { font-size: 22px; color: #d8b4fe; margin-top: 4px; }
+.ds-dancer.ds-dancing .ds-figure { animation: ds-idle .5s ease-in-out infinite alternate; }
+.ds-move-bounce.ds-dancing .ds-figure { animation: ds-bounce .55s ease-in-out infinite; }
+.ds-move-spin.ds-dancing .ds-figure { animation: ds-spin 1.1s linear infinite; }
+.ds-move-wave.ds-dancing .ds-arm-l { animation: ds-wave .5s ease-in-out infinite alternate; }
+.ds-move-wave.ds-dancing .ds-arm-r { animation: ds-wave .5s ease-in-out infinite alternate-reverse; }
+.ds-move-shuffle.ds-dancing .ds-leg-l { animation: ds-shuffle .3s ease-in-out infinite alternate; }
+.ds-move-shuffle.ds-dancing .ds-leg-r { animation: ds-shuffle .3s ease-in-out infinite alternate-reverse; }
+.ds-dancer.ds-twerk .ds-figure { animation: ds-twerk .28s ease-in-out infinite alternate; }
+@keyframes ds-idle { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+@keyframes ds-bounce { 0%,100% { transform: translateY(0) scale(1,1); } 50% { transform: translateY(-46px) scale(.96,1.06); } }
+@keyframes ds-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes ds-wave { from { transform: rotate(-70deg); } to { transform: rotate(40deg); } }
+@keyframes ds-shuffle { from { transform: translateX(-12px) rotate(-14deg); } to { transform: translateX(12px) rotate(14deg); } }
+@keyframes ds-twerk { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(14px) rotate(6deg); } }
+#ds-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; background: repeating-linear-gradient(90deg, #ff2d78 0 60px, #22d3ee 60px 120px, #a855f7 120px 180px, #f59e0b 180px 240px); opacity: .85; }
+#ds-stage.ds-energy-high #ds-floor { animation: ds-floorpulse .5s ease-in-out infinite alternate; }
+#ds-stage.ds-energy-max .ds-spot { opacity: .65; }
+#ds-stage.ds-pulse { animation: ds-stagepulse .4s ease-out; }
+@keyframes ds-floorpulse { from { filter: brightness(1); } to { filter: brightness(1.7); } }
+@keyframes ds-stagepulse { 0% { box-shadow: 0 0 0 rgba(255,45,120,0); } 50% { box-shadow: 0 0 60px rgba(255,45,120,.9); } 100% { box-shadow: 0 0 0 rgba(255,45,120,0); } }
+#ds-banner { margin: 16px 30px 0; display: flex; align-items: center; gap: 16px; background: rgba(0,0,0,.55); border: 2px solid #ff2d78; border-radius: 18px; padding: 12px 18px; min-height: 96px; }
+#ds-banner-text { font-size: 32px; font-weight: 800; color: #fff; }
+#ds-mid { padding: 14px 30px 0; }
+#ds-status { font-size: 30px; font-weight: 800; text-align: center; color: #fde68a; margin-bottom: 10px; }
+#ds-feed .tl-feed-row { font-size: 26px; }
+#ds-bottom { padding: 16px 30px 34px; }
+#ds-cta { font-size: 28px; font-weight: 800; text-align: center; background: linear-gradient(90deg, #ff2d78, #a855f7, #22d3ee); border-radius: 16px; padding: 14px 10px; color: #fff; }

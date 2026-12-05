@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sky Pilot — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="sp-header">
+    <div id="sp-title">✈️ SKY PILOT 🛫</div>
+    <div id="sp-subtitle">TYPE BOARD TO TAKE A SEAT — gifts damage or repair the plane!</div>
+    <div id="sp-hud">
+      <div class="sp-hud-box"><span class="sp-hud-k">🛩️ PHASE</span><span id="sp-phase" class="sp-hud-v">BOARDING</span></div>
+      <div class="sp-hud-box"><span class="sp-hud-k">🧭 ROUTE</span><span id="sp-route" class="sp-hud-v">—</span></div>
+      <div class="sp-hud-box"><span class="sp-hud-k">🪑 PASSENGERS</span><span id="sp-pax" class="sp-hud-v">0 / 24</span></div>
+      <div class="sp-hud-box"><span class="sp-hud-k">🏆 FLIGHTS</span><span id="sp-flights" class="sp-hud-v">0 landed</span></div>
+    </div>
+    <div id="sp-bars">
+      <div id="sp-hull-bar"></div>
+      <div id="sp-dist-bar"></div>
+    </div>
+    <div id="sp-gauges">
+      <span id="sp-alt">ALT 0 ft</span><span id="sp-speed">SPD 0 kt</span>
+      <span id="sp-thrust">THRUST 100%</span><span id="sp-vspeed">V/S — fpm</span>
+      <span id="sp-queue">🎁 queue 0</span>
+    </div>
+  </div>
+  <div id="sp-scene">
+    <div id="sp-banner" class="boarding">🪑 NOW BOARDING — TYPE BOARD OR FLY!</div>
+    <div id="sp-sky">
+      <div class="sp-cloud" style="left:6%;top:16%">☁️</div>
+      <div class="sp-cloud" style="left:72%;top:10%">☁️</div>
+      <div class="sp-cloud" style="left:44%;top:30%">☁️</div>
+      <div id="sp-plane">✈️</div>
+      <div id="sp-runway">🛬 <span id="sp-runway-label">RUNWAY</span> ▬▬▬▬▬▬▬▬▬▬▬▬</div>
+      <div id="sp-toast" class="hidden"></div>
+      <div id="sp-moment">🛫 Boarding open — type BOARD to grab a seat before takeoff!</div>
+    </div>
+    <div id="sp-cabin">
+      <div id="sp-cabin-title">💺 CABIN — passengers react live <span id="sp-standby"></span></div>
+      <div id="sp-seats"></div>
+    </div>
+    <div id="sp-ceremony" class="hidden">
+      <div id="sp-ceremony-emoji">🛬🎉</div>
+      <div id="sp-ceremony-title">FLIGHT COMPLETE!</div>
+      <div id="sp-ceremony-sub"></div>
+      <div id="sp-ceremony-stand"></div>
+    </div>
+    <div id="sp-fx"></div>
+  </div>
+  <div id="sp-mid">
+    <div id="sp-last">✈️ Welcome aboard — type BOARD, then keep this plane in one piece!</div>
+    <div class="sp-cols">
+      <div class="sp-col"><div class="sp-col-title">🔧 TOP REPAIRERS</div><div id="sp-repairers"></div></div>
+      <div class="sp-col"><div class="sp-col-title">💥 TOP DAMAGERS</div><div id="sp-damagers"></div></div>
+      <div class="sp-col"><div class="sp-col-title">🛩️ FLIGHT FEED</div><div id="sp-feed"></div></div>
+    </div>
+  </div>
+  <div id="sp-bottom">
+    <div id="sp-cta">💬 Comment <b>BOARD</b> / <b>FLY</b> = take a seat &nbsp;•&nbsp; 🎁 Small = 💥 bump controls −5% hull &nbsp;•&nbsp; 🎁 Medium = 🔧 repair +15% &nbsp;•&nbsp; 🎁 Large = 🚨 emergency repair +40% &nbsp;•&nbsp; ❤️ 100 likes = +2% thrust &nbsp;•&nbsp; ➕ Follow = auto-board &nbsp;•&nbsp; 🔁 Share = cabin applause &nbsp;•&nbsp; ⌨️ Streamer: ↑/↓ trim descent on approach</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

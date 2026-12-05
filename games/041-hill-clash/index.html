@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hill Clash — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="hc-header">
+    <div id="hc-title">⛰️ HILL CLASH ⛰️</div>
+    <div id="hc-hud">
+      <div class="hc-hud-box"><span class="hc-hud-k">⏱️ TIME</span><span id="hc-timer" class="hc-hud-v">15s</span></div>
+      <div class="hc-hud-box"><span class="hc-hud-k">🏁 ROUND</span><span id="hc-round" class="hc-hud-v">1</span></div>
+      <div class="hc-hud-box"><span class="hc-hud-k">🏆 SCORE</span><span id="hc-score" class="hc-hud-v">0 – 0</span></div>
+    </div>
+    <div id="hc-status">Type LEFT or RIGHT to join a team — your vehicle pushes the hill!</div>
+  </div>
+  <div id="hc-gauge-wrap">
+    <div id="hc-gauge-label-a">🔴 LEFT</div>
+    <div id="hc-gauge"><div id="hc-gauge-centre"></div><div id="hc-gauge-marker">🚩</div></div>
+    <div id="hc-gauge-label-b">RIGHT 🔵</div>
+  </div>
+  <div id="hc-pushbars">
+    <div class="hc-push"><span class="hc-push-name" id="hc-push-a-name">LEFT push</span><div class="hc-push-track"><div id="hc-push-a-fill"></div></div><span class="hc-push-num" id="hc-push-a-num">0</span></div>
+    <div class="hc-push"><span class="hc-push-name" id="hc-push-b-name">RIGHT push</span><div class="hc-push-track"><div id="hc-push-b-fill"></div></div><span class="hc-push-num" id="hc-push-b-num">0</span></div>
+  </div>
+  <div id="hc-hill">
+    <div id="hc-summit">⛰️</div>
+    <div id="hc-lane-a"></div>
+    <div id="hc-lane-b"></div>
+    <div id="hc-fx"></div>
+  </div>
+  <div id="hc-mid">
+    <div id="hc-top-title">🏆 TOP PUSHERS</div>
+    <div id="hc-top"></div>
+    <div id="hc-feed"></div>
+  </div>
+  <div id="hc-bottom">
+    <div id="hc-cta">💬 Type <b>LEFT</b> or <b>RIGHT</b> to join &nbsp;•&nbsp; ❤️ Likes +1 push &nbsp;•&nbsp; 🎁 Small = turbo 3× 10s, medium = monster truck 5× 15s, large = earthquake &nbsp;•&nbsp; 🔁 Share +5 &nbsp;•&nbsp; ➕ Follow = vehicle +5 push</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

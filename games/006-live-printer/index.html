@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Printer — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="topbar">
+    <div id="counter-wrap">
+      <div id="prints-big"><span id="prints">0</span> prints</div>
+      <div id="ppm"><span id="ppm-val">0</span> prints / min &nbsp;•&nbsp; session <span id="session">0</span></div>
+    </div>
+    <div id="milestone-wrap">
+      <div class="panel-label">NEXT MILESTONE</div>
+      <div id="milestone-bar"><div id="milestone-fill"></div></div>
+      <div id="milestone-text">100 prints</div>
+    </div>
+  </div>
+  <div id="printer-row">
+    <div class="printer" data-p="0">
+      <div class="printer-body"><div class="printer-slot"></div><div class="printer-eye"></div></div>
+      <div class="paper-out"></div>
+      <div class="printer-name">PRINTER 1</div>
+    </div>
+    <div class="printer" data-p="1">
+      <div class="printer-body alt"><div class="printer-slot"></div><div class="printer-eye"></div></div>
+      <div class="paper-out"></div>
+      <div class="printer-name">PRINTER 2</div>
+    </div>
+    <div class="printer" data-p="2">
+      <div class="printer-body alt2"><div class="printer-slot"></div><div class="printer-eye"></div></div>
+      <div class="paper-out"></div>
+      <div class="printer-name">PRINTER 3</div>
+    </div>
+  </div>
+  <div id="active-print">
+    <div id="active-label">🖨️ Do anything — it gets printed!</div>
+    <div id="active-slip" class="slip"></div>
+  </div>
+  <div id="queue-line">🖨️ <span id="queue-count">0</span> more printing…</div>
+  <div id="pile-wrap">
+    <div class="panel-label">📌 PINBOARD — LAST PRINTS</div>
+    <div id="pinboard"></div>
+  </div>
+  <div id="pile-count">📚 Paper pile: <span id="pile">0</span> slips</div>
+  <div id="idle-note">Waiting for you… send a comment, like, gift or follow!</div>
+  <div id="celebration" class="hidden">🎉 <span id="celebration-text">100 PRINTS!</span> 🎉</div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

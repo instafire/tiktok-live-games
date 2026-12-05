@@ -1,0 +1,67 @@
+/* Noche Latina — neon Latin club: pinks, purples, oranges, LED floor */
+#stage { background: linear-gradient(180deg, #2e1065 0%, #701a3d 45%, #831843 75%, #1e1b4b 100%); display: flex; flex-direction: column; }
+#nl-header { padding: 18px 30px 6px; text-align: center; z-index: 2; }
+#nl-title { font-size: 62px; font-weight: 900; letter-spacing: 3px; color: #fdf2f8; text-shadow: 0 0 16px #ec4899, 0 0 40px #db2777, 0 3px 0 rgba(0,0,0,.45); }
+#nl-hud { display: flex; justify-content: center; gap: 12px; margin-top: 12px; }
+.nl-hud-box { background: rgba(0,0,0,.5); border-radius: 18px; padding: 8px 14px; display: flex; flex-direction: column; align-items: center; min-width: 200px; border: 2px solid rgba(236,72,153,.55); }
+.nl-hud-k { font-size: 19px; font-weight: 800; letter-spacing: 1px; color: #fbcfe8; }
+.nl-hud-v { font-size: 34px; font-weight: 900; color: #fff; line-height: 1.15; white-space: nowrap; }
+#nl-votes { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+.nl-vote-chip { font-size: 24px; font-weight: 900; color: #fff; background: rgba(0,0,0,.45); border: 2px solid rgba(255,255,255,.4); border-radius: 999px; padding: 6px 20px; }
+.nl-vote-chip.leading { background: linear-gradient(90deg, #db2777, #f97316); border-color: #fde68a; box-shadow: 0 0 18px rgba(236,72,153,.7); }
+
+#nl-club-wrap { display: flex; gap: 10px; margin: 10px 18px 0; align-items: stretch; }
+#nl-energy { width: 96px; background: rgba(0,0,0,.5); border-radius: 20px; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 10px; border: 2px solid rgba(249,115,22,.6); }
+.nl-energy-label { font-size: 19px; font-weight: 900; color: #fed7aa; text-align: center; line-height: 1.3; }
+#nl-energy-track { flex: 1; width: 36px; background: rgba(255,255,255,.16); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column-reverse; border: 2px solid rgba(255,255,255,.5); }
+#nl-energy-fill { width: 100%; height: 35%; background: linear-gradient(0deg, #7c3aed, #ec4899, #f97316, #facc15); transition: height .35s ease; }
+#nl-energy-pct { font-size: 30px; font-weight: 900; color: #fff; }
+
+#nl-club { position: relative; flex: 1; height: 790px; border-radius: 24px; overflow: hidden; border: 3px solid rgba(236,72,153,.75); box-shadow: 0 12px 44px rgba(219,39,119,.45); background: radial-gradient(ellipse at 50% 0%, #a21caf 0%, #701a3d 45%, #2e1065 100%); }
+#nl-neon { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); font-size: 42px; font-weight: 900; letter-spacing: 6px; color: #fdf2f8; text-shadow: 0 0 14px #ec4899, 0 0 34px #db2777; white-space: nowrap; }
+#nl-disco { position: absolute; top: 58px; left: 50%; transform: translateX(-50%); font-size: 92px; animation: nl-spin 7s linear infinite; filter: drop-shadow(0 0 22px rgba(253,224,71,.8)); }
+@keyframes nl-spin { from { transform: translateX(-50%) rotate(0deg); } to { transform: translateX(-50%) rotate(360deg); } }
+#nl-stage { position: absolute; top: 168px; left: 0; right: 0; display: flex; justify-content: center; gap: 18px; z-index: 3; }
+.nl-performer { display: flex; flex-direction: column; align-items: center; background: rgba(0,0,0,.48); border: 3px solid rgba(255,255,255,.4); border-radius: 20px; padding: 10px 18px; min-width: 230px; }
+.nl-performer.hot { border-color: #facc15; box-shadow: 0 0 30px rgba(250,204,21,.85); }
+.nl-performer-emoji { font-size: 72px; line-height: 1; }
+.nl-performer-name { font-size: 24px; font-weight: 900; color: #fff; text-align: center; margin-top: 4px; max-width: 300px; }
+#nl-floor { position: absolute; left: 14px; right: 14px; bottom: 14px; top: 360px; border-radius: 20px; padding: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-content: flex-start; justify-content: center;
+  background:
+    repeating-linear-gradient(90deg, rgba(236,72,153,.34) 0 92px, rgba(124,58,237,.34) 92px 184px, rgba(249,115,22,.34) 184px 276px),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 92px, rgba(255,255,255,.07) 92px 184px);
+  border: 3px solid rgba(255,255,255,.35); }
+.nl-dancer { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; background: rgba(0,0,0,.52); border-radius: 16px; padding: 7px 10px; max-width: 150px; }
+.nl-dancer .tl-avatar, .nl-dancer .tl-avatar-fallback { border: 3px solid #f9a8d4; }
+.nl-dancer.glowing { border: 3px solid #facc15; box-shadow: 0 0 24px rgba(250,204,21,.95); }
+.nl-dancer.spotlight { border: 3px solid #fff; box-shadow: 0 0 34px rgba(255,255,255,.95); background: rgba(124,58,237,.75); }
+.nl-dancer.crowned { border: 3px solid #facc15; background: rgba(113,63,18,.8); }
+.nl-dancer-name { font-size: 20px; font-weight: 900; color: #fff; max-width: 128px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nl-dancer-pts { font-size: 18px; font-weight: 800; color: #fbcfe8; }
+.nl-dance-bachata { animation: nl-sway 1.6s ease-in-out infinite alternate; }
+.nl-dance-salsa { animation: nl-spin-step 1.1s ease-in-out infinite alternate; }
+.nl-dance-merengue { animation: nl-march .55s ease-in-out infinite alternate; }
+.nl-dance-reggaeton { animation: nl-bounce .8s ease-in-out infinite alternate; }
+@keyframes nl-sway { from { transform: rotate(-4deg) translateX(-5px); } to { transform: rotate(4deg) translateX(5px); } }
+@keyframes nl-spin-step { from { transform: rotate(-7deg) translateY(0); } to { transform: rotate(7deg) translateY(-8px); } }
+@keyframes nl-march { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+@keyframes nl-bounce { from { transform: translateY(0) scale(1); } to { transform: translateY(-13px) scale(1.04); } }
+#nl-banner { position: absolute; top: 322px; left: 50%; transform: translateX(-50%); z-index: 8; font-size: 33px; font-weight: 900; color: #fff; background: rgba(0,0,0,.72); border: 3px solid #ec4899; border-radius: 999px; padding: 10px 30px; white-space: nowrap; max-width: 96%; overflow: hidden; text-overflow: ellipsis; }
+#nl-banner.hidden { display: none; }
+#nl-crowning { position: absolute; inset: 0; background: rgba(46,16,101,.66); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; text-align: center; padding: 0 50px; }
+#nl-crowning.hidden { display: none; }
+#nl-crowning-emoji { font-size: 118px; }
+#nl-crowning-title { font-size: 56px; font-weight: 900; color: #fde68a; line-height: 1.15; text-shadow: 0 0 24px rgba(236,72,153,.8); }
+#nl-crowning-sub { font-size: 30px; font-weight: 700; color: #fff; margin-top: 14px; line-height: 1.45; }
+#nl-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 7; }
+.nl-burst { position: absolute; animation: nl-burst 1.5s ease-out forwards; }
+@keyframes nl-burst { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1.55) translateY(-70px); opacity: 0; } }
+
+#nl-mid { padding: 12px 30px 0; }
+.nl-section-title, #nl-roster-title { font-size: 25px; font-weight: 900; color: #fff; margin: 8px 0 6px; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
+#nl-leaderboard .tl-lb-row { font-size: 26px; }
+#nl-roster { font-size: 24px; font-weight: 700; color: #fff; background: rgba(0,0,0,.42); border-radius: 14px; padding: 10px 14px; line-height: 1.5; max-height: 88px; overflow: hidden; }
+#nl-feed { margin-top: 8px; }
+#nl-feed .tl-feed-row { font-size: 25px; background: rgba(0,0,0,.45); margin-top: 7px; }
+#nl-bottom { padding: 12px 30px 26px; }
+#nl-cta { font-size: 25px; font-weight: 800; text-align: center; background: rgba(0,0,0,.52); border-radius: 16px; padding: 14px 12px; color: #fff; line-height: 1.4; }

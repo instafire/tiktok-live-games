@@ -1,0 +1,50 @@
+/* Sky Squeegee — glass tower facade, dirt mask over a lit office */
+#stage { background: linear-gradient(180deg, #0c4a6e 0%, #0369a1 30%, #38bdf8 68%, #bae6fd 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+#ss-header { padding: 12px 30px 0; text-align: center; z-index: 2; }
+#ss-title { font-size: 54px; font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.35), 0 0 22px rgba(125,211,252,.8); }
+#ss-subtitle { font-size: 27px; font-weight: 700; color: #e0f2fe; }
+#ss-dirt-wrap { display: flex; justify-content: center; align-items: baseline; gap: 18px; margin-top: 2px; }
+#ss-dirt-label { font-size: 30px; font-weight: 900; color: #fde68a; letter-spacing: 1px; }
+#ss-dirt { font-size: 84px; font-weight: 900; color: #fff; line-height: 1; text-shadow: 0 4px 0 rgba(0,0,0,.4), 0 0 30px rgba(253,224,71,.55); font-variant-numeric: tabular-nums; }
+#ss-hud { display: flex; justify-content: center; gap: 10px; margin-top: 6px; }
+.ss-hud-box { background: rgba(8,47,73,.72); border-radius: 16px; padding: 6px 10px; display: flex; flex-direction: column; align-items: center; min-width: 228px; border: 3px solid rgba(255,255,255,.3); }
+.ss-hud-k { font-size: 18px; font-weight: 800; letter-spacing: 1px; color: #bae6fd; }
+.ss-hud-v { font-size: 32px; font-weight: 900; color: #fff; line-height: 1.15; }
+#ss-bar { margin: 4px 40px 0; }
+#ss-bar .tl-bar-label { font-size: 22px; text-align: left; color: #e0f2fe; }
+#ss-bar .tl-bar-track { height: 20px; }
+#ss-bar .tl-bar-value { font-size: 21px; text-align: right; margin-top: 1px; color: #e0f2fe; }
+#ss-bar .tl-bar-fill { background: linear-gradient(90deg, #22d3ee, #a5f3fc); }
+#ss-scene { flex: 1; position: relative; margin: 8px 24px 0; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, #7dd3fc, #e0f2fe); border: 3px solid rgba(255,255,255,.55); box-shadow: 0 12px 40px rgba(0,0,0,.45); }
+#ss-banner { position: absolute; top: 0; left: 0; right: 0; z-index: 9; text-align: center; font-size: 32px; font-weight: 900; padding: 11px 10px; color: #fff; letter-spacing: 1px; background: rgba(8,47,73,.94); }
+#ss-banner.celebrate { background: rgba(21,101,52,.96); animation: ss-flash .5s ease-in-out infinite alternate; }
+#ss-banner.sabotage { background: rgba(120,53,15,.96); }
+@keyframes ss-flash { from { filter: brightness(1); } to { filter: brightness(1.4); } }
+#ss-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+#ss-tags { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.ss-tag { position: absolute; transform: translate(-50%, -50%) rotate(-4deg); font-size: 21px; font-weight: 900; color: #fff; background: rgba(87,64,35,.82); border: 2px solid rgba(255,255,255,.5); border-radius: 999px; padding: 2px 14px; white-space: nowrap; transition: opacity 1s ease; }
+.ss-tag.fading { opacity: 0; }
+.ss-sparkle { position: absolute; transform: translate(-50%, -50%); font-size: 30px; font-weight: 900; color: #fff; text-shadow: 0 0 16px #fde047, 0 2px 0 rgba(0,0,0,.5); white-space: nowrap; animation: ss-spark 3s ease-out forwards; pointer-events: none; }
+@keyframes ss-spark { 0% { opacity: 0; transform: translate(-50%,-30%) scale(.6); } 18% { opacity: 1; transform: translate(-50%,-50%) scale(1.15); } 100% { opacity: 0; transform: translate(-50%,-110%) scale(1); } }
+#ss-status { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); z-index: 8; width: 94%; text-align: center; font-size: 30px; font-weight: 900; color: #fff; background: rgba(8,47,73,.88); border: 3px solid rgba(255,255,255,.35); border-radius: 16px; padding: 8px 18px; }
+#ss-moment { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 8; width: 94%; text-align: center; font-size: 24px; font-weight: 800; color: #fef9c3; background: rgba(0,0,0,.55); border-radius: 12px; padding: 6px 14px; }
+#ss-ceremony { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 38%, rgba(254,249,195,.92), rgba(21,101,52,.88) 78%); text-align: center; padding: 30px; }
+#ss-ceremony.hidden { display: none; }
+#ss-ceremony-emoji { font-size: 150px; line-height: 1.1; }
+#ss-ceremony-title { font-size: 78px; font-weight: 900; color: #fff; letter-spacing: 2px; text-shadow: 0 4px 0 rgba(0,0,0,.35); }
+#ss-ceremony-sub { font-size: 34px; font-weight: 800; color: #fef9c3; margin-top: 10px; }
+#ss-ceremony-stand { font-size: 30px; font-weight: 800; color: #fff; margin-top: 22px; line-height: 1.55; background: rgba(0,0,0,.35); border-radius: 18px; padding: 16px 34px; }
+#ss-fx { position: absolute; inset: 0; z-index: 7; pointer-events: none; overflow: hidden; }
+.ss-drop { position: absolute; font-size: 44px; animation: ss-fall 1.1s linear forwards; }
+@keyframes ss-fall { from { transform: translateY(-70px); opacity: 1; } to { transform: translateY(1120px); opacity: .25; } }
+#ss-mid { padding: 10px 30px 0; z-index: 2; }
+#ss-last { text-align: center; font-size: 26px; font-weight: 700; color: #f0f9ff; background: rgba(8,47,73,.65); border-radius: 14px; padding: 8px 16px; }
+.ss-cols { display: flex; gap: 14px; margin-top: 10px; }
+.ss-col { flex: 1; background: rgba(8,47,73,.72); border: 3px solid rgba(255,255,255,.25); border-radius: 16px; padding: 8px 12px; min-height: 196px; }
+.ss-col-title { font-size: 21px; font-weight: 900; color: #fde68a; text-align: center; margin-bottom: 5px; }
+.ss-col .tl-lb-row, .ss-col .tl-feed-row { font-size: 23px; color: #fff; }
+.ss-col .tl-lb-empty { font-size: 22px; color: #bae6fd; text-align: center; }
+#ss-bottom { padding: 10px 30px 16px; z-index: 2; }
+#ss-cta { text-align: center; font-size: 25px; font-weight: 700; color: #082f49; background: rgba(224,242,254,.92); border-radius: 14px; padding: 9px 16px; }
+#ss-streamer { display: flex; justify-content: center; gap: 12px; margin-top: 10px; }
+#ss-streamer button { font-size: 25px; font-weight: 900; font-family: inherit; color: #fff; background: rgba(8,47,73,.9); border: 3px solid rgba(255,255,255,.45); border-radius: 14px; padding: 9px 26px; cursor: pointer; }

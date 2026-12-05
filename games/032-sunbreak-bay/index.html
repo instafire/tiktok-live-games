@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sunbreak Bay — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="sb-header">
+    <div id="sb-title">🌴☀️ SUNBREAK BAY</div>
+    <div id="sb-subtitle">A beach crime-city sandbox — your citizen, your call</div>
+    <div id="sb-hud">
+      <div id="sb-day"><span id="sb-day-label">🌅 DAY ENDS IN</span><span id="sb-countdown">1:00</span></div>
+      <div class="sb-hud-box"><span class="sb-hud-k">🌆 DAY</span><span id="sb-daynum" class="sb-hud-v">1</span></div>
+      <div class="sb-hud-box"><span class="sb-hud-k">👥 CITIZENS</span><span id="sb-citizens" class="sb-hud-v">0</span></div>
+      <div class="sb-hud-box"><span class="sb-hud-k">🔥 HEAT</span><span id="sb-heat" class="sb-hud-v">0</span></div>
+      <div class="sb-hud-box"><span class="sb-hud-k">🔒 IN JAIL</span><span id="sb-jailed" class="sb-hud-v">0</span></div>
+    </div>
+    <div id="sb-day-bar"><span id="sb-day-fill"></span></div>
+  </div>
+  <div id="sb-canvas-wrap">
+    <canvas id="sb-canvas" width="1080" height="920"></canvas>
+    <div id="sb-day-overlay" class="hidden">
+      <div id="sb-day-card">
+        <div id="sb-day-emoji">👑</div>
+        <div id="sb-day-title">KINGPIN OF THE BAY!</div>
+        <div id="sb-day-sub"></div>
+      </div>
+    </div>
+  </div>
+  <div id="sb-mid">
+    <div id="sb-status">💬 Comment anything to move in — then type: rob bank • rob store • become cop • drive taxi • work • hide • escape</div>
+    <div id="sb-cols">
+      <div id="sb-top-col">
+        <div id="sb-top-title">💰 RICHEST CITIZENS</div>
+        <div id="sb-top"></div>
+      </div>
+      <div id="sb-jail-col">
+        <div id="sb-jail-title">🔒 JAIL ROSTER</div>
+        <div id="sb-jail"></div>
+      </div>
+    </div>
+    <div id="sb-feed"></div>
+  </div>
+  <div id="sb-bottom">
+    <div id="sb-cta">💬 rob bank / rob store / cop / taxi / work / hide / escape &nbsp;•&nbsp; ❤️ Likes = hype → Bay Cash &nbsp;•&nbsp; 🎁 Gift = getaway car / crew / heist &nbsp;•&nbsp; 🔁 Share = tipping tourist &nbsp;•&nbsp; ➕ Follow = local badge +$25 &nbsp;•&nbsp; Richest citizen at day end is crowned Kingpin</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

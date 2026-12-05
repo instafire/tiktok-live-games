@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Horon — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="ho-header">
+    <div id="ho-title">💃 HORON 🕺</div>
+    <div id="ho-subtitle">Folk-dance celebration — join the circle!</div>
+    <div id="ho-hud">
+      <div class="ho-hud-box"><span class="ho-hud-k">🎶 NOW DANCING</span><span id="ho-dance" class="ho-hud-v">Horon</span></div>
+      <div class="ho-hud-box"><span class="ho-hud-k">🔥 PARTY ENERGY</span><span id="ho-energy" class="ho-hud-v">20%</span></div>
+      <div class="ho-hud-box"><span class="ho-hud-k">🥁 TEMPO</span><span id="ho-tempo" class="ho-hud-v">96 BPM</span></div>
+      <div class="ho-hud-box"><span class="ho-hud-k">💃 DANCERS</span><span id="ho-dancers" class="ho-hud-v">0</span></div>
+    </div>
+    <div id="ho-energy-bar"><span id="ho-energy-fill">🔥</span></div>
+    <div id="ho-next">Comment <b>me</b> to join the dance floor!</div>
+  </div>
+  <div id="ho-scene">
+    <div id="ho-bunting">🎉 🌸 🎉 🌼 🎉 🌸 🎉 🌼 🎉</div>
+    <div id="ho-floor">
+      <div id="ho-centre"></div>
+      <div id="ho-circle"></div>
+    </div>
+    <div id="ho-musicians"></div>
+    <div id="ho-ceremony" class="hidden">
+      <div id="ho-ceremony-emoji">🧺🍞👑</div>
+      <div id="ho-ceremony-title">CEREMONY!</div>
+      <div id="ho-ceremony-sub"></div>
+    </div>
+    <div id="ho-fx"></div>
+  </div>
+  <div id="ho-mid">
+    <div class="ho-col">
+      <div class="ho-col-title">👑 TOP CONTRIBUTORS</div>
+      <div id="ho-leaderboard"></div>
+    </div>
+    <div class="ho-col">
+      <div class="ho-col-title">🎉 CELEBRATION FEED</div>
+      <div id="ho-feed"></div>
+    </div>
+  </div>
+  <div id="ho-bottom">
+    <div id="ho-cta">💬 Comment <b>me</b> / ➕ Follow / 🔁 Share = join the dance &nbsp;•&nbsp; ❤️ Likes = faster tempo + energy &nbsp;•&nbsp; 🎁 Small = 🌸 flower crown spotlight &nbsp;•&nbsp; 🎁 Medium = 🪙 gold rain &nbsp;•&nbsp; 🎁 Large = 👑 wedding role + ceremony &nbsp;•&nbsp; 🔥 100% energy = ceremony, then a new dance!</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

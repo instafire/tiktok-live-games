@@ -1,0 +1,64 @@
+/* Toxic Water — murky green course of concrete blocks over lethal water */
+#stage { background: linear-gradient(180deg, #052e16 0%, #14532d 34%, #166534 62%, #021a0c 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+#tw-header { padding: 16px 30px 6px; text-align: center; z-index: 2; }
+#tw-title { font-size: 58px; font-weight: 900; letter-spacing: 2px; color: #f0fdf4; text-shadow: 0 0 18px #4ade80, 0 3px 0 rgba(0,0,0,.35); }
+#tw-subtitle { font-size: 27px; font-weight: 700; color: #bbf7d0; }
+#tw-hud { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+.tw-hud-box { background: rgba(0,0,0,.42); border-radius: 18px; padding: 8px 14px; display: flex; flex-direction: column; align-items: center; min-width: 172px; }
+.tw-hud-k { font-size: 19px; font-weight: 800; letter-spacing: 1px; color: #86efac; }
+.tw-hud-v { font-size: 33px; font-weight: 900; color: #fff; line-height: 1.15; }
+#tw-progress-wrap { display: flex; align-items: center; gap: 12px; margin: 12px 6px 0; font-size: 27px; font-weight: 900; color: #bbf7d0; }
+#tw-progress { flex: 1; height: 28px; background: rgba(255,255,255,.18); border-radius: 14px; overflow: hidden; border: 2px solid rgba(255,255,255,.5); }
+#tw-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #4ade80, #a3e635, #facc15); border-radius: 14px; transition: width .45s ease; }
+#tw-next { font-size: 27px; font-weight: 800; color: #fff; margin-top: 8px; text-shadow: 0 2px 6px rgba(0,0,0,.45); }
+#tw-scene { flex: 1; display: flex; flex-direction: column; position: relative; margin: 8px 24px 0; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, #1a2e1a 0%, #365314 34%, #3f6212 58%, #1a2e05 100%); border: 3px solid rgba(255,255,255,.4); box-shadow: 0 12px 40px rgba(0,0,0,.4); padding: 8px 18px 12px; }
+#tw-fog { font-size: 44px; text-align: center; letter-spacing: 10px; opacity: .75; line-height: 1.2; }
+#tw-warning { position: absolute; top: 84px; left: 30px; right: 30px; background: #b91c1c; color: #fff; font-size: 36px; font-weight: 900; text-align: center; border-radius: 16px; padding: 14px 10px; border: 5px solid #fff; z-index: 12; animation: tw-warn-flash .45s steps(2) infinite; }
+#tw-warning.hidden { display: none; }
+@keyframes tw-warn-flash { 50% { background: #7f1d1d; } }
+#tw-course-view { flex: 1; position: relative; min-height: 430px; }
+#tw-blocks { position: absolute; inset: 0; }
+.tw-block { position: absolute; width: 118px; height: 54px; background: linear-gradient(180deg, #d6d3d1, #78716c); border: 4px solid #44403c; border-radius: 12px; transform: translate(-50%, 0); box-shadow: 0 14px 18px rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; color: #292524; transition: top .8s ease, opacity .8s ease; }
+.tw-block.exit { background: linear-gradient(180deg, #fde68a, #f59e0b); border-color: #92400e; font-size: 44px; }
+.tw-block.checkpoint { border-color: #38bdf8; box-shadow: 0 0 22px rgba(56,189,248,.9); }
+.tw-block.sinking { animation: tw-sink-wobble .5s ease-in-out infinite alternate; }
+@keyframes tw-sink-wobble { from { transform: translate(-50%, 0) rotate(-2deg); } to { transform: translate(-50%, 8px) rotate(2deg); } }
+.tw-block.gone { opacity: .25; }
+#tw-player { position: absolute; font-size: 96px; line-height: 1; transform: translate(-50%, -100%); z-index: 6; filter: drop-shadow(0 8px 8px rgba(0,0,0,.5)); transition: left .45s ease, top .45s ease; }
+#tw-player.jumping { animation: tw-jump .5s ease-out; }
+@keyframes tw-jump { 0% { margin-top: 0; } 45% { margin-top: -120px; } 100% { margin-top: 0; } }
+#tw-player.pushed { animation: tw-pushed .5s ease-out; }
+@keyframes tw-pushed { 0% { margin-left: 0; } 40% { margin-left: 54px; } 100% { margin-left: 18px; } }
+#tw-player.steady { filter: drop-shadow(0 0 22px rgba(74,222,128,.95)); }
+#tw-cage { position: absolute; font-size: 120px; line-height: 1; transform: translate(-50%, -92%); z-index: 7; background: repeating-linear-gradient(90deg, rgba(68,64,60,.0) 0 18px, rgba(68,64,60,.85) 18px 30px); border: 6px solid #44403c; border-radius: 16px; padding: 6px 14px; text-align: center; }
+#tw-cage.hidden { display: none; }
+#tw-cage-count { display: block; font-size: 34px; font-weight: 900; color: #fff; text-shadow: 0 2px 6px #000; }
+#tw-monster { position: absolute; font-size: 170px; line-height: 1; transform: translate(-50%, -30%); z-index: 5; filter: drop-shadow(0 10px 14px rgba(0,0,0,.6)); animation: tw-monster-rise .6s ease-out; }
+#tw-monster.hidden { display: none; }
+@keyframes tw-monster-rise { from { margin-top: 190px; } to { margin-top: 0; } }
+#tw-floaters { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 8; }
+.tw-floater { position: absolute; font-size: 30px; font-weight: 900; color: #fff; background: rgba(0,0,0,.55); border-radius: 999px; padding: 4px 18px; max-width: 520px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: tw-float-up 2.6s ease-out forwards; }
+@keyframes tw-float-up { 0% { transform: translateY(30px); opacity: 0; } 18% { opacity: 1; } 100% { transform: translateY(-130px); opacity: 0; } }
+#tw-water { height: 150px; margin: 0 -18px -12px; background: radial-gradient(ellipse at 22% 30%, rgba(163,230,53,.75), rgba(0,0,0,0) 34%), radial-gradient(ellipse at 74% 22%, rgba(74,222,128,.65), rgba(0,0,0,0) 30%), linear-gradient(180deg, #65a30d, #3f6212 45%, #1a2e05); border-top: 6px solid #a3e635; display: flex; align-items: flex-start; justify-content: center; padding-top: 16px; }
+#tw-water-eyes { font-size: 44px; letter-spacing: 16px; animation: tw-eyes 3.2s ease-in-out infinite alternate; }
+@keyframes tw-eyes { from { transform: translateX(-26px); opacity: .65; } to { transform: translateX(26px); opacity: 1; } }
+#tw-callout { font-size: 30px; font-weight: 900; text-align: center; background: rgba(20,83,45,.94); border: 3px solid #4ade80; border-radius: 18px; padding: 12px 16px; color: #f0fdf4; min-height: 76px; display: flex; align-items: center; justify-content: center; gap: 12px; line-height: 1.3; margin-top: 12px; position: relative; z-index: 4; }
+#tw-moment { font-size: 27px; font-weight: 900; color: #ecfccb; text-align: center; margin: 8px 10px 0; min-height: 50px; display: flex; align-items: center; justify-content: center; line-height: 1.25; position: relative; z-index: 4; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+#tw-results { position: absolute; inset: 0; background: rgba(2,26,12,.74); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; text-align: center; padding: 0 50px; }
+#tw-results.hidden { display: none; }
+#tw-results-emoji { font-size: 92px; }
+#tw-results-title { font-size: 56px; font-weight: 900; color: #a3e635; line-height: 1.15; text-shadow: 0 0 26px #65a30d; }
+#tw-results-sub { font-size: 31px; color: #fff; margin-top: 12px; line-height: 1.45; font-weight: 800; }
+#tw-results-stats { display: flex; gap: 14px; margin-top: 24px; flex-wrap: wrap; justify-content: center; }
+.tw-stat { background: rgba(0,0,0,.5); border: 3px solid #4ade80; border-radius: 16px; padding: 12px 20px; color: #fff; font-weight: 900; font-size: 27px; }
+#tw-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 9; }
+.tw-burst { position: absolute; animation: tw-burst 1.5s ease-out forwards; }
+@keyframes tw-burst { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1.6) translateY(-40px); opacity: 0; } }
+#tw-mid { padding: 12px 30px 0; }
+.tw-cols { display: flex; gap: 14px; }
+.tw-col { flex: 1; min-width: 0; }
+.tw-col-title { font-size: 24px; font-weight: 900; color: #fff; margin-bottom: 6px; text-shadow: 0 2px 4px rgba(0,0,0,.4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tw-saboteurs .tl-lb-row, #tw-helpers .tl-lb-row { font-size: 23px; }
+#tw-feed .tl-feed-row { font-size: 23px; background: rgba(0,0,0,.4); margin-top: 7px; }
+#tw-bottom { padding: 10px 30px 24px; }
+#tw-cta { font-size: 24px; font-weight: 800; text-align: center; background: rgba(0,0,0,.45); border-radius: 16px; padding: 14px 12px; color: #fff; line-height: 1.4; }

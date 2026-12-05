@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aquarium — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="aq-header">
+    <div id="aq-title">🐠 AQUARIUM 🦈</div>
+    <div id="aq-subtitle">Every viewer gets a fish — gifts grow it into a shark!</div>
+    <div id="aq-hud">
+      <div class="aq-hud-box"><span class="aq-hud-k">🐟 FISH IN TANK</span><span id="aq-count" class="aq-hud-v">0</span></div>
+      <div class="aq-hud-box"><span class="aq-hud-k">👑 CROWN HOLDER</span><span id="aq-crown" class="aq-hud-v">—</span></div>
+      <div class="aq-hud-box"><span class="aq-hud-k">🍽️ FOOD</span><span id="aq-food" class="aq-hud-v">0 pellets</span></div>
+      <div class="aq-hud-box"><span class="aq-hud-k">⏳ NEXT CROWNING</span><span id="aq-timer" class="aq-hud-v">—</span></div>
+    </div>
+    <div id="aq-bars">
+      <div id="aq-like-bar"></div>
+      <div id="aq-frenzy-bar"></div>
+    </div>
+  </div>
+  <div id="aq-scene">
+    <div id="aq-banner">🫧 THE TANK IS OPEN — comment “fish” to claim yours!</div>
+    <canvas id="aq-canvas" width="1032" height="1020"></canvas>
+    <div id="aq-status">🐠 A calm blue tank. Your first comment, gift, like or join spawns your fish.</div>
+    <div id="aq-moment">🎁 small = grow · medium = grow more · large = jump a stage · 🦈 sharks hunt!</div>
+    <div id="aq-ceremony" class="hidden">
+      <div id="aq-ceremony-emoji">👑🦈🎉</div>
+      <div id="aq-ceremony-title">BIGGEST FISH!</div>
+      <div id="aq-ceremony-sub"></div>
+      <div id="aq-ceremony-stand"></div>
+    </div>
+    <div id="aq-fx"></div>
+  </div>
+  <div id="aq-mid">
+    <div id="aq-legend">🐠 goldfish → 🐟 tropical → 🐡 angelfish → 🐢 turtle → 🦈 SHARK &nbsp;·&nbsp; <span id="aq-waiting">nobody waiting to swim in</span></div>
+    <div class="aq-cols">
+      <div class="aq-col"><div class="aq-col-title">🏆 BIGGEST FISH</div><div id="aq-board"></div></div>
+      <div class="aq-col"><div class="aq-col-title">🎁 TOP GIFTERS</div><div id="aq-gifters"></div></div>
+      <div class="aq-col"><div class="aq-col-title">🫧 TANK FEED</div><div id="aq-feed"></div></div>
+    </div>
+  </div>
+  <div id="aq-bottom">
+    <div id="aq-cta">💬 “fish” / “me” = claim your fish (later comments = trick) &nbsp;•&nbsp; 🎁 gifts grow YOU &nbsp;•&nbsp; ❤️ 100 likes = food drop &nbsp;•&nbsp; 🔁 Share = food burst &nbsp;•&nbsp; ➕ Follow = sparkle spawn</div>
+    <div id="aq-streamer"><button id="aq-btn-crown" type="button">👑 Crown now (C)</button><button id="aq-btn-frenzy" type="button">🍽️ Feeding frenzy (F)</button><button id="aq-btn-hunt" type="button">🦈 Hunt: ON (H)</button><button id="aq-btn-reset" type="button">↺ Reset tank</button></div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

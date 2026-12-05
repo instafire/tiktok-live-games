@@ -1,0 +1,51 @@
+/* Chicken Cross — bright voxel lanes, blocky cars, one brave chicken */
+#stage { background: linear-gradient(180deg, #0ea5e9 0%, #22c55e 58%, #14532d 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+#cc-header { padding: 12px 30px 0; text-align: center; z-index: 2; }
+#cc-title { font-size: 56px; font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.35), 0 0 24px rgba(253,224,71,.7); }
+#cc-subtitle { font-size: 27px; font-weight: 700; color: #fef9c3; }
+#cc-hud { display: flex; justify-content: center; gap: 10px; margin-top: 9px; }
+.cc-hud-box { background: rgba(20,83,45,.78); border-radius: 16px; padding: 6px 10px; display: flex; flex-direction: column; align-items: center; min-width: 228px; border: 3px solid rgba(255,255,255,.3); }
+.cc-hud-k { font-size: 18px; font-weight: 800; letter-spacing: 1px; color: #bbf7d0; }
+.cc-hud-v { font-size: 32px; font-weight: 900; color: #fff; line-height: 1.15; white-space: nowrap; }
+#cc-bars { display: flex; gap: 22px; margin: 4px 40px 0; }
+#cc-goal-bar, #cc-like-bar { flex: 1; }
+#cc-bars .tl-bar-label { font-size: 22px; text-align: left; color: #fef9c3; }
+#cc-bars .tl-bar-track { height: 20px; }
+#cc-bars .tl-bar-value { font-size: 21px; text-align: right; margin-top: 1px; color: #fef9c3; }
+#cc-goal-bar .tl-bar-fill { background: linear-gradient(90deg, #22c55e, #fde047); }
+#cc-like-bar .tl-bar-fill { background: linear-gradient(90deg, #ec4899, #f9a8d4); }
+#cc-scene { flex: 1; position: relative; margin: 8px 24px 0; border-radius: 24px; overflow: hidden; background: #7dd3fc; border: 3px solid rgba(255,255,255,.55); box-shadow: 0 12px 40px rgba(0,0,0,.45); }
+#cc-banner { position: absolute; top: 0; left: 0; right: 0; z-index: 9; text-align: center; font-size: 34px; font-weight: 900; padding: 11px 10px; color: #fff; letter-spacing: 2px; background: rgba(20,83,45,.92); transition: background .6s ease; }
+#cc-banner.danger { background: rgba(153,27,27,.95); }
+#cc-banner.done { background: rgba(21,101,52,.95); animation: cc-flash .55s ease-in-out infinite alternate; }
+@keyframes cc-flash { from { filter: brightness(1); } to { filter: brightness(1.4); } }
+#cc-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#cc-strip { position: absolute; left: 0; right: 0; top: 66px; z-index: 6; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; padding: 0 16px; pointer-events: none; }
+.cc-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 22px; font-weight: 900; color: #fff; background: rgba(0,0,0,.55); border: 2px solid rgba(187,247,208,.85); border-radius: 999px; padding: 2px 14px 2px 4px; white-space: nowrap; }
+.cc-chip.sab { border-color: rgba(252,165,165,.9); }
+.cc-float { position: absolute; transform: translate(-50%, -50%); font-size: 30px; font-weight: 900; color: #fff; text-shadow: 0 0 14px #22c55e, 0 2px 0 rgba(0,0,0,.45); white-space: nowrap; animation: cc-rise 2.6s ease-out forwards; pointer-events: none; z-index: 7; }
+@keyframes cc-rise { 0% { opacity: 0; transform: translate(-50%,-20%) scale(.6); } 16% { opacity: 1; transform: translate(-50%,-50%) scale(1.15); } 100% { opacity: 0; transform: translate(-50%,-190%) rotate(6deg); } }
+#cc-status { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); z-index: 8; width: 94%; text-align: center; font-size: 30px; font-weight: 900; color: #fff; background: rgba(20,83,45,.9); border: 3px solid rgba(255,255,255,.35); border-radius: 16px; padding: 8px 18px; }
+#cc-moment { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 8; width: 94%; text-align: center; font-size: 22px; font-weight: 800; color: #fef9c3; background: rgba(0,0,0,.5); border-radius: 12px; padding: 6px 14px; }
+#cc-ceremony { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 34%, rgba(254,249,195,.95), rgba(20,83,45,.92) 82%); text-align: center; padding: 30px; }
+#cc-ceremony.hidden { display: none; }
+#cc-ceremony.dead { background: radial-gradient(ellipse at 50% 34%, rgba(254,226,226,.95), rgba(127,29,29,.92) 82%); }
+#cc-ceremony-emoji { font-size: 150px; line-height: 1.05; animation: cc-bob 1s ease-in-out infinite alternate; }
+@keyframes cc-bob { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-18px) rotate(4deg); } }
+#cc-ceremony-title { font-size: 70px; font-weight: 900; color: #fff; letter-spacing: 1px; text-shadow: 0 4px 0 rgba(0,0,0,.35); margin-top: 8px; }
+#cc-ceremony-sub { font-size: 36px; font-weight: 800; color: #fef9c3; margin-top: 10px; }
+#cc-ceremony-stand { font-size: 30px; font-weight: 800; color: #fff; margin-top: 22px; line-height: 1.55; background: rgba(0,0,0,.35); border-radius: 18px; padding: 16px 34px; }
+#cc-fx { position: absolute; inset: 0; z-index: 7; pointer-events: none; overflow: hidden; }
+.cc-fall { position: absolute; font-size: 42px; animation: cc-fall 2.2s linear forwards; }
+@keyframes cc-fall { from { transform: translateY(-70px) rotate(0deg); opacity: 1; } to { transform: translateY(1120px) rotate(300deg); opacity: .3; } }
+#cc-mid { padding: 10px 30px 0; z-index: 2; }
+#cc-last { text-align: center; font-size: 26px; font-weight: 700; color: #f0fdf4; background: rgba(20,83,45,.65); border-radius: 14px; padding: 8px 16px; }
+.cc-cols { display: flex; gap: 14px; margin-top: 10px; }
+.cc-col { flex: 1; background: rgba(20,83,45,.78); border: 3px solid rgba(255,255,255,.25); border-radius: 16px; padding: 8px 12px; min-height: 196px; }
+.cc-col-title { font-size: 21px; font-weight: 900; color: #bbf7d0; text-align: center; margin-bottom: 5px; }
+.cc-col .tl-lb-row, .cc-col .tl-feed-row { font-size: 23px; color: #fff; }
+.cc-col .tl-lb-empty { font-size: 22px; color: #dcfce7; text-align: center; }
+#cc-bottom { padding: 10px 30px 16px; z-index: 2; }
+#cc-cta { text-align: center; font-size: 25px; font-weight: 700; color: #14532d; background: rgba(254,249,195,.94); border-radius: 14px; padding: 9px 16px; }
+#cc-streamer { display: flex; justify-content: center; gap: 12px; margin-top: 10px; }
+#cc-streamer button { font-size: 25px; font-weight: 900; font-family: inherit; color: #fff; background: rgba(20,83,45,.94); border: 3px solid rgba(255,255,255,.45); border-radius: 14px; padding: 9px 26px; cursor: pointer; }

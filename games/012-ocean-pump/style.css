@@ -1,0 +1,42 @@
+/* Ocean Pump */
+#stage { background: #bae6fd; display: flex; flex-direction: column; }
+#op-top { padding: 26px 30px 8px; text-align: center; color: #0c4a6e; background: linear-gradient(180deg, #e0f2fe, #bae6fd); }
+#op-title { font-size: 62px; font-weight: 900; letter-spacing: 3px; }
+#op-cove-line { display: flex; justify-content: center; gap: 24px; margin-top: 6px; font-size: 32px; font-weight: 800; }
+#op-cove { color: #0369a1; }
+#op-harpoons { color: #b45309; }
+#op-litres-line { display: flex; justify-content: center; align-items: baseline; gap: 16px; margin-top: 6px; }
+.op-litres-label { font-size: 30px; font-weight: 800; letter-spacing: 2px; }
+#op-litres { font-size: 64px; font-weight: 900; color: #075985; line-height: 1; }
+#op-bar { margin: 10px auto 0; width: 92%; height: 26px; background: rgba(0,0,0,.18); border-radius: 13px; overflow: hidden; }
+#op-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0ea5e9, #2dd4bf); transition: width .25s ease; }
+#op-rate { margin-top: 8px; font-size: 26px; font-weight: 700; color: #155e75; }
+
+#op-kraken { background: #dc2626; color: #fff; font-size: 36px; font-weight: 900; text-align: center; padding: 14px 10px; animation: op-pulse 1s infinite; }
+#op-kraken.hidden { display: none; }
+@keyframes op-pulse { 0%,100% { background: #dc2626; } 50% { background: #991b1b; } }
+
+#op-scene { width: 1080px; height: 960px; display: block; }
+#op-mid { padding: 10px 30px 0; }
+#op-status { font-size: 30px; font-weight: 800; text-align: center; color: #075985; margin-bottom: 10px; }
+#op-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.45); }
+#op-bottom { padding: 14px 30px 34px; }
+#op-cta { font-size: 28px; font-weight: 800; text-align: center; background: linear-gradient(90deg, #0ea5e9, #2dd4bf); border-radius: 16px; padding: 14px 10px; color: #fff; }
+
+#op-wheel { position: absolute; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 40; }
+#op-wheel.hidden { display: none; }
+#op-wheel-card { background: #fffbeb; color: #111; border: 3px solid #f59e0b; border-radius: 28px; padding: 40px; width: 760px; text-align: center; }
+#op-wheel-spin { font-size: 120px; animation: op-spin 0.8s linear infinite; }
+@keyframes op-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+#op-wheel-title { font-size: 44px; font-weight: 900; margin-top: 10px; }
+#op-wheel-prize { font-size: 40px; font-weight: 800; margin-top: 14px; color: #b45309; }
+
+#op-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.65); display: flex; align-items: center; justify-content: center; z-index: 50; }
+#op-overlay.hidden { display: none; }
+#op-overlay-card { background: #f0f9ff; color: #111; border: 3px solid #0ea5e9; border-radius: 28px; padding: 48px 40px; width: 880px; text-align: center; }
+#op-overlay-flag { font-size: 100px; line-height: 1; }
+#op-overlay-title { font-size: 52px; font-weight: 900; margin-top: 16px; line-height: 1.15; }
+#op-overlay-sub { font-size: 30px; margin-top: 12px; color: #075985; }
+.op-ov-head { font-size: 28px; font-weight: 800; letter-spacing: 2px; margin-top: 28px; color: #0369a1; }
+.op-ov-row { font-size: 30px; margin-top: 10px; }
+#op-overlay-note { font-size: 28px; margin-top: 28px; opacity: .8; }

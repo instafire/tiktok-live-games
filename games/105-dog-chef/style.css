@@ -1,0 +1,80 @@
+/* Dog Chef — warm cartoon kitchen, ticket rail, wagging chef */
+#stage { background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 34%, #fed7aa 68%, #fdba74 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #431407; }
+#dc-header { padding: 14px 30px 2px; text-align: center; z-index: 2; }
+#dc-title { font-size: 58px; font-weight: 900; letter-spacing: 2px; color: #9a3412; text-shadow: 0 3px 0 rgba(255,255,255,.8); }
+#dc-subtitle { font-size: 27px; font-weight: 800; color: #c2410c; }
+#dc-hud { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+.dc-hud-box { background: rgba(255,255,255,.82); border-radius: 18px; padding: 7px 12px; display: flex; flex-direction: column; align-items: center; min-width: 225px; border: 3px solid #fb923c; }
+.dc-hud-k { font-size: 19px; font-weight: 800; letter-spacing: 1px; color: #9a3412; }
+.dc-hud-v { font-size: 34px; font-weight: 900; color: #431407; line-height: 1.15; }
+#dc-happy-bar { margin: 4px 40px 0; }
+#dc-happy-bar .tl-bar-label { font-size: 22px; text-align: left; color: #9a3412; }
+#dc-happy-bar .tl-bar-track { height: 22px; background: rgba(154,52,18,.18); }
+#dc-happy-bar .tl-bar-value { font-size: 22px; text-align: right; margin-top: 1px; color: #9a3412; }
+#dc-happy-bar .tl-bar-fill { background: linear-gradient(90deg, #f472b6, #fbbf24); }
+#dc-scene { flex: 1; position: relative; margin: 6px 24px 0; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, #fef3c7 0%, #fde68a 42%, #f59e0b 78%, #b45309 100%); border: 3px solid rgba(154,52,18,.45); box-shadow: 0 12px 40px rgba(124,45,18,.4); }
+#dc-scene::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(255,255,255,.14) 0 3px, transparent 3px 128px), repeating-linear-gradient(0deg, rgba(255,255,255,.1) 0 3px, transparent 3px 128px); }
+#dc-banner { position: absolute; top: 0; left: 0; right: 0; z-index: 9; text-align: center; font-size: 32px; font-weight: 900; padding: 12px 10px; color: #fff; letter-spacing: 1px; background: rgba(194,65,12,.96); }
+#dc-banner.results { background: rgba(21,101,52,.96); }
+#dc-rail { position: absolute; top: 76px; left: 18px; right: 18px; z-index: 6; display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; }
+.dc-ticket { display: inline-flex; align-items: center; gap: 8px; background: #fffbeb; border: 3px dashed #d97706; border-radius: 14px; padding: 5px 14px 5px 6px; font-size: 25px; font-weight: 900; color: #78350f; box-shadow: 0 6px 14px rgba(124,45,18,.3); }
+.dc-ticket.cooking { background: #dcfce7; border: 3px solid #22c55e; }
+.dc-ticket-dish { font-size: 38px; }
+.dc-ticket-name { max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dc-ticket-kind { font-size: 19px; color: #b45309; text-transform: uppercase; }
+.dc-ticket-bar { width: 130px; height: 16px; background: rgba(21,101,52,.2); border-radius: 999px; overflow: hidden; display: inline-block; }
+.dc-ticket-bar span { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #a3e635); transition: width .12s linear; }
+.dc-ticket.more { background: #ffedd5; }
+.dc-rail-empty { font-size: 26px; font-weight: 800; color: #92400e; background: rgba(255,255,255,.65); border-radius: 14px; padding: 10px 22px; }
+#dc-kitchen { position: absolute; left: 0; right: 0; top: 300px; z-index: 5; display: flex; justify-content: center; align-items: flex-end; gap: 26px; }
+#dc-chef { position: relative; display: flex; flex-direction: column; align-items: center; }
+#dc-chef-emoji { font-size: 240px; line-height: 1; filter: drop-shadow(0 14px 16px rgba(124,45,18,.45)); }
+#dc-chef-hat { position: absolute; top: -58px; left: 50%; transform: translateX(-38%) rotate(-8deg); font-size: 104px; }
+#dc-chef-badge { position: absolute; right: -14px; bottom: 54px; z-index: 3; }
+#dc-chef-badge .tl-avatar, #dc-chef-badge .tl-avatar-fallback { border: 4px solid #fbbf24; box-shadow: 0 0 24px rgba(251,191,36,.95); }
+#dc-tail { position: absolute; right: -64px; bottom: 30px; font-size: 64px; transform-origin: left center; }
+#dc-chef.wagging #dc-tail { animation: dc-wag .16s ease-in-out infinite alternate; }
+#dc-chef.wagging #dc-chef-emoji { animation: dc-bounce .32s ease-in-out infinite alternate; }
+@keyframes dc-wag { from { transform: rotate(-26deg); } to { transform: rotate(26deg); } }
+@keyframes dc-bounce { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-18px) rotate(2deg); } }
+#dc-stove { position: relative; background: linear-gradient(180deg, #57534e, #292524); border: 5px solid #44403c; border-radius: 22px; padding: 26px 34px 18px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 16px 34px rgba(0,0,0,.4); }
+#dc-pan { font-size: 118px; line-height: 1; }
+#dc-dish { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); font-size: 92px; animation: dc-sizzle .3s ease-in-out infinite alternate; }
+@keyframes dc-sizzle { from { transform: translateX(-52%) translateY(0); } to { transform: translateX(-48%) translateY(-7px); } }
+#dc-steam { font-size: 52px; opacity: .85; animation: dc-steam 1.2s ease-in-out infinite alternate; }
+@keyframes dc-steam { from { transform: translateY(4px); opacity: .5; } to { transform: translateY(-10px); opacity: 1; } }
+#dc-cooking { position: absolute; left: 18px; right: 18px; top: 640px; z-index: 6; text-align: center; font-size: 31px; font-weight: 900; color: #431407; background: rgba(255,255,255,.85); border: 3px solid #fb923c; border-radius: 16px; padding: 10px 16px; }
+#dc-tables { position: absolute; left: 18px; right: 18px; bottom: 128px; z-index: 6; display: flex; gap: 12px; justify-content: center; }
+.dc-table { flex: 1; max-width: 240px; background: rgba(255,255,255,.88); border: 3px solid #d97706; border-radius: 18px; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; box-shadow: 0 8px 18px rgba(124,45,18,.3); }
+.dc-table-dish { font-size: 56px; line-height: 1.1; }
+.dc-table-name { font-size: 24px; font-weight: 900; color: #78350f; max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dc-table-stars { font-size: 24px; }
+.dc-tables-empty { font-size: 26px; font-weight: 800; color: #78350f; background: rgba(255,255,255,.6); border-radius: 14px; padding: 14px 24px; }
+#dc-status { position: absolute; left: 16px; right: 16px; bottom: 64px; z-index: 7; text-align: center; font-size: 28px; font-weight: 900; color: #fff; background: rgba(124,45,18,.72); border-radius: 16px; padding: 9px 16px; line-height: 1.25; }
+#dc-moment { position: absolute; left: 16px; right: 16px; bottom: 6px; z-index: 7; font-size: 26px; font-weight: 900; color: #7c2d12; text-align: center; text-shadow: 0 1px 6px rgba(255,255,255,.8); min-height: 50px; display: flex; align-items: center; justify-content: center; line-height: 1.2; }
+#dc-ceremony { position: absolute; inset: 0; background: rgba(67,20,7,.86); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 11; text-align: center; padding: 0 50px; }
+#dc-ceremony.hidden { display: none; }
+#dc-ceremony-emoji { font-size: 84px; }
+#dc-ceremony-title { font-size: 58px; font-weight: 900; color: #fde68a; line-height: 1.15; text-shadow: 0 0 26px #f59e0b; }
+#dc-ceremony-face { margin: 14px 0 4px; }
+#dc-ceremony-face .tl-avatar, #dc-ceremony-face .tl-avatar-fallback { border: 8px solid #fbbf24; box-shadow: 0 0 44px rgba(251,191,36,.9); }
+#dc-ceremony-sub { font-size: 30px; color: #fff; margin-top: 10px; line-height: 1.45; }
+#dc-ceremony-stand { display: flex; gap: 16px; align-items: flex-end; margin-top: 20px; }
+.dc-stand { background: rgba(0,0,0,.5); border: 3px solid #d97706; border-radius: 18px; padding: 12px 16px; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #fff; font-weight: 900; }
+.dc-stand-medal { font-size: 44px; }
+.dc-stand-name { font-size: 26px; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dc-stand-val { font-size: 21px; color: #fde68a; }
+#dc-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 10; }
+.dc-burst { position: absolute; animation: dc-burst 1.4s ease-out forwards; }
+@keyframes dc-burst { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1.6) translateY(-40px); opacity: 0; } }
+#dc-mid { padding: 12px 30px 0; }
+#dc-last { font-size: 29px; font-weight: 900; text-align: center; background: rgba(255,255,255,.78); border: 3px solid #fb923c; border-radius: 18px; padding: 13px 16px; color: #7c2d12; min-height: 76px; display: flex; align-items: center; justify-content: center; line-height: 1.3; }
+.dc-cols { display: flex; gap: 18px; margin-top: 10px; }
+.dc-col { flex: 1; min-width: 0; }
+.dc-col-title { font-size: 25px; font-weight: 900; color: #7c2d12; margin-bottom: 6px; }
+#dc-tippers .tl-lb-row, #dc-starboard .tl-lb-row { font-size: 23px; background: rgba(255,255,255,.72); color: #431407; }
+#dc-feed .tl-feed-row { font-size: 22px; background: rgba(255,255,255,.65); color: #431407; margin-top: 7px; }
+#dc-bottom { padding: 10px 30px 20px; }
+#dc-cta { font-size: 23px; font-weight: 800; text-align: center; background: rgba(255,255,255,.78); border-radius: 16px; padding: 12px; color: #7c2d12; line-height: 1.4; }
+#dc-streamer { display: flex; gap: 14px; margin-top: 9px; }
+#dc-streamer button { flex: 1; font-size: 23px; font-weight: 900; padding: 10px; border-radius: 14px; border: 3px solid #fb923c; background: rgba(255,247,237,.95); color: #9a3412; cursor: pointer; }

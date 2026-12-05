@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Run For Country — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="rc-header">
+    <div id="rc-title">🏃 RUN FOR COUNTRY 🏁</div>
+    <div id="rc-subtitle">Type your country to join — gifts send runners to your flag cube!</div>
+    <div id="rc-hud">
+      <div class="rc-hud-box"><span class="rc-hud-k">🏁 PHASE</span><span id="rc-phase" class="rc-hud-v">LOBBY</span></div>
+      <div class="rc-hud-box"><span class="rc-hud-k">⏱️ TIME</span><span id="rc-timer" class="rc-hud-v">—</span></div>
+      <div class="rc-hud-box"><span class="rc-hud-k">🎯 TARGET</span><span id="rc-target" class="rc-hud-v">—</span></div>
+      <div class="rc-hud-box"><span class="rc-hud-k">🌍 COUNTRIES</span><span id="rc-countries" class="rc-hud-v">0</span></div>
+      <div class="rc-hud-box"><span class="rc-hud-k">🏃 RUNNERS</span><span id="rc-runners" class="rc-hud-v">0</span></div>
+    </div>
+  </div>
+  <div id="rc-scene">
+    <div id="rc-banner">🌍 Type your country to join! 🇧🇷 Brazil · 🇮🇳 India · 🇺🇸 USA</div>
+    <div id="rc-track"></div>
+    <div id="rc-status">🏟️ Lobby open — waiting for countries…</div>
+    <div id="rc-ceremony" class="hidden">
+      <div id="rc-ceremony-emoji">🏆🎉🏁</div>
+      <div id="rc-ceremony-title">WINNER</div>
+      <div id="rc-ceremony-flag"></div>
+      <div id="rc-ceremony-sub"></div>
+      <div id="rc-ceremony-stand"></div>
+    </div>
+    <div id="rc-fx"></div>
+  </div>
+  <div id="rc-mid">
+    <div id="rc-last">🏁 First country to fill its flag cube wins the round!</div>
+    <div class="rc-cols">
+      <div class="rc-col"><div class="rc-col-title">🌍 COUNTRY BOARD</div><div id="rc-board"></div></div>
+      <div class="rc-col"><div class="rc-col-title">🎁 TOP GIFTERS</div><div id="rc-gifters"></div></div>
+      <div class="rc-col"><div class="rc-col-title">🏟️ RACE FEED</div><div id="rc-feed"></div></div>
+    </div>
+  </div>
+  <div id="rc-bottom">
+    <div id="rc-cta">💬 <b>Brazil</b> / 🇧🇷 / <b>BR</b> = join your country &nbsp;•&nbsp; 🎁 Gift = runners sprint &nbsp;•&nbsp; ❤️ Likes = speed boost &nbsp;•&nbsp; 🔁 Share = bonus runner &nbsp;•&nbsp; ➕ Follow = roster welcome</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+/* Loy Krathong — night river, lantern glow, deep blue water */
+#stage { background: linear-gradient(180deg, #0b1026 0%, #1e1b4b 55%, #0f2a4d 100%); display: flex; flex-direction: column; }
+#lk-header { padding: 20px 30px 8px; text-align: center; z-index: 2; }
+#lk-title { font-size: 52px; font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 3px 0 rgba(0,0,40,.6), 0 0 30px rgba(251,191,36,.55); }
+#lk-subtitle { font-size: 26px; font-weight: 700; color: #fde68a; margin-top: 4px; }
+#lk-hud { display: flex; justify-content: center; align-items: stretch; gap: 14px; margin-top: 12px; }
+#lk-round, #lk-timer, #lk-kcount, #lk-star { background: rgba(0,0,0,.5); border-radius: 18px; padding: 8px 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 190px; }
+#lk-round-label, #lk-timer-label, #lk-kcount-label, #lk-star-label { font-size: 20px; font-weight: 800; letter-spacing: 2px; color: #bae6fd; }
+#lk-round-num, #lk-kcount-num { font-size: 44px; font-weight: 900; color: #fff; line-height: 1.05; }
+#lk-countdown { font-size: 44px; font-weight: 900; color: #fbbf24; line-height: 1.05; }
+#lk-star-name { font-size: 30px; font-weight: 800; color: #fef3c7; line-height: 1.1; }
+
+#lk-canvas-wrap { position: relative; flex: 1; min-height: 0; margin: 4px 24px; border-radius: 24px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.6); border: 3px solid rgba(255,255,255,.15); }
+#lk-canvas { display: block; width: 100%; height: 100%; }
+#lk-star-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 20; }
+#lk-star-overlay.hidden { display: none; }
+#lk-star-card { background: #fffbeb; border: 3px solid #f59e0b; border-radius: 28px; padding: 44px 40px; width: 840px; text-align: center; color: #111; }
+#lk-star-emoji { font-size: 100px; }
+#lk-star-title { font-size: 56px; font-weight: 900; margin-top: 10px; }
+#lk-star-sub { font-size: 29px; margin-top: 12px; color: #92400e; line-height: 1.4; }
+
+#lk-mid { padding: 10px 30px 0; }
+#lk-status { font-size: 28px; font-weight: 800; text-align: center; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.4); margin-bottom: 10px; }
+#lk-top-title { font-size: 26px; font-weight: 900; color: #fde68a; margin-bottom: 6px; }
+#lk-top .tl-lb-row { font-size: 26px; }
+#lk-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.45); margin-top: 8px; }
+#lk-bottom { padding: 12px 30px 28px; }
+#lk-cta { font-size: 25px; font-weight: 800; text-align: center; background: rgba(0,0,0,.4); border-radius: 16px; padding: 14px 10px; color: #fff; line-height: 1.35; }

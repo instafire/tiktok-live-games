@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Territory War — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="tw-header">
+    <div id="tw-title">🎖️ TERRITORY WAR 🗺️</div>
+    <div id="tw-subtitle">Comment a country NAME, FLAG or NUMBER to enlist — gifts launch the attacks!</div>
+    <div id="tw-hud">
+      <div class="tw-hud-box"><span class="tw-hud-k">⏱️ ROUND</span><span id="tw-timer" class="tw-hud-v">--</span></div>
+      <div class="tw-hud-box"><span class="tw-hud-k">👑 CONTROLLING</span><span id="tw-leader" class="tw-hud-v">—</span></div>
+      <div class="tw-hud-box"><span class="tw-hud-k">⭐ CAPITALS TAKEN</span><span id="tw-capitals" class="tw-hud-v">0</span></div>
+      <div class="tw-hud-box"><span class="tw-hud-k">🚀 ATTACKS LIVE</span><span id="tw-attacks" class="tw-hud-v">0</span></div>
+    </div>
+    <div id="tw-countries"></div>
+  </div>
+  <div id="tw-scene">
+    <div id="tw-banner">💬 ENLIST: comment Brazil · 🇧🇷 · or 1</div>
+    <canvas id="tw-canvas" width="1032" height="880"></canvas>
+    <div id="tw-status">Pick your country — name, flag emoji, or number all work.</div>
+    <div id="tw-moment">🎁 small = 🪖 squad · medium = tank · large = 🚀 missile · 2000+ = 🛰️ orbital strike</div>
+    <div id="tw-ceremony" class="hidden">
+      <div id="tw-ceremony-emoji">🏆</div>
+      <div id="tw-ceremony-title">VICTORY!</div>
+      <div id="tw-ceremony-sub"></div>
+      <div id="tw-ceremony-stand"></div>
+    </div>
+    <div id="tw-fx"></div>
+  </div>
+  <div id="tw-mid">
+    <div id="tw-last">🎖️ Squads paint the border, tanks crack forts, missiles repaint whole regions. Capture capitals!</div>
+    <div class="tw-cols">
+      <div class="tw-col"><div class="tw-col-title">🎖️ TOP ATTACKERS</div><div id="tw-board"></div></div>
+      <div class="tw-col"><div class="tw-col-title">⭐ CAPITAL WATCH</div><div id="tw-capitalwatch"></div></div>
+      <div class="tw-col"><div class="tw-col-title">📻 WAR ROOM</div><div id="tw-feed"></div></div>
+    </div>
+  </div>
+  <div id="tw-bottom">
+    <div id="tw-cta">💬 name / flag / number = enlist &nbsp;•&nbsp; ❤️ 100 likes = 🛡️ shield &nbsp;•&nbsp; 🔁 share = bonus squad &nbsp;•&nbsp; most territory wins</div>
+    <div id="tw-streamer">
+      <button id="tw-btn-start" type="button">▶️ Start war (S)</button>
+      <button id="tw-btn-end" type="button">🏁 End round (E)</button>
+      <button id="tw-btn-bots" type="button">🤖 Bots: ON</button>
+      <button id="tw-btn-reset" type="button">↺ Reset (R)</button>
+    </div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

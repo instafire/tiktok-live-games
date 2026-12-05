@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sky Squeegee — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="ss-header">
+    <div id="ss-title">🪟 SKY SQUEEGEE 🧽</div>
+    <div id="ss-subtitle">CLEAN THE TOWER — or muddy it back up!</div>
+    <div id="ss-dirt-wrap"><span id="ss-dirt-label">💩 DIRT LEFT</span><span id="ss-dirt">0</span></div>
+    <div id="ss-hud">
+      <div class="ss-hud-box"><span class="ss-hud-k">🏢 FACADES CLEANED</span><span id="ss-facades" class="ss-hud-v">0</span></div>
+      <div class="ss-hud-box"><span class="ss-hud-k">🟤 DIRT ADDED TODAY</span><span id="ss-added" class="ss-hud-v">0</span></div>
+      <div class="ss-hud-box"><span class="ss-hud-k">🎁 GIFT QUEUE</span><span id="ss-queue" class="ss-hud-v">0</span></div>
+      <div class="ss-hud-box"><span class="ss-hud-k">🫧 BLADE</span><span id="ss-blade" class="ss-hud-v">AUTO</span></div>
+    </div>
+    <div id="ss-bar"></div>
+  </div>
+  <div id="ss-scene">
+    <div id="ss-banner">💬 FIRST COMMENT = YOUR NAME IN A SMUDGE!</div>
+    <canvas id="ss-canvas" width="1032" height="1060"></canvas>
+    <div id="ss-tags"></div>
+    <div id="ss-status">🪟 The tower is filthy — drag the squeegee, send help… or sabotage.</div>
+    <div id="ss-moment">🧽 small = sponge · 💦 medium = pressure washer · 🌧️ large = rain — comment MUD first to sabotage instead!</div>
+    <div id="ss-ceremony" class="hidden">
+      <div id="ss-ceremony-emoji">🏢✨🎉</div>
+      <div id="ss-ceremony-title">BUILDING CLEAN!</div>
+      <div id="ss-ceremony-sub"></div>
+      <div id="ss-ceremony-stand"></div>
+    </div>
+    <div id="ss-fx"></div>
+  </div>
+  <div id="ss-mid">
+    <div id="ss-last">🪟 Clean every last speck to win the facade. Saboteurs: comment <b>MUD</b>, <b>PIGEON</b>, <b>SAND</b> or <b>GUM</b> before gifting!</div>
+    <div class="ss-cols">
+      <div class="ss-col"><div class="ss-col-title">🧽 TOP HELPERS</div><div id="ss-helpers"></div></div>
+      <div class="ss-col"><div class="ss-col-title">🟤 TOP SABOTEURS</div><div id="ss-saboteurs"></div></div>
+      <div class="ss-col"><div class="ss-col-title">🪟 GLASS FEED</div><div id="ss-feed"></div></div>
+    </div>
+  </div>
+  <div id="ss-bottom">
+    <div id="ss-cta">💬 first comment = named smudge &nbsp;•&nbsp; 🎁 gifts clean (sponge → washer → rain) &nbsp;•&nbsp; 💬 <b>MUD</b>/<b>GUM</b> + 🎁 = sabotage &nbsp;•&nbsp; ❤️ 100 likes = rinse &nbsp;•&nbsp; 🔁 Share = rain rinse &nbsp;•&nbsp; ➕ Follow = sparkle</div>
+    <div id="ss-streamer"><button id="ss-btn-auto" type="button">🤖 Auto-squeegee: ON</button><button id="ss-btn-rain" type="button">🌧️ Rain (R)</button><button id="ss-btn-new" type="button">🏢 New facade (N)</button></div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

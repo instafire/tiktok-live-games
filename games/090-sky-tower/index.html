@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sky Tower — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="st-header">
+    <div id="st-title">🗼 SKY TOWER 🧗</div>
+    <div id="st-subtitle">TYPE UP OR DOWN — fly the climber to the summit, or drag it to the ground!</div>
+    <div id="st-hud">
+      <div class="st-hud-box"><span class="st-hud-k">🎭 PHASE</span><span id="st-phase" class="st-hud-v">CLIMB</span></div>
+      <div class="st-hud-box"><span class="st-hud-k">👣 STEP</span><span id="st-steps" class="st-hud-v">0</span></div>
+      <div class="st-hud-box"><span class="st-hud-k">⬆️ UP</span><span id="st-up-count" class="st-hud-v">0</span></div>
+      <div class="st-hud-box"><span class="st-hud-k">⬇️ DOWN</span><span id="st-down-count" class="st-hud-v">0</span></div>
+      <div class="st-hud-box"><span class="st-hud-k">🏆 ROUND</span><span id="st-round" class="st-hud-v">1 · 0–0</span></div>
+    </div>
+    <div id="st-power">
+      <div id="st-power-up"></div>
+      <div id="st-power-down"></div>
+    </div>
+  </div>
+  <div id="st-scene">
+    <div id="st-banner" class="climb">⬆️ TYPE UP OR DOWN TO PICK A SIDE! ⬇️</div>
+    <div id="st-weather">☁️ Cloudy skies</div>
+    <div id="st-summit">🚩 SUMMIT</div>
+    <div id="st-tower">
+      <div id="st-tower-fill"></div>
+      <div id="st-ticks"></div>
+      <div id="st-climber"><span id="st-climber-face"></span><span id="st-climber-emoji">🧗</span></div>
+    </div>
+    <div id="st-ground">🌍 GROUND — step 0</div>
+    <div id="st-counter">0 / 1000</div>
+    <div id="st-flight" class="hidden"></div>
+    <div id="st-callout" class="hidden"></div>
+    <div id="st-moment">🧗 Type UP to lift the climber, DOWN to drag it back to earth!</div>
+    <div id="st-ceremony" class="hidden">
+      <div id="st-ceremony-emoji">🏆🗼🎉</div>
+      <div id="st-ceremony-title">UP WINS THE ROUND!</div>
+      <div id="st-ceremony-face"></div>
+      <div id="st-ceremony-sub"></div>
+      <div id="st-ceremony-stand"></div>
+    </div>
+    <div id="st-fx"></div>
+  </div>
+  <div id="st-mid">
+    <div id="st-last">🧗 The climber waits — type UP or DOWN, gifts fly it hundreds of steps!</div>
+    <div class="st-cols">
+      <div class="st-col"><div class="st-col-title">⬆️ TOP LIFTERS</div><div id="st-lifters"></div></div>
+      <div class="st-col"><div class="st-col-title">⬇️ TOP DRAGGERS</div><div id="st-draggers"></div></div>
+      <div class="st-col"><div class="st-col-title">🗼 TOWER FEED</div><div id="st-feed"></div></div>
+    </div>
+  </div>
+  <div id="st-bottom">
+    <div id="st-cta">💬 Comment <b>UP</b> / <b>DOWN</b> = join side + 1 step &nbsp;•&nbsp; 🎁 UP: 🦅 +50 · 🚀 +200 · 🔥 phoenix +500 &nbsp;•&nbsp; 🎁 DOWN: ☄️ −50 · 🌠 shower −200 · 🕳️ black hole −500 &nbsp;•&nbsp; ❤️ 20 likes = +1 majority side &nbsp;•&nbsp; 🔁 Share = +10 your side &nbsp;•&nbsp; ➕ Follow = +25 your side</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dead Run — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="dr-header">
+    <div id="dr-title">🧟 DEAD RUN 🏃</div>
+    <div id="dr-subtitle">REACH THE SAFE ZONE — gifts spawn named zombies!</div>
+    <div id="dr-hud">
+      <div class="dr-hud-box"><span class="dr-hud-k">📏 DISTANCE</span><span id="dr-dist" class="dr-hud-v">0 m</span></div>
+      <div class="dr-hud-box"><span class="dr-hud-k">❤️ HEALTH</span><span id="dr-hp" class="dr-hud-v">❤️❤️❤️</span></div>
+      <div class="dr-hud-box"><span class="dr-hud-k">🔫 AMMO / 🛡️</span><span id="dr-ammo" class="dr-hud-v">6 / 0</span></div>
+      <div class="dr-hud-box"><span class="dr-hud-k">🏆 BEST</span><span id="dr-best" class="dr-hud-v">0 m</span></div>
+    </div>
+    <div id="dr-route-bar"></div>
+  </div>
+  <div id="dr-scene">
+    <div id="dr-banner">🎁 GIFT = ZOMBIE WITH YOUR NAME ON IT!</div>
+    <div id="dr-skyline">🏚️&nbsp;&nbsp;🌆&nbsp;&nbsp;🏢&nbsp;&nbsp;💡&nbsp;&nbsp;🏚️&nbsp;&nbsp;🌃&nbsp;&nbsp;🏢</div>
+    <div id="dr-safe">🚩 SAFE<br>ZONE 🏕️</div>
+    <div id="dr-entities"></div>
+    <div id="dr-hero"><span id="dr-hero-badge"></span><span id="dr-hero-emoji">🏃</span><span id="dr-hero-name">SURVIVOR</span></div>
+    <div id="dr-road"></div>
+    <div id="dr-status">🌆 Dusk over the ruined city… the run starts any second.</div>
+    <div id="dr-moment">🧟 Small gift = zombie · 💪 medium = brute · 🌊 large = horde · 🔁 share = aid drop</div>
+    <div id="dr-ceremony" class="hidden">
+      <div id="dr-ceremony-emoji">🏕️🎉🏃</div>
+      <div id="dr-ceremony-title">SAFE ZONE REACHED!</div>
+      <div id="dr-ceremony-face"></div>
+      <div id="dr-ceremony-sub"></div>
+      <div id="dr-ceremony-stand"></div>
+    </div>
+    <div id="dr-fx"></div>
+  </div>
+  <div id="dr-mid">
+    <div id="dr-last">💬 Type RUN to join the supporter rail — top supporter rides as the hero's badge!</div>
+    <div class="dr-cols">
+      <div class="dr-col"><div class="dr-col-title">🆘 TOP HELPERS</div><div id="dr-helpers"></div></div>
+      <div class="dr-col"><div class="dr-col-title">🧟 TOP SABOTEURS</div><div id="dr-saboteurs"></div></div>
+      <div class="dr-col"><div class="dr-col-title">📻 RUN FEED</div><div id="dr-feed"></div></div>
+    </div>
+    <div id="dr-rail-title">🏃 SUPPORTER RAIL</div>
+    <div id="dr-rail"></div>
+  </div>
+  <div id="dr-bottom">
+    <div id="dr-cta">💬 <b>RUN</b> = supporter rail &nbsp;•&nbsp; 🎁 small = 🧟 zombie &nbsp;•&nbsp; 🎁 medium = 💪 brute &nbsp;•&nbsp; 🎁 large = 🌊 horde ×5 &nbsp;•&nbsp; ❤️ 50 likes = speed boost &nbsp;•&nbsp; 🔁 Share = aid drop &nbsp;•&nbsp; ➕ Follow = +25 m next run</div>
+    <div id="dr-streamer"><button id="dr-btn-jump" type="button">⬆️ Jump</button><button id="dr-btn-slide" type="button">⬇️ Slide</button><button id="dr-btn-shoot" type="button">🔫 Shoot</button></div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

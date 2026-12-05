@@ -1,0 +1,38 @@
+/* Ludo War — neon board, dark background */
+#stage { background: linear-gradient(180deg, #050510 0%, #0b1026 55%, #1a0b2e 100%); display: flex; flex-direction: column; }
+#lw-header { padding: 20px 30px 8px; text-align: center; z-index: 2; }
+#lw-title { font-size: 54px; font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 3px 0 rgba(0,0,40,.6), 0 0 30px rgba(255,45,85,.6); }
+#lw-subtitle { font-size: 26px; font-weight: 700; color: #fbcfe8; margin-top: 4px; }
+#lw-teams { display: flex; justify-content: center; gap: 12px; margin-top: 12px; }
+.lw-team-chip { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,.5); border: 3px solid #555; border-radius: 16px; padding: 8px 16px; font-size: 24px; font-weight: 800; color: #fff; }
+.lw-team-chip.lw-active { box-shadow: 0 0 22px currentColor; transform: scale(1.06); }
+.lw-chip-emoji { font-size: 28px; }
+.lw-chip-name { letter-spacing: 1px; }
+.lw-chip-home, .lw-chip-members { color: #e2e8f0; font-size: 22px; }
+#lw-turnbar { display: flex; justify-content: center; align-items: stretch; gap: 14px; margin-top: 12px; }
+#lw-turn, #lw-timer, #lw-dicebox { background: rgba(0,0,0,.5); border-radius: 18px; padding: 8px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 200px; }
+#lw-turn-label, #lw-timer-label, #lw-dice-label { font-size: 20px; font-weight: 800; letter-spacing: 2px; color: #bae6fd; }
+#lw-turn-team { font-size: 44px; font-weight: 900; line-height: 1.05; }
+#lw-countdown { font-size: 44px; font-weight: 900; color: #fbbf24; line-height: 1.05; }
+#lw-dice { font-size: 52px; line-height: 1.05; }
+#lw-meter { margin: 10px 60px 0; }
+#lw-meter .tl-bar-label { font-size: 24px; color: #fff; }
+#lw-meter .tl-bar-value { font-size: 24px; color: #fff; }
+#lw-votes { font-size: 24px; font-weight: 700; color: #fef9c3; margin-top: 8px; }
+
+#lw-canvas-wrap { position: relative; flex: 1; min-height: 0; margin: 4px 24px; border-radius: 24px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.6); border: 3px solid rgba(255,255,255,.15); }
+#lw-canvas { display: block; width: 100%; height: 100%; }
+#lw-winner-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 20; }
+#lw-winner-overlay.hidden { display: none; }
+#lw-winner-card { background: #fffbeb; border: 3px solid #f59e0b; border-radius: 28px; padding: 44px 40px; width: 840px; text-align: center; color: #111; }
+#lw-winner-emoji { font-size: 100px; }
+#lw-winner-title { font-size: 56px; font-weight: 900; margin-top: 10px; }
+#lw-winner-sub { font-size: 29px; margin-top: 12px; color: #92400e; line-height: 1.4; }
+
+#lw-mid { padding: 10px 30px 0; }
+#lw-status { font-size: 28px; font-weight: 800; text-align: center; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.4); margin-bottom: 10px; }
+#lw-top-title { font-size: 26px; font-weight: 900; color: #fde68a; margin-bottom: 6px; }
+#lw-top .tl-lb-row { font-size: 26px; }
+#lw-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.45); margin-top: 8px; }
+#lw-bottom { padding: 12px 30px 28px; }
+#lw-cta { font-size: 25px; font-weight: 800; text-align: center; background: rgba(0,0,0,.4); border-radius: 16px; padding: 14px 10px; color: #fff; line-height: 1.35; }

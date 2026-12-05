@@ -1,0 +1,46 @@
+/* Rooftop Evac — burning tower, cartoon style */
+#stage { background: linear-gradient(180deg, #1a0b2e 0%, #3b1d1d 45%, #7c2d12 80%, #431407 100%); display: flex; flex-direction: column; }
+#re-top { padding: 28px 30px 6px; text-align: center; }
+#re-title { font-size: 62px; font-weight: 900; letter-spacing: 3px; color: #fdba74; text-shadow: 0 0 22px #ea580c, 0 3px 0 rgba(0,0,0,.5); }
+#re-line { display: flex; justify-content: center; gap: 26px; margin-top: 8px; font-size: 32px; font-weight: 800; color: #fff; }
+#re-kills { color: #fca5a5; }
+#re-health, #re-climb { margin: 10px 10px 0; text-align: left; }
+#re-health .tl-bar-label { color: #fca5a5; }
+#re-health .tl-bar-fill { background: linear-gradient(90deg, #dc2626, #f97316); }
+#re-climb .tl-bar-label { color: #fde68a; }
+#re-scene { position: relative; flex: 1; margin: 16px 24px 0; background: linear-gradient(180deg, #312e81 0%, #7c2d12 55%, #292524 100%); border: 3px solid #ea580c; border-radius: 24px; overflow: hidden; min-height: 0; }
+#re-skyline { position: absolute; top: 14px; left: 0; right: 0; text-align: center; font-size: 54px; opacity: .8; letter-spacing: 8px; }
+#re-heli { position: absolute; top: 90px; right: 60px; font-size: 110px; animation: re-bob 1s ease-in-out infinite alternate; z-index: 6; }
+#re-heli.hidden { display: none; }
+@keyframes re-bob { from { transform: translateY(0); } to { transform: translateY(-18px); } }
+#re-fire-l, #re-fire-r { position: absolute; bottom: 90px; font-size: 90px; animation: re-flick .4s ease-in-out infinite alternate; z-index: 2; }
+#re-fire-l { left: 30px; }
+#re-fire-r { right: 30px; animation-delay: .2s; }
+@keyframes re-flick { from { transform: scale(1) rotate(-4deg); } to { transform: scale(1.15) rotate(4deg); } }
+#re-rescuer { position: absolute; left: 110px; bottom: 130px; font-size: 110px; z-index: 5; filter: drop-shadow(0 4px 6px rgba(0,0,0,.6)); }
+#re-zombies { position: absolute; inset: 0; z-index: 4; }
+.re-zombie { position: absolute; bottom: 130px; text-align: center; width: 110px; margin-left: -55px; }
+.re-z-name { font-size: 22px; font-weight: 800; background: rgba(0,0,0,.65); border-radius: 999px; padding: 2px 10px; color: #fecaca; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+.re-z-emoji { font-size: 84px; line-height: 1; }
+.re-z-hp { height: 10px; background: rgba(0,0,0,.6); border-radius: 5px; overflow: hidden; margin-top: 4px; }
+.re-z-hp-fill { height: 100%; background: #22c55e; }
+#re-status { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 30px; font-weight: 800; color: #ffedd5; z-index: 7; text-shadow: 0 2px 4px #000; }
+#re-vote { margin: 14px 24px 0; background: rgba(0,0,0,.55); border: 3px solid #fbbf24; border-radius: 18px; padding: 14px 16px; }
+#re-vote.hidden { display: none; }
+#re-vote-head { display: flex; justify-content: space-between; font-size: 30px; font-weight: 900; color: #fde68a; margin-bottom: 10px; }
+#re-cards { display: flex; gap: 12px; }
+.re-card { flex: 1; background: #fff7ed; color: #111; border-radius: 14px; padding: 12px; text-align: center; }
+.re-card-num { font-size: 44px; font-weight: 900; color: #b45309; }
+.re-card-name { font-size: 26px; font-weight: 800; line-height: 1.15; }
+.re-card-desc { font-size: 22px; color: #7c2d12; margin-top: 4px; }
+.re-card-votes { font-size: 24px; font-weight: 800; margin-top: 6px; color: #166534; }
+#re-mid { padding: 14px 30px 0; }
+#re-feed .tl-feed-row { font-size: 26px; }
+#re-bottom { padding: 16px 30px 34px; }
+#re-cta { font-size: 28px; font-weight: 800; text-align: center; background: linear-gradient(90deg, #dc2626, #ea580c, #f59e0b); border-radius: 16px; padding: 14px 10px; color: #fff; }
+#re-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.65); display: flex; align-items: center; justify-content: center; z-index: 50; }
+#re-overlay.hidden { display: none; }
+#re-overlay-card { background: #fff7ed; color: #111; border: 3px solid #ea580c; border-radius: 28px; padding: 48px 40px; width: 880px; text-align: center; }
+#re-overlay-emoji { font-size: 100px; line-height: 1; }
+#re-overlay-title { font-size: 52px; font-weight: 900; margin-top: 16px; }
+#re-overlay-sub { font-size: 30px; margin-top: 12px; color: #7c2d12; }

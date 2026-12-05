@@ -1,0 +1,45 @@
+/* Counter Rush — bright cartoon shop counter */
+#stage { background: linear-gradient(180deg, #2563eb 0%, #fef3c7 45%, #92400e 100%); display: flex; flex-direction: column; }
+#cr-header { padding: 22px 30px 8px; text-align: center; z-index: 2; }
+#cr-title { font-size: 52px; font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 3px 0 rgba(0,0,40,.6), 0 0 30px rgba(251,191,36,.6); }
+#cr-subtitle { font-size: 26px; font-weight: 700; color: #fef9c3; margin-top: 6px; }
+#cr-hud { display: flex; justify-content: center; align-items: stretch; gap: 12px; margin-top: 14px; }
+#cr-shift { background: rgba(0,0,0,.45); border: 3px solid #f59e0b; border-radius: 20px; padding: 8px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 260px; }
+#cr-shift-label { font-size: 22px; font-weight: 800; letter-spacing: 2px; color: #fde68a; }
+#cr-countdown { font-size: 58px; font-weight: 900; color: #fbbf24; line-height: 1; }
+.cr-hud-box { background: rgba(0,0,0,.45); border-radius: 20px; padding: 10px 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 140px; }
+.cr-hud-k { font-size: 22px; font-weight: 800; letter-spacing: 1px; color: #bae6fd; }
+.cr-hud-v { font-size: 42px; font-weight: 900; color: #fff; line-height: 1.1; }
+#cr-theme-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 14px 60px 0; }
+#cr-theme-name { font-size: 30px; font-weight: 900; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+#cr-rush-wrap { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 800; color: #fff; }
+#cr-rush-bar { width: 260px; height: 24px; background: rgba(0,0,0,.5); border-radius: 12px; overflow: hidden; border: 2px solid rgba(255,255,255,.3); }
+#cr-rush-fill { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #fde047); transition: width .3s linear; }
+#cr-shift-bar { height: 16px; background: rgba(0,0,0,.4); border-radius: 8px; margin: 10px 60px 0; overflow: hidden; }
+#cr-shift-fill { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #16a34a, #4ade80); transition: width .3s linear; }
+
+#cr-canvas-wrap { position: relative; flex: 1; min-height: 0; margin: 6px 24px 0; border-radius: 24px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.6); border: 3px solid rgba(255,255,255,.15); }
+#cr-canvas { display: block; width: 100%; height: 100%; }
+#cr-result-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 20; }
+#cr-result-overlay.hidden { display: none; }
+#cr-result-card { background: #fffbeb; border: 3px solid #f59e0b; border-radius: 28px; padding: 40px 36px; width: 860px; text-align: center; color: #111; }
+#cr-result-emoji { font-size: 96px; }
+#cr-result-title { font-size: 54px; font-weight: 900; margin-top: 8px; }
+#cr-result-sub { font-size: 29px; margin-top: 12px; color: #92400e; line-height: 1.4; }
+
+#cr-mid { padding: 12px 30px 0; }
+#cr-status { font-size: 28px; font-weight: 800; text-align: center; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.4); margin-bottom: 10px; }
+#cr-rail-title { font-size: 26px; font-weight: 900; color: #fde68a; margin-bottom: 6px; }
+#cr-rail-count { font-size: 22px; color: #fff; font-weight: 700; }
+.cr-ticket { display: flex; align-items: center; gap: 12px; font-size: 26px; background: rgba(0,0,0,.45); border-radius: 12px; padding: 8px 12px; margin-bottom: 6px; }
+.cr-ticket-cooking { border-left: 8px solid #4ade80; }
+.cr-ticket-queued { opacity: .75; border-left: 8px solid #f59e0b; }
+.cr-ticket-body { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.cr-ticket-id { font-weight: 800; }
+.cr-ticket-items { font-size: 23px; color: #fde68a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-ticket-coins { font-weight: 800; color: #fbbf24; }
+.cr-ticket-state { font-weight: 700; }
+.cr-rail-empty { font-size: 26px; opacity: .65; padding: 8px; }
+#cr-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.45); margin-top: 8px; }
+#cr-bottom { padding: 12px 30px 28px; }
+#cr-cta { font-size: 26px; font-weight: 800; text-align: center; background: rgba(0,0,0,.4); border-radius: 16px; padding: 14px 10px; color: #fff; line-height: 1.35; }

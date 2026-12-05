@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loy Krathong — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="lk-header">
+    <div id="lk-title">🪷🌙 LOY KRATHONG</div>
+    <div id="lk-subtitle">A night river of floating krathongs — gifts launch them, collectors catch them!</div>
+    <div id="lk-hud">
+      <div id="lk-round"><span id="lk-round-label">ROUND</span><span id="lk-round-num">1</span></div>
+      <div id="lk-timer"><span id="lk-timer-label">⏱ RIVER STAR IN</span><span id="lk-countdown">0:45</span></div>
+      <div id="lk-kcount"><span id="lk-kcount-label">🪷 ON THE RIVER</span><span id="lk-kcount-num">0</span></div>
+      <div id="lk-star"><span id="lk-star-label">⭐ NEXT RIVER STAR</span><span id="lk-star-name">—</span></div>
+    </div>
+  </div>
+  <div id="lk-canvas-wrap">
+    <canvas id="lk-canvas" width="1080" height="1150"></canvas>
+    <div id="lk-star-overlay" class="hidden">
+      <div id="lk-star-card">
+        <div id="lk-star-emoji">⭐</div>
+        <div id="lk-star-title">RIVER STAR!</div>
+        <div id="lk-star-sub"></div>
+      </div>
+    </div>
+  </div>
+  <div id="lk-mid">
+    <div id="lk-status">💬 Comment SWIM / HOOK / BOAT to launch your collector — 🎁 gifts float krathongs full of coins!</div>
+    <div id="lk-top-title">🏆 TOP COLLECTORS</div>
+    <div id="lk-top"></div>
+    <div id="lk-feed"></div>
+  </div>
+  <div id="lk-bottom">
+    <div id="lk-cta">💬 SWIM = slow, 1 per catch &nbsp;•&nbsp; HOOK = pulls from the bank &nbsp;•&nbsp; BOAT = fast, carries 3 &nbsp;•&nbsp; 🎁 Small 10 🪙 / Medium 50 🪙 / Large golden 200 🪙 &nbsp;•&nbsp; ❤️ 25 likes = current boost &nbsp;•&nbsp; 🔁 Share = free krathong &nbsp;•&nbsp; ➕ Follow = lantern, double radius 30s</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

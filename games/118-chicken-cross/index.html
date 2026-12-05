@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chicken Cross — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="cc-header">
+    <div id="cc-title">🐔 CHICKEN CROSS 🚗</div>
+    <div id="cc-subtitle">Help the chicken cross roads, rivers and rails — or send a car at it</div>
+    <div id="cc-hud">
+      <div class="cc-hud-box"><span class="cc-hud-k">🛣️ DISTANCE</span><span id="cc-distance" class="cc-hud-v">0</span></div>
+      <div class="cc-hud-box"><span class="cc-hud-k">🏆 BEST RUN</span><span id="cc-best" class="cc-hud-v">0</span></div>
+      <div class="cc-hud-box"><span class="cc-hud-k">🪽 HELPED</span><span id="cc-helped" class="cc-hud-v">0</span></div>
+      <div class="cc-hud-box"><span class="cc-hud-k">🚗 SABOTAGED</span><span id="cc-sabotaged" class="cc-hud-v">0</span></div>
+    </div>
+    <div id="cc-bars">
+      <div id="cc-goal-bar"></div>
+      <div id="cc-like-bar"></div>
+    </div>
+  </div>
+  <div id="cc-scene">
+    <div id="cc-banner">🐔 WHY DID THE CHICKEN CROSS? GIFT TO DECIDE!</div>
+    <canvas id="cc-canvas" width="1032" height="1060"></canvas>
+    <div id="cc-strip"></div>
+    <div id="cc-status">🐔 The chicken hops lane by lane. Medium/large gifts fly it forward — small gifts send a named car!</div>
+    <div id="cc-moment">🎁 small = car · med/large = fly · ❤️ 100 likes = hop · 🔁 share = hop · 💬 go = cheer</div>
+    <div id="cc-ceremony" class="hidden">
+      <div id="cc-ceremony-emoji">🏁</div>
+      <div id="cc-ceremony-title">FAR SIDE REACHED!</div>
+      <div id="cc-ceremony-sub"></div>
+      <div id="cc-ceremony-stand"></div>
+    </div>
+    <div id="cc-fx"></div>
+  </div>
+  <div id="cc-mid">
+    <div id="cc-last">🪽 Helpers fly the chicken forward. 🚗 Saboteurs send cars with their name on them. Pick a side!</div>
+    <div class="cc-cols">
+      <div class="cc-col"><div class="cc-col-title">🪽 TOP HELPERS</div><div id="cc-helpers"></div></div>
+      <div class="cc-col"><div class="cc-col-title">🚗 TOP SABOTEURS</div><div id="cc-saboteurs"></div></div>
+      <div class="cc-col"><div class="cc-col-title">🐔 CROSSING FEED</div><div id="cc-feed"></div></div>
+    </div>
+  </div>
+  <div id="cc-bottom">
+    <div id="cc-cta">🎁 small = named sabotage car &nbsp;•&nbsp; 🎁 medium/large/2000+ = fly forward &nbsp;•&nbsp; ❤️ likes hop &nbsp;•&nbsp; 🔁 share hop &nbsp;•&nbsp; 💬 “go” cheers</div>
+    <div id="cc-streamer"><button id="cc-btn-left" type="button">⬅️</button><button id="cc-btn-hop" type="button">🐔 Hop (↑/Space)</button><button id="cc-btn-right" type="button">➡️</button><button id="cc-btn-auto" type="button">🤖 Autopilot: ON</button></div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

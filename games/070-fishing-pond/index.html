@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fishing Pond — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="fp-header">
+    <div id="fp-title">🎣 FISHING POND 🐟</div>
+    <div id="fp-subtitle">Take a dock seat — every gift catches a fish, ranked in kilos!</div>
+    <div id="fp-hud">
+      <div class="fp-hud-box"><span class="fp-hud-k">⏱️ ROUND</span><span id="fp-timer" class="fp-hud-v">--</span></div>
+      <div class="fp-hud-box"><span class="fp-hud-k">⚖️ TOTAL KILOS</span><span id="fp-kilos" class="fp-hud-v">0 kg</span></div>
+      <div class="fp-hud-box"><span class="fp-hud-k">👑 LEADER</span><span id="fp-leader" class="fp-hud-v">—</span></div>
+      <div class="fp-hud-box"><span class="fp-hud-k">🐋 BIGGEST FISH</span><span id="fp-biggest" class="fp-hud-v">—</span></div>
+      <div class="fp-hud-box"><span class="fp-hud-k">🎣 SEATED</span><span id="fp-seated" class="fp-hud-v">0</span></div>
+    </div>
+    <div id="fp-next">Comment <b>ME</b> or <b>FISH</b> to take a seat on the dock!</div>
+  </div>
+  <div id="fp-scene">
+    <div id="fp-village">🏡 🌳 🏠 🌲 🏡</div>
+    <div id="fp-pond"><div id="fp-ripples"></div><div id="fp-reels"></div></div>
+    <div id="fp-dock"></div>
+    <div id="fp-waiting"></div>
+    <div id="fp-moment">🌊 The pond is calm — comment ME or FISH and grab a rod!</div>
+    <div id="fp-ceremony" class="hidden">
+      <div id="fp-ceremony-emoji">🏆🎣🐋</div>
+      <div id="fp-ceremony-title">ROUND OVER!</div>
+      <div id="fp-ceremony-sub"></div>
+      <div id="fp-ceremony-stand"></div>
+    </div>
+    <div id="fp-fx"></div>
+  </div>
+  <div id="fp-mid">
+    <div id="fp-lastcatch">🐟 No catch yet — send a gift and reel one in!</div>
+    <div class="fp-cols">
+      <div class="fp-col"><div class="fp-col-title">⚖️ KILOS LEADERBOARD</div><div id="fp-leaderboard"></div></div>
+      <div class="fp-col"><div class="fp-col-title">🌊 POND FEED</div><div id="fp-feed"></div></div>
+    </div>
+  </div>
+  <div id="fp-bottom">
+    <div id="fp-cta">💬 Comment <b>ME</b> / <b>FISH</b> = dock seat + rod &nbsp;•&nbsp; 🎁 Small = 0.5–2 kg fish &nbsp;•&nbsp; 🎁 Medium = 3–15 kg &nbsp;•&nbsp; 🎁 Large = 20–100 kg, maybe a WHALE SHARK 🐋 &nbsp;•&nbsp; ❤️ Likes = nibble + bait credit &nbsp;•&nbsp; 🔁 Share / ➕ Follow = free small catch</div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

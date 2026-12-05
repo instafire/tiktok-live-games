@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Christmas Snow Rush — TikTok LIVE Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="sr-village">
+    <div id="sr-sky">🌙 ⭐ ❄️ ❄️ ❄️</div>
+    <div id="sr-title">🎄 CHRISTMAS SNOW RUSH</div>
+    <div id="sr-subtitle">Vacuum the snow, brew it into hot cocoa, grow the fleet</div>
+    <div id="sr-hud">
+      <span id="sr-snow">❄️ 0 / 100 snow</span>
+      <span id="sr-cocoa">☕ 0 cocoa</span>
+      <span id="sr-tool">🧹 Hand Vacuum Lv 1</span>
+      <span id="sr-part">📍 Town Part 1 / 6</span>
+    </div>
+    <div id="sr-map"></div>
+    <div id="sr-progress-track"><span id="sr-progress-fill"></span></div>
+  </div>
+  <div id="sr-street">
+    <div id="sr-cottages">🏠 🏠 🏠 🏠 🏠</div>
+    <div id="sr-snowfield"></div>
+    <div id="sr-helpers"></div>
+    <div id="sr-sleigh-fly" class="hidden">🦌🦌🛷 <span id="sr-sleigh-name"></span></div>
+    <div id="sr-frozen" class="hidden">🧊 VACUUM FROZEN! 🧊</div>
+    <div id="sr-kettle">🫖 <span id="sr-kettle-label">COCOA KETTLE</span></div>
+    <div id="sr-nozzle">🌀</div>
+    <div id="sr-status">Vacuuming the snow…</div>
+  </div>
+  <div id="sr-mid">
+    <div id="sr-boost-label">⚡ SUCTION BOOST <span id="sr-boost-state">off</span></div>
+    <div id="sr-boost-track"><span id="sr-boost-fill"></span></div>
+    <div id="sr-feed"></div>
+    <button id="sr-vacuum-btn" type="button">🌀 VACUUM BURST (+5 snow)</button>
+    <button id="sr-upgrade-btn" type="button">⬆️ BUY TOOL UPGRADE</button>
+    <div id="sr-ticker">📣 Town ticker: welcome to Snow Rush — vacuum the snow!</div>
+  </div>
+  <div id="sr-bottom">
+    <div id="sr-cta">🎁 Gift (1–99 coins) = elves shovel with you &nbsp;•&nbsp; 🎁 Gift (100–499 coins) = hazard (snowfall / drift / frozen vacuum) &nbsp;•&nbsp; 🎁 Gift (500+ coins) = reindeer sleigh sweeps a big patch &nbsp;•&nbsp; ❤️ Likes = suction boost &nbsp;•&nbsp; ➕ Follow = +25 cocoa</div>
+  </div>
+  <div id="sr-overlay" class="hidden">
+    <div id="sr-overlay-card">
+      <div id="sr-overlay-emoji">🏆</div>
+      <div id="sr-overlay-title"></div>
+      <div id="sr-overlay-sub"></div>
+    </div>
+  </div>
+</div>
+<script src="../../engine/tiklive.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

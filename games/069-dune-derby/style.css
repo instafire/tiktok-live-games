@@ -1,0 +1,55 @@
+/* Dune Derby — golden-hour desert, dirt track lanes, saddle banners */
+#stage { background: linear-gradient(180deg, #7c2d12 0%, #c2410c 26%, #f59e0b 52%, #92400e 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+#dd-header { padding: 16px 30px 6px; text-align: center; z-index: 2; }
+#dd-title { font-size: 58px; font-weight: 900; letter-spacing: 2px; color: #fffbeb; text-shadow: 0 0 18px #fbbf24, 0 3px 0 rgba(0,0,0,.35); }
+#dd-subtitle { font-size: 27px; font-weight: 700; color: #fef3c7; }
+#dd-hud { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+.dd-hud-box { background: rgba(0,0,0,.42); border-radius: 18px; padding: 8px 14px; display: flex; flex-direction: column; align-items: center; min-width: 172px; }
+.dd-hud-k { font-size: 19px; font-weight: 800; letter-spacing: 1px; color: #fde68a; }
+.dd-hud-v { font-size: 34px; font-weight: 900; color: #fff; line-height: 1.15; max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#dd-next { font-size: 27px; font-weight: 800; color: #fff; margin-top: 8px; text-shadow: 0 2px 6px rgba(0,0,0,.45); }
+#dd-scene { flex: 1; display: flex; flex-direction: column; position: relative; margin: 8px 24px 0; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, #fde68a 0%, #fbbf24 30%, #d97706 62%, #b45309 100%); border: 3px solid rgba(255,255,255,.55); box-shadow: 0 12px 40px rgba(0,0,0,.4); padding: 6px 18px 12px; }
+#dd-sky { font-size: 40px; text-align: center; letter-spacing: 30px; line-height: 1.1; }
+#dd-lanes { flex: 1; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; justify-content: space-evenly; }
+.dd-lane { position: relative; height: 86px; background: linear-gradient(90deg, rgba(120,53,15,.55), rgba(146,64,14,.35)); border-radius: 14px; border-bottom: 4px dashed rgba(255,251,235,.7); overflow: hidden; }
+.dd-lane.leader { border: 3px solid #fef08a; box-shadow: 0 0 18px rgba(254,240,138,.8); }
+.dd-lane-start { position: absolute; left: 6px; top: 16px; font-size: 30px; opacity: .8; }
+.dd-lane-finish { position: absolute; right: 6px; top: 16px; font-size: 32px; }
+.dd-racer { position: absolute; top: 3px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; transition: left .18s linear; z-index: 2; }
+.dd-banner { display: inline-flex; align-items: center; gap: 5px; background: rgba(0,0,0,.55); border: 2px solid #fff; border-radius: 999px; padding: 1px 10px 1px 2px; font-size: 19px; font-weight: 900; color: #fff; white-space: nowrap; }
+.dd-banner .tl-avatar, .dd-banner .tl-avatar-fallback { border: 2px solid #fff; }
+.dd-animal { font-size: 40px; line-height: 1; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+.dd-racer.gallop .dd-animal { animation: dd-gallop .32s ease-in-out infinite alternate; }
+@keyframes dd-gallop { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-7px) rotate(3deg); } }
+.dd-trail { position: absolute; top: 34px; font-size: 28px; white-space: nowrap; transform: translateX(-100%); }
+.dd-lane-pos { position: absolute; left: 10px; bottom: 2px; font-size: 19px; font-weight: 900; color: #fef3c7; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.dd-empty { font-size: 27px; font-weight: 800; color: #fffbeb; text-align: center; padding: 60px 20px; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+#dd-strip-wrap { margin-top: 8px; }
+#dd-strip-label { font-size: 20px; font-weight: 900; color: #fffbeb; letter-spacing: 1px; }
+#dd-strip { position: relative; height: 46px; background: rgba(0,0,0,.4); border-radius: 23px; border: 2px solid rgba(255,255,255,.65); margin-top: 3px; }
+#dd-strip-finish { position: absolute; right: 8px; top: 4px; font-size: 30px; }
+.dd-dot { position: absolute; top: 5px; transform: translateX(-50%); width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff; color: #fff; font-size: 17px; font-weight: 900; display: flex; align-items: center; justify-content: center; transition: left .18s linear; }
+#dd-moment { font-size: 28px; font-weight: 900; color: #fffbeb; text-align: center; margin: 8px 10px 2px; text-shadow: 0 2px 8px rgba(0,0,0,.55); min-height: 54px; display: flex; align-items: center; justify-content: center; line-height: 1.25; }
+#dd-podium { position: absolute; inset: 0; background: rgba(69,26,3,.62); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; text-align: center; padding: 0 50px; }
+#dd-podium.hidden { display: none; }
+#dd-podium-emoji { font-size: 96px; }
+#dd-podium-title { font-size: 58px; font-weight: 900; color: #fde68a; line-height: 1.15; text-shadow: 0 0 26px #d97706; }
+#dd-podium-sub { font-size: 29px; color: #fff; margin-top: 12px; line-height: 1.45; }
+#dd-podium-stand { display: flex; gap: 16px; align-items: flex-end; margin-top: 22px; }
+.dd-stand { background: rgba(0,0,0,.5); border: 3px solid #fbbf24; border-radius: 18px; padding: 12px 16px; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #fff; font-weight: 900; }
+.dd-stand .dd-stand-medal { font-size: 46px; }
+.dd-stand .dd-stand-name { font-size: 27px; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-stand .dd-stand-dist { font-size: 22px; color: #fde68a; }
+.dd-stand.first { padding-bottom: 34px; border-color: #fef08a; box-shadow: 0 0 30px rgba(254,240,138,.8); }
+#dd-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 9; }
+.dd-burst { position: absolute; animation: dd-burst 1.5s ease-out forwards; }
+@keyframes dd-burst { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1.6) translateY(-40px); opacity: 0; } }
+#dd-mid { padding: 12px 30px 0; }
+.dd-cols { display: flex; gap: 18px; }
+.dd-col { flex: 1; min-width: 0; }
+.dd-col-title { font-size: 25px; font-weight: 900; color: #fff; margin-bottom: 6px; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
+#dd-leaderboard .tl-lb-row { font-size: 25px; }
+#dd-feed .tl-feed-row { font-size: 24px; background: rgba(0,0,0,.4); margin-top: 7px; }
+#dd-queue { font-size: 24px; font-weight: 800; color: #fef3c7; margin-top: 10px; min-height: 32px; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
+#dd-bottom { padding: 10px 30px 24px; }
+#dd-cta { font-size: 24px; font-weight: 800; text-align: center; background: rgba(0,0,0,.45); border-radius: 16px; padding: 14px 12px; color: #fff; line-height: 1.4; }
