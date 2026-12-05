@@ -1,66 +1,126 @@
-/* Flag Wars */
-#stage { background: linear-gradient(180deg, #0b1e3a 0%, #10294d 45%, #0a1626 100%); display: flex; flex-direction: column; }
-#fw-top { padding: 28px 30px 10px; text-align: center; }
-#fw-title { font-size: 64px; font-weight: 900; letter-spacing: 3px; text-shadow: 0 4px 0 rgba(0,0,0,.4); }
-#fw-round-line { display: flex; justify-content: center; gap: 30px; margin-top: 8px; }
-#fw-round { font-size: 34px; font-weight: 800; color: #fbbf24; }
-#fw-timer { font-size: 44px; font-weight: 900; color: #fff; background: rgba(0,0,0,.4); border-radius: 14px; padding: 2px 22px; }
-#fw-leader { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
-.fw-lb-row { display: flex; align-items: center; gap: 14px; background: rgba(255,255,255,.1); border-radius: 12px; padding: 8px 16px; font-size: 30px; }
-.fw-lb-flag { font-size: 40px; }
-.fw-lb-name { flex: 1; text-align: left; font-weight: 700; }
-.fw-lb-soldiers { opacity: .85; font-size: 26px; }
-.fw-lb-pct { font-weight: 900; color: #fbbf24; min-width: 90px; text-align: right; }
-
-#fw-map { margin: 18px 24px 0; flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 1fr; gap: 8px; min-height: 0; }
-.fw-region { border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.25), 0 3px 8px rgba(0,0,0,.35); transition: background .4s ease; overflow: hidden; }
-.fw-region-flag { font-size: 52px; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
-.fw-region-name { font-size: 22px; font-weight: 700; text-shadow: 0 2px 3px rgba(0,0,0,.6); white-space: nowrap; }
-.fw-neutral { opacity: .85; }
-
-#fw-mid { padding: 14px 30px 0; }
-#fw-status { font-size: 30px; font-weight: 700; text-align: center; color: #fde68a; margin-bottom: 10px; }
-#fw-feed .tl-feed-row { font-size: 26px; }
-
-#fw-bottom { padding: 16px 30px 34px; }
-#fw-cta { font-size: 30px; font-weight: 800; text-align: center; background: linear-gradient(90deg, #dc2626, #f59e0b); border-radius: 16px; padding: 14px 10px; }
-#fw-counts { margin-top: 10px; text-align: center; font-size: 26px; opacity: .85; }
-
-#fw-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; z-index: 50; }
-#fw-overlay.hidden { display: none; }
-#fw-overlay-card { background: #12233d; border: 3px solid #fbbf24; border-radius: 28px; padding: 48px 40px; width: 880px; text-align: center; }
-#fw-overlay-flag { font-size: 110px; line-height: 1; }
-#fw-overlay-title { font-size: 52px; font-weight: 900; margin-top: 16px; line-height: 1.15; }
-#fw-overlay-sub { font-size: 32px; margin-top: 12px; color: #fde68a; }
-.fw-ov-head { font-size: 28px; font-weight: 800; letter-spacing: 2px; margin-top: 28px; color: #93c5fd; }
-.fw-ov-row { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 30px; margin-top: 10px; }
-#fw-overlay-note { font-size: 28px; margin-top: 28px; opacity: .85; }
+/* Flag Wars — presentation only */
+#stage {
+  background:
+    radial-gradient(ellipse 90% 30% at 50% 0%, rgba(56, 189, 248, .22), transparent 65%),
+    linear-gradient(180deg, #0b1e3a 0%, #10294d 45%, #071222 100%);
+  display: flex; flex-direction: column;
+}
+#fw-top { padding: 20px 30px 6px; text-align: center; }
+#fw-title {
+  font-size: 60px; font-weight: 900; letter-spacing: 4px; line-height: 1;
+  color: #f8fafc; text-shadow: 0 4px 0 rgba(0,0,0,.45), 0 0 34px rgba(56,189,248,.45);
+}
+#fw-round-line { display: flex; justify-content: center; align-items: center; gap: 22px; margin-top: 10px; }
+#fw-round {
+  font-size: 29px; font-weight: 900; letter-spacing: 2px; color: #451a03;
+  background: linear-gradient(180deg, #fde68a, #f59e0b); border: 3px solid #92400e;
+  border-radius: 999px; padding: 3px 24px; box-shadow: 0 4px 0 #78350f;
+}
+#fw-timer {
+  font-size: 42px; font-weight: 900; color: #fff; line-height: 1.15;
+  background: rgba(0,0,0,.5); border: 2.5px solid rgba(147,197,253,.55);
+  border-radius: 16px; padding: 1px 24px; font-variant-numeric: tabular-nums;
+}
+#fw-leader {
+  margin-top: 13px; display: grid; grid-template-columns: 1fr 1fr; gap: 9px 12px;
+}
+.fw-lb-row {
+  display: flex; align-items: center; gap: 10px; min-width: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.07));
+  border: 2px solid rgba(147,197,253,.32); border-radius: 16px; padding: 7px 14px 9px;
+  box-shadow: 0 6px 16px rgba(0,0,0,.35);
+}
+.fw-lb-rank {
+  flex: none; width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 21px; font-weight: 900; color: #451a03;
+  background: linear-gradient(180deg, #fde68a, #f59e0b); border: 2.5px solid #92400e;
+}
+.fw-lb-row:first-child .fw-lb-rank { background: linear-gradient(180deg, #fef08a, #eab308); }
+.fw-lb-flag { font-size: 38px; line-height: 1; flex: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+.fw-lb-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.fw-lb-name {
+  text-align: left; font-weight: 800; font-size: 26px; line-height: 1.05;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.fw-lb-bar {
+  display: block; height: 10px; border-radius: 999px; overflow: hidden;
+  background: rgba(0,0,0,.5); border: 1.5px solid rgba(255,255,255,.25);
+}
+.fw-lb-bar i { display: block; height: 100%; border-radius: 999px; transition: width .45s; }
+.fw-lb-soldiers { opacity: .92; font-size: 24px; font-weight: 700; white-space: nowrap; }
+.fw-lb-pct { font-weight: 900; font-size: 29px; color: #fbbf24; min-width: 62px; text-align: right; }
 
 #fw-map {
-  position: relative;
-  isolation: isolate;
-  grid-template: repeat(6, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
-  gap: 5px;
-  border: 2px solid #435e7a;
-  border-radius: 20px;
-  background:
-    repeating-linear-gradient(0deg, transparent 0 49px, #84b7da19 50px),
-    repeating-linear-gradient(90deg, transparent 0 49px, #84b7da19 50px),
-    radial-gradient(ellipse at 20% 20%, #233951, transparent 64%),
-    #111e38;
+  position: relative; isolation: isolate;
+  margin: 14px 22px 0; flex: 1; min-height: 0;
+  display: grid; grid-template: repeat(6, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
+  gap: 5px; padding: 8px;
+  border: 3px solid #3d5a7a; border-radius: 24px;
+  background: #0d2c4e;
+  box-shadow: inset 0 0 60px rgba(0,0,0,.55), 0 16px 40px rgba(0,0,0,.45);
 }
-.fw-routes { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.fw-map-bg, .fw-map-fx {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  border-radius: 21px; pointer-events: none;
+}
+.fw-map-bg { z-index: 0; }
+.fw-map-fx { z-index: 4; }
 .fw-region {
-  margin: 7px 3px;
-  border: 2px solid color-mix(in srgb, var(--owner) 62%, #a4c9df);
-  background: linear-gradient(155deg, color-mix(in srgb, var(--owner) 65%, #142539), #111e36 88%);
+  position: relative; z-index: 1; margin: 3px 2px; min-height: 0;
+  border-radius: 15px; overflow: hidden;
+  display: flex; flex-direction: column;
+  border: 2.5px solid color-mix(in srgb, var(--owner) 68%, #dbeafe);
+  background: #123a63;
+  box-shadow: 0 5px 12px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,255,255,.14);
+  transition: border-color .4s ease;
 }
-.fw-region[data-hit] { box-shadow: inset 0 0 0 3px #daecff29, 0 0 14px color-mix(in srgb, var(--owner) 50%, transparent); }
-.fw-region-flag { font-size: 47px; }
-.fw-region-name { font-size: 18px; }
-.fw-neutral { border-style: dashed; }
+.fw-region[data-hit] { box-shadow: 0 0 18px color-mix(in srgb, var(--owner) 65%, transparent), 0 5px 12px rgba(0,0,0,.45); }
+.fw-region-flag { display: none; }
+.fw-tile-art { flex: 1; min-height: 0; width: 100%; display: block; }
+.fw-region-name {
+  flex: none; text-align: center; padding: 3px 2px 5px;
+  font-size: 20px; font-weight: 900; letter-spacing: .4px; color: #fff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--owner) 72%, #0f172a), color-mix(in srgb, var(--owner) 45%, #0f172a));
+  text-shadow: 0 2px 3px rgba(0,0,0,.75); white-space: nowrap; overflow: hidden;
+}
+.fw-neutral { border-style: dashed; border-color: rgba(203,213,225,.75); }
 .fw-attack {
-  position: absolute; z-index: 1; pointer-events: none;
+  position: absolute; z-index: 5; pointer-events: none;
   font-size: 64px; font-weight: 900;
   filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #9ae3ff);
 }
+
+#fw-mid { padding: 12px 30px 0; }
+#fw-status {
+  font-size: 29px; font-weight: 900; text-align: center; color: #fde68a;
+  margin-bottom: 9px; text-shadow: 0 2px 8px rgba(0,0,0,.8);
+}
+#fw-feed .tl-feed-row { font-size: 24px; padding: 4px 12px; border-radius: 12px; }
+#fw-bottom { padding: 13px 30px 26px; }
+#fw-cta {
+  font-size: 29px; font-weight: 900; text-align: center; color: #fff;
+  background: linear-gradient(90deg, #dc2626, #f59e0b);
+  border: 3px solid rgba(255,255,255,.35); border-radius: 18px; padding: 12px 14px;
+  box-shadow: 0 6px 0 rgba(0,0,0,.35), 0 12px 26px rgba(0,0,0,.45);
+  text-shadow: 0 2px 4px rgba(0,0,0,.45);
+}
+#fw-counts { margin-top: 10px; text-align: center; font-size: 26px; font-weight: 700; opacity: .92; }
+
+#fw-overlay {
+  position: absolute; inset: 0; z-index: 50;
+  background: radial-gradient(ellipse at 50% 42%, rgba(30,58,95,.82), rgba(0,0,0,.78));
+  display: flex; align-items: center; justify-content: center;
+}
+#fw-overlay.hidden { display: none; }
+#fw-overlay-card {
+  background: linear-gradient(180deg, #17335c, #0f213d);
+  border: 4px solid #fbbf24; border-radius: 32px; padding: 48px 42px; width: 880px;
+  text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.6), 0 0 44px rgba(251,191,36,.35);
+}
+#fw-overlay-flag { font-size: 118px; line-height: 1; }
+#fw-overlay-title { font-size: 54px; font-weight: 900; margin-top: 16px; line-height: 1.15; }
+#fw-overlay-sub { font-size: 33px; font-weight: 700; margin-top: 12px; color: #fde68a; }
+.fw-ov-head { font-size: 28px; font-weight: 900; letter-spacing: 2px; margin-top: 28px; color: #93c5fd; }
+.fw-ov-row { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 31px; margin-top: 10px; }
+#fw-overlay-note { font-size: 28px; font-weight: 700; margin-top: 28px; opacity: .9; }

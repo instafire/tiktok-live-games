@@ -78,3 +78,17 @@ likes, a small gift (soldiers), a medium gift (tank), a medium 350-coin gift
 (plane airstrike), a large gift (missile capture), share + follow, and an
 unknown-country comment ("Atlantis") that spawns nothing. The harness
 asserts game state changes after the sequence.
+
+## Art (presentation redo)
+
+Each region tile is a canvas scene: terrain (snow/desert/jungle/savanna/
+island/mountain/forest), a landmark (pyramid, tower, torii, pagoda, domes,
+windmill, volcano, igloo, soccer ball, …), trees, a waving hand-drawn flag
+per country on a pole, and soldier characters (general with cap/medal on the
+capital, count grows with the owner's army; grey guard + white "?" flag on
+neutral regions). The map backdrop is an ocean chart with continent masses,
+animated sea routes, drifting clouds and a compass rose. Gifts animate:
+parachute squad (small), tank drive-by (medium), plane + bomb (medium 300+),
+missile arc with smoke trail (large); captures burst with a flag-plant
+bounce; victory rains confetti. All original canvas art, no external
+assets; mechanics unchanged.

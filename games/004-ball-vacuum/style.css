@@ -1,23 +1,86 @@
-/* Ball Vacuum — bright funfair, canvas ball pit + DOM HUD. */
-#stage { background: linear-gradient(#ff9a9e 0%, #fecfef 30%, #a18cd1 70%, #fbc2eb 100%); }
+/* Ball Vacuum — carnival ball pit, canvas scene + DOM HUD. */
+#stage { background: linear-gradient(#e11d48 0%, #fbcfe8 30%, #c4b5fd 72%, #4c1d95 100%); }
 #game { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
-#hud-top { position: absolute; left: 0; top: 0; width: 100%; padding: 28px 36px 0; z-index: 5; text-align: center; }
-#balls-label { font-size: 44px; font-weight: 900; letter-spacing: 6px; color: #fff; text-shadow: 0 3px 0 #d946ef, 0 6px 18px rgba(0,0,0,.35); }
-#balls-count { font-size: 150px; font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 4px 0 #be185d, 0 10px 30px rgba(0,0,0,.4); }
-#balls-wrap { margin-top: 10px; }
-#balls-wrap .tl-bar-track { height: 34px; border-radius: 17px; background: rgba(0,0,0,.3); border: 3px solid #fff; }
-#balls-wrap .tl-bar-fill { background: linear-gradient(90deg, #f472b6, #a78bfa, #38bdf8); }
-#balls-wrap .tl-bar-value { color: #fff; font-size: 30px; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+#hud-top { position: absolute; left: 0; top: 0; width: 100%; padding: 22px 40px 0; z-index: 5; text-align: center; }
+#game-title {
+  display: block; width: fit-content; margin: 0 auto; font-size: 34px; font-weight: 900; letter-spacing: 4px; color: #7c2d12;
+  background: linear-gradient(180deg,#fef3c7,#fde68a); border: 4px solid #92400e;
+  padding: 6px 30px; border-radius: 999px; box-shadow: 0 8px 22px rgba(90,30,10,.35);
+}
+#balls-label {
+  margin: 12px auto 0; display: block; width: fit-content; font-size: 40px; font-weight: 900; letter-spacing: 8px; color: #fff;
+  background: rgba(159,18,57,.78); border: 3px solid rgba(255,255,255,.9);
+  padding: 4px 34px 4px 42px; border-radius: 999px;
+  text-shadow: 0 3px 0 rgba(0,0,0,.3);
+}
+#balls-count {
+  font-size: 148px; font-weight: 900; line-height: 0.98; color: #fff;
+  text-shadow: 0 5px 0 #be185d, 0 12px 32px rgba(0,0,0,.45);
+}
+#balls-wrap { margin-top: 8px; }
+#balls-wrap .tl-bar { margin: 0; display: flex; align-items: center; gap: 16px; }
+#balls-wrap .tl-bar-track {
+  flex: 1; height: 36px; border-radius: 18px; background: rgba(40,10,50,.45);
+  border: 3px solid #fff; box-shadow: inset 0 3px 8px rgba(0,0,0,.35);
+}
+#balls-wrap .tl-bar-fill { background: linear-gradient(90deg, #f472b6, #a78bfa, #38bdf8); border-radius: 18px; }
+#balls-wrap .tl-bar-value {
+  color: #fff; font-size: 32px; font-weight: 900; margin: 0; min-width: 150px;
+  text-shadow: 0 2px 8px rgba(0,0,0,.6);
+}
 #balls-wrap .tl-bar-label { display: none; }
-#round-line { margin-top: 12px; font-size: 34px; font-weight: 800; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
-#status-line { margin-top: 8px; display: inline-block; font-size: 30px; font-weight: 700; color: #4c1d95; background: rgba(255,255,255,.85); padding: 6px 18px; border-radius: 999px; }
-#bottom-panel { position: absolute; left: 36px; right: 36px; bottom: 36px; z-index: 5; }
-.panel-title { font-size: 26px; font-weight: 800; letter-spacing: 2px; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.5); margin: 10px 0 8px; }
-#feed .tl-feed-row { font-size: 28px; }
-#banner { position: absolute; left: 50%; top: 34%; transform: translateX(-50%); z-index: 8; text-align: center; font-size: 48px; font-weight: 900; color: #fff; background: rgba(0,0,0,.72); border-radius: 20px; padding: 24px 34px; max-width: 92%; }
-#win-screen { position: absolute; inset: 0; z-index: 9; background: rgba(76,29,149,.85); display: flex; align-items: center; justify-content: center; }
-.win-inner { text-align: center; padding: 40px; }
+#round-line {
+  margin-top: 12px; display: inline-block; font-size: 33px; font-weight: 900; color: #fff;
+  background: rgba(76,29,149,.82); border: 3px solid rgba(255,255,255,.85);
+  padding: 7px 26px; border-radius: 999px; text-shadow: 0 2px 6px rgba(0,0,0,.4);
+}
+#status-line {
+  margin-top: 10px; display: inline-block; font-size: 30px; font-weight: 800; color: #4c1d95;
+  background: rgba(255,255,255,.92); padding: 7px 24px; border-radius: 999px;
+  border: 3px solid #f0abfc; box-shadow: 0 6px 18px rgba(76,29,149,.3);
+}
+#bottom-panel {
+  position: absolute; left: 28px; right: 28px; bottom: 24px; z-index: 5;
+  display: flex; gap: 20px;
+}
+.panel-col {
+  border-radius: 26px; padding: 14px 20px 16px;
+  background: linear-gradient(170deg, rgba(59,16,84,.95), rgba(40,10,64,.95));
+  border: 4px solid rgba(240,171,252,.75);
+  box-shadow: 0 14px 34px rgba(30,5,50,.5);
+}
+#feed-col { flex: 1.35; }
+#lb-col { flex: 1; }
+.panel-title { font-size: 25px; font-weight: 900; letter-spacing: 2px; color: #fde047; margin-bottom: 9px; }
+#feed .tl-feed { gap: 6px; }
+#feed .tl-feed-row {
+  font-size: 26px; font-weight: 700; color: #fff; background: rgba(255,255,255,.10);
+  border: 2px solid rgba(255,255,255,.14); border-radius: 13px; padding: 5px 13px;
+}
+#leaderboard .tl-leaderboard { gap: 6px; }
+#leaderboard .tl-lb-row {
+  font-size: 27px; font-weight: 700; color: #fff; background: rgba(255,255,255,.10);
+  border: 2px solid rgba(255,255,255,.14); border-radius: 13px; padding: 5px 13px;
+}
+#leaderboard .tl-lb-rank { color: #fde047; }
+#leaderboard .tl-lb-value { color: #f0abfc; }
+#banner {
+  position: absolute; left: 50%; top: 30%; transform: translateX(-50%); z-index: 8;
+  text-align: center; font-size: 50px; font-weight: 900; color: #fff;
+  background: linear-gradient(160deg, rgba(190,18,60,.96), rgba(124,58,237,.96));
+  border: 5px solid #fff; border-radius: 28px; padding: 26px 38px; max-width: 92%;
+  box-shadow: 0 18px 48px rgba(60,10,60,.55); text-shadow: 0 3px 0 rgba(0,0,0,.25);
+}
+#win-screen {
+  position: absolute; inset: 0; z-index: 9;
+  background: radial-gradient(circle at 50% 38%, rgba(190,24,93,.88), rgba(40,8,64,.94));
+  display: flex; align-items: center; justify-content: center;
+}
+.win-inner {
+  text-align: center; padding: 52px 56px; border-radius: 36px;
+  background: rgba(255,255,255,.10); border: 4px solid rgba(253,224,71,.85);
+}
 .win-title { font-size: 88px; font-weight: 900; color: #fde047; text-shadow: 0 4px 0 #92400e; }
-#win-detail { font-size: 48px; font-weight: 800; margin-top: 18px; }
-.win-sub { font-size: 32px; opacity: .9; margin-top: 28px; }
+#win-detail { font-size: 48px; font-weight: 800; margin-top: 18px; color: #fff; }
+.win-sub { font-size: 33px; opacity: .92; margin-top: 28px; color: #f5d0fe; }
 .hidden { display: none !important; }

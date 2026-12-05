@@ -11,6 +11,16 @@
 </head>
 <body>
 <div id="stage">
+  <div id="room-decor" aria-hidden="true">
+    <div id="window"><i class="pane"></i><i class="pane"></i><i class="pane"></i><i class="pane"></i><span id="window-sun"></span><span id="window-hill"></span></div>
+    <div id="bunting"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="wall-clock"><span class="hand h"></span><span class="hand m"></span><span class="pin"></span></div>
+    <div id="poster"><div id="poster-big">PRINT<br>EVERYTHING!</div><div id="poster-sub">★ LIVE PRINT SHOP ★</div></div>
+    <div id="shelf"><span class="ink i1"></span><span class="ink i2"></span><span class="ink i3"></span><span class="ink i4"></span><span class="shelf-papers"></span></div>
+    <div id="plant"><span class="leaf l1"></span><span class="leaf l2"></span><span class="leaf l3"></span><span class="leaf l4"></span><span class="pot"></span></div>
+    <div id="lamp"><span class="shade"></span><span class="stem"></span><span class="base"></span><span class="glow"></span></div>
+    <div id="rug"></div>
+  </div>
   <div id="topbar">
     <div id="counter-wrap">
       <div id="prints-big"><span id="prints">0</span> prints</div>
@@ -24,19 +34,49 @@
   </div>
   <div id="printer-row">
     <div class="printer" data-p="0">
-      <div class="printer-body"><div class="printer-slot"></div><div class="printer-eye"></div></div>
+      <div class="p-tray"><i></i><i></i><i></i></div>
+      <div class="printer-body">
+        <div class="p-accessory bow"><i></i><i></i><b></b></div>
+        <div class="p-face"><span class="p-eye l"><i></i></span><span class="p-eye r"><i></i></span><span class="p-cheek l"></span><span class="p-cheek r"></span><span class="p-mouth"></span></div>
+        <div class="p-display">READY ♥</div>
+        <div class="printer-slot"></div>
+        <div class="p-buttons"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+        <div class="printer-eye"></div>
+      </div>
+      <div class="p-arm l"></div><div class="p-arm r"></div>
       <div class="paper-out"></div>
-      <div class="printer-name">PRINTER 1</div>
+      <div class="p-feet"><i></i><i></i></div>
+      <div class="printer-name">POPPY · PRINTER 1</div>
     </div>
     <div class="printer" data-p="1">
-      <div class="printer-body alt"><div class="printer-slot"></div><div class="printer-eye"></div></div>
+      <div class="p-tray"><i></i><i></i><i></i></div>
+      <div class="printer-body alt">
+        <div class="p-accessory cap"><i></i><b></b></div>
+        <div class="p-face"><span class="p-eye l"><i></i></span><span class="p-eye r"><i></i></span><span class="p-cheek l"></span><span class="p-cheek r"></span><span class="p-mouth"></span></div>
+        <div class="p-display">READY ★</div>
+        <div class="printer-slot"></div>
+        <div class="p-buttons"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+        <div class="printer-eye"></div>
+      </div>
+      <div class="p-arm l"></div><div class="p-arm r"></div>
       <div class="paper-out"></div>
-      <div class="printer-name">PRINTER 2</div>
+      <div class="p-feet"><i></i><i></i></div>
+      <div class="printer-name">INKY · PRINTER 2</div>
     </div>
     <div class="printer" data-p="2">
-      <div class="printer-body alt2"><div class="printer-slot"></div><div class="printer-eye"></div></div>
+      <div class="p-tray"><i></i><i></i><i></i></div>
+      <div class="printer-body alt2">
+        <div class="p-accessory sprout"><i></i><i></i><b></b></div>
+        <div class="p-face"><span class="p-eye l"><i></i></span><span class="p-eye r"><i></i></span><span class="p-cheek l"></span><span class="p-cheek r"></span><span class="p-mouth"></span></div>
+        <div class="p-display">READY ♪</div>
+        <div class="printer-slot"></div>
+        <div class="p-buttons"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+        <div class="printer-eye"></div>
+      </div>
+      <div class="p-arm l"></div><div class="p-arm r"></div>
       <div class="paper-out"></div>
-      <div class="printer-name">PRINTER 3</div>
+      <div class="p-feet"><i></i><i></i></div>
+      <div class="printer-name">MINTY · PRINTER 3</div>
     </div>
   </div>
   <div id="active-print">
@@ -48,9 +88,21 @@
     <div class="panel-label">📌 PINBOARD — LAST PRINTS</div>
     <div id="pinboard"></div>
   </div>
-  <div id="pile-count">📚 Paper pile: <span id="pile">0</span> slips</div>
+  <div id="bottom-row">
+    <div id="pile-box">
+      <div id="pile-stack"><i></i></div>
+      <div id="pile-count">📚 Paper pile: <span id="pile">0</span> slips</div>
+    </div>
+    <div id="legend">
+      <span class="legend-chip c-comment">💬 comment = slip</span>
+      <span class="legend-chip c-gift">🎁 gift = gold / poster</span>
+      <span class="legend-chip c-follow">💚 follow = green slip</span>
+      <span class="legend-chip c-like">❤️ 100 likes = tally</span>
+    </div>
+  </div>
   <div id="idle-note">Waiting for you… send a comment, like, gift or follow!</div>
-  <div id="celebration" class="hidden">🎉 <span id="celebration-text">100 PRINTS!</span> 🎉</div>
+  <div id="confetti" aria-hidden="true"></div>
+  <div id="celebration" class="hidden"><div id="celebration-card">🎉 <span id="celebration-text">100 PRINTS!</span> 🎉</div></div>
 </div>
 <script src="../../engine/tiklive.js"></script>
 <script src="game.js"></script>

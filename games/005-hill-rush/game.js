@@ -233,128 +233,582 @@ function updateHud() {
   promptEl.textContent = state.fuel <= 0 ? '⛽ OUT OF GAS — send a gift for gas!' : '⛽ LOW FUEL — gift gas to keep climbing!';
 }
 
+// ---------------------------------------------------------------- art
+// Presentation only: layered parallax hills, a detailed jeep + fox driver,
+// dust/exhaust/confetti particles and expression reactions. No state changes.
+var fxParts = [];
+var fxLastEvents = 0;
+var fxLastFrame = 0;
+function fxHash(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+function fxSpawn(x, y, vx, vy, life, size, color, shape) {
+  if (fxParts.length > 220) fxParts.shift();
+  fxParts.push({ x: x, y: y, vx: vx, vy: vy, life: life, max: life, size: size, color: color, shape: shape || 'dot', rot: Math.random() * 6.28, vr: (Math.random() - .5) * 9 });
+}
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function ell(x, y, rx, ry, rot) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2); }
+function circ(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); }
+
+function drawCloud(x, y, s, alpha) {
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.fillStyle = '#dceefb';
+  ell(x, y + 14 * s, 92 * s, 30 * s); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ell(x - 58 * s, y + 6 * s, 54 * s, 34 * s); ctx.fill();
+  ell(x, y - 16 * s, 68 * s, 46 * s); ctx.fill();
+  ell(x + 62 * s, y + 4 * s, 56 * s, 36 * s); ctx.fill();
+  ell(x + 6 * s, y + 12 * s, 84 * s, 30 * s); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  ell(x - 14 * s, y - 30 * s, 34 * s, 16 * s, -.3); ctx.fill();
+  ctx.restore();
+}
+function drawPine(x, y, s, color, trunk) {
+  ctx.fillStyle = trunk; ctx.fillRect(x - 4 * s, y - 22 * s, 8 * s, 24 * s);
+  ctx.fillStyle = color;
+  for (var i = 0; i < 3; i++) {
+    var w = (46 - i * 11) * s, top = y - (96 - i * 26) * s, bot = y - (30 + i * 22) * s;
+    ctx.beginPath(); ctx.moveTo(x - w, bot); ctx.quadraticCurveTo(x, bot - 14 * s, x + w, bot);
+    ctx.lineTo(x + 7 * s, top + 26 * s); ctx.lineTo(x, top); ctx.lineTo(x - 7 * s, top + 26 * s); ctx.closePath(); ctx.fill();
+  }
+}
+function drawBird(x, y, s, flap) {
+  ctx.strokeStyle = 'rgba(30,58,95,.75)'; ctx.lineWidth = 4 * s; ctx.lineCap = 'round';
+  var w = Math.sin(flap) * 9 * s;
+  ctx.beginPath(); ctx.moveTo(x - 22 * s, y - w); ctx.quadraticCurveTo(x - 8 * s, y + 6 * s, x, y);
+  ctx.quadraticCurveTo(x + 8 * s, y + 6 * s, x + 22 * s, y - w); ctx.stroke();
+}
+
 function draw() {
-  var W = 1080, H = 1180;
+  var W = 1080, H = 1440, now = Date.now(), t = now / 1000;
+  var dt = Math.min(.05, fxLastFrame ? (now - fxLastFrame) / 1000 : .016);
+  fxLastFrame = now;
+  var nitro = now < state.nitroUntil;
+  var jumping = now < state.jumpUntil;
+  var lowFuel = state.fuel < 15 && state.phase === 'driving';
   ctx.clearRect(0, 0, W, H);
-  // Layered foothills and a soft sun above the tracked road.
-  var glow = ctx.createRadialGradient(883, 143, 43, 883, 143, 218);
-  glow.addColorStop(0, '#fff3a7'); glow.addColorStop(.35, '#ffd68390'); glow.addColorStop(1, '#ffd68300');
-  ctx.fillStyle = glow; ctx.fillRect(660, 0, 420, 360);
-  ctx.fillStyle = '#fff1b5';
-  ctx.beginPath(); ctx.arc(883, 143, 58, 0, Math.PI * 2); ctx.fill();
-  var ridges = ['#93b9c5', '#78ad9d', '#6a9f81'];
-  ridges.forEach(function (color, ridge) {
-    ctx.fillStyle = color;
-    ctx.beginPath(); ctx.moveTo(0, H);
-    for (var x = 0; x <= W; x += 18) {
-      var d = x + state.distance * (ridge + 1);
-      ctx.lineTo(x, H - 680 + ridge * 110 - 73 * Math.sin(d * .009 + ridge * 1.8) - 31 * Math.cos(d * .022));
-    }
-    ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
-  });
-  // ground hill
-  var carX = 300;
-  var groundY = function (px) { return H - hillY(state.distance + (px - carX) / 6); };
-  var ground = ctx.createLinearGradient(0, 650, 0, H);
-  ground.addColorStop(0, '#a9cd75'); ground.addColorStop(.57, '#529771'); ground.addColorStop(1, '#315b54');
+
+  // ---- sky
+  var sky = ctx.createLinearGradient(0, 0, 0, 980);
+  sky.addColorStop(0, '#3d9be9'); sky.addColorStop(.42, '#79c7f2'); sky.addColorStop(.78, '#cdeffb'); sky.addColorStop(1, '#fff3c4');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  // sun with slow rays + sleepy happy face
+  var sunX = 892, sunY = 300;
+  var glow = ctx.createRadialGradient(sunX, sunY, 40, sunX, sunY, 300);
+  glow.addColorStop(0, 'rgba(255,240,170,.95)'); glow.addColorStop(.4, 'rgba(255,214,120,.45)'); glow.addColorStop(1, 'rgba(255,214,120,0)');
+  ctx.fillStyle = glow; ctx.fillRect(sunX - 310, sunY - 310, 620, 620);
+  ctx.save(); ctx.translate(sunX, sunY); ctx.rotate(reducedMotion.matches ? 0 : t * .05);
+  ctx.fillStyle = 'rgba(255,205,84,.55)';
+  for (var ri = 0; ri < 12; ri++) {
+    ctx.rotate(Math.PI / 6);
+    ctx.beginPath(); ctx.moveTo(86, -13); ctx.lineTo(138, 0); ctx.lineTo(86, 13); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+  var sunG = ctx.createRadialGradient(sunX - 24, sunY - 28, 10, sunX, sunY, 84);
+  sunG.addColorStop(0, '#fff8cf'); sunG.addColorStop(.7, '#ffe27a'); sunG.addColorStop(1, '#ffb84d');
+  ctx.fillStyle = sunG; circ(sunX, sunY, 80); ctx.fill();
+  ctx.strokeStyle = '#e8930c'; ctx.lineWidth = 5; ctx.stroke();
+  ctx.strokeStyle = '#b45309'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(sunX - 30, sunY - 12, 13, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+  ctx.beginPath(); ctx.arc(sunX + 30, sunY - 12, 13, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+  ctx.beginPath(); ctx.arc(sunX, sunY + 8, 26, Math.PI * .15, Math.PI * .85); ctx.stroke();
+  ctx.fillStyle = 'rgba(249,115,22,.45)';
+  ell(sunX - 48, sunY + 18, 14, 9); ctx.fill(); ell(sunX + 48, sunY + 18, 14, 9); ctx.fill();
+
+  // clouds (parallax) + birds
+  for (var ci = 0; ci < 6; ci++) {
+    var span = 1500, cx = ((ci * 317 + fxHash(ci) * 180 - state.distance * 2.2 - (reducedMotion.matches ? 0 : t * 7)) % span + span) % span - 210;
+    drawCloud(cx, 330 + fxHash(ci + 40) * 300, .75 + fxHash(ci + 80) * .8, .92);
+  }
+  for (var bi = 0; bi < 4; bi++) {
+    var bx2 = ((bi * 430 + 200 - state.distance * 3.4 - (reducedMotion.matches ? 0 : t * 26)) % 1400 + 1400) % 1400 - 160;
+    drawBird(bx2, 430 + bi * 62 + Math.sin(t * 1.3 + bi * 2) * 12, .8 + bi * .12, t * 7 + bi * 1.7);
+  }
+
+  // ---- far snow mountains
+  ctx.fillStyle = '#8fb8d8';
+  ctx.beginPath(); ctx.moveTo(0, 1010);
+  for (var mx = 0; mx <= W; mx += 24) {
+    var md = mx + state.distance * 1.6;
+    ctx.lineTo(mx, 880 - 150 * Math.abs(Math.sin(md * .0042)) - 46 * Math.sin(md * .013 + 2));
+  }
+  ctx.lineTo(W, 1010); ctx.closePath(); ctx.fill();
+  // ---- mid hills + pine forest silhouette
+  var mid = ctx.createLinearGradient(0, 760, 0, 1180);
+  mid.addColorStop(0, '#6db98a'); mid.addColorStop(1, '#3f8a63');
+  ctx.fillStyle = mid;
+  ctx.beginPath(); ctx.moveTo(0, H);
+  for (var hx = 0; hx <= W; hx += 18) {
+    var hd = hx + state.distance * 3.4;
+    ctx.lineTo(hx, 1010 - 118 * Math.sin(hd * .0058 + 1.2) - 40 * Math.cos(hd * .016));
+  }
+  ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+  for (var pi = 0; pi < 26; pi++) {
+    var pspan2 = 118, pidx = Math.floor(state.distance * 3.4 / pspan2) + pi;
+    var px1 = pi * pspan2 - (state.distance * 3.4 % pspan2) + fxHash(pidx) * 44 - 60;
+    var py1 = 1010 - 118 * Math.sin((px1 + state.distance * 3.4) * .0058 + 1.2) - 40 * Math.cos((px1 + state.distance * 3.4) * .016) + 26 + fxHash(pidx + 3) * 60;
+    drawPine(px1, py1, .72 + fxHash(pidx + 6) * .65, pi % 3 ? '#2f7a52' : '#256b47', '#5b3a22');
+  }
+
+  // ---- main hill / meadow
+  var carX = 360;
+  var groundY = function (px) { return 1092 - (hillY(state.distance + (px - carX) / 6) - 260) * 1.18; };
+  var ground = ctx.createLinearGradient(0, 760, 0, H);
+  ground.addColorStop(0, '#9ed95e'); ground.addColorStop(.38, '#62b84f'); ground.addColorStop(.78, '#37915a'); ground.addColorStop(1, '#1f6b4a');
   ctx.fillStyle = ground;
   ctx.beginPath(); ctx.moveTo(0, H);
-  for (var px = 0; px <= W; px += 12) ctx.lineTo(px, groundY(px));
+  for (var gx = 0; gx <= W; gx += 10) ctx.lineTo(gx, groundY(gx));
   ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
-  // road
-  ctx.strokeStyle = '#8d5a2b'; ctx.lineWidth = 26; ctx.lineCap = 'round';
+  // meadow light band just under the crest
+  ctx.strokeStyle = 'rgba(220,252,160,.55)'; ctx.lineWidth = 16;
   ctx.beginPath();
-  for (var rx = 0; rx <= W; rx += 12) { var y = groundY(rx) - 8; if (rx === 0) ctx.moveTo(rx, y); else ctx.lineTo(rx, y); }
+  for (var lx = 0; lx <= W; lx += 12) { if (lx === 0) ctx.moveTo(lx, groundY(lx) + 30); else ctx.lineTo(lx, groundY(lx) + 30); }
   ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 5; ctx.setLineDash([30, 26]);
-  ctx.beginPath();
-  for (var dx = 0; dx <= W; dx += 12) { var y2 = groundY(dx) - 8; if (dx === 0) ctx.moveTo(dx, y2); else ctx.lineTo(dx, y2); }
-  ctx.stroke(); ctx.setLineDash([]);
-  // best-distance flag
+  // grass texture strokes + flowers, keyed to world position
+  var seg = 7; // metres per decor segment
+  var firstSeg = Math.floor((state.distance - 62) / seg);
+  for (var si = firstSeg; si < firstSeg + 34; si++) {
+    var wx = si * seg, sx = carX + (wx - state.distance) * 6;
+    if (sx < -70 || sx > W + 70) continue;
+    var sy = groundY(sx), h1 = fxHash(si), h2 = fxHash(si + 500), h3 = fxHash(si + 900);
+    // tuft
+    ctx.strokeStyle = h1 > .5 ? '#2e8b4f' : '#57b84a'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    var sway = reducedMotion.matches ? 0 : Math.sin(t * 2.2 + si) * 4;
+    for (var bl = -1; bl <= 1; bl++) {
+      ctx.beginPath(); ctx.moveTo(sx + bl * 9, sy + 44 + h2 * 90);
+      ctx.quadraticCurveTo(sx + bl * 13 + sway, sy + 22 + h2 * 90, sx + bl * 18 + sway * 1.6, sy + 4 + h2 * 90);
+      ctx.stroke();
+    }
+    if (h3 > .45) { // flower
+      var fx0 = sx + 26, fy0 = sy + 58 + h1 * 130;
+      var cols = ['#ff6b9d', '#ffd93d', '#ffffff', '#c084fc', '#ff8c42'];
+      ctx.strokeStyle = '#2e8b4f'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(fx0, fy0 + 22); ctx.lineTo(fx0 + sway * .5, fy0); ctx.stroke();
+      ctx.fillStyle = cols[Math.floor(h3 * 20) % cols.length];
+      for (var pt = 0; pt < 5; pt++) { var pa = pt / 5 * Math.PI * 2; ell(fx0 + sway * .5 + Math.cos(pa) * 10, fy0 + Math.sin(pa) * 10, 9, 9); ctx.fill(); }
+      ctx.fillStyle = '#f59e0b'; circ(fx0 + sway * .5, fy0, 7); ctx.fill();
+    }
+    if (h2 > .82) { // foreground pine on the meadow
+      drawPine(sx - 34, sy + 66, 1.15 + h1 * .7, '#1e6b43', '#4a2f1a');
+    }
+  }
+
+  // ---- dirt road
+  function roadPath(dy) {
+    ctx.beginPath();
+    for (var rx = -20; rx <= W + 20; rx += 12) {
+      var y = groundY(rx) + dy;
+      if (rx === -20) ctx.moveTo(rx, y); else ctx.lineTo(rx, y);
+    }
+  }
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#6d4423'; ctx.lineWidth = 64; roadPath(6); ctx.stroke();
+  var roadG = ctx.createLinearGradient(0, 800, 0, 1400);
+  roadG.addColorStop(0, '#c98d54'); roadG.addColorStop(1, '#96602f');
+  ctx.strokeStyle = roadG; ctx.lineWidth = 52; roadPath(2); ctx.stroke();
+  // tire tracks
+  ctx.strokeStyle = 'rgba(90,55,25,.5)'; ctx.lineWidth = 9; ctx.setLineDash([46, 30]); ctx.lineDashOffset = state.distance * 6;
+  roadPath(-13); ctx.stroke(); roadPath(17); ctx.stroke();
+  ctx.setLineDash([]);
+  // worn centre dashes
+  ctx.strokeStyle = 'rgba(255,244,214,.85)'; ctx.lineWidth = 7; ctx.setLineDash([34, 40]); ctx.lineDashOffset = state.distance * 6;
+  roadPath(2); ctx.stroke(); ctx.setLineDash([]);
+  // roadside stones
+  for (var sti = firstSeg; sti < firstSeg + 34; sti++) {
+    if (fxHash(sti + 1300) < .55) continue;
+    var stx = carX + (sti * seg + 3 - state.distance) * 6;
+    if (stx < -40 || stx > W + 40) continue;
+    var sty = groundY(stx) + 40;
+    ctx.fillStyle = '#9a8f7d'; ell(stx, sty, 17, 11); ctx.fill();
+    ctx.fillStyle = '#c9bda6'; ell(stx - 4, sty - 4, 10, 6); ctx.fill();
+  }
+
+  // ---- distance signs every 50 m
+  var firstSign = Math.max(50, Math.floor((state.distance - 60) / 50) * 50);
+  for (var dm = firstSign; dm < state.distance + 140; dm += 50) {
+    var dxs = carX + (dm - state.distance) * 6;
+    if (dxs < -90 || dxs > W + 90) continue;
+    var dys = groundY(dxs);
+    ctx.fillStyle = '#7c4a21'; ctx.fillRect(dxs - 6, dys - 96, 12, 96);
+    ctx.save(); ctx.translate(dxs, dys - 118); ctx.rotate(Math.sin(dm) * .03);
+    ctx.fillStyle = '#fff7e0'; rr(-58, -34, 116, 66, 12); ctx.fill();
+    ctx.strokeStyle = '#b45309'; ctx.lineWidth = 6; ctx.stroke();
+    ctx.fillStyle = '#92400e'; ctx.font = '900 38px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(dm + 'm', 0, 14);
+    ctx.restore();
+  }
+
+  // ---- flags: best (gold, with arch ribbons) + viewer flags
   if (state.best > 0) {
     var bx = carX + (state.best - state.distance) * 6;
-    if (bx > -50 && bx < W + 50) drawFlag(bx, groundY(bx), '🏆 BEST ' + TikLive.fmtNum(state.best) + 'm', '#f59e0b');
+    if (bx > -120 && bx < W + 120) drawFlag(bx, groundY(bx), 'BEST ' + TikLive.fmtNum(state.best) + 'm', '#f59e0b', true, t);
   }
-  // viewer flags
-  state.flags.forEach(function (fl) {
+  state.flags.forEach(function (fl, i) {
     var fx = carX + (fl.at - state.distance) * 6;
-    if (fx > -60 && fx < W + 60) drawFlag(fx, groundY(fx), fl.name, '#ec4899');
+    if (fx > -120 && fx < W + 120) drawFlag(fx, groundY(fx), fl.name, ['#ec4899', '#06b6d4', '#8b5cf6', '#f97316'][i % 4], false, t + i);
   });
-  // obstacles (rocks)
+
+  // ---- rocks with cracks, moss and a warning sign
   for (var o = state.nextRock - SETTINGS.obstacleEveryM; SETTINGS.obstacleEveryM > 0 && o <= state.distance + 200; o += SETTINGS.obstacleEveryM) {
     if (o <= 10) continue;
     var ox = carX + (o - state.distance) * 6;
-    if (ox < -80 || ox > W + 80) continue;
+    if (ox < -140 || ox > W + 140) continue;
     var oy = groundY(ox);
-    ctx.fillStyle = '#78716c';
-    ctx.beginPath(); ctx.moveTo(ox - 34, oy - 6); ctx.lineTo(ox - 10, oy - 52); ctx.lineTo(ox + 22, oy - 44); ctx.lineTo(ox + 36, oy - 6); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#a8a29e'; ctx.beginPath(); ctx.arc(ox, oy - 34, 12, 0, Math.PI * 2); ctx.fill();
+    // warning sign before the rock
+    ctx.fillStyle = '#7c4a21'; ctx.fillRect(ox - 118, oy - 88, 10, 88);
+    ctx.save(); ctx.translate(ox - 113, oy - 118); ctx.rotate(-.06);
+    ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(0, -42); ctx.lineTo(44, 34); ctx.lineTo(-44, 34); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#92400e'; ctx.lineWidth = 6; ctx.stroke();
+    ctx.fillStyle = '#92400e'; ctx.font = '900 52px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', 0, 28);
+    ctx.restore();
+    ctx.fillStyle = 'rgba(20,40,30,.35)'; ell(ox, oy + 8, 74, 15); ctx.fill();
+    var rockG = ctx.createLinearGradient(ox - 60, oy - 110, ox + 60, oy);
+    rockG.addColorStop(0, '#b8b0a4'); rockG.addColorStop(.55, '#857c6e'); rockG.addColorStop(1, '#5d554a');
+    ctx.fillStyle = rockG;
+    ctx.beginPath();
+    ctx.moveTo(ox - 66, oy + 4); ctx.lineTo(ox - 52, oy - 58); ctx.lineTo(ox - 18, oy - 104);
+    ctx.lineTo(ox + 30, oy - 96); ctx.lineTo(ox + 62, oy - 48); ctx.lineTo(ox + 68, oy + 4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.35)';
+    ctx.beginPath(); ctx.moveTo(ox - 52, oy - 58); ctx.lineTo(ox - 18, oy - 104); ctx.lineTo(ox + 6, oy - 92); ctx.lineTo(ox - 26, oy - 44); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(40,34,28,.55)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(ox - 8, oy - 92); ctx.lineTo(ox + 4, oy - 58); ctx.lineTo(ox - 10, oy - 30); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ox + 30, oy - 80); ctx.lineTo(ox + 22, oy - 46); ctx.stroke();
+    ctx.fillStyle = '#4d9e57';
+    ell(ox - 34, oy - 66, 20, 10, -.4); ctx.fill(); ell(ox + 38, oy - 34, 16, 9, .3); ctx.fill();
+    // grumpy rock face
+    ctx.fillStyle = '#3f382f'; circ(ox - 14, oy - 56, 6); ctx.fill(); circ(ox + 18, oy - 56, 6); ctx.fill();
+    ctx.strokeStyle = '#3f382f'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(ox - 24, oy - 72); ctx.lineTo(ox - 4, oy - 64); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ox + 28, oy - 72); ctx.lineTo(ox + 8, oy - 64); ctx.stroke();
+    ctx.beginPath(); ctx.arc(ox + 2, oy - 22, 13, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
   }
-  // car
+
+  // ---- particles: spawn from wheels / exhaust, burst on new events
   var carY = groundY(carX);
   var jumpH = 0;
-  if (Date.now() < state.jumpUntil) {
-    var p = 1 - (state.jumpUntil - Date.now()) / SETTINGS.jumpDurationMs;
-    jumpH = Math.sin(p * Math.PI) * 170;
+  if (jumping) {
+    var jp = 1 - (state.jumpUntil - now) / SETTINGS.jumpDurationMs;
+    jumpH = Math.sin(jp * Math.PI) * 240;
   }
-  var tilt = -state.slopeDeg * 0.012;
-  ctx.save();
-  ctx.fillStyle = '#193a366e';
-  ctx.beginPath(); ctx.ellipse(carX, carY - 8, Math.max(40, 90 - jumpH * .23), 13, 0, 0, Math.PI * 2); ctx.fill();
-  var age = Date.now() - state.impactAt;
-  var impact = !reducedMotion.matches && age < 440 ? Math.sin(age / 24) * 8 * (1 - age / 440) : 0;
-  ctx.translate(carX, carY - jumpH + impact);
-  ctx.rotate(tilt);
-  if (Date.now() < state.nitroUntil) { // nitro flame
-    ctx.fillStyle = '#f97316';
-    ctx.beginPath(); ctx.moveTo(-95, -38); ctx.lineTo(-150 - Math.random() * 40, -22); ctx.lineTo(-95, -6); ctx.closePath(); ctx.fill();
+  if (!reducedMotion.matches && state.phase === 'driving' && state.speedMps > 2) {
+    if (Math.random() < .75) fxSpawn(carX - 96, carY - jumpH - 8, -140 - Math.random() * 160 - state.speedMps * 6, -40 - Math.random() * 90, .55 + Math.random() * .4, 9 + Math.random() * 15, 'rgba(214,178,128,.75)');
+    if (Math.random() < (nitro ? .95 : .4)) fxSpawn(carX - 178, carY - jumpH - 52, -220 - Math.random() * 140, -26 - Math.random() * 40, .5 + Math.random() * .35, nitro ? 13 : 10, nitro ? 'rgba(125,211,252,.8)' : 'rgba(226,232,240,.75)');
+    if (lowFuel && Math.random() < .5) fxSpawn(carX + 120, carY - jumpH - 150, -30, -110 - Math.random() * 60, .9, 15 + Math.random() * 12, 'rgba(71,85,105,.6)');
   }
-  var paint = ctx.createLinearGradient(0, -80, 0, -18);
-  paint.addColorStop(0, '#ffab69'); paint.addColorStop(.28, '#ef603c'); paint.addColorStop(.78, '#ad333b'); paint.addColorStop(1, '#6c2d51');
-  ctx.fillStyle = paint;
-  ctx.beginPath(); ctx.roundRect(-90, -72, 180, 52, 14); ctx.fill();
-  ctx.fillStyle = '#fca5a5';
-  ctx.beginPath(); ctx.roundRect(-45, -108, 90, 44, 12); ctx.fill();
-  ctx.fillStyle = '#bae6fd'; // window
-  ctx.beginPath(); ctx.roundRect(-34, -100, 68, 30, 8); ctx.fill();
-  ctx.fillStyle = '#ffe6a9';
-  ctx.fillRect(74, -58, 17, 12);
-  [-52, 52].forEach(function (x) {
-    ctx.save(); ctx.translate(x, -16);
-    ctx.rotate(state.distance * 6 / 26);
-    ctx.fillStyle = '#192335';
-    ctx.beginPath(); ctx.arc(0, 0, 27, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#779099'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.stroke();
-    for (var spoke = 0; spoke < 5; spoke++) {
-      ctx.rotate(Math.PI * .4);
-      ctx.fillStyle = '#dfd4b3';
-      ctx.fillRect(0, -2, 16, 4);
+  if (state.events !== fxLastEvents) {
+    if (fxLastEvents && state.phase === 'driving') {
+      var cols2 = ['#ff6b9d', '#ffd93d', '#4ade80', '#38bdf8', '#c084fc'];
+      for (var bi2 = 0; bi2 < 16; bi2++) {
+        fxSpawn(carX + (Math.random() - .5) * 160, carY - jumpH - 190, (Math.random() - .5) * 330, -190 - Math.random() * 230, .85 + Math.random() * .5, 8 + Math.random() * 7, cols2[bi2 % cols2.length], 'confetti');
+      }
     }
-    ctx.fillStyle = '#453853'; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+    fxLastEvents = state.events;
+  }
+  fxParts = fxParts.filter(function (p) { return p.life > 0; });
+  fxParts.forEach(function (p) {
+    p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.shape === 'confetti' ? 520 : -60) * dt; p.rot += p.vr * dt;
+    var a = Math.max(0, Math.min(1, p.life / p.max));
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color;
+    if (p.shape === 'confetti') ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+    else { circ(0, 0, p.size * (1.6 - a * .6)); ctx.fill(); }
     ctx.restore();
   });
-  // roof flag (latest flag viewer)
-  if (state.flags.length) {
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(0, -108); ctx.lineTo(0, -146); ctx.stroke();
-    ctx.fillStyle = '#ec4899';
-    ctx.beginPath(); ctx.moveTo(0, -146); ctx.lineTo(46, -134); ctx.lineTo(0, -122); ctx.closePath(); ctx.fill();
+
+  // nitro speed lines
+  if (nitro && !reducedMotion.matches) {
+    ctx.strokeStyle = 'rgba(255,255,255,.24)'; ctx.lineCap = 'round';
+    for (var sli = 0; sli < 6; sli++) {
+      var sly = carY - jumpH - 30 - fxHash(sli + Math.floor(t * 9)) * 300;
+      var slx = fxHash(sli * 7 + Math.floor(t * 9)) * 620;
+      ctx.lineWidth = 5 + fxHash(sli) * 5;
+      ctx.beginPath(); ctx.moveTo(slx, sly); ctx.lineTo(slx + 90 + fxHash(sli + 3) * 110, sly); ctx.stroke();
+    }
   }
-  ctx.restore();
-  // low-fuel vignette
-  if (state.fuel < 15 && state.phase === 'driving') {
-    ctx.fillStyle = 'rgba(220,38,38,' + (0.08 + 0.05 * Math.sin(Date.now() / 200)) + ')';
+
+  drawJeep(carX, carY, jumpH, t, nitro, jumping, lowFuel);
+
+  if (lowFuel) {
+    ctx.fillStyle = 'rgba(220,38,38,' + (0.07 + 0.045 * Math.sin(now / 200)) + ')';
     ctx.fillRect(0, 0, W, H);
   }
 }
-function drawFlag(x, y, label, color) {
-  ctx.strokeStyle = '#fff'; ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x, y - 92); ctx.stroke();
+
+function drawFlag(x, y, label, color, isBest, t) {
+  var wave = reducedMotion.matches ? 0 : Math.sin(t * 6 + x * .02) * 7;
+  ctx.fillStyle = 'rgba(20,40,30,.3)'; ell(x + 8, y + 8, 34, 9); ctx.fill();
+  ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, y + 4); ctx.lineTo(x, y - 168); ctx.stroke();
+  ctx.fillStyle = isBest ? '#fbbf24' : '#fff';
+  circ(x, y - 176, isBest ? 15 : 10); ctx.fill();
+  ctx.strokeStyle = '#b45309'; ctx.lineWidth = 3; ctx.stroke();
+  // waving pennant
   ctx.fillStyle = color;
-  ctx.beginPath(); ctx.moveTo(x, y - 92); ctx.lineTo(x + 74, y - 78); ctx.lineTo(x, y - 62); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#1e293b'; ctx.font = 'bold 24px system-ui, sans-serif';
-  ctx.fillText(label.slice(0, 14), x + 4, y - 100);
+  ctx.beginPath();
+  ctx.moveTo(x + 4, y - 168);
+  ctx.quadraticCurveTo(x + 62, y - 176 + wave, x + 118, y - 152 + wave * 1.5);
+  ctx.quadraticCurveTo(x + 60, y - 132 + wave, x + 4, y - 118);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.4)';
+  ctx.beginPath(); ctx.moveTo(x + 4, y - 168); ctx.quadraticCurveTo(x + 62, y - 176 + wave, x + 118, y - 152 + wave * 1.5);
+  ctx.quadraticCurveTo(x + 60, y - 156 + wave, x + 4, y - 148); ctx.closePath(); ctx.fill();
+  if (isBest) { ctx.fillStyle = '#fff7d6'; ctx.font = '30px system-ui'; ctx.textAlign = 'center'; ctx.fillText('★', x + 42, y - 132 + wave); }
+  // name plate
+  ctx.font = '900 30px system-ui, sans-serif';
+  var label2 = label.slice(0, 16), tw = Math.min(300, ctx.measureText(label2).width + 34);
+  ctx.fillStyle = isBest ? '#92400e' : 'rgba(15,42,67,.88)';
+  var plateX = Math.max(8, Math.min(1080 - tw - 8, x - 8));
+  rr(plateX, y - 262, tw, 48, 14); ctx.fill();
+  ctx.strokeStyle = isBest ? '#fbbf24' : 'rgba(255,255,255,.75)'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'left';
+  ctx.fillText(label2, plateX + 17, y - 228);
+}
+
+function drawJeep(carX, carY, jumpH, t, nitro, jumping, lowFuel) {
+  var now = Date.now();
+  var age = now - state.impactAt;
+  var impact = !reducedMotion.matches && age < 440 ? Math.sin(age / 24) * 9 * (1 - age / 440) : 0;
+  var bounce = reducedMotion.matches || jumping ? 0 : Math.sin(t * (4 + state.speedMps * .55)) * Math.min(5, state.speedMps * .22);
+  var tilt = -state.slopeDeg * 0.011 + (jumping ? -.1 : 0);
+  // shadow
+  ctx.fillStyle = 'rgba(18,46,34,.42)';
+  ell(carX, carY + 10, Math.max(86, 196 - jumpH * .34), 24); ctx.fill();
+
+  ctx.save();
+  ctx.translate(carX, carY - jumpH + impact + bounce);
+  ctx.rotate(tilt);
+  ctx.scale(1.62, 1.62); // jeep drawn in a ~230px local box, rendered ~370px wide
+
+  // nitro flame (layered, flickering)
+  if (nitro) {
+    var fl = reducedMotion.matches ? 62 : 58 + Math.sin(t * 42) * 16 + Math.random() * 14;
+    var layers = [['#2563eb', 1], ['#38bdf8', .74], ['#f97316', .5], ['#fde68a', .3]];
+    layers.forEach(function (L) {
+      ctx.fillStyle = L[0];
+      ctx.beginPath();
+      ctx.moveTo(-104, -44);
+      ctx.quadraticCurveTo(-104 - fl * L[1] * .6, -58, -104 - fl * L[1] - 34, -34);
+      ctx.quadraticCurveTo(-104 - fl * L[1] * .6, -12, -104, -24);
+      ctx.closePath(); ctx.fill();
+    });
+  }
+  // exhaust pipe
+  ctx.fillStyle = '#475569'; rr(-112, -42, 26, 13, 5); ctx.fill();
+  ctx.fillStyle = '#1e293b'; ell(-110, -35, 5, 6); ctx.fill();
+
+  // spare tire on the back
+  ctx.save(); ctx.translate(-104, -86); ctx.rotate(state.distance * .2);
+  ctx.fillStyle = '#17202e'; circ(0, 0, 27); ctx.fill();
+  ctx.strokeStyle = '#3c4a5e'; ctx.lineWidth = 5; circ(0, 0, 19); ctx.stroke();
+  ctx.fillStyle = '#cbd5e1'; circ(0, 0, 9); ctx.fill();
+  ctx.restore();
+  // jerry can
+  ctx.fillStyle = '#dc2626'; rr(-96, -128, 30, 38, 6); ctx.fill();
+  ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-90, -120); ctx.lineTo(-72, -98); ctx.moveTo(-72, -120); ctx.lineTo(-90, -98); ctx.stroke();
+  ctx.fillStyle = '#facc15'; rr(-88, -138, 14, 12, 3); ctx.fill();
+
+  // body
+  var paint = ctx.createLinearGradient(0, -118, 0, -18);
+  paint.addColorStop(0, '#ffb26b'); paint.addColorStop(.3, '#f4603a'); paint.addColorStop(.78, '#d63a34'); paint.addColorStop(1, '#9c2b3e');
+  ctx.fillStyle = paint;
+  ctx.beginPath();
+  ctx.moveTo(-98, -30); ctx.lineTo(-100, -78); ctx.quadraticCurveTo(-100, -92, -84, -92);
+  ctx.lineTo(-38, -92); ctx.lineTo(34, -92);           // cabin base / hood line start
+  ctx.quadraticCurveTo(84, -90, 104, -70);             // hood slope
+  ctx.quadraticCurveTo(116, -56, 112, -38);
+  ctx.lineTo(108, -28); ctx.quadraticCurveTo(60, -20, 0, -22);
+  ctx.lineTo(-84, -24); ctx.quadraticCurveTo(-98, -24, -98, -30);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(90,20,20,.55)'; ctx.lineWidth = 4; ctx.stroke();
+  // cream side stripe + door outline + handle
+  ctx.fillStyle = '#fff1cf';
+  ctx.beginPath(); ctx.moveTo(-98, -58); ctx.lineTo(110, -50); ctx.lineTo(109, -38); ctx.lineTo(-98, -44); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(90,20,20,.5)'; ctx.lineWidth = 3.5;
+  rr(-30, -90, 62, 58, 9); ctx.stroke();
+  ctx.fillStyle = '#7f1d1d'; rr(14, -76, 15, 6, 3); ctx.fill();
+  // mud splatter
+  ctx.fillStyle = 'rgba(101,62,28,.65)';
+  [[-78, -34, 9], [-58, -27, 6], [72, -30, 8], [92, -40, 6], [40, -26, 5]].forEach(function (m) { ell(m[0], m[1], m[2], m[2] * .6); ctx.fill(); });
+  // grille + headlight + bumper
+  ctx.fillStyle = '#334155'; rr(96, -66, 17, 30, 6); ctx.fill();
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3;
+  for (var gi = 0; gi < 3; gi++) { ctx.beginPath(); ctx.moveTo(99, -58 + gi * 9); ctx.lineTo(110, -58 + gi * 9); ctx.stroke(); }
+  var lamp = ctx.createRadialGradient(92, -78, 2, 92, -78, 15);
+  lamp.addColorStop(0, '#fffbe0'); lamp.addColorStop(1, '#fbbf24');
+  ctx.fillStyle = lamp; circ(90, -78, 13); ctx.fill();
+  ctx.strokeStyle = '#92400e'; ctx.lineWidth = 4; ctx.stroke();
+  if (nitro || lowFuel) { // headlight beam glow
+    ctx.fillStyle = 'rgba(253,224,71,.20)';
+    ctx.beginPath(); ctx.moveTo(100, -86); ctx.lineTo(196, -58); ctx.lineTo(196, -6); ctx.lineTo(100, -68); ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = '#e2e8f0'; rr(88, -30, 34, 13, 6); ctx.fill();
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = '#e2e8f0'; rr(-116, -32, 26, 12, 6); ctx.fill(); ctx.stroke();
+
+  // roll cage + windshield
+  ctx.strokeStyle = '#26313f'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-66, -90); ctx.lineTo(-58, -150); ctx.quadraticCurveTo(-56, -162, -42, -162);
+  ctx.lineTo(18, -162); ctx.quadraticCurveTo(32, -162, 36, -148); ctx.lineTo(42, -90); ctx.stroke();
+  ctx.fillStyle = 'rgba(186,230,253,.5)';
+  ctx.beginPath(); ctx.moveTo(20, -158); ctx.lineTo(34, -146); ctx.lineTo(40, -94); ctx.lineTo(22, -94); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(27, -148); ctx.lineTo(35, -104); ctx.stroke();
+
+  drawDriver(t, nitro, jumping, lowFuel);
+
+  // roof flag (latest flag viewer) — waving
+  if (state.flags.length) {
+    var wv = reducedMotion.matches ? 0 : Math.sin(t * 9) * 5;
+    ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(-44, -160); ctx.lineTo(-44, -204); ctx.stroke();
+    ctx.fillStyle = '#ec4899';
+    ctx.beginPath(); ctx.moveTo(-44, -204);
+    ctx.quadraticCurveTo(-16, -210 + wv, 12, -196 + wv);
+    ctx.quadraticCurveTo(-16, -186 + wv, -44, -182); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '900 17px system-ui'; ctx.textAlign = 'center'; ctx.fillText('★', -28, -189 + wv * .6);
+  }
+
+  // wheel arches + wheels with tread, hubcap, suspension
+  [-62, 62].forEach(function (x) {
+    ctx.fillStyle = '#5b2333';
+    ctx.beginPath(); ctx.arc(x, -26, 40, Math.PI, 0); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#fff1cf'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(x, -26, 40, Math.PI * 1.02, Math.PI * 1.98); ctx.stroke();
+  });
+  [-62, 62].forEach(function (x) {
+    ctx.save(); ctx.translate(x, -26);
+    ctx.rotate(state.distance * 6 / 30);
+    ctx.fillStyle = '#141c28'; circ(0, 0, 31); ctx.fill();
+    ctx.fillStyle = '#2b3648';
+    for (var ti = 0; ti < 10; ti++) { ctx.save(); ctx.rotate(ti / 10 * Math.PI * 2); rr(22, -6, 10, 12, 3); ctx.fill(); ctx.restore(); }
+    var hub = ctx.createRadialGradient(-5, -6, 2, 0, 0, 19);
+    hub.addColorStop(0, '#f8fafc'); hub.addColorStop(.7, '#cbd5e1'); hub.addColorStop(1, '#7d8ea3');
+    ctx.fillStyle = hub; circ(0, 0, 18); ctx.fill();
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#f4603a';
+    for (var spi = 0; spi < 5; spi++) { ctx.save(); ctx.rotate(spi / 5 * Math.PI * 2); rr(4, -4, 12, 8, 3); ctx.fill(); ctx.restore(); }
+    ctx.fillStyle = '#334155'; circ(0, 0, 6); ctx.fill();
+    ctx.restore();
+  });
+  ctx.restore();
+}
+
+function drawDriver(t, nitro, jumping, lowFuel) {
+  // Fox driver: ears, cap + goggles, scarf, jacket, paws on the wheel.
+  var bob = reducedMotion.matches ? 0 : Math.sin(t * 5.2) * 2.2;
+  var blink = (t % 3.4) > 3.24 && !nitro;
+  ctx.save(); ctx.translate(-8, bob);
+  // scarf tails fluttering behind
+  var flut = reducedMotion.matches ? 0 : Math.sin(t * 11) * 7;
+  var scarfLen = nitro ? 46 : 28;
+  ctx.fillStyle = '#0ea5b7';
+  ctx.beginPath(); ctx.moveTo(-24, -104);
+  ctx.quadraticCurveTo(-24 - scarfLen * .6, -122 + flut, -24 - scarfLen, -116 + flut * 1.5);
+  ctx.quadraticCurveTo(-24 - scarfLen * .55, -104 + flut, -22, -98);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#facc15';
+  ctx.beginPath(); ctx.moveTo(-24 - scarfLen, -116 + flut * 1.5); ctx.lineTo(-30 - scarfLen, -104 + flut * 1.5); ctx.lineTo(-16 - scarfLen * .82, -108 + flut); ctx.closePath(); ctx.fill();
+  // jacket torso
+  var jacket = ctx.createLinearGradient(0, -108, 0, -58);
+  jacket.addColorStop(0, '#2f9e6e'); jacket.addColorStop(1, '#17714c');
+  ctx.fillStyle = jacket;
+  ctx.beginPath(); ctx.moveTo(-30, -58); ctx.quadraticCurveTo(-34, -102, -12, -108);
+  ctx.lineTo(14, -106); ctx.quadraticCurveTo(30, -100, 28, -58); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#facc15'; ctx.fillRect(-4, -106, 7, 48); // zip
+  ctx.fillStyle = '#fff7d6'; // collar
+  ctx.beginPath(); ctx.moveTo(-16, -108); ctx.lineTo(0, -92); ctx.lineTo(16, -106); ctx.lineTo(8, -112); ctx.lineTo(-8, -112); ctx.closePath(); ctx.fill();
+  // arm to steering wheel (or both paws up when jumping)
+  ctx.strokeStyle = '#17714c'; ctx.lineWidth = 15; ctx.lineCap = 'round';
+  if (jumping) {
+    ctx.beginPath(); ctx.moveTo(16, -96); ctx.quadraticCurveTo(38, -128, 34, -152); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-20, -96); ctx.quadraticCurveTo(-42, -124, -38, -148); ctx.stroke();
+    ctx.fillStyle = '#f59e0b'; circ(34, -156, 10); ctx.fill(); circ(-38, -152, 10); ctx.fill();
+  } else {
+    ctx.beginPath(); ctx.moveTo(16, -94); ctx.quadraticCurveTo(36, -92, 42, -78); ctx.stroke();
+    ctx.fillStyle = '#f59e0b'; circ(43, -76, 9); ctx.fill();
+  }
+  // steering wheel
+  ctx.strokeStyle = '#26313f'; ctx.lineWidth = 7;
+  circ(46, -80, 19); ctx.stroke();
+  ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(46, -80); ctx.lineTo(46, -62); ctx.moveTo(46, -80); ctx.lineTo(30, -88); ctx.moveTo(46, -80); ctx.lineTo(62, -88); ctx.stroke();
+  ctx.fillStyle = '#facc15'; circ(46, -80, 6); ctx.fill();
+
+  // head
+  var hx = 0, hy = -132;
+  // ears
+  [[-24, -.5], [22, .45]].forEach(function (e) {
+    ctx.save(); ctx.translate(hx + e[0], hy - 20); ctx.rotate(e[1] + (nitro ? -.35 : 0));
+    ctx.fillStyle = '#e86a17';
+    ctx.beginPath(); ctx.moveTo(-13, 8); ctx.quadraticCurveTo(-10, -34, 2, -44); ctx.quadraticCurveTo(14, -30, 13, 8); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#7c2d12';
+    ctx.beginPath(); ctx.moveTo(-6, -18); ctx.quadraticCurveTo(-4, -34, 2, -40); ctx.quadraticCurveTo(8, -28, 7, -16); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffd9b0';
+    ctx.beginPath(); ctx.moveTo(-7, 4); ctx.quadraticCurveTo(-5, -20, 1, -28); ctx.quadraticCurveTo(8, -16, 7, 4); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  });
+  var fur = ctx.createRadialGradient(hx - 12, hy - 16, 8, hx, hy, 42);
+  fur.addColorStop(0, '#ffb26b'); fur.addColorStop(.65, '#f5821f'); fur.addColorStop(1, '#d95f0e');
+  ctx.fillStyle = fur; ell(hx, hy, 36, 34); ctx.fill();
+  // cheek fluff
+  ctx.fillStyle = '#f5821f';
+  ctx.beginPath(); ctx.moveTo(hx - 34, hy + 2); ctx.lineTo(hx - 46, hy + 16); ctx.lineTo(hx - 30, hy + 18); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(hx + 34, hy + 2); ctx.lineTo(hx + 46, hy + 16); ctx.lineTo(hx + 30, hy + 18); ctx.closePath(); ctx.fill();
+  // cream muzzle
+  ctx.fillStyle = '#fff3dd'; ell(hx + 8, hy + 16, 24, 17); ctx.fill();
+  ell(hx - 16, hy + 18, 13, 10); ctx.fill();
+  // nose + mouth by mood
+  ctx.fillStyle = '#40231a'; ell(hx + 24, hy + 8, 8, 6.5); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.7)'; ell(hx + 21, hy + 5, 3, 2.2); ctx.fill();
+  ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  if (nitro || jumping) { // open grin with tongue
+    ctx.fillStyle = '#8a3324';
+    ctx.beginPath(); ctx.arc(hx + 12, hy + 16, 13, Math.PI * .05, Math.PI * .95); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ff8fa3'; ell(hx + 12, hy + 25, 8, 5); ctx.fill();
+    ctx.fillStyle = '#fff'; rr(hx + 2, hy + 15, 20, 6, 3); ctx.fill();
+  } else if (lowFuel) { // worried wobble
+    ctx.beginPath(); ctx.moveTo(hx + 2, hy + 26);
+    ctx.quadraticCurveTo(hx + 8, hy + 20, hx + 14, hy + 26);
+    ctx.quadraticCurveTo(hx + 20, hy + 31, hx + 26, hy + 25); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.arc(hx + 13, hy + 15, 11, Math.PI * .12, Math.PI * .8); ctx.stroke();
+  }
+  // eyes + brows
+  ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 5;
+  if (lowFuel) {
+    ctx.beginPath(); ctx.moveTo(hx - 24, hy - 22); ctx.lineTo(hx - 8, hy - 15); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(hx + 26, hy - 22); ctx.lineTo(hx + 12, hy - 15); ctx.stroke();
+  } else if (nitro) {
+    ctx.beginPath(); ctx.moveTo(hx - 24, hy - 16); ctx.lineTo(hx - 8, hy - 21); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(hx + 12, hy - 21); ctx.lineTo(hx + 26, hy - 16); ctx.stroke();
+  }
+  [[hx - 15], [hx + 17]].forEach(function (e) {
+    if (blink) {
+      ctx.strokeStyle = '#40231a'; ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.moveTo(e[0] - 8, hy - 6); ctx.quadraticCurveTo(e[0], hy - 1, e[0] + 8, hy - 6); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#fff'; ell(e[0], hy - 7, 9.5, 11); ctx.fill();
+      ctx.fillStyle = '#40231a'; ell(e[0] + (nitro ? 3.5 : 2), hy - 6, 5.2, 6.8); ctx.fill();
+      ctx.fillStyle = '#fff'; circ(e[0] + 4, hy - 10, 2.4); ctx.fill();
+    }
+  });
+  // blush + freckles
+  ctx.fillStyle = 'rgba(244,114,182,.5)'; ell(hx - 27, hy + 10, 8, 5.5); ctx.fill();
+  ctx.fillStyle = 'rgba(124,45,18,.55)';
+  [[-4, 12], [2, 15], [30, 16]].forEach(function (f) { circ(hx + f[0], hy + f[1], 1.8); ctx.fill(); });
+  // cap with brim + badge, goggles pushed up
+  ctx.fillStyle = '#0e7490';
+  ctx.beginPath(); ctx.arc(hx, hy - 16, 35, Math.PI * 1.02, Math.PI * 1.98); ctx.quadraticCurveTo(hx, hy - 34, hx - 35, hy - 16); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#155e75'; ell(hx + 34, hy - 20, 22, 7, .12); ctx.fill();
+  ctx.fillStyle = '#facc15'; circ(hx, hy - 46, 7); ctx.fill();
+  ctx.font = '900 15px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#92400e'; ctx.fillText('★', hx, hy - 41);
+  ctx.strokeStyle = '#26313f'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(hx - 33, hy - 26); ctx.quadraticCurveTo(hx, hy - 40, hx + 33, hy - 26); ctx.stroke();
+  [-16, 16].forEach(function (gx2) {
+    ctx.fillStyle = 'rgba(125,211,252,.85)'; circ(hx + gx2, hy - 33, 12.5); ctx.fill();
+    ctx.strokeStyle = '#26313f'; ctx.lineWidth = 4.5; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(hx + gx2 - 6, hy - 40); ctx.lineTo(hx + gx2 + 3, hy - 28); ctx.stroke();
+  });
+  ctx.restore();
 }
 
 // ---------------------------------------------------------------- events

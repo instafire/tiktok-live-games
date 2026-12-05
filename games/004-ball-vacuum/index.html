@@ -12,6 +12,7 @@
 <div id="stage">
   <canvas id="game" width="1080" height="1920"></canvas>
   <div id="hud-top">
+    <div id="game-title">🎪 BALL VACUUM 🎪</div>
     <div id="balls-label">BALLS LEFT</div>
     <div id="balls-count">100</div>
     <div id="balls-wrap"></div>
@@ -19,10 +20,14 @@
     <div id="status-line">Vacuum running…</div>
   </div>
   <div id="bottom-panel">
-    <div class="panel-title">TOP HELPERS</div>
-    <div id="leaderboard"></div>
-    <div class="panel-title">LIVE</div>
-    <div id="feed"></div>
+    <div class="panel-col" id="feed-col">
+      <div class="panel-title">🔴 LIVE FEED</div>
+      <div id="feed"></div>
+    </div>
+    <div class="panel-col" id="lb-col">
+      <div class="panel-title">🏆 TOP HELPERS</div>
+      <div id="leaderboard"></div>
+    </div>
   </div>
   <div id="banner" class="hidden"></div>
   <div id="win-screen" class="hidden">

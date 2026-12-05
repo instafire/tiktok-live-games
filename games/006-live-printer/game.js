@@ -106,15 +106,19 @@ function slipHTML(job) {
   var cls = 'slip' + (job.cls ? ' ' + job.cls : '');
   var stamp = job.stamp ? '<span class="slip-stamp">' + TikLive.escapeHtml(job.stamp) + '</span>' : '';
   return '<div class="' + cls + '">' +
-    '<div class="slip-avatar">' + TikLive.avatarHTML(job.viewer, job.kind === 'gift' && job.tier === 'large' ? 96 : 72) + '</div>' +
-    '<div class="slip-body"><div class="slip-kind">' + TikLive.escapeHtml(job.kindLabel || job.kind) + '</div>' +
+    '<div class="slip-avatar">' + TikLive.avatarHTML(job.viewer, job.kind === 'gift' && job.tier === 'large' ? 110 : 88) + '</div>' +
+    '<div class="slip-body"><div class="slip-head"><span class="slip-kind">' + TikLive.escapeHtml(job.kindLabel || job.kind) + '</span>' +
+    '<span class="slip-no">#' + (job.printNumber || '') + '</span></div>' +
     '<div class="slip-name">' + TikLive.escapeHtml(job.viewer.name) + '</div>' +
-    '<div class="slip-text">' + TikLive.escapeHtml(job.text || '') + '</div>' + stamp + '</div></div>';
+    '<div class="slip-text">' + TikLive.escapeHtml(job.text || '') + '</div>' + stamp +
+    '<div class="slip-barcode"></div></div></div>';
 }
 function showSlip(job) {
   activeSlip.innerHTML = slipHTML(job);
   activeLabel.textContent = 'Printer ' + job.printerNumber + ' · ' + (job.kindLabel || job.kind) + ' · ' + job.viewer.name;
   activeSlip.classList.toggle('featured-poster', job.tier === 'large');
+  var slipEl = activeSlip.firstElementChild;
+  if (slipEl) { slipEl.classList.remove('pop'); void slipEl.offsetWidth; slipEl.classList.add('pop'); }
 }
 
 function feedPaper(job) {
@@ -125,6 +129,12 @@ function feedPaper(job) {
   tray.textContent = '#' + job.printNumber + '  ' + (job.kindLabel || job.kind);
   tray.dataset.paper = job.cls || job.kind;
   printer.classList.add('busy');
+  var display = printer.querySelector('.p-display');
+  if (display) {
+    if (!display.dataset.ready) display.dataset.ready = display.textContent;
+    display.textContent = job.tier === 'large' ? 'POSTER!!' : 'PRINTING…';
+  }
+  spawnFloater(printer, job);
   var duration = state.queue.length > 3 ? 320 : 575;
   var frames = paperMotion.matches
     ? [{ opacity: 1 }, { opacity: 1 }, { opacity: 0 }]
@@ -135,7 +145,37 @@ function feedPaper(job) {
     if (printerAnimations.get(printer) !== motion) return;
     printerAnimations.delete(printer);
     printer.classList.remove('busy');
+    var disp = printer.querySelector('.p-display');
+    if (disp && disp.dataset.ready) disp.textContent = disp.dataset.ready;
   });
+}
+
+// Presentation only: floating reaction glyphs + milestone confetti.
+function spawnFloater(printer, job) {
+  if (paperMotion.matches || printer.querySelectorAll('.print-floater').length > 2) return;
+  var glyphs = { gift: '🎁', follow: '💚', like: '❤️', share: '🔁', join: '👋', comment: '💬' };
+  var el = TikLive.el('div', 'print-floater');
+  el.textContent = glyphs[job.kind] || '✨';
+  el.style.setProperty('--drift', Math.round((Math.random() - .5) * 190) + 'px');
+  printer.appendChild(el);
+  setTimeout(function () { el.remove(); }, 1600);
+}
+function spawnConfetti() {
+  var box = document.getElementById('confetti');
+  if (!box || paperMotion.matches) return;
+  var cols = ['#f472b6', '#38bdf8', '#facc15', '#4ade80', '#c084fc', '#fb923c'];
+  for (var i = 0; i < 80; i++) {
+    var bit = TikLive.el('div', 'confetti-bit');
+    bit.style.left = Math.random() * 1040 + 'px';
+    bit.style.background = cols[i % cols.length];
+    bit.style.setProperty('--x', Math.round((Math.random() - .5) * 420) + 'px');
+    bit.style.setProperty('--r', Math.round(360 + Math.random() * 720) + 'deg');
+    bit.style.setProperty('--d', (2.1 + Math.random() * 1.6) + 's');
+    bit.style.animationDelay = (Math.random() * .5) + 's';
+    if (i % 3 === 0) bit.style.borderRadius = '50%';
+    box.appendChild(bit);
+  }
+  setTimeout(function () { box.innerHTML = ''; }, 4600);
 }
 
 function doPrint(job) {
@@ -159,7 +199,7 @@ function doPrint(job) {
   if (state.recent.length > 4) state.recent.pop();
   pinboardEl.innerHTML = '';
   state.recent.forEach(function (j) {
-    var pin = TikLive.el('div', 'pin');
+    var pin = TikLive.el('div', 'pin' + (j.cls ? ' ' + j.cls : ''));
     pin.innerHTML = '<div class="pin-name">' + TikLive.escapeHtml(j.viewer.name) + '</div>' +
       '<div class="pin-text">' + TikLive.escapeHtml((j.kindLabel || j.kind) + (j.text ? ': ' + j.text : '')) + '</div>';
     pinboardEl.appendChild(pin);
@@ -175,6 +215,7 @@ function doPrint(job) {
     state.pile = 0;
     celebrationText.textContent = TikLive.fmtNum(SETTINGS.milestoneInterval) + ' PRINTS! Pile collected 📚';
     celebrationEl.classList.remove('hidden');
+    spawnConfetti();
     TikLive.audio.fanfare();
     clearTimeout(celebrationTimer);
     celebrationTimer = setTimeout(function () { celebrationEl.classList.add('hidden'); }, 3500);
@@ -186,6 +227,8 @@ function updateHud() {
   printsEl.textContent = TikLive.fmtNum(state.prints);
   sessionEl.textContent = TikLive.fmtNum(state.sessionTotal);
   pileEl.textContent = TikLive.fmtNum(state.pile);
+  var pileStack = document.getElementById('pile-stack');
+  if (pileStack) pileStack.style.height = Math.min(128, 14 + state.pile * 1.6) + 'px';
   queueEl.textContent = state.queue.length;
   var pct = Math.min(100, (state.prints / SETTINGS.milestoneInterval) * 100);
   milestoneFill.style.width = pct + '%';
@@ -273,6 +316,14 @@ TikLive.registerGame(GAME_ID, {
     activeSlip.classList.remove('featured-poster');
     printerAnimations.forEach(function (animation) { animation.cancel(); });
     pinboardEl.innerHTML = ''; activeSlip.innerHTML = '';
+    var confettiBox = document.getElementById('confetti');
+    if (confettiBox) confettiBox.innerHTML = '';
+    printerEls.forEach(function (pr) {
+      pr.classList.remove('busy');
+      pr.querySelectorAll('.print-floater').forEach(function (f) { f.remove(); });
+      var disp = pr.querySelector('.p-display');
+      if (disp && disp.dataset.ready) disp.textContent = disp.dataset.ready;
+    });
     activeLabel.textContent = '🖨️ Do anything — it gets printed!';
     updateHud();
   }

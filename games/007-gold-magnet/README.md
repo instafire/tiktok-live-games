@@ -50,3 +50,14 @@ Open that URL, hit "Run demo sequence" in the dev panel (lightning −50, follow
 - Jail during a lightning strike: the lightning resolves first, then the jail applies (tracked via `lightningPending`).
 - Empty room: slow base auto-pull (2/s) so the counter still falls. Coin count persists 5 minutes across reloads.
 - All settings are editable in the `SETTINGS` object at the top of `game.js`.
+
+## Art (presentation redo)
+
+Canvas scene: hard-hat magnet mascot (face, arms, N/S poles with stuck coins,
+mood reactions — dizzy when jailed, shocked on lightning, annoyed on
+reset/extra-gold, excited at high pull), guard cat with flashlight and a
+raccoon thief with loot sack in the foreground corners, giant vault door,
+brick chamber, lamps, treasure shelves, layered coin mound with gold bars,
+gems, twinkles and named stamped coins, magnetic field arcs, detailed jail
+cage with padlock, branched lightning, coin rain and win confetti. All
+original canvas art, no external assets; mechanics unchanged.

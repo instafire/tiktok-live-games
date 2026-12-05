@@ -1,0 +1,19 @@
+# Graphics rework progress
+Bar: games 119/120 (detailed canvas characters, layered scene, particles, polished UI).
+001-020 prior rework judged below bar (letter chips, empty arena) — redo all 001-118. 119/120 skip.
+Local synced to repo main 88a9c1c2 on 2026-12-05.
+
+| Batch | Games | Status | Commit |
+|---|---|---|---|
+| 1 | 001-010 | done, PASS | pending push |
+| 2 | 011-020 | in progress | |
+| 3 | 021-030 | pending | |
+| 4 | 031-040 | pending | |
+| 5 | 041-050 | pending | |
+| 6 | 051-060 | pending | |
+| 7 | 061-070 | pending | |
+| 8 | 071-080 | pending | |
+| 9 | 081-090 | pending | |
+| 10 | 091-100 | pending | |
+| 11 | 101-110 | pending | |
+| 12 | 111-118 | pending | |

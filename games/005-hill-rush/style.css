@@ -1,39 +1,38 @@
-#stage { background: linear-gradient(180deg, #7ec8f7 0%, #a8dcf5 45%, #ffe9b0 100%); }
-#hud-top { position: absolute; top: 0; left: 0; right: 0; padding: 28px 30px 0; z-index: 5; }
-#fuel-label { font-size: 30px; font-weight: 800; letter-spacing: 2px; color: #1e3a5f; text-shadow: 0 2px 0 rgba(255,255,255,.6); }
-#fuel-track { position: relative; height: 56px; background: rgba(0,0,0,.35); border: 4px solid #fff; border-radius: 30px; overflow: hidden; margin-top: 8px; }
-#fuel-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #f97316, #facc15); transition: width .2s linear; }
-#fuel-fill.low { background: linear-gradient(90deg, #dc2626, #f97316); }
-#fuel-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 800; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
-#dist-wrap { margin-top: 14px; text-align: center; }
-#dist-big { font-size: 64px; font-weight: 900; color: #1e3a5f; text-shadow: 0 3px 0 rgba(255,255,255,.7); }
-#dist-big span { font-size: 84px; }
-#best-line { font-size: 30px; font-weight: 700; color: #92400e; }
-#scene { position: absolute; left: 0; top: 560px; width: 1080px; height: 1180px; }
-#hud-mid { position: absolute; left: 30px; right: 30px; top: 1750px; display: flex; gap: 16px; z-index: 5; }
-.stat { flex: 1; background: rgba(0,0,0,.45); border-radius: 16px; padding: 12px 16px; text-align: center; }
-.stat-label { display: block; font-size: 22px; font-weight: 700; letter-spacing: 2px; color: #fcd34d; }
-.stat span:last-child { font-size: 36px; font-weight: 800; }
-#donors-wrap { position: absolute; left: 30px; right: 30px; top: 1880px; z-index: 5; }
-.panel-title { font-size: 24px; font-weight: 800; letter-spacing: 1px; color: #1e3a5f; margin-bottom: 6px; }
-#donors { display: flex; gap: 10px; flex-wrap: wrap; min-height: 44px; }
-.donor-chip { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.85); color: #1e3a5f; border-radius: 999px; padding: 4px 14px 4px 4px; font-size: 26px; font-weight: 700; }
-#feed-wrap { position: absolute; left: 30px; bottom: 24px; width: 620px; z-index: 5; }
-#prompt { position: absolute; left: 0; right: 0; bottom: 150px; text-align: center; font-size: 30px; font-weight: 800; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.7); z-index: 6; }
+/* Hill Rush — full-bleed canvas scene, glass HUD pills over/under it. */
+#stage { background: linear-gradient(180deg, #3d9be9 0%, #79c7f2 34%, #1f6b4a 72%, #123f31 100%); }
+#scene { position: absolute; left: 0; top: 0; width: 1080px; height: 1440px; }
+#hud-top { position: absolute; top: 0; left: 0; right: 0; padding: 24px 30px 0; z-index: 5; }
+#fuel-label { font-size: 30px; font-weight: 900; letter-spacing: 3px; color: #fff; text-shadow: 0 3px 0 rgba(14,74,110,.55), 0 4px 14px rgba(0,0,0,.35); }
+#fuel-track { position: relative; height: 58px; background: rgba(8,47,73,.55); border: 4px solid rgba(255,255,255,.92); border-radius: 30px; overflow: hidden; margin-top: 6px; box-shadow: 0 8px 22px rgba(8,47,73,.4), inset 0 3px 8px rgba(0,0,0,.35); }
+#fuel-fill { height: 100%; width: 100%; background: repeating-linear-gradient(115deg, rgba(255,255,255,.22) 0 26px, transparent 26px 52px), linear-gradient(90deg, #f97316, #facc15 70%, #a3e635); transition: width .2s linear; }
+#fuel-fill.low { background: repeating-linear-gradient(115deg, rgba(255,255,255,.2) 0 26px, transparent 26px 52px), linear-gradient(90deg, #dc2626, #f97316); animation: fuel-pulse .7s ease-in-out infinite alternate; }
+@keyframes fuel-pulse { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+#fuel-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 900; color: #fff; text-shadow: 0 2px 5px rgba(0,0,0,.65); }
+#dist-wrap { margin-top: 12px; text-align: center; }
+#dist-big { display: inline-block; font-size: 58px; font-weight: 900; color: #fff; background: rgba(8,47,73,.5); border: 3px solid rgba(255,255,255,.55); border-radius: 999px; padding: 2px 44px 8px; text-shadow: 0 3px 0 rgba(8,47,73,.6); box-shadow: 0 8px 22px rgba(8,47,73,.35); }
+#dist-big span { font-size: 82px; color: #fde68a; }
+#best-line { margin-top: 8px; font-size: 31px; font-weight: 900; color: #92400e; text-shadow: 0 2px 0 rgba(255,255,255,.75); }
+#prompt { position: absolute; left: 50%; transform: translateX(-50%); top: 1312px; white-space: nowrap; font-size: 34px; font-weight: 900; color: #fff; background: linear-gradient(90deg, #dc2626, #f97316); border: 3px solid rgba(255,255,255,.8); border-radius: 999px; padding: 12px 38px; box-shadow: 0 10px 28px rgba(0,0,0,.4); z-index: 6; animation: prompt-bob .8s ease-in-out infinite alternate; }
 #prompt.hidden { display: none; }
-#results { position: absolute; inset: 0; z-index: 10; background: rgba(10,20,40,.82); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+@keyframes prompt-bob { from { transform: translateX(-50%) translateY(0); } to { transform: translateX(-50%) translateY(-8px); } }
+#hud-mid { position: absolute; left: 30px; right: 30px; top: 1448px; display: flex; gap: 14px; z-index: 5; }
+.stat { flex: 1; background: linear-gradient(180deg, rgba(16,64,48,.92), rgba(10,44,34,.94)); border: 3px solid rgba(163,230,53,.4); border-radius: 18px; padding: 10px 12px 12px; text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,.35); }
+.stat-label { display: block; font-size: 22px; font-weight: 900; letter-spacing: 2px; color: #a3e635; }
+.stat span:last-child { font-size: 38px; font-weight: 900; color: #fff; }
+#rock-ahead { flex: 1.5; display: grid; place-items: center; font-size: 27px; font-weight: 900; color: #fde68a; line-height: 1.2; }
+#donors-wrap { position: absolute; left: 30px; right: 30px; top: 1566px; z-index: 5; }
+.panel-title { font-size: 25px; font-weight: 900; letter-spacing: 2px; color: #fde68a; text-shadow: 0 2px 6px rgba(0,0,0,.5); margin-bottom: 7px; }
+#donors { display: flex; gap: 10px; flex-wrap: nowrap; overflow: hidden; min-height: 48px; }
+.donor-chip { display: flex; align-items: center; gap: 8px; background: linear-gradient(180deg, #fffbeb, #fde68a); color: #92400e; border: 3px solid #f59e0b; border-radius: 999px; padding: 3px 18px 3px 5px; font-size: 27px; font-weight: 900; min-width: 0; max-width: 330px; overflow: hidden; white-space: nowrap; box-shadow: 0 5px 14px rgba(0,0,0,.3); }
+#donors > span { color: #d9f99d !important; font-size: 27px; font-weight: 700; }
+#feed-wrap { position: absolute; left: 30px; right: 30px; top: 1668px; z-index: 5; }
+#feed-wrap .tl-feed { gap: 7px; }
+#feed-wrap .tl-feed-row { font-size: 27px; font-weight: 700; background: rgba(6,40,30,.78); border: 2px solid rgba(163,230,53,.28); border-radius: 14px; padding: 5px 16px; }
+#results { position: absolute; inset: 0; z-index: 10; background: rgba(6,32,44,.72); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; text-align: center; padding: 40px; }
 #results.hidden { display: none; }
-#results-title { font-size: 72px; font-weight: 900; color: #fbbf24; }
-#results-dist { font-size: 110px; font-weight: 900; }
-#results-best { font-size: 36px; font-weight: 700; color: #86efac; }
-#results-donors { font-size: 30px; color: #e2e8f0; max-width: 800px; }
-#results-count { font-size: 30px; opacity: .8; }
-
-#scene { top: 210px; }
-#hud-mid { top: 1410px; gap: 12px; }
-#rock-ahead { flex: 1.35; display: grid; place-items: center; font-size: 25px; font-weight: 800; color: #ffe5af; }
-#donors-wrap { top: 1530px; }
-#donors { flex-wrap: nowrap; overflow: hidden; }
-.donor-chip { min-width: 0; max-width: 252px; overflow: hidden; white-space: nowrap; }
-#feed-wrap { top: 1666px; bottom: auto; width: auto; right: 30px; }
-#prompt { top: 1332px; bottom: auto; }
+#results-title { font-size: 78px; font-weight: 900; color: #fbbf24; text-shadow: 0 5px 0 rgba(146,64,14,.7), 0 10px 34px rgba(0,0,0,.5); }
+#results-dist { font-size: 150px; font-weight: 900; color: #fff; line-height: 1; text-shadow: 0 6px 0 rgba(8,47,73,.65); }
+#results-best { font-size: 40px; font-weight: 900; color: #86efac; }
+#results-donors { font-size: 33px; font-weight: 700; color: #e2e8f0; max-width: 860px; background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.3); border-radius: 20px; padding: 16px 30px; }
+#results-count { font-size: 32px; font-weight: 800; opacity: .9; }
+@media (prefers-reduced-motion: reduce) { #fuel-fill.low, #prompt { animation: none; } }

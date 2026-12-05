@@ -1,92 +1,75 @@
-/* Animal Run */
-#stage { background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 30%, #86efac 55%, #4ade80 100%); display: flex; flex-direction: column; }
-#ar-top { padding: 28px 30px 10px; text-align: center; color: #082f49; }
-#ar-title { font-size: 64px; font-weight: 900; letter-spacing: 3px; text-shadow: 0 3px 0 rgba(255,255,255,.5); }
-#ar-race-line { display: flex; justify-content: center; gap: 26px; margin-top: 8px; font-size: 34px; font-weight: 800; }
-#ar-race { color: #b45309; }
-#ar-clock { background: rgba(0,0,0,.35); color: #fff; border-radius: 14px; padding: 2px 20px; }
-#ar-tally { margin-top: 12px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-.ar-tally-label { font-size: 28px; font-weight: 800; }
-.ar-tally-chip { background: rgba(255,255,255,.85); border-radius: 999px; padding: 4px 16px; font-size: 28px; font-weight: 800; }
-
-#ar-track { margin: 16px 24px 0; flex: 1; display: flex; flex-direction: column; gap: 14px; min-height: 0; justify-content: center; }
-.ar-lane { background: rgba(255,255,255,.88); border: 4px solid #333; border-radius: 18px; padding: 12px 16px 14px; }
-.ar-lane-head { display: flex; align-items: center; gap: 12px; color: #111; }
-.ar-lane-flag { font-size: 40px; }
-.ar-lane-name { flex: 1; font-size: 30px; font-weight: 800; }
-.ar-lane-pct { font-size: 30px; font-weight: 900; color: #b45309; }
-.ar-lane-track { position: relative; height: 74px; margin-top: 8px; background: #d9a066; border-radius: 12px; overflow: hidden; border: 3px dashed rgba(255,255,255,.7); }
-.ar-lane-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; opacity: .45; transition: width .15s linear; }
-.ar-lane-animal { position: absolute; top: 2px; left: -30px; font-size: 62px; line-height: 1; transition: left .15s linear; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
-.ar-lane-finish { position: absolute; right: 8px; top: 6px; font-size: 52px; }
-.ar-lane-supporters { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; min-height: 36px; align-items: center; }
-.ar-sup { display: inline-flex; align-items: center; gap: 6px; font-size: 24px; font-weight: 700; color: #111; background: rgba(0,0,0,.06); border-radius: 999px; padding: 2px 10px 2px 2px; }
-.ar-sup-more { font-size: 24px; font-weight: 700; color: #555; }
-
+/* Animal Run — polished HUD around the canvas stadium */
+#stage {
+  background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 26%, #86efac 58%, #4ade80 100%);
+  display: flex; flex-direction: column;
+}
+#ar-top { padding: 24px 30px 6px; text-align: center; color: #082f49; }
+#ar-title {
+  font-size: 66px; font-weight: 900; letter-spacing: 3px; color: #fff;
+  text-shadow: 0 4px 0 rgba(154,52,18,.85), 0 8px 22px rgba(8,47,73,.4);
+}
+#ar-race-line { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 8px; font-size: 34px; font-weight: 800; }
+#ar-race {
+  color: #fff; background: linear-gradient(180deg, #ea580c, #c2410c);
+  border: 2.5px solid #fdba74; border-radius: 999px; padding: 3px 24px;
+  box-shadow: 0 5px 16px rgba(124,45,18,.4); letter-spacing: 1px;
+}
+#ar-clock {
+  background: rgba(8,47,73,.82); color: #fff; border: 2.5px solid rgba(125,211,252,.7);
+  border-radius: 999px; padding: 3px 24px; font-variant-numeric: tabular-nums;
+  box-shadow: 0 5px 16px rgba(8,47,73,.35);
+}
+#ar-target { color: #7c2d12; font-weight: 900; }
+#ar-target:empty { display: none; }
+#ar-tally { margin-top: 12px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; min-height: 44px; align-items: center; }
+.ar-tally-label {
+  font-size: 28px; font-weight: 900; color: #713f12;
+  background: linear-gradient(180deg, #fef3c7, #fde68a);
+  border: 2.5px solid #f59e0b; border-radius: 999px; padding: 4px 22px;
+  box-shadow: 0 4px 14px rgba(146,64,14,.3);
+}
+.ar-tally-chip {
+  background: rgba(255,255,255,.92); border: 2px solid #f59e0b; border-radius: 999px;
+  padding: 4px 18px; font-size: 28px; font-weight: 900; color: #7c2d12;
+  box-shadow: 0 4px 12px rgba(146,64,14,.25);
+}
+#ar-track { margin: 10px 18px 0; flex: 1; min-height: 0; }
+#ar-canvas {
+  width: 100%; height: 100%; display: block;
+  border: 4px solid rgba(255,255,255,.85); border-radius: 28px;
+  box-shadow: 0 14px 36px rgba(8,47,73,.38);
+  background: #7dd3fc;
+}
 #ar-mid { padding: 12px 30px 0; }
-#ar-status { font-size: 30px; font-weight: 800; text-align: center; color: #7c2d12; margin-bottom: 10px; }
-#ar-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.45); }
-#ar-bottom { padding: 16px 30px 34px; }
-#ar-cta { font-size: 30px; font-weight: 800; text-align: center; background: linear-gradient(90deg, #ea580c, #f59e0b); border-radius: 16px; padding: 14px 10px; color: #fff; }
-
-#ar-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.65); display: flex; align-items: center; justify-content: center; z-index: 50; }
+#ar-status {
+  font-size: 31px; font-weight: 900; text-align: center; color: #fff;
+  background: linear-gradient(90deg, rgba(124,45,18,.9), rgba(154,52,18,.9));
+  border: 2.5px solid rgba(253,186,116,.8); border-radius: 999px;
+  padding: 8px 20px; margin-bottom: 10px;
+  box-shadow: 0 6px 18px rgba(124,45,18,.35); text-shadow: 0 2px 0 rgba(0,0,0,.3);
+}
+#ar-feed .tl-feed-row {
+  font-size: 26px; background: rgba(8,47,73,.78);
+  border: 1.5px solid rgba(125,211,252,.35); border-radius: 14px;
+}
+#ar-bottom { padding: 14px 30px 32px; }
+#ar-cta {
+  font-size: 31px; font-weight: 900; text-align: center; color: #fff;
+  background: linear-gradient(90deg, #ea580c, #f59e0b 55%, #eab308);
+  border: 3px solid rgba(254,243,199,.9); border-radius: 20px; padding: 16px 12px;
+  box-shadow: 0 8px 24px rgba(146,64,14,.45), inset 0 2px 0 rgba(255,255,255,.4);
+  text-shadow: 0 2px 0 rgba(0,0,0,.3);
+}
+#ar-overlay { position: absolute; inset: 0; background: rgba(8,30,50,.62); display: flex; align-items: center; justify-content: center; z-index: 50; }
 #ar-overlay.hidden { display: none; }
-#ar-overlay-card { background: #fff7ed; color: #111; border: 3px solid #f59e0b; border-radius: 28px; padding: 48px 40px; width: 880px; text-align: center; }
-#ar-overlay-flag { font-size: 100px; line-height: 1; }
-#ar-overlay-title { font-size: 52px; font-weight: 900; margin-top: 16px; line-height: 1.15; }
-#ar-overlay-sub { font-size: 30px; margin-top: 12px; color: #7c2d12; }
-.ar-ov-head { font-size: 28px; font-weight: 800; letter-spacing: 2px; margin-top: 28px; color: #b45309; }
-.ar-ov-row { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 30px; margin-top: 10px; }
-#ar-overlay-note { font-size: 28px; margin-top: 28px; opacity: .8; }
-
-#ar-track {
-  background:
-    linear-gradient(90deg, #2944575e 2px, transparent 2px) 0 0 / 64px 64px,
-    linear-gradient(#527d68, #135f4b 60%, #174a49);
-  border: 3px solid #d5fee2a8; border-radius: 25px; padding: 18px 14px;
+#ar-overlay-card {
+  background: linear-gradient(180deg, #fffbeb, #ffedd5); color: #431407;
+  border: 4px solid #f59e0b; border-radius: 34px; padding: 52px 44px; width: 880px; text-align: center;
+  box-shadow: 0 24px 60px rgba(0,0,0,.5), inset 0 3px 0 rgba(255,255,255,.7);
 }
-.ar-lane {
-  border-color: color-mix(in srgb, var(--lane-color) 65%, #39515b);
-  background: linear-gradient(155deg, #fcf9ee, #e8efe5);
-  min-width: 0;
-}
-.ar-lane.ar-leading { box-shadow: 0 0 0 3px #ffdf81, 0 6px 18px #172d4788; }
-.ar-lane-pct { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.ar-lane-track {
-  height: 74px; border: 2px solid #a9674f;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 calc(25% - 2px), #fff1bf66 calc(25% - 2px) 25%),
-    linear-gradient(#b86a51 0%, #d79362 56%, #a9634d 100%);
-}
-.ar-lane-fill { background: color-mix(in srgb, var(--lane-color) 56%, #ecd582) !important; }
-.ar-lane-animal {
-  --position: 0%;
-  left: clamp(4px, calc(var(--position) - 36px), calc(100% - 76px)); top: 0;
-  width: 72px; height: 74px; text-align: center; z-index: 1;
-}
-.ar-runner { display: inline-block; transform-origin: center 80%; }
-.ar-lane-finish {
-  width: 24px; height: 100%; top: 0; right: 17px;
-  background: repeating-conic-gradient(#343847 0% 25%, #fff3df 0% 50%) 0 0 / 24px 24px;
-  opacity: .83;
-}
-.ar-moving .ar-runner { animation: ar-stride .42s ease-in-out infinite; }
-.ar-boosted .ar-runner { animation-duration: .24s; filter: drop-shadow(-8px 0 8px #ffe8ad); }
-.ar-hopping .ar-runner { animation: ar-hop .42s ease-out both; }
-.ar-lane-call {
-  position: absolute; top: 7px; left: 102px;
-  max-width: 66%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  background: #302137d9; color: #ffefd0;
-  padding: 3px 10px; border-radius: 999px; font-size: 19px; font-weight: 750;
-  z-index: 2;
-}
-.ar-lane-call:empty { display: none; }
-.ar-dust { position: absolute; inset: auto auto 12px -14px; width: 18px; height: 8px; border-radius: 50%; background: #fff0b7; opacity: 0; }
-.ar-moving .ar-dust { animation: ar-dust .4s ease-out infinite; }
-@keyframes ar-stride { 0%,100% { transform: rotate(-6deg) scale(1,.91); } 48% { transform: translateY(-8px) rotate(6deg) scale(.94,1.04); } }
-@keyframes ar-dust { from { opacity: .84; transform: scale(.5); } to { transform: translateX(-23px) scale(1.6); opacity: 0; } }
-@keyframes ar-hop { 0%,100% { transform: translateY(0); } 48% { transform: translateY(-17px) rotate(-10deg) scale(1.08); } }
-@media (prefers-reduced-motion: reduce) {
-  .ar-lane .ar-runner, .ar-lane .ar-dust { animation: none; }
-  .ar-lane-animal, .ar-lane-fill { transition: none; }
-}
+#ar-overlay-flag { font-size: 104px; line-height: 1; filter: drop-shadow(0 8px 14px rgba(146,64,14,.4)); }
+#ar-overlay-title { font-size: 56px; font-weight: 900; margin-top: 18px; line-height: 1.15; color: #9a3412; }
+#ar-overlay-sub { font-size: 31px; margin-top: 12px; color: #7c2d12; font-weight: 700; }
+.ar-ov-head { font-size: 29px; font-weight: 800; letter-spacing: 3px; margin-top: 30px; color: #b45309; }
+.ar-ov-row { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 31px; margin-top: 10px; font-weight: 700; }
+#ar-overlay-note { font-size: 29px; margin-top: 30px; opacity: .85; font-weight: 700; }
