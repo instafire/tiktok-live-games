@@ -1,138 +1,109 @@
-/* Dance Stage — neon club */
-#stage { background: linear-gradient(180deg, #0f0520 0%, #1b0633 40%, #2a0a4a 70%, #12041f 100%); display: flex; flex-direction: column; }
-#ds-top { padding: 28px 30px 6px; text-align: center; }
-#ds-title { font-size: 68px; font-weight: 900; letter-spacing: 4px; color: #ff2d78; text-shadow: 0 0 24px #ff2d78, 0 0 60px #a855f7; }
-#ds-sub { display: flex; justify-content: center; gap: 30px; margin-top: 8px; font-size: 32px; font-weight: 800; color: #e9d5ff; }
+/* Dance Stage — canvas neon club, detailed dancers, 1080x1920 */
+#stage {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(255,45,120,.32), transparent 44%),
+    radial-gradient(ellipse at 88% 0%, rgba(34,211,238,.28), transparent 44%),
+    linear-gradient(180deg, #170735 0%, #20094a 42%, #12041f 100%);
+  display: flex; flex-direction: column;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+[hidden] { display: none !important; }
+
+/* --- HUD --- */
+#ds-top { padding: 18px 28px 2px; text-align: center; }
+#ds-title {
+  font-size: 62px; font-weight: 900; letter-spacing: 5px; line-height: 1.05; color: #ff5c9e;
+  text-shadow: 0 0 18px rgba(255,45,120,.85), 0 0 52px rgba(168,85,247,.75), 0 3px 0 rgba(40,0,30,.8);
+}
+#ds-sub {
+  display: flex; justify-content: center; gap: 34px; margin-top: 4px;
+  font-size: 31px; font-weight: 800; color: #e9d5ff; font-variant-numeric: tabular-nums;
+}
 #ds-queue { color: #fbbf24; }
-#ds-energy { margin: 12px 10px 0; text-align: left; }
-#ds-energy .tl-bar-label { color: #fde68a; }
-#ds-screen { margin: 14px 30px 0; background: #000; border: 3px solid #22d3ee; border-radius: 14px; padding: 12px 16px; text-align: center; font-size: 32px; font-weight: 800; color: #67e8f9; text-shadow: 0 0 14px #22d3ee; min-height: 66px; }
-#ds-stage { position: relative; flex: 1; margin: 16px 24px 0; background: radial-gradient(ellipse at 50% 0%, rgba(168,85,247,.45), transparent 60%), linear-gradient(180deg, #1e0a3c, #0d0218); border: 3px solid #a855f7; border-radius: 24px; overflow: hidden; min-height: 0; }
-.ds-spot { position: absolute; top: -40px; width: 260px; height: 560px; opacity: .35; pointer-events: none; }
-.ds-spot-l { left: 60px; background: linear-gradient(180deg, #ff2d78, transparent); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); animation: ds-sweep 5s ease-in-out infinite alternate; }
-.ds-spot-r { right: 60px; background: linear-gradient(180deg, #22d3ee, transparent); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); animation: ds-sweep 5s ease-in-out infinite alternate-reverse; }
-@keyframes ds-sweep { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
-#ds-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 20; transition: opacity .2s; }
-#ds-flash.ds-flash-on { opacity: .85; }
-#ds-dancers { position: absolute; left: 0; right: 0; bottom: 120px; display: flex; justify-content: space-evenly; align-items: flex-end; z-index: 5; }
-.ds-dancer { width: 200px; text-align: center; transition: transform .3s ease, filter .3s ease; }
-.ds-dancer.ds-active { transform: scale(1.35) translateY(-30px); z-index: 10; filter: drop-shadow(0 0 26px rgba(255,255,255,.8)); }
-.ds-figure { position: relative; width: 120px; height: 260px; margin: 0 auto; }
-.ds-head { position: absolute; top: 0; left: 25px; width: 70px; height: 70px; border-radius: 50%; }
-.ds-hair { position: absolute; top: -6px; left: 0; width: 70px; height: 34px; border-radius: 35px 35px 0 0; }
-.ds-torso { position: absolute; top: 76px; left: 15px; width: 90px; height: 104px; border-radius: 34px 34px 12px 12px; }
-.ds-arm { position: absolute; top: 84px; width: 20px; height: 96px; border-radius: 10px; }
-.ds-arm-l { left: -2px; transform-origin: top center; }
-.ds-arm-r { right: -2px; transform-origin: top center; }
-.ds-leg { position: absolute; top: 180px; width: 26px; height: 80px; border-radius: 12px; }
-.ds-leg-l { left: 28px; }
-.ds-leg-r { right: 28px; }
-.ds-name { margin-top: 8px; display: inline-block; font-size: 30px; font-weight: 900; background: rgba(0,0,0,.6); border: 2px solid; border-radius: 999px; padding: 2px 18px; }
-.ds-move-label { font-size: 22px; color: #d8b4fe; margin-top: 4px; }
-.ds-dancer.ds-dancing .ds-figure { animation: ds-idle .5s ease-in-out infinite alternate; }
-.ds-move-bounce.ds-dancing .ds-figure { animation: ds-bounce .55s ease-in-out infinite; }
-.ds-move-spin.ds-dancing .ds-figure { animation: ds-spin 1.1s linear infinite; }
-.ds-move-wave.ds-dancing .ds-arm-l { animation: ds-wave .5s ease-in-out infinite alternate; }
-.ds-move-wave.ds-dancing .ds-arm-r { animation: ds-wave .5s ease-in-out infinite alternate-reverse; }
-.ds-move-shuffle.ds-dancing .ds-leg-l { animation: ds-shuffle .3s ease-in-out infinite alternate; }
-.ds-move-shuffle.ds-dancing .ds-leg-r { animation: ds-shuffle .3s ease-in-out infinite alternate-reverse; }
-.ds-dancer.ds-twerk .ds-figure { animation: ds-twerk .28s ease-in-out infinite alternate; }
-@keyframes ds-idle { from { transform: translateY(0); } to { transform: translateY(-10px); } }
-@keyframes ds-bounce { 0%,100% { transform: translateY(0) scale(1,1); } 50% { transform: translateY(-46px) scale(.96,1.06); } }
-@keyframes ds-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-@keyframes ds-wave { from { transform: rotate(-70deg); } to { transform: rotate(40deg); } }
-@keyframes ds-shuffle { from { transform: translateX(-12px) rotate(-14deg); } to { transform: translateX(12px) rotate(14deg); } }
-@keyframes ds-twerk { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(14px) rotate(6deg); } }
-#ds-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; background: repeating-linear-gradient(90deg, #ff2d78 0 60px, #22d3ee 60px 120px, #a855f7 120px 180px, #f59e0b 180px 240px); opacity: .85; }
-#ds-stage.ds-energy-high #ds-floor { animation: ds-floorpulse .5s ease-in-out infinite alternate; }
-#ds-stage.ds-energy-max .ds-spot { opacity: .65; }
-#ds-stage.ds-pulse { animation: ds-stagepulse .4s ease-out; }
-@keyframes ds-floorpulse { from { filter: brightness(1); } to { filter: brightness(1.7); } }
-@keyframes ds-stagepulse { 0% { box-shadow: 0 0 0 rgba(255,45,120,0); } 50% { box-shadow: 0 0 60px rgba(255,45,120,.9); } 100% { box-shadow: 0 0 0 rgba(255,45,120,0); } }
-#ds-banner { margin: 16px 30px 0; display: flex; align-items: center; gap: 16px; background: rgba(0,0,0,.55); border: 2px solid #ff2d78; border-radius: 18px; padding: 12px 18px; min-height: 96px; }
-#ds-banner-text { font-size: 32px; font-weight: 800; color: #fff; }
-#ds-mid { padding: 14px 30px 0; }
-#ds-status { font-size: 30px; font-weight: 800; text-align: center; color: #fde68a; margin-bottom: 10px; }
-#ds-feed .tl-feed-row { font-size: 26px; }
-#ds-bottom { padding: 16px 30px 34px; }
-#ds-cta { font-size: 28px; font-weight: 800; text-align: center; background: linear-gradient(90deg, #ff2d78, #a855f7, #22d3ee); border-radius: 16px; padding: 14px 10px; color: #fff; }
+#ds-energy { margin: 6px 14px 0; text-align: left; }
+#ds-energy .tl-bar { margin: 0; }
+#ds-energy .tl-bar-label { color: #fde68a; font-size: 23px; letter-spacing: 2px; margin-bottom: 4px; }
+#ds-energy .tl-bar-track {
+  height: 27px; border-radius: 14px; background: rgba(10,2,24,.75);
+  border: 2px solid rgba(216,180,254,.4); box-shadow: inset 0 2px 6px rgba(0,0,0,.65);
+}
+#ds-energy .tl-bar-fill { background: repeating-linear-gradient(115deg, #22d3ee 0 20px, #2dd4bf 20px 40px, #a3e635 40px 60px); }
+#ds-energy .tl-bar-value { color: #fff; font-size: 24px; font-weight: 900; margin-top: 2px; }
 
-/* A truss and LED floor reflect the existing gift-triggered spotlight. */
+#ds-screen {
+  margin: 10px 28px 0; padding: 9px 16px; text-align: center;
+  background: linear-gradient(180deg, #050510, #0b0b24);
+  border: 3px solid #22d3ee; border-radius: 15px;
+  font-size: 30px; font-weight: 800; color: #67e8f9;
+  text-shadow: 0 0 14px rgba(34,211,238,.9);
+  box-shadow: 0 0 22px rgba(34,211,238,.35), inset 0 0 18px rgba(34,211,238,.18);
+  min-height: 60px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* --- stage (canvas; DOM figures retired) --- */
 #ds-stage {
-  background:
-    radial-gradient(ellipse at 19% 1%, #af355ba0, transparent 47%),
-    radial-gradient(ellipse at 82% 4%, #2569a4aa, transparent 47%),
-    linear-gradient(#291b4c, #0b1023);
+  position: relative; flex: 1; min-height: 0; margin: 12px 24px 0;
+  border-radius: 28px; overflow: hidden;
+  border: 4px solid rgba(192,132,252,.65);
+  background: #160838;
+  box-shadow: 0 16px 38px rgba(0,0,0,.6), 0 0 36px rgba(168,85,247,.4), inset 0 0 0 2px rgba(255,255,255,.07);
 }
-#ds-stage::before,
-#ds-stage::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
+#ds-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+.ds-spot, #ds-dancers, #ds-floor { display: none !important; }
+#ds-flash {
+  position: absolute; inset: 0; z-index: 20; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 42%, #ffffff, rgba(255,255,255,.55));
+  opacity: 0; transition: opacity .18s;
 }
-#ds-stage::before {
-  inset: 0 0 auto;
-  height: 42px;
-  border-bottom: 5px solid #8292bd7d;
-  background:
-    repeating-linear-gradient(45deg, transparent 0 30px, #7380ac7a 31px 38px),
-    repeating-linear-gradient(-45deg, transparent 0 30px, #7380ac7a 31px 38px),
-    #140d27;
-}
-#ds-stage::after {
-  inset: 48% -36% -42%;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 118px, #66e5ff63 119px 123px),
-    repeating-linear-gradient(180deg, transparent 0 100px, #ed6bff63 101px 104px);
-  transform: perspective(410px) rotateX(48deg);
-  transform-origin: center bottom;
-  mask-image: linear-gradient(transparent 30%, #000 76%);
-}
-.ds-spot { opacity: .48; }
-.ds-active .ds-figure { filter: drop-shadow(0 8px 18px #edaaff80); }
-@media (prefers-reduced-motion: reduce) {
-  .ds-spot { animation: none; }
-}
-
-#ds-stage[data-routine] {
-  background:
-    radial-gradient(ellipse at var(--spot-x) 42%, color-mix(in srgb, var(--featured) 46%, transparent), transparent 49%),
-    linear-gradient(#211a47, #0d1027);
-}
+#ds-flash.ds-flash-on { opacity: .85; }
 #ds-cue {
-  position: absolute; z-index: 6; left: 8%; right: 8%; top: 60px;
-  border-top: 4px solid #e6d7f759;
-  padding: 10px 0; text-align: center;
-  color: #fff0f8; font-size: 24px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  position: absolute; z-index: 6; left: 9%; right: 9%; top: 14px;
+  border-top: 5px solid rgba(230,215,247,.4); padding: 9px 0 0;
+  text-align: center; color: #fff0f8; font-size: 26px; font-weight: 900;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  text-shadow: 0 2px 6px rgba(0,0,0,.85);
 }
 #ds-cue:empty { display: none; }
 #ds-cue::before {
-  content: ""; position: absolute; left: 0; top: 0; height: 4px;
-  width: var(--set-progress, 0%); background: var(--featured, #b7e3ff);
+  content: ""; position: absolute; left: 0; top: -5px; height: 5px; border-radius: 3px;
+  width: var(--set-progress, 0%); background: var(--featured, #f9a8d4);
+  box-shadow: 0 0 12px var(--featured, #f9a8d4);
 }
-.ds-figure { perspective: 440px; }
-.ds-head::after {
-  content: ""; position: absolute; left: 17px; top: 31px; width: 8px; height: 8px; border-radius: 50%;
-  background: #271a29; box-shadow: 28px 0 #271a29;
+#ds-stage.ds-pulse { animation: ds-stagepulse .4s ease-out; }
+@keyframes ds-stagepulse {
+  0% { box-shadow: 0 16px 38px rgba(0,0,0,.6), 0 0 0 rgba(255,45,120,0); }
+  50% { box-shadow: 0 16px 38px rgba(0,0,0,.6), 0 0 64px rgba(255,45,120,.95); }
+  100% { box-shadow: 0 16px 38px rgba(0,0,0,.6), 0 0 36px rgba(168,85,247,.4); }
 }
-.ds-torso { box-shadow: inset 9px 0 0 #fff3, inset -8px 0 0 #1a133856, 0 9px 9px #10152460; }
-.ds-arm { border-bottom: 12px solid color-mix(in srgb, var(--costume) 50%, #f6deec); }
-.ds-leg { transform-origin: center top; }
-.ds-leg::after { content: ""; position: absolute; inset: auto -6px 0; height: 14px; border-radius: 7px; background: var(--costume); }
-.ds-move-bounce .ds-torso { background-image: radial-gradient(circle, #fffcead6 0 1.6px, transparent 3px) !important; background-size: 13px 13px !important; }
-.ds-move-spin .ds-torso { border-top: 10px solid #d6f7f4; border-bottom: 14px solid #293f78; }
-.ds-move-wave .ds-torso { border: 5px solid #b5acff; border-radius: 28px 28px 16px 16px; }
-.ds-move-shuffle .ds-torso { border-left: 7px solid #f5e3b7; border-right: 7px solid #f5e3b7; }
-.ds-move-spin.ds-dancing .ds-figure { animation: ds-turn 1.05s ease-in-out infinite; animation-delay: var(--dance-offset); }
-.ds-move-bounce.ds-dancing .ds-leg { animation: ds-step .55s ease-in-out infinite; }
-.ds-move-shuffle.ds-dancing .ds-torso { animation: ds-lean .6s ease-in-out infinite; }
-@keyframes ds-turn {
-  0% { transform: rotateY(0) translateY(0); }
-  50% { transform: rotateY(180deg) translateY(-16px); }
-  100% { transform: rotateY(360deg) translateY(0); }
+
+/* --- banner / feed / CTA --- */
+#ds-banner {
+  margin: 12px 24px 0; display: flex; align-items: center; gap: 16px;
+  background: linear-gradient(90deg, rgba(80,7,50,.92), rgba(38,8,80,.92));
+  border: 3px solid #ff2d78; border-radius: 19px; padding: 10px 18px; min-height: 84px;
+  box-shadow: 0 8px 22px rgba(0,0,0,.5), 0 0 24px rgba(255,45,120,.35);
 }
-@keyframes ds-step { 45% { transform: rotate(-14deg); } }
-@keyframes ds-lean { 0%,100% { transform: skewX(-5deg); } 50% { transform: skewX(5deg); } }
+#ds-banner-text { font-size: 30px; font-weight: 900; color: #fff; line-height: 1.25; }
+#ds-mid { padding: 11px 24px 0; }
+#ds-status {
+  font-size: 28px; font-weight: 900; text-align: center; color: #fde68a; margin-bottom: 9px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-shadow: 0 2px 0 rgba(0,0,0,.6);
+}
+#ds-feed .tl-feed-row {
+  font-size: 24px; padding: 6px 12px; color: #f3e8ff;
+  background: rgba(16,4,38,.72); border: 1px solid rgba(192,132,252,.22);
+}
+#ds-bottom { padding: 12px 24px 24px; }
+#ds-cta {
+  font-size: 28px; font-weight: 900; text-align: center; line-height: 1.32; color: #fff;
+  background: linear-gradient(90deg, #ff2d78, #a855f7 52%, #0891b2);
+  border: 2px solid rgba(255,255,255,.55); border-radius: 18px; padding: 12px 12px;
+  box-shadow: 0 7px 20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.5);
+  text-shadow: 0 2px 0 rgba(30,0,40,.55);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  #ds-stage *, #ds-stage.ds-pulse { animation: none !important; transition: none; }
+  #ds-stage.ds-pulse { animation: none; }
+  #ds-flash { transition: none; }
 }

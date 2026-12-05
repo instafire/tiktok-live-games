@@ -10,11 +10,12 @@
 </head>
 <body>
 <div id="stage">
+  <canvas id="mb-canvas" width="1080" height="1200" aria-hidden="true"></canvas>
   <div id="mb-sky">
     <div id="mb-sun"></div>
     <div id="mb-clouds"><span>☁️</span><span>☁️</span><span>☁️</span></div>
-    <div id="mb-title">🍾 MESSAGE IN A BOTTLE</div>
-    <div id="mb-subtitle">Every comment washes up as a bottle — the streamer opens them and reads them aloud</div>
+    <div id="mb-title">MESSAGE IN A BOTTLE</div>
+    <div id="mb-subtitle">Every comment washes up as a bottle for the streamer to read aloud</div>
     <div id="mb-hud">
       <span id="mb-queue-count">🌊 0 bottles waiting</span>
       <span id="mb-read-count">📖 0 read tonight</span>
@@ -46,9 +47,9 @@
     <button id="mb-next-btn" type="button">📖 OPEN NEXT BOTTLE</button>
   </div>
   <div id="mb-bottom">
-    <div id="mb-cta">💬 Comment = a bottle &nbsp;•&nbsp; 🎁 Gift = golden bottle, jumps the queue &nbsp;•&nbsp; ❤️ Likes make the waves sparkle</div>
+    <div id="mb-cta">💬 Comment = a bottle &nbsp;•&nbsp; 🎁 Gift = golden bottle &nbsp;•&nbsp; ❤️ Likes = sparkle</div>
   </div>
-  <div id="mb-held">🔒 <span id="mb-held-count">0</span> bottles held for review</div>
+  <div id="mb-held">🔒 <span id="mb-held-count">0</span> held</div>
   <div id="mb-goal-overlay" class="hidden">
     <div id="mb-goal-card">
       <div id="mb-goal-emoji">🎉</div>

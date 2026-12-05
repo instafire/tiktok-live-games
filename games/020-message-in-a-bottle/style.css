@@ -120,3 +120,126 @@ button.mb-bottle:focus-visible { outline: 3px solid #294e60; outline-offset: 5px
 @media (prefers-reduced-motion: reduce) {
   .mb-bottle.mb-new { animation: none; }
 }
+
+/* ===== Graphics redo: canvas beach, reader character, real bottles ===== */
+#stage { position: relative; background: linear-gradient(180deg, #ff9a5a, #c98f4e); }
+#mb-canvas { position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; }
+#mb-sky, #mb-sea, #mb-sand { position: relative; z-index: 1; background: transparent !important; }
+#mb-sun, #mb-clouds, .mb-wave { display: none !important; }
+#mb-sea::before, #mb-sea::after { display: none !important; }
+
+#mb-sky { padding: 22px 30px 8px; }
+#mb-title {
+  font-size: 54px; letter-spacing: 2px;
+  text-shadow: 0 3px 0 rgba(146,64,14,.55), 0 0 34px rgba(255,170,90,.9), 0 6px 18px rgba(120,40,0,.35);
+}
+#mb-subtitle { font-size: 26px; margin-top: 6px; text-shadow: 0 2px 8px rgba(120,40,0,.55); }
+#mb-hud { margin-top: 14px; gap: 12px; }
+#mb-hud > span, #mb-hud #mb-held {
+  font-size: 27px; background: rgba(90,38,10,.52); border: 2px solid rgba(255,240,210,.5);
+  border-radius: 999px; padding: 5px 18px; color: #fff;
+}
+#mb-hud #mb-held {
+  position: static; display: none; color: #ffd9d9;
+  background: rgba(110,20,30,.62); border-color: rgba(255,190,190,.6);
+}
+#mb-goal-bar { height: 15px; margin: 11px 70px 2px; background: rgba(90,38,10,.45); border: 2px solid rgba(255,240,210,.4); }
+#mb-goal-fill { background: linear-gradient(90deg, #ffd166, #ff9f1c); }
+
+#mb-opened { justify-content: flex-end; padding-right: 36px; box-sizing: border-box; }
+#mb-opened-card {
+  width: 736px; padding: 34px 42px 38px; border-radius: 30px;
+  border: 4px solid #d9a441;
+  box-shadow: 0 24px 54px rgba(40,60,70,.45), inset 0 0 0 3px rgba(255,255,255,.55);
+}
+#mb-opened.golden #mb-opened-card {
+  border-color: #ffb703;
+  box-shadow: 0 0 0 4px rgba(255,214,102,.65), 0 24px 54px rgba(120,80,0,.5);
+}
+#mb-opened-who { font-size: 36px; color: #4a2f0a; }
+#mb-opened-who > *:first-child { box-shadow: 0 0 0 4px #fff, 0 0 0 7px #e8b84b; }
+#mb-opened-text { font-size: 45px; margin-top: 18px; color: #3d2c00; }
+#mb-opened-kind {
+  display: inline-block; margin-top: 20px; font-size: 27px; color: #fff;
+  background: linear-gradient(90deg, #e76f51, #f4a261); border-radius: 999px; padding: 6px 24px;
+  text-shadow: 0 1px 3px rgba(0,0,0,.3);
+}
+#mb-opened.golden #mb-opened-kind { background: linear-gradient(90deg, #d97706, #ffb703); }
+#mb-current-empty {
+  left: 63%; width: 62%; font-size: 34px;
+  background: rgba(14,70,80,.45); border: 2px dashed rgba(255,255,255,.55);
+  border-radius: 22px; padding: 22px 26px;
+}
+
+#mb-sand { padding: 6px 22px 8px; }
+#mb-queue { min-height: 196px; gap: 11px; padding: 46px 4px 6px; align-items: flex-end; }
+.mb-bottle { width: 133px; }
+.mb-bottle-body {
+  border-radius: 52px 52px 20px 20px / 64px 64px 20px 20px;
+  padding: 30px 9px 12px; min-height: 158px;
+  border: 3px solid rgba(255,255,255,.9);
+  box-shadow: inset 0 6px 14px rgba(255,255,255,.65), inset -12px 0 20px rgba(40,120,150,.28),
+    0 12px 20px rgba(110,66,20,.4);
+}
+.mb-bottle-body::after {
+  content: ""; position: absolute; top: 16px; left: 13px; width: 15px; height: 118px;
+  border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.08));
+  pointer-events: none;
+}
+.mb-bottle-neck { top: -30px; width: 38px; height: 36px; border-radius: 10px 10px 0 0; }
+.mb-bottle-cork {
+  top: -42px; width: 30px; height: 16px; border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(180deg, #c99a68, #9a6f42);
+  box-shadow: inset 0 -4px 0 rgba(90,55,20,.45);
+}
+.mb-bottle-label {
+  border-radius: 12px; padding: 9px 6px 8px;
+  background: linear-gradient(180deg, #fffdf4, #fdf0d2);
+  box-shadow: 0 2px 6px rgba(90,60,20,.3), inset 0 0 0 2px rgba(217,164,65,.4);
+}
+.mb-bottle-text { font-size: 19.5px; line-height: 1.22; }
+.mb-bottle.golden .mb-bottle-body {
+  background: linear-gradient(105deg, #d97706, #ffd166 34%, #ffb703 62%, #f59e0b);
+  border-color: #fff3b0;
+  box-shadow: inset 0 6px 14px rgba(255,255,255,.7), 0 0 30px rgba(255,190,40,.85), 0 12px 20px rgba(110,66,20,.4);
+  animation: mb-goldpulse 1.6s ease-in-out infinite alternate;
+}
+@keyframes mb-goldpulse {
+  from { box-shadow: inset 0 6px 14px rgba(255,255,255,.7), 0 0 18px rgba(255,190,40,.6), 0 12px 20px rgba(110,66,20,.4); }
+  to { box-shadow: inset 0 6px 14px rgba(255,255,255,.85), 0 0 38px rgba(255,200,60,.95), 0 12px 20px rgba(110,66,20,.4); }
+}
+.mb-bottle.golden .mb-bottle-neck { background: linear-gradient(180deg, #ffd166, #f59e0b); border-color: #fff3b0; }
+.mb-ribbon {
+  top: 14px; left: -6px; font-size: 15.5px; padding: 3px 10px; letter-spacing: .4px;
+  box-shadow: 0 4px 10px rgba(0,0,0,.3);
+}
+.mb-count-badge { box-shadow: 0 4px 10px rgba(0,0,0,.35); border: 3px solid #fff; }
+#mb-queue-more { min-height: 30px; margin-top: 2px; }
+#mb-read-pile { min-height: 34px; margin-top: 2px; }
+.mb-read-chip { background: rgba(255,250,235,.78); box-shadow: 0 3px 8px rgba(110,66,20,.3); }
+
+#mb-mid { padding: 8px 26px 0; background: linear-gradient(180deg, #d9a05b, #c98f4e); }
+#mb-status { font-size: 28px; margin-bottom: 8px; }
+#mb-feed .tl-feed-row { font-size: 25px; background: rgba(74,42,14,.58); border: 1px solid rgba(255,230,190,.25); }
+#mb-feed .tl-feed-row:nth-child(n+5) { display: none; }
+#mb-next-btn {
+  margin: 11px 0 2px; font-size: 30px; padding: 14px; border-radius: 18px;
+  background: linear-gradient(90deg, #e2543e, #f2845c 55%, #f4a261);
+  box-shadow: 0 10px 24px rgba(110,50,10,.45); text-shadow: 0 2px 4px rgba(0,0,0,.3);
+}
+#mb-bottom { padding: 11px 26px 26px; }
+#mb-cta { font-size: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(74,42,14,.55); }
+#mb-goal-card { border: 4px solid #f59e0b; border-radius: 32px; box-shadow: 0 30px 70px rgba(0,0,0,.55); }
+@media (prefers-reduced-motion: reduce) { .mb-bottle.golden .mb-bottle-body { animation: none; } }
+/* HUD one row, sand trim, ribbon fit */
+#mb-subtitle { font-size: 25px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mb-hud { flex-wrap: nowrap; gap: 9px; }
+#mb-hud > span, #mb-hud #mb-held { font-size: 23.5px; padding: 5px 14px; white-space: nowrap; }
+#mb-goal-bar { margin: 11px 170px 2px; }
+#mb-queue { min-height: 0; }
+#mb-queue-more, #mb-read-pile { min-height: 0; }
+.mb-bottle-label { min-height: 122px; }
+.mb-ribbon { font-size: 14.5px; left: -4px; }
+#mb-hud > span, #mb-hud #mb-held { font-size: 25px; padding: 5px 17px; }
+.mb-ribbon { font-size: 14px; letter-spacing: 0; }
+#mb-goal-bar { margin: 11px 250px 2px; }

@@ -1,94 +1,115 @@
-/* Deep Sea Monster Fishing */
-#stage { background: linear-gradient(180deg, #0c4a6e 0%, #075985 25%, #0c2d48 60%, #020617 100%); display: flex; flex-direction: column; }
-#ds-top { padding: 26px 30px 8px; text-align: center; color: #fff; }
-#ds-title { font-size: 52px; font-weight: 900; letter-spacing: 2px; text-shadow: 0 3px 0 rgba(0,0,0,.5); }
-#ds-round-line, #ds-depth-line { display: flex; justify-content: center; gap: 30px; margin-top: 8px; font-size: 32px; font-weight: 800; }
+/* Deep Sea Monster Fishing — canvas kraken scene, 1080x1920 */
+#stage {
+  background:
+    radial-gradient(ellipse at 50% -4%, rgba(56,189,248,.45), transparent 42%),
+    linear-gradient(180deg, #0a3d63 0%, #072a47 34%, #04182e 72%, #020b18 100%);
+  display: flex; flex-direction: column;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+[hidden] { display: none !important; }
+
+/* --- HUD --- */
+#ds-top { padding: 20px 28px 4px; text-align: center; color: #fff; }
+#ds-title {
+  font-size: 50px; font-weight: 900; letter-spacing: 1px; line-height: 1.05;
+  color: #f0f9ff; text-shadow: 0 3px 0 rgba(2,32,54,.8), 0 0 26px rgba(56,189,248,.55);
+}
+#ds-round-line, #ds-depth-line {
+  display: flex; justify-content: center; gap: 34px; margin-top: 6px;
+  font-size: 31px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
 #ds-round { color: #fbbf24; }
 #ds-depth { color: #7dd3fc; }
 #ds-status { color: #fef9c3; }
-#ds-heat { margin: 12px 20px 0; }
-#ds-heat .tl-bar-label { color: #fca5a5; font-size: 24px; }
-#ds-heat .tl-bar-value { color: #fff; font-size: 26px; }
-#ds-heat .tl-bar-fill { background: linear-gradient(90deg, #22c55e, #eab308, #ef4444); }
+#ds-top-puller { color: #e0f2fe; }
+#ds-heat { margin: 8px 16px 0; text-align: left; }
+#ds-heat .tl-bar { margin: 0; }
+#ds-heat .tl-bar-label { color: #fca5a5; font-size: 23px; letter-spacing: 2px; margin-bottom: 4px; }
+#ds-heat .tl-bar-track {
+  height: 28px; border-radius: 14px; background: rgba(2,12,24,.72);
+  border: 2px solid rgba(186,230,253,.35); box-shadow: inset 0 2px 6px rgba(0,0,0,.6);
+}
+#ds-heat .tl-bar-fill { background: repeating-linear-gradient(115deg, #4ade80 0 20px, #22c55e 20px 40px, #eab308 40px 60px, #ef4444 60px 80px); }
+#ds-heat .tl-bar-value { color: #fff; font-size: 24px; font-weight: 900; margin-top: 2px; }
 
-#ds-scene { position: relative; margin: 10px 24px 0; flex: 1; min-height: 0; border-radius: 20px; overflow: hidden; border: 4px solid rgba(125,211,252,.4);
-  background: linear-gradient(180deg, #38bdf8 0%, #0369a1 30%, #0c2d48 70%, #020617 100%); }
-#ds-rays { position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255,255,255,.07) 0 26px, transparent 26px 90px); }
-#ds-surface { position: absolute; top: 8px; left: 0; right: 0; text-align: center; font-size: 30px; font-weight: 900; color: #e0f2fe; letter-spacing: 4px; }
-#ds-boat { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); font-size: 84px; }
-#ds-line { position: absolute; left: 50%; width: 5px; margin-left: -2px; background: #f8fafc; box-shadow: 0 0 6px rgba(255,255,255,.7); }
-#ds-monster { position: absolute; left: 50%; transform: translateX(-50%); font-size: 150px; line-height: 1; filter: drop-shadow(0 0 24px rgba(147,51,234,.8)); transition: top .15s linear; }
-#ds-monster-label { position: absolute; left: 0; right: 0; text-align: center; font-size: 28px; font-weight: 900; color: #c084fc; letter-spacing: 3px; }
-#ds-gauge { position: absolute; left: 14px; top: 120px; bottom: 30px; width: 26px; background: rgba(0,0,0,.45); border-radius: 999px; overflow: hidden; border: 2px solid rgba(255,255,255,.4); }
-#ds-gauge-fill { position: absolute; bottom: 0; left: 0; right: 0; height: 0%; background: linear-gradient(180deg, #7dd3fc, #0369a1); transition: height .15s linear; }
-#ds-gauge-mark { position: absolute; bottom: 6px; left: 46px; font-size: 24px; font-weight: 800; color: #fff; white-space: nowrap; }
-#ds-bubbles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.ds-bubble { position: absolute; border-radius: 50%; border: 3px solid rgba(255,255,255,.55); background: rgba(255,255,255,.12); animation: ds-rise 4s ease-out forwards; }
-@keyframes ds-rise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-520px); opacity: 0; } }
-#ds-sub { position: absolute; top: 300px; left: 50%; transform: translateX(-50%); font-size: 110px; z-index: 5; }
-#ds-sub.hidden, #ds-bomb.hidden { display: none; }
-#ds-bomb { position: absolute; top: 480px; left: 50%; transform: translateX(-50%); font-size: 100px; z-index: 5; animation: ds-flash .3s steps(2) infinite; }
-@keyframes ds-flash { 50% { opacity: .3; } }
-
-#ds-mid { padding: 12px 30px 0; }
-#ds-stats { display: flex; justify-content: space-between; gap: 12px; font-size: 30px; font-weight: 800; color: #111827; }
-#ds-stats span { background: rgba(255,255,255,.9); border-radius: 14px; padding: 8px 16px; }
-#ds-leaderboard { margin-top: 10px; }
-#ds-leaderboard .tl-lb-row { font-size: 26px; background: rgba(255,255,255,.9); color: #111; }
-#ds-feed { margin-top: 10px; }
-#ds-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.5); }
-#ds-bottom { padding: 14px 30px 32px; }
-#ds-cta { font-size: 28px; font-weight: 800; text-align: center; background: linear-gradient(90deg, #075985, #0369a1); border-radius: 16px; padding: 14px 10px; color: #fff; }
-
-#ds-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.65); display: flex; align-items: center; justify-content: center; z-index: 50; }
-#ds-overlay.hidden { display: none; }
-#ds-overlay-card { background: #f0f9ff; color: #111; border: 3px solid #0369a1; border-radius: 28px; padding: 48px 40px; width: 880px; text-align: center; }
-#ds-overlay-emoji { font-size: 100px; line-height: 1; }
-#ds-overlay-title { font-size: 52px; font-weight: 900; margin-top: 16px; line-height: 1.15; }
-#ds-overlay-sub { font-size: 30px; margin-top: 12px; color: #0c4a6e; }
-.ds-ov-head { font-size: 28px; font-weight: 800; letter-spacing: 2px; margin-top: 28px; color: #0369a1; }
-.ds-ov-row { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 30px; margin-top: 10px; }
-#ds-overlay-note { font-size: 28px; margin-top: 28px; opacity: .8; }
-
+/* --- scene (canvas; DOM art retired) --- */
 #ds-scene {
-  background:
-    radial-gradient(ellipse at 50% 4%, #88dce8c7, transparent 33%),
-    radial-gradient(ellipse at 45% 70%, #40357483, transparent 57%),
-    linear-gradient(#43a9bb, #1c5c87 26%, #182849 71%, #111525);
+  position: relative; margin: 8px 24px 0; flex: 1; min-height: 0;
+  border-radius: 28px; overflow: hidden;
+  border: 4px solid rgba(125,211,252,.55);
+  background: #06365c;
+  box-shadow: 0 16px 38px rgba(0,0,0,.55), inset 0 0 0 2px rgba(255,255,255,.08), 0 0 34px rgba(14,116,180,.35);
 }
-#ds-rays { mask-image: linear-gradient(#000, transparent 91%); }
-#ds-line {
-  background: color-mix(in srgb, #d8fff7, #f48b68 var(--heat, 0%));
-  box-shadow: 0 0 9px color-mix(in srgb, #8be3ed, #fa7c52 var(--heat, 0%));
+#ds-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+#ds-rays, #ds-surface, #ds-boat, #ds-line, #ds-monster, #ds-monster-label,
+#ds-gauge, #ds-sub, #ds-bomb { display: none !important; }
+#ds-bubbles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+.ds-bubble {
+  position: absolute; border-radius: 50%;
+  border: 3px solid rgba(255,255,255,.55); background: rgba(255,255,255,.12);
+  animation: ds-rise 4s ease-out forwards;
 }
-#ds-line.strained { animation: ds-line-strain .2s linear infinite alternate; }
-#ds-monster { width: 236px; height: 181px; isolation: isolate; filter: drop-shadow(0 11px 18px #0b132dcf); }
-#ds-monster .ds-body {
-  position: absolute; z-index: 1; inset: 0 42px 55px; border-radius: 54% 51% 42% 44%;
-  background: radial-gradient(ellipse at 35% 27%, #e29db2, #a66eb0 37%, #47345f 80%);
-  border: 3px solid #aa7dac;
+@keyframes ds-rise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-520px); opacity: 0; } }
+
+/* --- mid: stats + leaderboard/feed columns --- */
+#ds-mid { padding: 12px 24px 0; }
+#ds-stats { display: flex; justify-content: space-between; gap: 12px; }
+#ds-stats span {
+  flex: 1; text-align: center; font-size: 28px; font-weight: 900; color: #e0f2fe;
+  background: linear-gradient(180deg, rgba(14,74,116,.92), rgba(6,42,70,.92));
+  border: 2px solid rgba(125,211,252,.4); border-radius: 15px; padding: 8px 10px;
+  font-variant-numeric: tabular-nums; box-shadow: 0 5px 14px rgba(0,0,0,.4);
 }
-.ds-eyes { position: absolute; z-index: 2; left: 81px; top: 54px; width: 23px; height: 18px; border-radius: 50%;
-  background: radial-gradient(circle at 54% 48%, #302442 0 30%, #fff0b8 32%); box-shadow: 49px 0 0 #fff0b8;
+#ds-catches { color: #86efac !important; }
+#ds-snaps { color: #fca5a5 !important; }
+#ds-cols { display: flex; gap: 14px; margin-top: 11px; }
+#ds-lb-col, #ds-feed-col {
+  flex: 1; min-width: 0; padding: 10px 12px; border-radius: 18px;
+  background: linear-gradient(180deg, rgba(10,52,84,.78), rgba(4,26,46,.78));
+  border: 2px solid rgba(125,211,252,.28);
 }
-#ds-monster i {
-  position: absolute; width: 111px; height: 34px; top: 98px; left: calc(16px + var(--arm, 0) * 17px);
-  transform-origin: 90% 40%; border-radius: 77% 15% 59% 48%;
-  background: linear-gradient(170deg, #bb7bb2, #713f7c 56%, #a65d99);
-  animation: ds-tentacle 1.4s ease-in-out infinite alternate;
-  animation-delay: calc(var(--arm, 0) * -.18s);
-  --bend: calc(-35deg + var(--arm, 0) * 26deg);
-  rotate: var(--bend);
+.ds-col-h { font-size: 24px; font-weight: 900; letter-spacing: 1px; color: #fbbf24; margin-bottom: 8px; }
+#ds-feed-col .ds-col-h { color: #7dd3fc; }
+#ds-leaderboard .tl-lb-row {
+  font-size: 25px; padding: 6px 10px; color: #f0f9ff;
+  background: rgba(2,20,38,.66); border: 1px solid rgba(125,211,252,.18);
 }
-#ds-monster i:nth-of-type(2) { --arm: 1; }
-#ds-monster i:nth-of-type(3) { --arm: 2; }
-#ds-monster i:nth-of-type(4) { --arm: 3; }
-#ds-monster i:nth-of-type(5) { --arm: 4; }
-#ds-monster i:nth-of-type(6) { --arm: 5; }
-#ds-monster.stunned { filter: grayscale(.7) drop-shadow(0 0 24px #ffeb9f); }
-#ds-monster.stunned i { animation-play-state: paused; }
-@keyframes ds-tentacle { from { transform: rotate(-8deg) scaleX(.92); } to { transform: rotate(14deg) scaleX(1.1); } }
-@keyframes ds-line-strain { from { translate: -2px; } to { translate: 2px; } }
+#ds-leaderboard .tl-lb-row:first-child { outline: 2px solid rgba(251,191,36,.7); }
+#ds-leaderboard .tl-lb-empty { font-size: 24px; color: #bae6fd; }
+#ds-feed .tl-feed-row {
+  font-size: 24px; padding: 6px 10px; color: #e0f2fe;
+  background: rgba(2,20,38,.66); border: 1px solid rgba(125,211,252,.14);
+}
+
+/* --- bottom --- */
+#ds-bottom { padding: 12px 24px 24px; }
+#ds-cta {
+  font-size: 29px; font-weight: 900; text-align: center; line-height: 1.3; color: #fff;
+  background: linear-gradient(90deg, #0369a1, #0ea5e9 55%, #0369a1);
+  border: 2px solid rgba(186,230,253,.65); border-radius: 18px; padding: 13px 12px;
+  box-shadow: 0 7px 20px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.45);
+  text-shadow: 0 2px 0 rgba(2,32,54,.55);
+}
+
+/* --- overlay --- */
+#ds-overlay {
+  position: absolute; inset: 0; z-index: 50;
+  background: radial-gradient(ellipse at 50% 42%, rgba(3,42,74,.55), rgba(1,10,22,.82));
+  display: flex; align-items: center; justify-content: center;
+}
+#ds-overlay.hidden { display: none; }
+#ds-overlay-card {
+  background: linear-gradient(180deg, #f0f9ff, #bae6fd); color: #082f49;
+  border: 4px solid #38bdf8; border-radius: 32px; padding: 46px 42px; width: 880px;
+  text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.6), 0 0 44px rgba(56,189,248,.45);
+}
+#ds-overlay-emoji { font-size: 104px; line-height: 1; }
+#ds-overlay-title { font-size: 60px; font-weight: 900; margin-top: 14px; line-height: 1.12; }
+#ds-overlay-sub { font-size: 31px; margin-top: 12px; color: #075985; font-weight: 700; }
+.ds-ov-head { font-size: 27px; font-weight: 900; letter-spacing: 3px; margin-top: 28px; color: #0369a1; }
+.ds-ov-row { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 31px; font-weight: 800; margin-top: 10px; }
+#ds-overlay-note { font-size: 28px; margin-top: 28px; opacity: .85; font-weight: 700; }
+
 @media (prefers-reduced-motion: reduce) {
-  #ds-monster i, #ds-line.strained, #ds-bomb { animation: none; }
+  .ds-bubble { animation: none; }
 }
