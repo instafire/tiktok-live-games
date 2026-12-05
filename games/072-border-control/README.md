@@ -136,8 +136,15 @@ the results screen with the rank.
 ## Deviation from the prompt
 
 The prompt describes a stylised **3D booth** (Unity/Godot); this
-build is a **CSS/emoji stand-in**: checkpoint booth with barrier
-stripes, traveller face + flag, passport panel beside them, wanted
-poster board, queue strip and big APPROVE/DENY buttons — no
-external assets, fully offline. Stamp thud, scanner beep, success
+build is a **detailed 2D canvas checkpoint** (graphics redo):
+layered hall with windows, bunting and a passing plane; a uniformed
+officer (cap, badge, tie, stamp tool) in a glass booth; a detailed
+traveller (deterministic skin/hair/outfit/glasses/beard, passport in
+hand, suitcase, flag, nervous/happy/sad/sneaky/shock reactions,
+robot travellers included) under a scanner arch; a passport panel
+whose drawn portrait matches or mismatches the traveller; wanted
+board, crowd-advice tally, rope queue of mini travellers, barrier
+arm, VIP red carpet, stamp-slam and alarm beacons. HUD, APPROVE/DENY
+buttons, leaderboard and feed stay DOM. No external assets, fully
+offline. Stamp thud, scanner beep, success
 chime and alarm come from the engine synth.

@@ -115,9 +115,14 @@ shows the named slime and gallery.
 ## Deviation from the prompt
 
 The prompt suggests a canvas/2D bowl-and-character scene; this build
-is a **CSS/emoji stand-in** in the same spirit: gradient lab with
-ingredient shelves, a glossy wobbling slime blob in a glass bowl,
-the cockroach chemist in a lab coat stirring beside it, speech
-bubble, ingredient callout card and gallery strip — no external
-assets, fully offline. Voice lines are a setting (off) rather than
+is exactly that (graphics redo): a layered canvas lab — tiled wall,
+ingredient shelves, chalkboard, arched night window, hanging lamp,
+bench with burner and test-tube rack — with a detailed cockroach
+chemist (glasses, lab coat, bow tie, name badge, six legs, stirring
+spoon, talk/wave/wow/taste/cheer expressions) and a living slime
+(face, blush, inner bubbles, texture sparkles, wobble/splash squash)
+in a glass bowl. Ingredient drops, splash/confetti/heart/bubble
+particles, a speech bubble, progress test-tubes and a pedestal
+showcase are all canvas-drawn; HUD, callout, gallery, leaderboard
+and feed stay DOM. No external assets, fully offline. Voice lines are a setting (off) rather than
 shipped audio; the engine synth plays pops, chimes and fanfares.

@@ -11,9 +11,9 @@ Local synced to repo main 88a9c1c2 on 2026-12-05.
 | 4 | 031-040 | done, PASS | ab98064 |
 | 5 | 041-050 | done, PASS | e4a640c |
 | 6 | 051-060 | done, PASS | 2cdf253 |
-| 7 | 061-070 | done, PASS | pending |
-| 8 | 071-080 | in progress | |
-| 9 | 081-090 | pending | |
+| 7 | 061-070 | done, PASS | 8585d1d |
+| 8 | 071-080 | done, PASS | pending |
+| 9 | 081-090 | in progress | |
 | 10 | 091-100 | pending | |
 | 11 | 101-110 | pending | |
 | 12 | 111-118 | pending | |

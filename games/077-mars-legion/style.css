@@ -74,3 +74,22 @@
 #ml-feed .tl-feed-row { font-size: 24px; background: rgba(0,0,0,.42); margin-top: 7px; }
 #ml-bottom { padding: 10px 30px 24px; }
 #ml-cta { font-size: 24px; font-weight: 800; text-align: center; background: rgba(0,0,0,.48); border-radius: 16px; padding: 14px 12px; color: #fff; line-height: 1.4; }
+
+/* --- canvas scene (graphics redo) --- */
+#ml-scene { flex: 0 0 auto; padding: 0; line-height: 0; background: #7c2d12; }
+#ml-canvas { width: 1032px; height: 1000px; display: block; }
+#ml-legacy { display: none; }
+#ml-moment { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 950px; margin: 0; min-height: 0; font-size: 27px; background: rgba(67,20,7,.84); border: 2px solid rgba(253,186,116,.8); border-radius: 999px; padding: 9px 26px; z-index: 6; box-shadow: 0 6px 24px rgba(0,0,0,.4); line-height: 1.25; }
+#ml-ceremony { background: rgba(67,20,7,.18); align-items: flex-start; justify-content: center; padding: 0; line-height: 1.3; }
+#ml-ceremony-card { position: absolute; top: 62px; left: 50%; transform: translateX(-50%); width: 920px; background: rgba(67,20,7,.90); border: 3px solid #f97316; border-radius: 24px; padding: 6px 30px 14px; box-shadow: 0 0 60px rgba(249,115,22,.5); }
+#ml-ceremony-emoji { font-size: 30px; line-height: 1.1; }
+#ml-ceremony-title { font-size: 42px; }
+#ml-ceremony-sub { font-size: 22px; margin-top: 6px; }
+#ml-ceremony-stand { margin-top: 10px; align-items: stretch; flex-wrap: wrap; justify-content: center; }
+.ml-stand { flex-direction: row; gap: 8px; padding: 7px 14px; }
+.ml-stand-medal { font-size: 30px; }
+.ml-stand .tl-avatar, .ml-stand .tl-avatar-fallback { width: 42px !important; height: 42px !important; font-size: 21px !important; }
+.ml-stand-name { font-size: 24px; }
+.ml-stand-pts { font-size: 20px; white-space: nowrap; }
+.ml-stand.first { padding-bottom: 7px; }
+#ml-fx { display: none; }

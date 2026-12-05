@@ -130,10 +130,15 @@ the crown celebration.
 ## Deviation from the prompt
 
 The prompt suggests a 3D throne room (Unity/Godot, camera behind
-the thieves, cut to the king's face). This build is a **CSS/emoji
-stand-in** in the same spirit: red carpet running bottom-to-top,
-gold throne and walking king at the top (face zooms and turns
-angry when he looks, wobbles when bonked), columns and banners,
-hooded thief badges with photo avatar + name + country creeping up
-the carpet, full-width phase banner — no external assets, fully
+the thieves, cut to the king's face). This build is a **canvas
+stand-in** in the same spirit: layered throne room (stained-glass
+windows, banners, torch columns, armor statues, treasure chests),
+perspective red carpet with step stripes, gold throne with a
+floating crown, a detailed king who walks away / turns angry and
+points / wobbles stunned with circling stars / clutches his head
+when the crown is stolen, hooded thieves with masks, loot sacks
+and tiptoe animation creeping up the carpet (freeze sweat-drops,
+caught bursts, gold hood for followers), a rubber chicken that
+flies in on a bonk, rolling smoke, confetti and a crown-steal
+celebration — original canvas art, no external assets, fully
 offline.

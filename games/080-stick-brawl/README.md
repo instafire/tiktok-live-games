@@ -136,8 +136,13 @@ celebration.
 ## Deviation from the prompt
 
 The prompt suggests a 3D arena (Unity/Godot, orbiting camera,
-ragdoll KO arcs). This build is a **CSS/SVG stand-in** in the same
-spirit: glowing circular platform, gradient sky, thick-limbed SVG
-stick figures with circular photo heads and name labels, white hit
-flashes, knockback, greyed KO falls, full-width champion banner
-with the winner's photo — no external assets, fully offline.
+ragdoll KO arcs). This build is a **canvas stand-in** in the same
+spirit: sunset stadium with animated crowd tiers, floodlights and
+ad boards, a ringed circular platform with braziers, detailed
+stick fighters (jerseys with numbers, boxing gloves, headbands,
+hair styles, determined/hurt/KO/cheering faces, photo heads when
+available) with guard bounce, extended punch animation, impact
+stars, damage numbers, knockback, drawn weapons, shield bubbles,
+ground-slam shockwaves, greyed KO falls with circling stars, and
+a champion podium with trophy and belt — original canvas art, no
+external assets, fully offline.

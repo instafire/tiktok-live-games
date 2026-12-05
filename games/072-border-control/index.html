@@ -23,6 +23,8 @@
     <div id="bc-next">🛂 The booth is opening — comment <b>ME</b> to line up with your photo + country!</div>
   </div>
   <div id="bc-scene">
+    <canvas id="bc-canvas" width="1032" height="900"></canvas>
+    <div id="bc-legacy">
     <div id="bc-booth-top">🏳️ BORDER CHECKPOINT 🏳️ <span id="bc-rank">🎖️ Rookie</span></div>
     <div id="bc-main">
       <div id="bc-traveller">
@@ -47,6 +49,7 @@
       </div>
     </div>
     <div id="bc-queue-wrap"><span id="bc-queue-label">🧍 QUEUE</span><div id="bc-queue"></div></div>
+    </div>
     <div id="bc-buttons">
       <button id="bc-approve" type="button">✅ APPROVE <span>(A)</span></button>
       <button id="bc-deny" type="button">⛔ DENY <span>(D)</span></button>
@@ -54,10 +57,12 @@
     <div id="bc-moment">🛂 Papers, please! The first traveller steps up soon…</div>
     <div id="bc-alarm" class="hidden">🚨 ALARM! A WANTED PERSON SLIPPED THROUGH! 🚨</div>
     <div id="bc-results" class="hidden">
+      <div id="bc-results-card">
       <div id="bc-results-emoji">🎖️🛂🏆</div>
       <div id="bc-results-title">SHIFT OVER!</div>
       <div id="bc-results-sub"></div>
       <div id="bc-results-stats"></div>
+      </div>
     </div>
     <div id="bc-fx"></div>
   </div>
