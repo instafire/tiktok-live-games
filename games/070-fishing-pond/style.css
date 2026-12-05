@@ -87,3 +87,33 @@
 @media (prefers-reduced-motion: reduce) {
   #fp-pond::before { animation: none; }
 }
+
+/* --- canvas scene (graphics redo) --- */
+#fp-scene { flex: 0 0 auto; padding: 0; line-height: 0; background: #0369a1; }
+#fp-canvas { width: 1032px; height: 1000px; display: block; }
+#fp-legacy { display: none; }
+#fp-moment { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 950px; margin: 0; min-height: 0; font-size: 27px; background: rgba(8,47,73,.82); border: 2px solid rgba(103,232,249,.75); border-radius: 999px; padding: 9px 26px; z-index: 6; box-shadow: 0 6px 24px rgba(0,0,0,.4); line-height: 1.25; }
+#fp-ceremony { background: rgba(8,47,73,.20); align-items: flex-start; justify-content: center; padding-top: 62px; line-height: 1.3; }
+#fp-ceremony-card { background: rgba(8,47,73,.88); border: 3px solid #22d3ee; border-radius: 24px; padding: 8px 30px 14px; box-shadow: 0 0 60px rgba(34,211,238,.5); max-width: 920px; }
+#fp-ceremony-emoji { font-size: 42px; line-height: 1.1; }
+#fp-ceremony-title { font-size: 44px; }
+#fp-ceremony-sub { font-size: 24px; margin-top: 6px; }
+#fp-ceremony-stand { margin-top: 12px; }
+.fp-stand { padding: 8px 18px; }
+.fp-stand .fp-stand-medal { font-size: 34px; line-height: 1.1; }
+.fp-stand .fp-stand-name { font-size: 25px; }
+.fp-stand .fp-stand-kg { font-size: 21px; }
+.fp-stand.first { padding-bottom: 8px; }
+#fp-fx { display: none; }
+#fp-ceremony { padding-top: 58px; }
+#fp-ceremony-emoji { font-size: 30px; }
+#fp-ceremony-title { font-size: 42px; }
+#fp-ceremony-sub { font-size: 22px; }
+#fp-ceremony-stand { margin-top: 10px; align-items: stretch; }
+.fp-stand { flex-direction: row; gap: 8px; padding: 7px 14px; }
+.fp-stand .fp-stand-medal { font-size: 30px; }
+.fp-stand .tl-avatar, .fp-stand .tl-avatar-fallback { width: 42px !important; height: 42px !important; font-size: 21px !important; }
+.fp-stand .fp-stand-name { font-size: 24px; }
+.fp-stand .fp-stand-kg { font-size: 20px; white-space: nowrap; }
+#fp-ceremony-card { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); width: 920px; }
+#fp-ceremony-stand { flex-wrap: wrap; justify-content: center; }

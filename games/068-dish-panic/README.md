@@ -151,8 +151,12 @@ disasters survived and top saboteur/helper.
 ## Deviation from the prompt
 
 The prompt suggests Unity/Godot for a 2D/light-3D kitchen. This
-build is a **CSS/emoji stand-in**: cartoon kitchen with conveyor,
-soapy sink, CSS plate whose dirt fades as you scrub, emoji boss
-with mood meter and speech bubble, clickable roaches, blackout
-vignette with sink light, and a shaking scene for earthquakes —
-no external assets, works fully offline.
+build is a **detailed 2D canvas stand-in** (graphics redo):
+tiled kitchen with window, clock, menu board, jar shelf and
+hanging pans; canvas boss character (suit, clipboard, mood
+expressions, foot-tap, steam when angry) and washer character
+(apron, rubber gloves, circular sponge scrubbing, panic/celebrate
+reactions); soapy sink with faucet stream, plate dirt that fades
+as you scrub, clean-plate stack, drawn clickable roaches,
+blackout vignette and a shaking scene for earthquakes — no
+external assets, works fully offline.

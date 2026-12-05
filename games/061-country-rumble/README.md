@@ -124,8 +124,10 @@ ceremony with the winning flag and top contributors.
 ## Deviation from the prompt
 
 The prompt calls for chunky 3D cartoon fighters (Unity/Godot/
-Three.js). This build is a **CSS/emoji stand-in**: round
-country-coloured fighter bodies with flag faces, oversized 🔫
-shotguns, shield badges, nameplates with viewer photo + name, HP
-bars, floating damage numbers and rocket trails — no external
-assets, works fully offline.
+Three.js). This build is a **detailed 2D canvas stand-in**: a
+floodlit stadium arena (crowd stands, flag bunting, floodlight
+cones, sand ring) with chibi country fighters — helmets, jerseys
+with flag patches, scarves, backpacks, chunky blasters, squad
+minis, shield bubbles, buff lightning, tracer fire, arcing
+rockets, hurt/heal/win expressions, elimination ghosts and a
+confetti ceremony — no external assets, works fully offline.

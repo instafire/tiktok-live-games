@@ -115,8 +115,10 @@ biggest fish.
 
 ## Deviation from the prompt
 
-The prompt suggests a canvas/2D pond; this build is a **CSS/emoji
-stand-in** in the same spirit: gradient pond with animated ripples
-and jumping fish, a plank dock with photo-badge seats and bobbing
-rods, reel-in fish animations and a last-catch card — no external
-assets, fully offline.
+The prompt suggests a canvas/2D pond; this build is a **2D canvas
+scene**: village houses/trees/fence behind a layered pond (ripples,
+sparkles, underwater and jumping fish, lily pads, reeds, dragonflies),
+a plank dock with detailed seated anglers (faces, hats, outfits,
+rods, lines and bobbers), nibble/catch reactions with drawn fish per
+species, and a ceremony with medals, trophy and the biggest fish —
+original art only, no external assets, fully offline.

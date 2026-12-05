@@ -135,8 +135,12 @@ the protectors' arrival results screen.
 ## Deviation from the prompt
 
 The prompt calls for cold cinematic 3D (Unity/Godot). This build
-is a **CSS/emoji stand-in**: a rumbling 🚂🚃 train with warm
-presence against a snowy night scene, ice-edge overlay on freeze,
-explosion bursts, distance/condition progress bars, side rosters
-and a live crisis vote tally — no external assets, works fully
-offline.
+is a **canvas stand-in**: a detailed hand-drawn locomotive + three
+lit passenger cars (conductor, passengers, rotating spoked wheels,
+smoke, headlamp cone) crossing an aurora night with parallax
+mountains, pine forest and snowfall; protector/saboteur crew
+characters in winter gear react in the foreground (cheer, worry,
+celebrate, slump), crises draw their hazard on the track, and
+freeze/shield/explosion/repair/heat all have particle effects.
+Distance/condition bars, side rosters and the live crisis vote
+tally remain — no external assets, works fully offline.

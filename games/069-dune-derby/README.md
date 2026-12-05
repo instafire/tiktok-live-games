@@ -120,7 +120,9 @@ harness window, so the screenshot shows the podium with the top 3.
 ## Deviation from the prompt
 
 The prompt calls for a 3D desert (Unity/Godot) with a tracking
-camera. This build is a **CSS/emoji stand-in**: gradient dunes, palm
-and tent dressing, emoji camels/horses galloping in sorted leader
-lanes with saddle-banner name + photo, dust/golden-storm trails, and
-a whole-field progress strip — no external assets, fully offline.
+camera. This build is a **2D canvas stand-in**: layered parallax
+dunes/mesas, palms, tents, a hot-air balloon, detailed drawn
+camels/horses with riders (faces, outfits, gallop animation) in
+sorted leader lanes with name tags, dust/golden-storm trails,
+tailwind leaves, a whole-field progress strip and a drawn podium
+celebration — original art only, no external assets, fully offline.

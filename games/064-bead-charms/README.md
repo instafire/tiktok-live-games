@@ -116,7 +116,11 @@ so the screenshot shows the gallery-complete celebration.
 ## Deviation from the prompt
 
 The prompt suggests a 2.5D/Three.js studio with a wooden table and
-bead dishes. This build is a **canvas/CSS stand-in**: a pegboard
-canvas with fuse-bead rendering (hole + highlight per bead),
-pastel craft-studio styling, emoji dressing — no external assets,
-works fully offline.
+bead dishes. This build is a **canvas stand-in**: a framed wooden
+pegboard with glossy fuse-bead rendering (shadow, hole + highlight
+per bead, next-bead pulse ring, a sliding iron with steam during
+ironing) inside a hand-drawn cosy studio — bunting, fairy lights,
+hanging bead charms, bead jars and bowls — with the bead-artist
+host, a studio cat, the current viewer and the queue as animated
+characters holding their shape signs. No external assets, works
+fully offline.

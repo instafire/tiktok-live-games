@@ -53,3 +53,33 @@
 #dd-queue { font-size: 24px; font-weight: 800; color: #fef3c7; margin-top: 10px; min-height: 32px; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
 #dd-bottom { padding: 10px 30px 24px; }
 #dd-cta { font-size: 24px; font-weight: 800; text-align: center; background: rgba(0,0,0,.45); border-radius: 16px; padding: 14px 12px; color: #fff; line-height: 1.4; }
+
+/* --- canvas scene (graphics redo) --- */
+#dd-scene { flex: 0 0 auto; padding: 0; line-height: 0; background: #d97706; }
+#dd-canvas { width: 1032px; height: 1000px; display: block; }
+#dd-legacy { display: none; }
+#dd-moment { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 950px; margin: 0; min-height: 0; font-size: 27px; background: rgba(69,26,3,.80); border: 2px solid rgba(251,191,36,.75); border-radius: 999px; padding: 9px 26px; z-index: 6; box-shadow: 0 6px 24px rgba(0,0,0,.4); line-height: 1.25; }
+#dd-podium { background: rgba(69,26,3,.22); align-items: flex-start; justify-content: center; padding-top: 62px; line-height: 1.3; }
+#dd-podium-card { background: rgba(69,26,3,.86); border: 3px solid #fbbf24; border-radius: 24px; padding: 8px 30px 14px; box-shadow: 0 0 60px rgba(251,191,36,.55); max-width: 920px; }
+#dd-podium-emoji { font-size: 42px; line-height: 1.1; }
+#dd-podium-title { font-size: 46px; }
+#dd-podium-sub { font-size: 24px; margin-top: 6px; }
+#dd-podium-stand { margin-top: 12px; }
+.dd-stand { padding: 8px 18px; }
+.dd-stand .dd-stand-medal { font-size: 34px; line-height: 1.1; }
+.dd-stand .dd-stand-name { font-size: 25px; }
+.dd-stand .dd-stand-dist { font-size: 21px; }
+.dd-stand.first { padding-bottom: 8px; }
+#dd-fx { display: none; }
+#dd-podium { padding-top: 58px; }
+#dd-podium-emoji { font-size: 30px; }
+#dd-podium-title { font-size: 42px; }
+#dd-podium-sub { font-size: 22px; }
+#dd-podium-stand { margin-top: 10px; align-items: stretch; }
+.dd-stand { flex-direction: row; gap: 8px; padding: 7px 14px; }
+.dd-stand .dd-stand-medal { font-size: 30px; }
+.dd-stand .tl-avatar, .dd-stand .tl-avatar-fallback { width: 42px !important; height: 42px !important; font-size: 21px !important; }
+.dd-stand .dd-stand-name { font-size: 24px; }
+.dd-stand .dd-stand-dist { font-size: 20px; white-space: nowrap; }
+#dd-podium-card { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); width: 920px; }
+#dd-podium-stand { flex-wrap: wrap; justify-content: center; }

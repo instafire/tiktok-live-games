@@ -126,7 +126,11 @@ ceremony, and a final crown. The screenshot shows the next dance
 ## Deviation from the prompt
 
 The prompt calls for realistic 3D dancers and a wedding hall
-(Unity/Godot). This build is a **CSS/emoji stand-in**: photo-badge
-dancers in two-tone folk-costume bodies arranged in a bobbing
-circle, per-style gradients/instruments/emblems, gold-rain and
-ceremony overlays — no external assets, works fully offline.
+(Unity/Godot). This build is a **canvas 2D stand-in**: detailed
+folk-costume dancer characters (faces, hair/headwear, embroidered
+vests, skirts/aprons or trousers, chest photo/initial badges)
+stepping on the live tempo in a turning circle around three
+musicians, in a layered village square (string lights, houses,
+plaza carpet, lanterns, crowd silhouettes) with per-style scenery
+palettes, gold-rain/petal particles and a ceremony card — all
+original canvas art, no external assets, works fully offline.

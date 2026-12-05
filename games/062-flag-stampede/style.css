@@ -1,44 +1,31 @@
-/* Flag Stampede — bright stadium track, animal lanes, progress strip */
-#stage { background: linear-gradient(180deg, #0369a1 0%, #38bdf8 34%, #65a30d 72%, #365314 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+/* Flag Stampede — sunny stadium savanna track, canvas animal sprinters */
+#stage { background: linear-gradient(180deg, #075985 0%, #0284c7 30%, #65a30d 74%, #365314 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
 #fs-header { padding: 16px 30px 6px; text-align: center; z-index: 2; }
-#fs-title { font-size: 56px; font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 0 18px #f59e0b, 0 3px 0 rgba(0,0,0,.4); }
+#fs-title { font-size: 56px; font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 0 18px #f59e0b, 0 0 44px #16a34a, 0 3px 0 rgba(0,0,0,.4); }
 #fs-subtitle { font-size: 27px; font-weight: 700; color: #fef9c3; margin-top: 2px; }
 #fs-hud { display: flex; justify-content: center; gap: 12px; margin-top: 12px; }
-.fs-hud-box { background: rgba(0,0,0,.45); border-radius: 18px; padding: 8px 16px; display: flex; flex-direction: column; align-items: center; min-width: 190px; }
+.fs-hud-box { background: rgba(0,0,0,.45); border: 2px solid rgba(254,249,195,.35); border-radius: 18px; padding: 8px 16px; display: flex; flex-direction: column; align-items: center; min-width: 190px; }
 .fs-hud-k { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #fde68a; }
 .fs-hud-v { font-size: 36px; font-weight: 900; color: #fff; line-height: 1.15; }
-#fs-strip { position: relative; height: 58px; margin: 14px 40px 0; background: rgba(0,0,0,.4); border: 2px solid rgba(255,255,255,.65); border-radius: 16px; }
+#fs-strip { position: relative; height: 58px; margin: 12px 40px 0; background: rgba(0,0,0,.42); border: 2px solid rgba(255,255,255,.65); border-radius: 16px; }
 #fs-strip .fs-strip-flag { position: absolute; top: 4px; font-size: 38px; transform: translateX(-50%); transition: left .3s ease; }
 #fs-strip .fs-strip-finish { position: absolute; right: 6px; top: 2px; font-size: 42px; }
 #fs-next { font-size: 26px; font-weight: 800; color: #fff; margin-top: 8px; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
-#fs-scene { position: relative; margin: 8px 24px 0; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, #bae6fd 0%, #fef9c3 30%, #d6a35c 62%, #92400e 100%); border: 3px solid rgba(255,255,255,.6); box-shadow: 0 12px 40px rgba(0,0,0,.4); padding: 8px 18px 12px; min-height: 560px; }
-#fs-crowd { font-size: 34px; text-align: center; letter-spacing: 20px; }
-#fs-track { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; min-height: 380px; justify-content: center; }
-.fs-lane { position: relative; height: 92px; background: rgba(120,72,20,.55); border-top: 3px dashed rgba(255,255,255,.8); border-bottom: 3px dashed rgba(255,255,255,.8); border-radius: 12px; }
-.fs-lane-label { position: absolute; left: 10px; top: 6px; font-size: 24px; font-weight: 900; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.6); z-index: 3; }
-.fs-lane-dist { position: absolute; right: 54px; top: 6px; font-size: 24px; font-weight: 900; color: #fef9c3; text-shadow: 0 2px 4px rgba(0,0,0,.6); z-index: 3; }
-.fs-finish { position: absolute; right: 4px; top: 0; bottom: 0; width: 40px; font-size: 44px; display: flex; align-items: center; }
-.fs-runner { position: absolute; bottom: 2px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; transition: left .18s linear; z-index: 2; }
-.fs-animal { font-size: 62px; line-height: 1; animation: fs-bob .55s ease-in-out infinite alternate; filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
-.fs-runner.surging .fs-animal { animation-duration: .22s; }
-@keyframes fs-bob { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-9px) rotate(3deg); } }
-.fs-runner-plate { display: flex; align-items: center; gap: 5px; background: rgba(0,0,0,.62); color: #fff; font-size: 19px; font-weight: 800; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
-.fs-empty { font-size: 30px; font-weight: 800; color: #075985; text-align: center; align-self: center; }
-#fs-moment { font-size: 27px; font-weight: 900; color: #fff; text-align: center; margin: 12px 10px 2px; text-shadow: 0 2px 8px rgba(0,0,0,.6); line-height: 1.3; min-height: 52px; display: flex; align-items: center; justify-content: center; }
-#fs-flash { position: absolute; top: 70px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.72); color: #fde68a; font-size: 30px; font-weight: 900; padding: 12px 28px; border-radius: 999px; z-index: 12; white-space: nowrap; }
+#fs-scene { position: relative; margin: 8px 24px 0; border-radius: 24px; overflow: hidden; border: 3px solid rgba(255,255,255,.6); box-shadow: 0 14px 44px rgba(0,0,0,.5); background: #7dd3fc; line-height: 0; flex: 0 0 auto; }
+#fs-canvas { width: 1032px; height: 900px; display: block; }
+#fs-legacy { display: none; }
+#fs-moment { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); max-width: 950px; width: max-content; font-size: 28px; font-weight: 900; color: #fffbeb; background: rgba(8,47,73,.84); border: 2px solid rgba(251,191,36,.75); border-radius: 999px; padding: 9px 26px; text-align: center; line-height: 1.25; z-index: 6; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+#fs-flash { position: absolute; top: 78px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.78); color: #fde68a; font-size: 30px; font-weight: 900; padding: 12px 28px; border-radius: 999px; z-index: 12; white-space: nowrap; line-height: 1.2; border: 2px solid rgba(251,191,36,.6); }
 #fs-flash.hidden { display: none; }
-#fs-podium { position: absolute; inset: 0; background: rgba(8,47,73,.62); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; text-align: center; padding: 0 50px; }
+#fs-podium { position: absolute; inset: 0; background: rgba(8,47,73,.26); display: flex; align-items: flex-start; justify-content: center; padding-top: 64px; z-index: 10; text-align: center; line-height: 1.3; }
 #fs-podium.hidden { display: none; }
-#fs-podium-emoji { font-size: 120px; }
-#fs-podium-title { font-size: 60px; font-weight: 900; color: #fde68a; line-height: 1.2; text-shadow: 0 0 26px #f59e0b; }
-#fs-podium-sub { font-size: 29px; color: #fff; margin-top: 14px; line-height: 1.45; }
+#fs-podium-card { background: rgba(8,47,73,.9); border: 3px solid #fbbf24; border-radius: 24px; padding: 8px 30px; box-shadow: 0 0 60px rgba(251,191,36,.65); max-width: 840px; }
+#fs-podium-emoji { font-size: 34px; line-height: 1.1; }
+#fs-podium-title { font-size: 42px; font-weight: 900; color: #fde68a; line-height: 1.15; text-shadow: 0 0 26px #f59e0b; }
+#fs-podium-sub { font-size: 20px; font-weight: 700; color: #fff; margin-top: 8px; line-height: 1.45; }
 #fs-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 11; }
-.fs-dust { position: absolute; font-size: 46px; animation: fs-dust 1s ease-out forwards; }
-@keyframes fs-dust { 0% { transform: translate(0,0) scale(.6); opacity: .95; } 100% { transform: translate(-90px,-26px) scale(1.6); opacity: 0; } }
-.fs-burst { position: absolute; animation: fs-burst 1.5s ease-out forwards; }
-@keyframes fs-burst { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1.7); opacity: 0; } }
-#fs-mid { padding: 12px 30px 0; }
-#fs-standings { display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,.4); border-radius: 16px; padding: 12px 18px; min-height: 70px; }
+#fs-mid { padding: 10px 30px 0; }
+#fs-standings { display: flex; flex-direction: column; gap: 6px; background: rgba(0,0,0,.42); border: 2px solid rgba(255,255,255,.14); border-radius: 16px; padding: 10px 18px; min-height: 60px; }
 .fs-standing { display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 800; color: #fff; }
 .fs-standing-name { width: 360px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fs-standing-track { flex: 1; height: 26px; background: rgba(255,255,255,.18); border-radius: 13px; overflow: hidden; }
@@ -50,4 +37,4 @@
 #fs-leaderboard .tl-lb-row { font-size: 25px; }
 #fs-feed .tl-feed-row { font-size: 24px; background: rgba(0,0,0,.42); margin-top: 7px; }
 #fs-bottom { padding: 12px 30px 26px; }
-#fs-cta { font-size: 24px; font-weight: 800; text-align: center; background: rgba(0,0,0,.48); border-radius: 16px; padding: 14px 12px; color: #fff; line-height: 1.4; }
+#fs-cta { font-size: 24px; font-weight: 800; text-align: center; background: rgba(0,0,0,.5); border: 2px solid rgba(255,255,255,.14); border-radius: 16px; padding: 14px 12px; color: #fff; line-height: 1.4; }

@@ -131,8 +131,11 @@ queue strip with positions.
 ## Deviation from the prompt
 
 The prompt calls for a 3D painter character (Unity/Godot). This
-build is a **canvas/CSS/emoji stand-in**: a brick wall drawn on
-canvas, dot-grid portraits sprayed dot by dot with mist
-particles, an emoji painter who tracks the active dot, splash
-and spotlight effects in canvas/CSS — no external assets, works
-fully offline.
+build is a **detailed 2D canvas stand-in** (graphics redo): night
+alley scene with string lights, rooftops, posters and pavement;
+a canvas painter character (hoodie, backwards cap, expressions,
+spray-can arm aimed at the active dot) on a rolling scaffold;
+waiting queue viewers as waving characters on the pavement;
+dot-grid portraits with tape corners, paint drips and name
+plates; mist/confetti/heart particles — no external assets,
+works fully offline.

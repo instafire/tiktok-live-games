@@ -1,11 +1,11 @@
 /* Spray Wall — brick wall, neon spray colours, street-art mural */
-#stage { background: linear-gradient(180deg, #1e1b4b 0%, #4c1d95 34%, #831843 68%, #111827 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+#stage { background: radial-gradient(900px 500px at 50% -60px, rgba(232,121,249,.45), transparent 65%), linear-gradient(180deg, #171238 0%, #3b1470 30%, #6d1448 62%, #0d0a24 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
 #sw-header { padding: 14px 30px 4px; text-align: center; z-index: 2; }
 #sw-title { font-size: 56px; font-weight: 900; letter-spacing: 2px; color: #fdf4ff; text-shadow: 0 0 18px #e879f9, 0 0 44px #a21caf, 0 3px 0 rgba(0,0,0,.4); }
 #sw-subtitle { font-size: 28px; font-weight: 700; color: #f5d0fe; margin-top: 2px; }
 #sw-subtitle b { color: #fde68a; }
 #sw-hud { display: flex; justify-content: center; gap: 12px; margin-top: 10px; }
-.sw-hud-box { background: rgba(0,0,0,.45); border-radius: 18px; padding: 7px 16px; display: flex; flex-direction: column; align-items: center; min-width: 200px; }
+.sw-hud-box { background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(0,0,0,.5)); border: 2px solid rgba(240,171,252,.4); box-shadow: 0 8px 20px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35); border-radius: 18px; padding: 7px 16px; display: flex; flex-direction: column; align-items: center; min-width: 200px; }
 .sw-hud-k { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #f0abfc; }
 .sw-hud-v { font-size: 36px; font-weight: 900; color: #fff; line-height: 1.15; }
 #sw-current { display: flex; align-items: center; gap: 18px; background: rgba(0,0,0,.45); border: 3px solid rgba(240,171,252,.65); border-radius: 20px; padding: 8px 22px; margin-top: 10px; text-align: left; }
@@ -15,11 +15,11 @@
 #sw-current-sub { font-size: 24px; font-weight: 700; color: #f5d0fe; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #sw-ring-wrap { position: relative; width: 96px; height: 96px; flex: 0 0 auto; }
 #sw-ring-pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; color: #fff; }
-#sw-wall-wrap { position: relative; width: 1000px; margin: 10px auto 0; border-radius: 24px; overflow: hidden; border: 4px solid rgba(255,255,255,.5); box-shadow: 0 14px 44px rgba(0,0,0,.5); }
+#sw-wall-wrap { position: relative; width: 1000px; margin: 10px auto 0; border-radius: 24px; overflow: hidden; border: 4px solid rgba(240,171,252,.65); box-shadow: 0 18px 54px rgba(0,0,0,.6), 0 0 0 6px rgba(0,0,0,.25), 0 0 44px rgba(217,70,239,.35); }
 #sw-wall { display: block; width: 1000px; height: 800px; }
-#sw-spotlight { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 46% 40% at 50% 42%, rgba(253,224,71,.30) 0%, rgba(253,224,71,.08) 55%, rgba(0,0,0,.45) 100%); z-index: 3; }
+#sw-spotlight { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 46% 40% at 50% 42%, rgba(253,224,71,.16) 0%, rgba(253,224,71,.04) 55%, rgba(0,0,0,.28) 100%); z-index: 3; }
 #sw-spotlight.hidden { display: none; }
-#sw-painter { position: absolute; z-index: 4; pointer-events: none; transition: left .12s linear, top .12s linear; filter: drop-shadow(0 6px 8px rgba(0,0,0,.55)); }
+#sw-painter { display: none; } /* painter is drawn on canvas */
 #sw-painter-emoji { font-size: 92px; line-height: 1; }
 #sw-can { font-size: 52px; margin-left: -26px; display: inline-block; transform: rotate(-24deg); }
 #sw-welcome { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); z-index: 6; background: rgba(0,0,0,.72); border: 3px solid #fde68a; border-radius: 999px; padding: 10px 30px; font-size: 32px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 14px; white-space: nowrap; }
@@ -30,7 +30,7 @@
 #sw-queue-strip { margin: 12px 30px 0; background: rgba(0,0,0,.45); border-radius: 18px; padding: 10px 18px; }
 #sw-queue-title { font-size: 24px; font-weight: 900; color: #f0abfc; letter-spacing: 1px; }
 #sw-queue-list { display: flex; gap: 12px; margin-top: 8px; min-height: 96px; align-items: stretch; }
-.sw-queue-chip { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; background: rgba(255,255,255,.10); border: 3px solid rgba(255,255,255,.55); border-radius: 16px; padding: 7px 4px; min-width: 0; }
+.sw-queue-chip { flex: 1; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 6px 14px rgba(0,0,0,.3); display: flex; flex-direction: column; align-items: center; gap: 2px; background: rgba(255,255,255,.10); border: 3px solid rgba(255,255,255,.55); border-radius: 16px; padding: 7px 4px; min-width: 0; }
 .sw-queue-chip.gift { border-color: #fde68a; background: rgba(253,224,71,.16); }
 .sw-queue-pos { font-size: 22px; font-weight: 900; color: #fde68a; }
 .sw-queue-name { font-size: 21px; font-weight: 800; color: #fff; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

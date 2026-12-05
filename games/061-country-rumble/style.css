@@ -1,47 +1,28 @@
-/* Country Rumble — cartoon arena, country colours, big HP bars */
-#stage { background: linear-gradient(180deg, #1e3a8a 0%, #7c3aed 42%, #b45309 78%, #451a03 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+/* Country Rumble — floodlit stadium arena, country colours, canvas fighters */
+#stage { background: linear-gradient(180deg, #172554 0%, #4c1d95 34%, #9a3412 72%, #431407 100%); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
 #cr-header { padding: 16px 30px 6px; text-align: center; z-index: 2; }
-#cr-title { font-size: 56px; font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 0 18px #f59e0b, 0 3px 0 rgba(0,0,0,.4); }
+#cr-title { font-size: 56px; font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 0 18px #f59e0b, 0 0 44px #dc2626, 0 3px 0 rgba(0,0,0,.4); }
 #cr-subtitle { font-size: 27px; font-weight: 700; color: #fde68a; margin-top: 2px; }
 #cr-hud { display: flex; justify-content: center; gap: 12px; margin-top: 12px; }
-.cr-hud-box { background: rgba(0,0,0,.45); border-radius: 18px; padding: 8px 16px; display: flex; flex-direction: column; align-items: center; min-width: 190px; }
+.cr-hud-box { background: rgba(0,0,0,.45); border: 2px solid rgba(253,230,138,.35); border-radius: 18px; padding: 8px 16px; display: flex; flex-direction: column; align-items: center; min-width: 190px; }
 .cr-hud-k { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #fde68a; }
 .cr-hud-v { font-size: 36px; font-weight: 900; color: #fff; line-height: 1.15; }
 #cr-next { font-size: 26px; font-weight: 800; color: #fff; margin-top: 8px; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
-#cr-scene { position: relative; margin: 8px 24px 0; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, #93c5fd 0%, #dbeafe 38%, #f59e0b 72%, #92400e 100%); border: 3px solid rgba(255,255,255,.6); box-shadow: 0 12px 40px rgba(0,0,0,.4); padding: 8px 18px 12px; min-height: 560px; }
-#cr-banners { font-size: 34px; text-align: center; letter-spacing: 20px; }
-#cr-arena { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: flex-end; min-height: 360px; padding-top: 18px; }
-.cr-fighter { position: relative; width: 300px; display: flex; flex-direction: column; align-items: center; animation: cr-bob 1.1s ease-in-out infinite alternate; }
-.cr-fighter.dead { filter: grayscale(1); opacity: .45; animation: none; }
-@keyframes cr-bob { from { transform: translateY(0); } to { transform: translateY(-10px); } }
-.cr-body { width: 170px; height: 170px; border-radius: 50%; border: 8px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 84px; box-shadow: 0 12px 28px rgba(0,0,0,.35); position: relative; }
-.cr-gun { position: absolute; right: -52px; bottom: 18px; font-size: 64px; transform: rotate(-12deg); }
-.cr-shield { position: absolute; left: -34px; top: -18px; font-size: 52px; }
-.cr-plate { margin-top: 10px; background: rgba(0,0,0,.62); border-radius: 14px; padding: 6px 12px; color: #fff; font-size: 23px; font-weight: 800; display: flex; align-items: center; gap: 8px; max-width: 300px; }
-.cr-plate-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cr-hpbar { width: 270px; height: 30px; background: rgba(0,0,0,.45); border: 2px solid #fff; border-radius: 15px; overflow: hidden; margin-top: 8px; position: relative; }
-.cr-hpfill { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #a3e635); transition: width .3s ease; }
-.cr-hpfill.low { background: linear-gradient(90deg, #ef4444, #f97316); }
-.cr-hptext { position: absolute; inset: 0; text-align: center; font-size: 21px; font-weight: 900; color: #fff; line-height: 27px; text-shadow: 0 1px 3px #000; }
-.cr-empty { font-size: 30px; font-weight: 800; color: #1e3a8a; align-self: center; text-align: center; }
-#cr-moment { font-size: 27px; font-weight: 900; color: #fff; text-align: center; margin: 12px 10px 2px; text-shadow: 0 2px 8px rgba(0,0,0,.6); line-height: 1.3; min-height: 52px; display: flex; align-items: center; justify-content: center; }
-#cr-flash { position: absolute; top: 70px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.72); color: #fde68a; font-size: 30px; font-weight: 900; padding: 12px 28px; border-radius: 999px; z-index: 12; white-space: nowrap; }
+#cr-scene { position: relative; margin: 8px 24px 0; border-radius: 24px; overflow: hidden; border: 3px solid rgba(255,255,255,.6); box-shadow: 0 14px 44px rgba(0,0,0,.5); background: #1e3a8a; line-height: 0; flex: 0 0 auto; }
+#cr-canvas { width: 1032px; height: 900px; display: block; }
+#cr-legacy { display: none; }
+#cr-moment { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); max-width: 950px; width: max-content; font-size: 28px; font-weight: 900; color: #fffbeb; background: rgba(30,27,75,.82); border: 2px solid rgba(251,191,36,.75); border-radius: 999px; padding: 9px 26px; text-align: center; line-height: 1.25; z-index: 6; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+#cr-flash { position: absolute; top: 78px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.78); color: #fde68a; font-size: 30px; font-weight: 900; padding: 12px 28px; border-radius: 999px; z-index: 12; white-space: nowrap; line-height: 1.2; border: 2px solid rgba(251,191,36,.6); }
 #cr-flash.hidden { display: none; }
-#cr-ceremony { position: absolute; inset: 0; background: rgba(30,27,75,.62); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; text-align: center; padding: 0 50px; }
+#cr-ceremony { position: absolute; inset: 0; background: rgba(30,27,75,.28); display: flex; align-items: flex-start; justify-content: center; padding-top: 64px; z-index: 10; text-align: center; line-height: 1.3; }
 #cr-ceremony.hidden { display: none; }
-#cr-ceremony-emoji { font-size: 120px; }
-#cr-ceremony-title { font-size: 60px; font-weight: 900; color: #fde68a; line-height: 1.2; text-shadow: 0 0 26px #f59e0b; }
-#cr-ceremony-sub { font-size: 29px; color: #fff; margin-top: 14px; line-height: 1.45; }
+#cr-ceremony-card { background: rgba(30,27,75,.88); border: 3px solid #fbbf24; border-radius: 24px; padding: 8px 30px; box-shadow: 0 0 60px rgba(251,191,36,.65); max-width: 900px; }
+#cr-ceremony-emoji { font-size: 40px; line-height: 1.1; }
+#cr-ceremony-title { font-size: 46px; font-weight: 900; color: #fde68a; line-height: 1.15; text-shadow: 0 0 26px #f59e0b; }
+#cr-ceremony-sub { font-size: 22px; font-weight: 700; color: #fff; margin-top: 8px; line-height: 1.45; }
 #cr-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 11; }
-.cr-dmg { position: absolute; font-size: 40px; font-weight: 900; color: #fff; text-shadow: 0 2px 0 #b91c1c, 0 0 14px rgba(239,68,68,.9); animation: cr-dmg 1s ease-out forwards; }
-.cr-heal { color: #bbf7d0; text-shadow: 0 2px 0 #166534, 0 0 14px rgba(34,197,94,.9); }
-@keyframes cr-dmg { 0% { transform: translateY(0) scale(.7); opacity: 0; } 20% { opacity: 1; transform: translateY(-18px) scale(1.15); } 100% { transform: translateY(-84px) scale(1); opacity: 0; } }
-.cr-rocket { position: absolute; font-size: 64px; animation: cr-rocket .9s ease-in forwards; }
-@keyframes cr-rocket { from { transform: translate(-260px, 160px) rotate(38deg); opacity: .4; } to { transform: translate(0, 0) rotate(38deg); opacity: 1; } }
-.cr-burst { position: absolute; animation: cr-burst 1.5s ease-out forwards; }
-@keyframes cr-burst { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1.7); opacity: 0; } }
-#cr-mid { padding: 12px 30px 0; }
-#cr-cards { display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,.4); border-radius: 16px; padding: 12px 18px; min-height: 70px; }
+#cr-mid { padding: 10px 30px 0; }
+#cr-cards { display: flex; flex-direction: column; gap: 6px; background: rgba(0,0,0,.42); border: 2px solid rgba(255,255,255,.14); border-radius: 16px; padding: 10px 18px; min-height: 60px; }
 .cr-card { display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 800; color: #fff; }
 .cr-card.dead { opacity: .45; }
 .cr-card-name { width: 330px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -54,4 +35,4 @@
 #cr-leaderboard .tl-lb-row { font-size: 25px; }
 #cr-feed .tl-feed-row { font-size: 24px; background: rgba(0,0,0,.42); margin-top: 7px; }
 #cr-bottom { padding: 12px 30px 26px; }
-#cr-cta { font-size: 24px; font-weight: 800; text-align: center; background: rgba(0,0,0,.48); border-radius: 16px; padding: 14px 12px; color: #fff; line-height: 1.4; }
+#cr-cta { font-size: 24px; font-weight: 800; text-align: center; background: rgba(0,0,0,.5); border: 2px solid rgba(255,255,255,.14); border-radius: 16px; padding: 14px 12px; color: #fff; line-height: 1.4; }

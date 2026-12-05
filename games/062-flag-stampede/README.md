@@ -126,7 +126,11 @@ winning flag/animal and top supporters.
 ## Deviation from the prompt
 
 The prompt calls for bright cartoon 3D (Unity/Godot). This build
-is a **CSS/emoji stand-in**: bobbing emoji animals in dirt lanes
-with flag labels, dust-cloud and surge-trail effects, a progress
-strip and distance standings — no external assets, works fully
-offline.
+is a **detailed 2D canvas stand-in**: a stadium savanna track
+(grandstand crowd, flag bunting, acacia trees, distance markers,
+START/FINISH arch) with per-species cartoon animal sprinters —
+jaguar spots, tiger stripes, lion mane, elephant trunk, kangaroo
+hop, flying eagle/parrot and more — each carrying a country
+jockey waving its flag, with gallop animation, dust clouds,
+surge speed-lines, leader crown and podium medals. No external
+assets, works fully offline.

@@ -212,6 +212,9 @@
       feed.push({ viewer: ev.viewer, text: '⚔️ joined ' + country.def.flag + ' ' + country.def.name + '!' });
       setMoment(country.def.flag + ' ' + name + ' fights for ' + country.def.name + '!');
       TikLive.audio.pop();
+      reactFx(code, 'join');
+      var js = fighterSlot(code);
+      spawnParts(js.x, js.y - 200 * js.s, 22, [country.def.color, '#fbbf24', '#ffffff'], 4.2, 800, 8, 0.05, 'dot');
     }
     renderAll();
     return v;
@@ -257,13 +260,10 @@
     return Math.round(((idx + 0.5) / n) * 100);
   }
   function floatText(code, text, cls) {
-    var s = document.createElement('span');
-    s.className = 'cr-dmg' + (cls ? ' ' + cls : '');
-    s.textContent = text;
-    s.style.left = 'calc(' + slotLeftPct(code) + '% - 30px)';
-    s.style.top = (120 + Math.random() * 90) + 'px';
-    $('cr-fx').appendChild(s);
-    setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 1050);
+    var slot = fighterSlot(code);
+    crFloats.push({ x: slot.x + (Math.random() - 0.5) * 70,
+      y: slot.y - 330 * slot.s, text: text, heal: cls === 'cr-heal',
+      at: performance.now() });
   }
   function applyDamage(targetCode, amount, sourceCode) {
     var t = state.countries[targetCode];
@@ -277,12 +277,20 @@
       state.countries[sourceCode].damageDealt += amount;
     }
     floatText(targetCode, '-' + amount + (absorbed ? ' 🛡️' : ''));
+    reactFx(targetCode, 'hurt');
+    var hs = fighterSlot(targetCode);
+    spawnParts(hs.x, hs.y - 210 * hs.s, absorbed ? 10 : 16,
+      absorbed ? ['#7dd3fc', '#ffffff'] : ['#fca5a5', '#f97316', '#ffffff'],
+      4.6, 560, 7, 0.09, 'spark');
     if (t.hp <= 0 && t.alive) {
       t.alive = false;
       state.eliminations++;
       feed.push({ viewer: null, text: '💀 ' + t.def.flag + ' ' + t.def.name + ' is ELIMINATED!' });
       setMoment('💀 ' + t.def.flag + ' ' + t.def.name + ' eliminated — crowd goes wild! 📣');
       TikLive.audio.sad();
+      var es = fighterSlot(targetCode);
+      spawnParts(es.x, es.y - 190 * es.s, 46, [t.def.color, '#fbbf24', '#78716c'], 6.2, 1050, 10, 0.07, 'dot');
+      crowdFx();
       var alive = aliveCountries();
       if (alive.length === 1) { endRound(alive[0], 'last country standing'); return; }
       if (alive.length === 0) { endRound(leaderCode(null) || targetCode, 'mutual knockout'); return; }
@@ -294,6 +302,14 @@
     if (!c || !c.alive) return;
     c.hp = Math.min(SETTINGS.maxHp, c.hp + amount);
     floatText(code, '+' + amount + ' ❤️', 'cr-heal');
+    reactFx(code, 'heal');
+    var gs = fighterSlot(code);
+    for (var hi = 0; hi < 7; hi++) {
+      crParts.push({ x: gs.x + (Math.random() - 0.5) * 130, y: gs.y - 120 * gs.s,
+        vx: (Math.random() - 0.5) * 0.7, vy: -1.7 - Math.random(),
+        life: 0, max: 1250, size: 19 + Math.random() * 11, color: '#f472b6',
+        grav: -0.004, shape: 'heart', rot: 0, vr: 0 });
+    }
     if (label) feed.push({ viewer: null, text: label });
     renderAll();
   }
@@ -314,6 +330,8 @@
         Math.random() * (SETTINGS.baseDamageMax - SETTINGS.baseDamageMin) +
         c.attack * 0.5 + (c.fighters - 1) * SETTINGS.fighterDamageBonus;
       if (Date.now() < c.buffUntil) dmg *= SETTINGS.shareBuffMultiplier;
+      shotFx(code, target);
+      reactFx(code, 'shoot');
       applyDamage(target, dmg, code);
     });
     if (Math.random() < 0.4) TikLive.audio.thud();
@@ -328,26 +346,13 @@
     if (!target) return;
     state.rocketsInFlight++;
     state.rocketsFired++;
-    var s = document.createElement('span');
-    s.className = 'cr-rocket';
-    s.textContent = '🚀';
-    s.style.left = 'calc(' + slotLeftPct(target) + '% - 32px)';
-    s.style.top = '150px';
-    $('cr-fx').appendChild(s);
+    rocketFx(target);
     feed.push({ viewer: null, text: '🚀 ' + viewerName + ' fires a rocket at ' +
       defOf(target).flag + ' ' + defOf(target).name + '!' });
     TikLive.audio.beep(320, 300);
     setTimeout(function () {
-      if (s.parentNode) s.parentNode.removeChild(s);
       state.rocketsInFlight--;
-      var boom = document.createElement('span');
-      boom.className = 'cr-burst';
-      boom.textContent = '💥';
-      boom.style.left = 'calc(' + slotLeftPct(target) + '% - 40px)';
-      boom.style.top = '130px';
-      boom.style.fontSize = '90px';
-      $('cr-fx').appendChild(boom);
-      setTimeout(function () { if (boom.parentNode) boom.parentNode.removeChild(boom); }, 1500);
+      explodeFx(target);
       TikLive.audio.thud();
       if (state.phase === 'battle') applyDamage(target, SETTINGS.rocketDamage, fromCode);
       var next = state.rocketQueue.shift();
@@ -383,6 +388,7 @@
     feed.push({ viewer: null, text: '⚔️ Round ' + state.round + ' battle starts — ' +
       state.countryOrder.length + ' countries!' });
     TikLive.audio.beep(880, 200);
+    crowdFx(); confettiFx(36);
     renderAll(); save();
   }
   function endRound(winnerCode, reason) {
@@ -404,20 +410,7 @@
       '. Top contributors — ' + top3 + '. Next round soon…';
     $('cr-ceremony').classList.remove('hidden');
     setMoment('🏆 ' + w.def.flag + ' ' + w.def.name + ' takes the round!');
-    for (var i = 0; i < 10; i++) {
-      (function (i) {
-        setTimeout(function () {
-          var s = document.createElement('span');
-          s.className = 'cr-burst';
-          s.textContent = ['🎆', '🎇', '✨'][i % 3];
-          s.style.left = (8 + Math.random() * 84) + '%';
-          s.style.top = (4 + Math.random() * 36) + '%';
-          s.style.fontSize = (44 + Math.random() * 44) + 'px';
-          $('cr-fx').appendChild(s);
-          setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 1600);
-        }, i * 150);
-      })(i);
-    }
+    celebrateFx(winnerCode);
     TikLive.audio.fanfare();
     feed.push({ viewer: null, text: '🏆 ' + w.def.flag + ' ' + w.def.name + ' wins (' + reason + ')!' });
     renderAll(); save();
@@ -455,6 +448,7 @@
     state = freshState(round, wins);
     Object.keys(totals).forEach(function (k) { state[k] = totals[k]; });
     $('cr-ceremony').classList.add('hidden');
+    clearFx();
     setMoment('🌍 Round ' + round + ' lobby — comment your country to join the fight!');
     feed.push({ viewer: null, text: '🌍 Round ' + round + ' — teams reset, pick your country!' });
     renderAll(); save();
@@ -610,6 +604,7 @@
       setMoment('📣 CROWD CHEER! Hype milestone — every country +1 attack!');
       feed.push({ viewer: null, text: '📣 hype milestone — all countries +1 attack!' });
       TikLive.audio.fanfare();
+      crowdFx(); confettiFx(44);
     } else {
       feed.push({ viewer: ev.viewer, text: '🔥 hype! (' + state.hype + '/' + SETTINGS.hypeMilestone + ')' });
     }
@@ -664,6 +659,9 @@
             ': 👥×' + c.fighters + ' 🛡️+' + SETTINGS.shieldMedium });
           TikLive.audio.chaChing();
           floatText(v.country, '🛡️+' + SETTINGS.shieldMedium, 'cr-heal');
+          reactFx(v.country, 'reinforce');
+          var rs = fighterSlot(v.country);
+          spawnParts(rs.x, rs.y - 190 * rs.s, 26, ['#7dd3fc', '#38bdf8', '#ffffff'], 4.4, 850, 8, -0.02, 'spark');
           renderAll();
         } else {
           setMoment('🚀 ' + ev.viewer.name + ' launches a rocket for ' + c.def.flag + ' ' + c.def.name + '!');
@@ -687,6 +685,7 @@
     addPoints(ev.viewer.name, SETTINGS.sharePoints);
     feed.push({ viewer: ev.viewer, text: '🔁 shared! ' + c.def.flag + ' ' + c.def.name +
       ' attack-speed buff ⚡' });
+    reactFx(v.country, 'buff');
     setMoment('⚡ ' + c.def.flag + ' ' + c.def.name + ' fires faster thanks to ' + ev.viewer.name + '!');
     TikLive.audio.pop();
     renderAll(); save();
@@ -724,6 +723,695 @@
     combatTick();
   }, SETTINGS.combatTickMs);
   setInterval(function () { save(); }, SETTINGS.saveIntervalMs);
+
+  // ------------------------------------------------------------ canvas art
+  // Presentation only: detailed stadium + chibi country fighters drawn
+  // from live state. Mechanics above are untouched; hooks below only
+  // spawn reactions / particles / tracers.
+  var crC = document.getElementById('cr-canvas');
+  var crX = crC.getContext('2d');
+  var crParts = [], crFloats = [], crShots = [], crRockets = [];
+  var crReact = {};           // code -> {kind, at}
+  var crCrowd = 0;            // crowd excitement 0..1, decays
+  var crLastT = performance.now();
+  var CR_SKINS = ['#ffd9b3', '#f2b98a', '#c68642', '#8d5524', '#ffdbac', '#e0ac69'];
+  var CR_HAIRS = ['#2b2118', '#5b3a1e', '#111111', '#7c4a21', '#3a2a4a', '#94400f'];
+  var CR_CROWD = ['#f87171', '#fbbf24', '#34d399', '#60a5fa', '#f472b6', '#a78bfa', '#fde68a', '#ffffff'];
+
+  function reactFx(code, kind) { crReact[code] = { kind: kind, at: performance.now() }; }
+  function crowdFx() { crCrowd = 1; }
+  function clearFx() { crParts = []; crFloats = []; crShots = []; crRockets = []; crReact = {}; }
+  function hashOf(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+  function shade(hex, f) {
+    var n = parseInt(hex.slice(1), 16);
+    var r = Math.min(255, Math.max(0, Math.round(((n >> 16) & 255) * f)));
+    var g = Math.min(255, Math.max(0, Math.round(((n >> 8) & 255) * f)));
+    var b = Math.min(255, Math.max(0, Math.round((n & 255) * f)));
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+  function rr(x, y, w, h, r) {
+    crX.beginPath();
+    crX.moveTo(x + r, y); crX.arcTo(x + w, y, x + w, y + h, r);
+    crX.arcTo(x + w, y + h, x, y + h, r); crX.arcTo(x, y + h, x, y, r);
+    crX.arcTo(x, y, x + w, y, r); crX.closePath();
+  }
+  function ell(x, y, rx, ry, rot) {
+    crX.beginPath(); crX.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2); crX.fill();
+  }
+  function circ(x, y, r) { crX.beginPath(); crX.arc(x, y, r, 0, Math.PI * 2); crX.fill(); }
+
+  // Slot layout: big single row up to 4, two staggered rows for 5-6.
+  function fighterSlot(code) {
+    var idx = state.countryOrder.indexOf(code);
+    var n = Math.max(1, state.countryOrder.length);
+    if (n <= 3) return { x: 516 + (idx - (n - 1) / 2) * 330, y: 712, s: 1.12 };
+    if (n === 4) return { x: 516 + (idx - 1.5) * 252, y: 706, s: 0.94 };
+    var back = idx < 3;
+    var col = back ? idx : idx - 3;
+    var rowN = back ? 3 : n - 3;
+    return { x: 516 + (col - (rowN - 1) / 2) * 322 + (back ? -72 : 72),
+             y: back ? 592 : 752, s: back ? 0.78 : 0.97 };
+  }
+  function spawnParts(x, y, n, colors, speed, life, size, grav, shape) {
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2, v = speed * (0.3 + Math.random() * 0.9);
+      crParts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - speed * 0.35,
+        life: 0, max: life * (0.6 + Math.random() * 0.7),
+        size: size * (0.6 + Math.random() * 0.9),
+        color: colors[i % colors.length], grav: grav, shape: shape || 'dot',
+        rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3 });
+    }
+    if (crParts.length > 700) crParts.splice(0, crParts.length - 700);
+  }
+  function confettiFx(n) {
+    for (var i = 0; i < n; i++) {
+      crParts.push({ x: Math.random() * 1032, y: -20 - Math.random() * 260,
+        vx: (Math.random() - 0.5) * 1.6, vy: 2 + Math.random() * 2.6,
+        life: 0, max: 2600 + Math.random() * 1600, size: 7 + Math.random() * 8,
+        color: CR_CROWD[i % CR_CROWD.length], grav: 0.012, shape: 'rect',
+        rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.35 });
+    }
+  }
+  function fireworkFx(x, y, color) {
+    spawnParts(x, y, 42, [color, '#ffffff', '#fde68a'], 5.2, 1150, 5, 0.045, 'spark');
+  }
+  function shotFx(fromCode, toCode) {
+    var a = fighterSlot(fromCode), b = fighterSlot(toCode);
+    var dir = b.x >= a.x ? 1 : -1;
+    crShots.push({ x1: a.x + dir * 78 * a.s, y1: a.y - 168 * a.s,
+      x2: b.x - dir * 30 * b.s, y2: b.y - 205 * b.s, at: performance.now() });
+    spawnParts(a.x + dir * 92 * a.s, a.y - 168 * a.s, 5, ['#fde68a', '#f59e0b', '#ffffff'], 2.4, 260, 5, 0, 'spark');
+  }
+  function rocketFx(targetCode) {
+    var b = fighterSlot(targetCode);
+    crRockets.push({ x: b.x - 380, y: 90, tx: b.x, ty: b.y - 190 * b.s, at: performance.now() });
+  }
+  function explodeFx(code) {
+    var b = fighterSlot(code);
+    spawnParts(b.x, b.y - 190 * b.s, 55, ['#f97316', '#ef4444', '#fbbf24', '#78716c'], 6.5, 950, 10, 0.06, 'dot');
+    spawnParts(b.x, b.y - 190 * b.s, 26, ['#ffffff', '#fde68a'], 8.5, 620, 5, 0.03, 'spark');
+    reactFx(code, 'hurt'); crCrowd = Math.max(crCrowd, 0.8);
+  }
+  function celebrateFx(code) {
+    reactFx(code, 'win'); crCrowd = 1; confettiFx(150);
+    var cols = ['#f87171', '#fbbf24', '#34d399', '#60a5fa', '#f472b6'];
+    for (var i = 0; i < 5; i++) {
+      (function (i) {
+        setTimeout(function () {
+          fireworkFx(130 + Math.random() * 770, 130 + Math.random() * 200, cols[i % cols.length]);
+        }, i * 320);
+      })(i);
+    }
+  }
+
+  // ------------------------------------------------------------ scenery
+  function drawScene(t) {
+    var g = crX.createLinearGradient(0, 0, 0, 900);
+    g.addColorStop(0, '#1e1b4b'); g.addColorStop(0.34, '#6d28d9');
+    g.addColorStop(0.58, '#db2777'); g.addColorStop(0.74, '#f59e0b');
+    g.addColorStop(0.76, '#b45309'); g.addColorStop(1, '#78350f');
+    crX.fillStyle = g; crX.fillRect(0, 0, 1032, 900);
+    // stars + moon
+    crX.fillStyle = 'rgba(255,255,255,.85)';
+    for (var i = 0; i < 70; i++) {
+      var sx = (hashOf('s' + i) % 1032), sy = (hashOf('y' + i) % 300);
+      var tw = 0.4 + 0.6 * Math.abs(Math.sin(t / 700 + i));
+      crX.globalAlpha = tw * (1 - sy / 340);
+      circ(sx, sy, 1.8);
+    }
+    crX.globalAlpha = 1;
+    crX.fillStyle = '#fef9c3'; circ(928, 92, 34);
+    crX.fillStyle = 'rgba(254,249,195,.25)'; circ(928, 92, 52);
+    crX.fillStyle = '#fde68a'; circ(916, 82, 6); circ(940, 104, 5); circ(932, 78, 4);
+    // drifting clouds
+    crX.fillStyle = 'rgba(255,237,213,.5)';
+    for (var ci = 0; ci < 4; ci++) {
+      var cx = ((hashOf('c' + ci) % 900) + t / (90 + ci * 40)) % 1180 - 80;
+      var cy = 70 + ci * 46;
+      ell(cx, cy, 74, 20); ell(cx + 44, cy + 6, 52, 16); ell(cx - 48, cy + 8, 46, 14);
+    }
+    // mountains + skyline silhouette
+    crX.fillStyle = '#312e81';
+    crX.beginPath(); crX.moveTo(0, 392);
+    var peaks = [70, 300, 150, 352, 250, 292, 360, 360, 470, 306, 580, 362, 690, 298, 800, 354, 910, 310, 1032, 366];
+    for (var p = 0; p < peaks.length; p += 2) crX.lineTo(peaks[p], peaks[p + 1]);
+    crX.lineTo(1032, 430); crX.lineTo(0, 430); crX.closePath(); crX.fill();
+    crX.fillStyle = 'rgba(255,255,255,.75)';
+    [[70, 300], [250, 292], [470, 306], [690, 298], [910, 310]].forEach(function (pk) {
+      crX.beginPath(); crX.moveTo(pk[0] - 17, pk[1] + 22); crX.lineTo(pk[0], pk[1]);
+      crX.lineTo(pk[0] + 17, pk[1] + 22); crX.lineTo(pk[0] + 6, pk[1] + 15);
+      crX.lineTo(pk[0], pk[1] + 21); crX.lineTo(pk[0] - 7, pk[1] + 14);
+      crX.closePath(); crX.fill();
+    });
+    // stadium stands with animated crowd
+    var standY = 392, standH = 118;
+    crX.fillStyle = '#1e293b'; crX.fillRect(0, standY, 1032, standH);
+    crX.fillStyle = '#0f172a'; crX.fillRect(0, standY, 1032, 14);
+    crX.fillStyle = '#fbbf24'; crX.fillRect(0, standY + 14, 1032, 5);
+    for (var row = 0; row < 4; row++) {
+      for (var colI = 0; colI < 46; colI++) {
+        var hx = 14 + colI * 22 + (row % 2) * 10;
+        var jump = Math.max(0, Math.sin(t / 190 + colI * 0.55 + row)) * (3 + crCrowd * 9);
+        var hy = standY + 38 + row * 20 - jump;
+        crX.fillStyle = CR_CROWD[(colI * 7 + row * 3) % CR_CROWD.length];
+        circ(hx, hy, 7.5);
+        crX.fillStyle = CR_SKINS[(colI + row * 2) % CR_SKINS.length];
+        circ(hx, hy - 8, 5.2);
+        if (crCrowd > 0.35 && (colI + row) % 5 === 0) { // raised arms
+          crX.strokeStyle = CR_SKINS[(colI + row) % CR_SKINS.length];
+          crX.lineWidth = 3.4; crX.lineCap = 'round';
+          crX.beginPath();
+          crX.moveTo(hx - 6, hy - 2); crX.lineTo(hx - 12, hy - 15);
+          crX.moveTo(hx + 6, hy - 2); crX.lineTo(hx + 12, hy - 15);
+          crX.stroke();
+        }
+      }
+    }
+    // bunting strings of world flags
+    for (var str = 0; str < 2; str++) {
+      var y0 = 128 + str * 54;
+      crX.strokeStyle = 'rgba(255,255,255,.55)'; crX.lineWidth = 2.5;
+      crX.beginPath(); crX.moveTo(-10, y0);
+      crX.quadraticCurveTo(516, y0 + 64, 1042, y0); crX.stroke();
+      var flags = ['🇧🇷', '🇮🇳', '🇹🇷', '🇲🇽', '🇯🇵', '🇫🇷', '🇺🇸', '🇨🇦', '🇩🇪', '🇮🇹', '🇪🇸', '🇬🇧', '🇰🇷', '🇦🇷'];
+      crX.font = '30px system-ui, sans-serif'; crX.textAlign = 'center';
+      for (var fi = 0; fi < flags.length; fi++) {
+        var fx = 48 + fi * 72;
+        var sag = Math.sin((fx / 1032) * Math.PI) * 32;
+        var sway = Math.sin(t / 420 + fi * 1.3 + str) * 3;
+        crX.save(); crX.translate(fx + sway, y0 + sag + 16);
+        crX.rotate(Math.sin(t / 500 + fi) * 0.09);
+        crX.fillText(flags[(fi + str * 5) % flags.length], 0, 0);
+        crX.restore();
+      }
+    }
+    // floodlight towers + cones
+    [64, 968].forEach(function (tx) {
+      crX.fillStyle = '#334155'; crX.fillRect(tx - 6, 210, 12, 196);
+      crX.fillRect(tx - 34, 168, 68, 48);
+      crX.fillStyle = '#fef08a';
+      for (var lx = 0; lx < 3; lx++) for (var ly = 0; ly < 2; ly++) circ(tx - 20 + lx * 20, 182 + ly * 20, 7);
+      var cone = crX.createLinearGradient(tx, 216, 516, 720);
+      cone.addColorStop(0, 'rgba(254,240,138,.20)'); cone.addColorStop(1, 'rgba(254,240,138,0)');
+      crX.fillStyle = cone;
+      crX.beginPath(); crX.moveTo(tx - 30, 216); crX.lineTo(tx + 30, 216);
+      crX.lineTo(tx < 516 ? 760 : 272, 760); crX.lineTo(tx < 516 ? 180 : 852, 760);
+      crX.closePath(); crX.fill();
+    });
+    // arena floor: sand disc with rings + centre star
+    var fg = crX.createLinearGradient(0, 500, 0, 900);
+    fg.addColorStop(0, '#d97706'); fg.addColorStop(0.4, '#b45309'); fg.addColorStop(1, '#78350f');
+    crX.fillStyle = fg; crX.fillRect(0, 500, 1032, 400);
+    crX.fillStyle = '#f59e0b'; ell(516, 706, 500, 168);
+    crX.fillStyle = '#fbbf24'; ell(516, 706, 452, 146);
+    crX.strokeStyle = 'rgba(255,255,255,.8)'; crX.lineWidth = 6;
+    crX.beginPath(); crX.ellipse(516, 706, 452, 146, 0, 0, Math.PI * 2); crX.stroke();
+    crX.strokeStyle = 'rgba(180,83,9,.55)'; crX.lineWidth = 4;
+    crX.beginPath(); crX.ellipse(516, 706, 330, 104, 0, 0, Math.PI * 2); crX.stroke();
+    crX.beginPath(); crX.ellipse(516, 706, 205, 63, 0, 0, Math.PI * 2); crX.stroke();
+    crX.save(); crX.translate(516, 706); crX.scale(1, 0.42);
+    crX.fillStyle = 'rgba(255,255,255,.34)';
+    crX.beginPath();
+    for (var sp = 0; sp < 10; sp++) {
+      var sa = -Math.PI / 2 + sp * Math.PI / 5, sr = sp % 2 ? 44 : 104;
+      if (sp === 0) crX.moveTo(Math.cos(sa) * sr, Math.sin(sa) * sr);
+      else crX.lineTo(Math.cos(sa) * sr, Math.sin(sa) * sr);
+    }
+    crX.closePath(); crX.fill(); crX.restore();
+    // sand speckles + props (crates, barrels, rocks)
+    crX.fillStyle = 'rgba(120,53,15,.4)';
+    for (var di = 0; di < 60; di++) {
+      circ(hashOf('d' + di) % 1032, 540 + (hashOf('e' + di) % 340), 2.6);
+    }
+    drawCrate(52, 838, 62); drawCrate(112, 852, 46); drawCrate(918, 842, 58);
+    drawBarrel(168, 848); drawBarrel(862, 856);
+    crX.fillStyle = '#78716c';
+    ell(238, 872, 34, 16); ell(806, 878, 40, 18); ell(516, 884, 52, 15);
+    crX.fillStyle = '#a8a29e';
+    ell(228, 864, 20, 10); ell(794, 870, 24, 11);
+    // vignette
+    var vg = crX.createRadialGradient(516, 450, 380, 516, 450, 780);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.34)');
+    crX.fillStyle = vg; crX.fillRect(0, 0, 1032, 900);
+  }
+  function drawCrate(x, y, s) {
+    crX.fillStyle = '#92400e'; rr(x - s / 2, y - s, s, s, 6); crX.fill();
+    crX.fillStyle = '#b45309'; rr(x - s / 2 + 5, y - s + 5, s - 10, s - 10, 4); crX.fill();
+    crX.strokeStyle = '#78350f'; crX.lineWidth = 5;
+    crX.beginPath();
+    crX.moveTo(x - s / 2 + 4, y - s + 4); crX.lineTo(x + s / 2 - 4, y - 4);
+    crX.moveTo(x + s / 2 - 4, y - s + 4); crX.lineTo(x - s / 2 + 4, y - 4);
+    crX.stroke();
+  }
+  function drawBarrel(x, y) {
+    crX.fillStyle = '#475569'; rr(x - 24, y - 64, 48, 64, 10); crX.fill();
+    crX.fillStyle = '#64748b'; rr(x - 24, y - 64, 16, 64, 8); crX.fill();
+    crX.fillStyle = '#dc2626'; crX.fillRect(x - 24, y - 44, 48, 12);
+    crX.fillStyle = '#f8fafc'; crX.font = '900 17px system-ui, sans-serif';
+    crX.textAlign = 'center'; crX.fillText('!', x, y - 34);
+  }
+
+  // ------------------------------------------------------------ fighters
+  function drawFighter(x, groundY, s, c, t, mood, facing, mini) {
+    var h = hashOf(c.code + (mini || ''));
+    var skin = CR_SKINS[h % CR_SKINS.length];
+    var hair = CR_HAIRS[(h >> 3) % CR_HAIRS.length];
+    var col = c.def.color, dark = shade(col, 0.62), light = shade(col, 1.35);
+    var bob = Math.sin(t / 320 + h) * 5;
+    var jump = 0, shakeX = 0, lean = 0;
+    if (mood === 'win') jump = Math.abs(Math.sin(t / 210 + h)) * 34;
+    if (mood === 'hurt') { shakeX = Math.sin(t / 26) * 6; lean = -0.1 * facing; }
+    if (mood === 'shoot') lean = 0.07 * facing;
+    if (mood === 'join') jump = Math.abs(Math.sin(t / 160)) * 22;
+    crX.save();
+    crX.translate(x + shakeX, groundY - jump);
+    crX.scale(s * facing, s);
+    crX.rotate(lean);
+    if (!c.alive) { crX.translate(88, 0); crX.rotate(-1.32); crX.translate(0, -6); }
+    var by = bob; // body bob offset
+    // scarf flowing behind
+    crX.fillStyle = light;
+    crX.beginPath();
+    crX.moveTo(-30, -196 + by);
+    crX.quadraticCurveTo(-86, -188 + by + Math.sin(t / 240 + h) * 10,
+      -104, -152 + by + Math.sin(t / 200 + h) * 14);
+    crX.quadraticCurveTo(-70, -146 + by, -34, -168 + by);
+    crX.closePath(); crX.fill();
+    // backpack
+    crX.fillStyle = dark; rr(-58, -196 + by, 34, 76, 12); crX.fill();
+    crX.fillStyle = shade(col, 0.45); rr(-58, -196 + by, 34, 24, 10); crX.fill();
+    crX.fillStyle = '#fbbf24'; circ(-41, -158 + by, 6);
+    // legs: camo pants + boots, marching idle
+    var step = c.alive && state.phase === 'battle' ? Math.sin(t / 150 + h) * 9 : Math.sin(t / 380 + h) * 3;
+    [-1, 1].forEach(function (side) {
+      var lx = side * 24, lift = Math.max(0, side * step);
+      crX.fillStyle = '#3f4a3a';
+      rr(lx - 17, -96 + by - lift * 0.4, 34, 74, 13); crX.fill();
+      crX.fillStyle = '#55684c';
+      ell(lx - 6, -72 + by - lift * 0.4, 10, 7); ell(lx + 8, -48 + by - lift * 0.4, 9, 6);
+      crX.fillStyle = dark; rr(lx - 18, -52 + by - lift * 0.4, 36, 17, 7); crX.fill(); // knee pad
+      crX.fillStyle = '#292524'; // boot
+      rr(lx - 19, -26 - lift, 44, 26, 9); crX.fill();
+      crX.fillStyle = '#44403c'; rr(lx - 19, -26 - lift, 44, 9, 5); crX.fill();
+    });
+    // torso: jersey + vest + stripe + flag patch + belt
+    crX.fillStyle = col; rr(-52, -202 + by, 104, 112, 30); crX.fill();
+    crX.fillStyle = 'rgba(255,255,255,.92)'; crX.fillRect(-52, -166 + by, 104, 17);
+    crX.fillStyle = dark; rr(-52, -202 + by, 30, 112, 14); crX.fill();
+    crX.fillStyle = 'rgba(0,0,0,.16)'; ell(26, -118 + by, 30, 22);
+    crX.fillStyle = '#ffffff'; rr(-4, -196 + by, 46, 34, 8); crX.fill();
+    crX.font = '27px system-ui, sans-serif'; crX.textAlign = 'center';
+    crX.save(); crX.scale(facing, 1);
+    crX.fillText(c.def.flag, facing * 19, -170 + by);
+    crX.restore();
+    crX.fillStyle = '#1c1917'; crX.fillRect(-52, -102 + by, 104, 15);
+    crX.fillStyle = '#fbbf24'; rr(-13, -104 + by, 26, 19, 4); crX.fill();
+    crX.fillStyle = '#92400e'; crX.font = '900 15px system-ui, sans-serif';
+    crX.save(); crX.scale(facing, 1); crX.fillText(c.code, 0, -90 + by); crX.restore();
+    // arms + chunky blaster
+    var armUp = mood === 'win' || mood === 'join' || mood === 'heal';
+    crX.strokeStyle = skin; crX.lineWidth = 21; crX.lineCap = 'round';
+    crX.beginPath(); // back arm
+    crX.moveTo(-42, -184 + by);
+    crX.lineTo(armUp ? -78 : -64, armUp ? -252 + by : -122 + by);
+    crX.stroke();
+    crX.fillStyle = dark; circ(-42, -186 + by, 19); // shoulder pad
+    crX.fillStyle = skin;
+    circ(armUp ? -78 : -64, armUp ? -252 + by : -122 + by, 12);
+    if (!armUp && c.alive) {
+      // blaster held forward
+      var recoil = mood === 'shoot' ? -9 : 0;
+      crX.save(); crX.translate(38 + recoil, -158 + by); crX.rotate(-0.06);
+      crX.fillStyle = '#334155'; rr(-8, -17, 96, 34, 13); crX.fill();
+      crX.fillStyle = '#f97316'; rr(66, -13, 30, 26, 9); crX.fill();
+      crX.fillStyle = '#fbbf24'; circ(96, 0, 9);
+      crX.fillStyle = '#1e293b'; rr(6, 12, 20, 30, 7); crX.fill();
+      crX.fillStyle = light; rr(14, -26, 34, 13, 6); crX.fill();
+      crX.fillStyle = '#e2e8f0'; circ(30, 0, 6); circ(50, 0, 6);
+      crX.restore();
+      crX.strokeStyle = skin; crX.lineWidth = 20;
+      crX.beginPath(); crX.moveTo(42, -182 + by); crX.lineTo(66, -146 + by); crX.stroke();
+      crX.fillStyle = dark; circ(42, -186 + by, 19);
+      crX.fillStyle = skin; circ(66, -146 + by, 12);
+      if (mood === 'shoot') { // muzzle star
+        crX.fillStyle = '#fef08a';
+        crX.save(); crX.translate(140 + recoil, -164 + by);
+        crX.beginPath();
+        for (var mi = 0; mi < 8; mi++) {
+          var ma = mi * Math.PI / 4, mr = mi % 2 ? 9 : 26;
+          if (mi === 0) crX.moveTo(Math.cos(ma) * mr, Math.sin(ma) * mr);
+          else crX.lineTo(Math.cos(ma) * mr, Math.sin(ma) * mr);
+        }
+        crX.closePath(); crX.fill(); crX.restore();
+      }
+    } else if (c.alive) {
+      crX.strokeStyle = skin; crX.lineWidth = 21;
+      crX.beginPath(); crX.moveTo(42, -184 + by); crX.lineTo(80, -254 + by); crX.stroke();
+      crX.fillStyle = dark; circ(42, -186 + by, 19);
+      crX.fillStyle = skin; circ(80, -254 + by, 12);
+    }
+    // head
+    var hy = -248 + by;
+    crX.fillStyle = skin; circ(0, hy, 54);
+    crX.fillStyle = 'rgba(0,0,0,.08)'; ell(30, hy + 26, 26, 18);
+    crX.fillStyle = skin; circ(-52, hy + 4, 11); circ(52, hy + 4, 11); // ears
+    crX.fillStyle = 'rgba(244,114,182,.55)';
+    ell(-34, hy + 20, 11, 7); ell(36, hy + 20, 11, 7); // cheeks
+    // hair tufts under helmet
+    crX.fillStyle = hair;
+    ell(-44, hy - 22, 13, 20, 0.4); ell(44, hy - 22, 13, 20, -0.4);
+    // helmet with stripe + star + brim
+    crX.fillStyle = col;
+    crX.beginPath(); crX.arc(0, hy - 6, 58, Math.PI, 0); crX.closePath(); crX.fill();
+    crX.fillStyle = light; crX.fillRect(-9, hy - 64, 18, 58);
+    crX.fillStyle = dark; rr(-62, hy - 14, 124, 15, 7); crX.fill();
+    crX.fillStyle = '#fbbf24'; circ(0, hy - 40, 10);
+    crX.fillStyle = '#fff7ed'; circ(0, hy - 40, 4.5);
+    crX.fillStyle = 'rgba(255,255,255,.4)'; ell(-30, hy - 44, 16, 8, -0.5);
+    // face by mood
+    var blink = (t + h * 37) % 3400 < 130;
+    crX.strokeStyle = '#292524'; crX.fillStyle = '#292524'; crX.lineCap = 'round';
+    if (!c.alive) {
+      crX.lineWidth = 5;
+      [-20, 20].forEach(function (ex) {
+        crX.beginPath();
+        crX.moveTo(ex - 8, hy + 2); crX.lineTo(ex + 8, hy + 18);
+        crX.moveTo(ex + 8, hy + 2); crX.lineTo(ex - 8, hy + 18);
+        crX.stroke();
+      });
+      crX.beginPath(); crX.arc(2, hy + 38, 10, 0.15 * Math.PI, 0.85 * Math.PI); crX.stroke();
+      crX.fillStyle = '#f472b6'; ell(14, hy + 42, 8, 12, 0.5); // tongue
+    } else if (mood === 'hurt') {
+      crX.lineWidth = 5.5;
+      crX.beginPath();
+      crX.moveTo(-30, hy + 4); crX.lineTo(-12, hy + 12); crX.lineTo(-30, hy + 20);
+      crX.moveTo(30, hy + 4); crX.lineTo(12, hy + 12); crX.lineTo(30, hy + 20);
+      crX.stroke();
+      crX.fillStyle = '#7f1d1d'; ell(0, hy + 38, 13, 10);
+      crX.fillStyle = '#ffffff'; crX.fillRect(-12, hy + 29, 24, 6);
+    } else if (mood === 'win' || mood === 'heal' || mood === 'join') {
+      crX.lineWidth = 5.5;
+      crX.beginPath(); crX.arc(-20, hy + 14, 10, Math.PI * 1.08, Math.PI * 1.92); crX.stroke();
+      crX.beginPath(); crX.arc(20, hy + 14, 10, Math.PI * 1.08, Math.PI * 1.92); crX.stroke();
+      crX.fillStyle = '#7f1d1d';
+      crX.beginPath(); crX.arc(0, hy + 26, 17, 0.05 * Math.PI, 0.95 * Math.PI); crX.closePath(); crX.fill();
+      crX.fillStyle = '#ffffff'; crX.fillRect(-16, hy + 26, 32, 7);
+      crX.fillStyle = '#f472b6'; ell(0, hy + 40, 9, 5);
+    } else {
+      // determined battle / idle face
+      if (blink) {
+        crX.lineWidth = 4.5;
+        crX.beginPath();
+        crX.moveTo(-29, hy + 12); crX.lineTo(-11, hy + 12);
+        crX.moveTo(11, hy + 12); crX.lineTo(29, hy + 12);
+        crX.stroke();
+      } else {
+        crX.fillStyle = '#ffffff'; ell(-20, hy + 11, 11, 13); ell(20, hy + 11, 11, 13);
+        crX.fillStyle = '#292524';
+        circ(-20 + facing * 3, hy + 12, 6); circ(20 + facing * 3, hy + 12, 6);
+        crX.fillStyle = '#ffffff';
+        circ(-22 + facing * 3, hy + 9, 2.2); circ(18 + facing * 3, hy + 9, 2.2);
+      }
+      crX.strokeStyle = hair; crX.lineWidth = 6;
+      var angry = state.phase === 'battle' ? 7 : 2;
+      crX.beginPath();
+      crX.moveTo(-31, hy - 8); crX.lineTo(-10, hy - 8 + angry);
+      crX.moveTo(31, hy - 8); crX.lineTo(10, hy - 8 + angry);
+      crX.stroke();
+      crX.strokeStyle = '#292524'; crX.lineWidth = 4.5;
+      crX.beginPath();
+      if (state.phase === 'battle') { crX.moveTo(-11, hy + 36); crX.lineTo(11, hy + 36); }
+      else crX.arc(0, hy + 28, 12, 0.15 * Math.PI, 0.85 * Math.PI);
+      crX.stroke();
+    }
+    if (mood === 'hurt' && c.alive) {
+      crX.fillStyle = 'rgba(239,68,68,.28)'; circ(0, hy, 56);
+    }
+    crX.restore();
+  }
+
+  function drawPlate(x, y, s, c) {
+    var top = topMemberOf(c.code);
+    var label = c.def.flag + ' ' + c.def.name + (top ? ' · ' + top : '');
+    crX.font = '800 25px system-ui, sans-serif';
+    var w = Math.min(330, crX.measureText(label).width + 34);
+    crX.fillStyle = 'rgba(0,0,0,.68)'; rr(x - w / 2, y, w, 40, 20); crX.fill();
+    crX.strokeStyle = c.def.color; crX.lineWidth = 3; rr(x - w / 2, y, w, 40, 20); crX.stroke();
+    crX.fillStyle = '#ffffff'; crX.textAlign = 'center';
+    crX.fillText(label, x, y + 29, w - 18);
+  }
+  function drawHpBar(x, y, c) {
+    var w = 204, pct = Math.max(0, Math.min(1, c.hp / SETTINGS.maxHp));
+    crX.fillStyle = 'rgba(0,0,0,.62)'; rr(x - w / 2 - 4, y - 4, w + 8, 38, 19); crX.fill();
+    crX.fillStyle = 'rgba(255,255,255,.2)'; rr(x - w / 2, y, w, 30, 15); crX.fill();
+    var grad = crX.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+    if (pct <= 0.3) { grad.addColorStop(0, '#ef4444'); grad.addColorStop(1, '#f97316'); }
+    else { grad.addColorStop(0, '#22c55e'); grad.addColorStop(1, '#a3e635'); }
+    crX.fillStyle = grad;
+    if (pct > 0) { rr(x - w / 2, y, Math.max(30, w * pct), 30, 15); crX.fill(); }
+    if (c.shield > 0) {
+      crX.fillStyle = 'rgba(56,189,248,.85)';
+      rr(x - w / 2, y, Math.min(w, w * c.shield / SETTINGS.maxHp), 11, 6); crX.fill();
+    }
+    crX.strokeStyle = 'rgba(255,255,255,.5)'; crX.lineWidth = 2;
+    for (var i = 1; i < 5; i++) {
+      crX.beginPath();
+      crX.moveTo(x - w / 2 + w * i / 5, y + 3);
+      crX.lineTo(x - w / 2 + w * i / 5, y + 27);
+      crX.stroke();
+    }
+    crX.fillStyle = '#ffffff'; crX.font = '900 21px system-ui, sans-serif';
+    crX.textAlign = 'center';
+    crX.shadowColor = 'rgba(0,0,0,.7)'; crX.shadowBlur = 4;
+    crX.fillText(c.alive
+      ? Math.round(c.hp) + ' HP' + (c.shield ? ' +🛡️' + Math.round(c.shield) : '') +
+        ' · 👥×' + c.fighters + (c.attack ? ' · ⚔️+' + c.attack : '')
+      : '💀 ELIMINATED', x, y + 23);
+    crX.shadowBlur = 0;
+  }
+
+  function moodOf(code, now) {
+    var c = state.countries[code];
+    if (!c.alive) return 'dead';
+    if (state.phase === 'ceremony' && state.winner === code) return 'win';
+    var r = crReact[code];
+    if (r) {
+      var age = now - r.at;
+      var dur = { hurt: 520, shoot: 300, heal: 900, join: 900, reinforce: 900, buff: 1200, win: 4000 }[r.kind] || 600;
+      if (age < dur) return r.kind === 'reinforce' || r.kind === 'buff' ? 'heal' : r.kind;
+    }
+    return 'idle';
+  }
+
+  function crDraw(now) {
+    var dt = Math.min(50, now - crLastT); crLastT = now;
+    crCrowd = Math.max(state.phase === 'battle' ? 0.35 : 0.12, crCrowd - dt / 5200);
+    drawScene(now);
+    var codes = state.countryOrder.slice();
+    // back row first for depth
+    codes.sort(function (a, b) { return fighterSlot(a).y - fighterSlot(b).y; });
+    if (!codes.length) {
+      // ghost silhouettes waiting for countries
+      ['BR', 'IN', 'TR'].forEach(function (code, i) {
+        var ghost = { code: code, def: defOf(code), alive: true, hp: 100, shield: 0, fighters: 1, attack: 0 };
+        crX.save(); crX.globalAlpha = 0.4 + 0.14 * Math.sin(now / 500 + i);
+        drawFighter(250 + i * 266, 712, 1.05, ghost, now + i * 300, 'idle', i === 2 ? -1 : 1);
+        crX.restore();
+      });
+      crX.fillStyle = 'rgba(30,27,75,.85)'; rr(216, 742, 600, 64, 32); crX.fill();
+      crX.strokeStyle = '#fbbf24'; crX.lineWidth = 3; rr(216, 742, 600, 64, 32); crX.stroke();
+      crX.fillStyle = '#fffbeb'; crX.font = '900 31px system-ui, sans-serif';
+      crX.textAlign = 'center';
+      crX.fillText('💬 Comment your country to field a fighter!', 516, 784);
+    }
+    var lead = state.phase === 'battle' ? leaderCode(null) : null;
+    codes.forEach(function (code) {
+      var c = state.countries[code];
+      var slot = fighterSlot(code);
+      var facing = slot.x <= 516 ? 1 : -1;
+      var mood = moodOf(code, now);
+      // waving flag pole behind fighter
+      var poleX = slot.x - facing * 118 * slot.s;
+      crX.strokeStyle = '#e7e5e4'; crX.lineWidth = 6; crX.lineCap = 'round';
+      crX.beginPath(); crX.moveTo(poleX, slot.y); crX.lineTo(poleX, slot.y - 330 * slot.s); crX.stroke();
+      crX.fillStyle = '#fbbf24'; circ(poleX, slot.y - 336 * slot.s, 8);
+      crX.save();
+      crX.translate(poleX, slot.y - 322 * slot.s);
+      crX.scale(facing, 1);
+      var wave = Math.sin(now / 260 + hashOf(code)) * 7;
+      crX.fillStyle = c.def.color;
+      crX.beginPath();
+      crX.moveTo(0, 0);
+      crX.quadraticCurveTo(48, -8 + wave, 96, 2 + wave);
+      crX.quadraticCurveTo(48, 22 + wave, 0, 44);
+      crX.closePath(); crX.fill();
+      crX.fillStyle = 'rgba(255,255,255,.28)';
+      crX.beginPath();
+      crX.moveTo(0, 0); crX.quadraticCurveTo(48, -8 + wave, 96, 2 + wave);
+      crX.quadraticCurveTo(48, 8 + wave, 0, 16); crX.closePath(); crX.fill();
+      crX.font = '30px system-ui, sans-serif'; crX.textAlign = 'center';
+      crX.save(); crX.scale(facing, 1);
+      crX.fillText(c.def.flag, facing * 46, 32 + wave * 0.6);
+      crX.restore(); crX.restore();
+      // ground shadow + team ring
+      crX.fillStyle = 'rgba(0,0,0,.3)'; ell(slot.x, slot.y + 8, 108 * slot.s, 20 * slot.s);
+      crX.strokeStyle = c.alive ? c.def.color : 'rgba(120,113,108,.6)';
+      crX.lineWidth = 6;
+      crX.beginPath(); crX.ellipse(slot.x, slot.y + 8, 112 * slot.s, 22 * slot.s, 0, 0, Math.PI * 2); crX.stroke();
+      // squad minis behind main fighter
+      for (var mi = 1; mi < c.fighters; mi++) {
+        var mx = slot.x - facing * (86 + (mi - 1) * 62) * slot.s;
+        var my = slot.y - 26 - (mi % 2) * 18;
+        crX.fillStyle = 'rgba(0,0,0,.25)'; ell(mx, my + 6, 58 * slot.s, 12 * slot.s);
+        crX.save(); if (!c.alive) crX.globalAlpha = 0.55;
+        drawFighter(mx, my, slot.s * 0.6, c, now + mi * 420, mood === 'win' ? 'win' : 'idle', facing, 'm' + mi);
+        crX.restore();
+      }
+      // shield bubble + buff aura
+      if (c.alive && c.shield > 0) {
+        var pulse = 1 + Math.sin(now / 300) * 0.03;
+        crX.fillStyle = 'rgba(56,189,248,.14)';
+        crX.beginPath(); crX.ellipse(slot.x, slot.y - 168 * slot.s, 128 * slot.s * pulse, 188 * slot.s * pulse, 0, 0, Math.PI * 2); crX.fill();
+        crX.strokeStyle = 'rgba(125,211,252,.85)'; crX.lineWidth = 4;
+        crX.beginPath(); crX.ellipse(slot.x, slot.y - 168 * slot.s, 128 * slot.s * pulse, 188 * slot.s * pulse, 0, 0, Math.PI * 2); crX.stroke();
+        crX.fillStyle = 'rgba(255,255,255,.8)';
+        circ(slot.x - 74 * slot.s, slot.y - 292 * slot.s, 5);
+        circ(slot.x + 88 * slot.s, slot.y - 210 * slot.s, 4);
+      }
+      if (c.alive && Date.now() < c.buffUntil) {
+        crX.strokeStyle = 'rgba(251,191,36,.9)'; crX.lineWidth = 5; crX.lineCap = 'round';
+        for (var bi = 0; bi < 3; bi++) {
+          var bx = slot.x + Math.sin(now / 140 + bi * 2.1) * 96 * slot.s;
+          var byy = slot.y - (90 + bi * 96) * slot.s + Math.cos(now / 170 + bi) * 12;
+          crX.beginPath();
+          crX.moveTo(bx + 8, byy - 24); crX.lineTo(bx - 8, byy + 2);
+          crX.lineTo(bx + 3, byy + 2); crX.lineTo(bx - 9, byy + 26);
+          crX.stroke();
+        }
+      }
+      crX.save();
+      if (!c.alive) crX.globalAlpha = 0.82;
+      drawFighter(slot.x, slot.y, slot.s, c, now, mood, facing);
+      crX.restore();
+      if (!c.alive) { // little ghost rising
+        var gy = slot.y - 300 * slot.s - ((now / 26 + hashOf(code)) % 90);
+        crX.save(); crX.globalAlpha = 0.75;
+        crX.fillStyle = '#f8fafc';
+        crX.beginPath(); crX.arc(slot.x + 40, gy, 24, Math.PI, 0);
+        crX.lineTo(slot.x + 64, gy + 30);
+        crX.lineTo(slot.x + 52, gy + 20); crX.lineTo(slot.x + 40, gy + 30);
+        crX.lineTo(slot.x + 28, gy + 20); crX.lineTo(slot.x + 16, gy + 30);
+        crX.closePath(); crX.fill();
+        crX.fillStyle = '#334155';
+        circ(slot.x + 32, gy - 2, 3.4); circ(slot.x + 48, gy - 2, 3.4);
+        ell(slot.x + 40, gy + 9, 5, 7);
+        crX.restore();
+      }
+      if (lead === code && c.alive) {
+        crX.font = '42px system-ui, sans-serif'; crX.textAlign = 'center';
+        crX.fillText('👑', slot.x, slot.y - 372 * slot.s + Math.sin(now / 300) * 5);
+      }
+    });
+    codes.forEach(function (code) {
+      var c2 = state.countries[code];
+      var slot2 = fighterSlot(code);
+      drawHpBar(slot2.x, slot2.y - 356 * slot2.s, c2);
+      drawPlate(slot2.x, slot2.y + 22, slot2.s, c2);
+    });
+    // tracers
+    crShots = crShots.filter(function (sh) { return now - sh.at < 190; });
+    crShots.forEach(function (sh) {
+      var a = 1 - (now - sh.at) / 190;
+      crX.strokeStyle = 'rgba(253,224,71,' + (0.9 * a) + ')';
+      crX.lineWidth = 5; crX.lineCap = 'round';
+      crX.beginPath(); crX.moveTo(sh.x1, sh.y1); crX.lineTo(sh.x2, sh.y2); crX.stroke();
+      crX.strokeStyle = 'rgba(255,255,255,' + a + ')'; crX.lineWidth = 2;
+      crX.beginPath(); crX.moveTo(sh.x1, sh.y1); crX.lineTo(sh.x2, sh.y2); crX.stroke();
+      crX.fillStyle = 'rgba(249,115,22,' + a + ')'; circ(sh.x2, sh.y2, 9);
+    });
+    // rockets arcing in
+    crRockets = crRockets.filter(function (rk) { return now - rk.at < SETTINGS.rocketFlightMs; });
+    crRockets.forEach(function (rk) {
+      var p = (now - rk.at) / SETTINGS.rocketFlightMs;
+      var rx = rk.x + (rk.tx - rk.x) * p;
+      var ry = rk.y + (rk.ty - rk.y) * p - Math.sin(p * Math.PI) * 130;
+      if (Math.random() < 0.85) {
+        crParts.push({ x: rx - 26, y: ry + 16, vx: -1.4, vy: 1.1, life: 0,
+          max: 620, size: 11, color: 'rgba(214,211,209,.8)', grav: -0.008,
+          shape: 'smoke', rot: 0, vr: 0 });
+      }
+      var ang = Math.atan2(rk.ty - rk.y + 60, rk.tx - rk.x);
+      crX.save(); crX.translate(rx, ry); crX.rotate(ang);
+      crX.fillStyle = '#f97316'; // flame
+      crX.beginPath(); crX.moveTo(-38, 0);
+      crX.lineTo(-66 - Math.random() * 22, -11); crX.lineTo(-58, 0);
+      crX.lineTo(-66 - Math.random() * 22, 11); crX.closePath(); crX.fill();
+      crX.fillStyle = '#fbbf24';
+      crX.beginPath(); crX.moveTo(-38, 0); crX.lineTo(-56, -6); crX.lineTo(-56, 6);
+      crX.closePath(); crX.fill();
+      crX.fillStyle = '#e2e8f0'; rr(-40, -17, 76, 34, 16); crX.fill();
+      crX.fillStyle = '#dc2626';
+      crX.beginPath(); crX.moveTo(34, -17); crX.lineTo(66, 0); crX.lineTo(34, 17);
+      crX.closePath(); crX.fill();
+      crX.fillStyle = '#dc2626';
+      crX.beginPath(); crX.moveTo(-38, -14); crX.lineTo(-58, -34); crX.lineTo(-22, -16);
+      crX.closePath(); crX.fill();
+      crX.beginPath(); crX.moveTo(-38, 14); crX.lineTo(-58, 34); crX.lineTo(-22, 16);
+      crX.closePath(); crX.fill();
+      crX.fillStyle = '#38bdf8'; circ(12, 0, 10);
+      crX.fillStyle = '#ffffff'; circ(8, -4, 3.6);
+      crX.restore();
+    });
+    // particles
+    crParts = crParts.filter(function (pt) { return pt.life < pt.max; });
+    crParts.forEach(function (pt) {
+      pt.life += dt; pt.x += pt.vx * dt / 16.7; pt.y += pt.vy * dt / 16.7;
+      pt.vy += pt.grav * dt / 16.7; pt.rot += pt.vr;
+      var a = Math.max(0, 1 - pt.life / pt.max);
+      crX.save(); crX.globalAlpha = a; crX.fillStyle = pt.color;
+      if (pt.shape === 'rect') {
+        crX.translate(pt.x, pt.y); crX.rotate(pt.rot);
+        crX.fillRect(-pt.size / 2, -pt.size / 4, pt.size, pt.size / 2);
+      } else if (pt.shape === 'heart') {
+        crX.font = pt.size + 'px system-ui, sans-serif'; crX.textAlign = 'center';
+        crX.fillText('❤️', pt.x, pt.y);
+      } else if (pt.shape === 'smoke') {
+        ell(pt.x, pt.y, pt.size * (1 + pt.life / pt.max), pt.size * 0.72 * (1 + pt.life / pt.max));
+      } else if (pt.shape === 'spark') {
+        crX.strokeStyle = pt.color; crX.lineWidth = 3; crX.lineCap = 'round';
+        crX.beginPath(); crX.moveTo(pt.x, pt.y);
+        crX.lineTo(pt.x - pt.vx * 3.4, pt.y - pt.vy * 3.4); crX.stroke();
+      } else circ(pt.x, pt.y, pt.size / 2);
+      crX.restore();
+    });
+    // floating combat text
+    crFloats = crFloats.filter(function (fl) { return now - fl.at < 1150; });
+    crFloats.forEach(function (fl) {
+      var p = (now - fl.at) / 1150;
+      var fy = fl.y - p * 104;
+      var scale = p < 0.18 ? 0.7 + p / 0.18 * 0.5 : 1.2 - (p - 0.18) * 0.24;
+      crX.save();
+      crX.globalAlpha = p > 0.72 ? 1 - (p - 0.72) / 0.28 : 1;
+      crX.translate(fl.x, fy); crX.scale(scale, scale);
+      crX.font = '900 44px system-ui, sans-serif'; crX.textAlign = 'center';
+      crX.lineWidth = 8; crX.strokeStyle = fl.heal ? 'rgba(22,101,52,.92)' : 'rgba(153,27,27,.92)';
+      crX.strokeText(fl.text, 0, 0);
+      crX.fillStyle = fl.heal ? '#bbf7d0' : '#ffffff';
+      crX.fillText(fl.text, 0, 0);
+      crX.restore();
+    });
+    // ambient dust motes in floodlights
+    crX.fillStyle = 'rgba(254,240,138,.5)';
+    for (var ai = 0; ai < 26; ai++) {
+      var ax = (hashOf('a' + ai) % 1032) + Math.sin(now / 900 + ai) * 22;
+      var ay = 430 + ((hashOf('b' + ai) % 420) + now / 60 + ai * 37) % 440;
+      crX.globalAlpha = 0.16 + 0.2 * Math.abs(Math.sin(now / 700 + ai));
+      circ(ax, ay, 2.4);
+    }
+    crX.globalAlpha = 1;
+    requestAnimationFrame(crDraw);
+  }
+  requestAnimationFrame(crDraw);
 
   // ------------------------------------------------------------ boot
   restore();
@@ -789,6 +1477,7 @@
     reset: function () {
       state = freshState(1, {});
       $('cr-ceremony').classList.add('hidden');
+      clearFx();
       store.clear();
       setMoment('🌍 The arena is open — comment your country to field a fighter!');
       renderAll();
