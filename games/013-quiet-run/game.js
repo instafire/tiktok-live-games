@@ -76,6 +76,9 @@
   var sheEl = document.getElementById('qr-she');
   var obstaclesEl = document.getElementById('qr-obstacles');
   var playerEl = document.getElementById('qr-player');
+  var cueEl = document.getElementById('qr-action-cue');
+  var corridorEl = document.getElementById('qr-corridor');
+  var cueUntil = 0;
   var statusEl = document.getElementById('qr-status');
   var makersEl = document.getElementById('qr-noisemakers');
   var flickerEl = document.getElementById('qr-flicker');
@@ -231,6 +234,7 @@
     sheFillEl.style.width = Math.max(0, Math.min(100, state.sheDistance)) + '%';
     // SHE looms larger and clearer as she closes in.
     var closeness = 1 - Math.max(0, Math.min(100, state.sheDistance)) / 100;
+    corridorEl.style.setProperty('--chase', closeness);
     sheEl.style.opacity = String(0.25 + closeness * 0.75);
     sheEl.style.transform = 'translateX(-50%) scale(' + (0.35 + closeness * 1.15) + ')';
     vignetteEl.style.opacity = String(closeness * closeness * 0.85);
@@ -261,13 +265,15 @@
     state.obstacles.push({ id: id, kind: kind, y: 0, passed: false });
     var el = TikLive.el('div', 'qr-obstacle ' + kind);
     el.id = 'qr-ob-' + id;
-    el.textContent = kind === 'box' ? '📦' : '🪟';
+    el.dataset.instruction = kind === 'box' ? 'JUMP' : 'SLIDE';
+    el.setAttribute('aria-hidden', 'true');
     obstaclesEl.appendChild(el);
   }
   function updateObstacles(dtMs) {
     var now = Date.now();
     var jumping = now < state.playerJumpUntil;
     var sliding = now < state.playerSlideUntil;
+    var next = null;
     state.obstacles = state.obstacles.filter(function (ob) {
       ob.y += (dtMs / SETTINGS.obstacleTravelMs) * 100;
       var el = document.getElementById('qr-ob-' + ob.id);
@@ -279,15 +285,29 @@
       if (!ob.passed && ob.y >= 88) {
         ob.passed = true;
         var dodged = (ob.kind === 'box' && jumping) || (ob.kind === 'shutter' && sliding);
+        if (dodged) {
+          cueEl.textContent = ob.kind === 'box' ? 'JUMP CLEARED' : 'SLIDE CLEARED';
+          cueEl.dataset.state = 'clear';
+          cueUntil = now + 600;
+        }
         if (!dodged && state.meterStep >= SETTINGS.obstacleDangerStep) {
+          cueEl.textContent = 'COLLISION · SHE GAINED ' + SETTINGS.obstacleHitLunge + 'm';
+          cueEl.dataset.state = 'hit';
+          cueUntil = now + 1100;
           state.sheDistance = Math.max(0, state.sheDistance - SETTINGS.obstacleHitLunge);
           feed.push({ viewer: null, text: '💥 ' + (ob.kind === 'box' ? 'tripped over a box' : 'caught by a shutter') + ' — SHE lunges closer!' });
           TikLive.audio.thud();
         }
       }
       if (ob.y >= 100) { if (el) el.remove(); return false; }
+      if (!ob.passed && (!next || ob.y > next.y)) next = ob;
       return true;
     });
+    if (now >= cueUntil) {
+      var ready = next && next.y >= 57;
+      cueEl.dataset.state = ready ? 'ready' : 'idle';
+      cueEl.textContent = ready ? (next.kind === 'box' ? '↑ JUMP OVER THE CRATE' : '↓ SLIDE UNDER THE SHUTTER') : '';
+    }
     playerEl.classList.toggle('jumping', jumping);
     playerEl.classList.toggle('sliding', sliding);
   }
@@ -419,12 +439,15 @@
 
   // ------------------------------------------------------------ keyboard
   document.addEventListener('keydown', function (e) {
-    if (state.phase !== 'running') return;
+    if (state.phase !== 'running' || e.repeat ||
+      (e.target instanceof HTMLElement && (e.target.matches('input, textarea, select, button') || e.target.isContentEditable))) return;
     var now = Date.now();
     if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+      state.playerSlideUntil = 0;
       state.playerJumpUntil = now + SETTINGS.jumpMs;
       e.preventDefault();
     } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+      state.playerJumpUntil = 0;
       state.playerSlideUntil = now + SETTINGS.slideMs;
       e.preventDefault();
     }
@@ -516,6 +539,8 @@
       state.likeBoostUntil = 0; state.likeBoostSteps = 0;
       state.levelStartedAt = Date.now();
       state.obstacles = [];
+      state.playerJumpUntil = 0; state.playerSlideUntil = 0;
+      cueEl.textContent = ''; cueUntil = 0;
       obstaclesEl.innerHTML = '';
       jumpscareEl.classList.add('hidden');
       winEl.classList.add('hidden');

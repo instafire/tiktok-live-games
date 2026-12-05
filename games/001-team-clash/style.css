@@ -133,3 +133,144 @@
 }
 .tc-controls button:active { transform: translateY(3px); box-shadow: none; }
 .tc-queue { font-size: 26px; font-weight: 700; color: #ffd32a; margin-left: auto; }
+
+/* Two illuminated stands and a perspective arena floor. */
+#stage {
+  background:
+    radial-gradient(ellipse at 0 8%, #542835, transparent 44%),
+    radial-gradient(ellipse at 100% 8%, #1a396c, transparent 44%),
+    linear-gradient(#111829, #0b111c 66%, #151d2a);
+}
+.tc-top { padding-top: 38px; }
+.tc-team { padding: 15px 18px 10px; border-top: 3px solid var(--side-color); }
+.tc-team-a, .tc-side-a { --side-color: var(--team-a); }
+.tc-team-b, .tc-side-b { --side-color: var(--team-b); }
+.tc-team-name { font-size: 50px; }
+.tc-team-count, .tc-team .tl-bar-label, .tc-team .tl-bar-value, .tc-round { color: #e2eaf9; }
+.tc-phase, .tc-morale { color: #ffd38e; }
+.tc-timer { background: #101827; border: 2px solid #62708b; font-variant-numeric: tabular-nums; }
+.tc-arena {
+  height: 868px;
+  margin-top: 16px;
+  border: 3px solid #60708e;
+  background:
+    radial-gradient(ellipse at 1% 28%, #673044, transparent 53%),
+    radial-gradient(ellipse at 99% 28%, #263f75, transparent 53%),
+    linear-gradient(#141e36 0 46%, #425068 46% 47%, #151c2a 47%);
+}
+.tc-arena::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 48%;
+  opacity: .62;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 100px, rgba(13, 20, 36, .8) 100px 108px),
+    repeating-linear-gradient(0deg, #10182d 0 12px, transparent 12px 46px),
+    radial-gradient(circle, #ffb0a3 0 3px, transparent 5px) 0 13px / 25px 46px,
+    radial-gradient(circle, #9dc5ff 0 3px, transparent 5px) 14px 0 / 31px 46px;
+  mask-image: linear-gradient(transparent 6%, #000 79%, transparent 100%);
+}
+.tc-ground {
+  height: 65%;
+  opacity: .85;
+  background:
+    linear-gradient(90deg, transparent 49.7%, #e7eafa 49.7% 50.3%, transparent 50.3%),
+    repeating-linear-gradient(0deg, transparent 0 86px, #536783 87px 90px),
+    repeating-linear-gradient(90deg, transparent 0 86px, #536783 87px 90px);
+  transform: perspective(460px) rotateX(45deg) scale(1.45, 1.2);
+  transform-origin: center bottom;
+  mask-image: linear-gradient(transparent, #000 42%);
+}
+.tc-side { top: 76px; align-content: center; gap: 26px 16px; }
+.tc-fighter {
+  padding: 9px 6px 5px;
+  border-radius: 52px 52px 16px 16px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--side-color) 70%, #101827), #111b2d 78%);
+  box-shadow: 0 12px 18px #070c17aa, inset 0 0 0 2px #ffffff37;
+  animation-delay: calc(var(--fighter-index, 0) * -.18s);
+}
+.tc-fighter-name { color: #f3f6ff; background: #0b1225d9; }
+.tc-fighter-tag { color: #e2eaf9; }
+.tc-vs { text-shadow: 0 0 32px #9daff9, 0 5px 0 #090e20; }
+.tc-join { border: 2px solid #8196bc; box-shadow: 0 6px 20px #050910; }
+.tc-hit-trail {
+  --travel: 475px;
+  position: absolute;
+  left: 25%;
+  top: 55%;
+  width: 180px;
+  height: 13px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--team-a) 60%, #fff);
+  box-shadow: 0 0 20px var(--team-a);
+  z-index: 4;
+  pointer-events: none;
+  animation: tc-hit-flight .32s ease-in forwards;
+}
+.tc-hit-trail.from-b {
+  --travel: -475px;
+  left: auto;
+  right: 25%;
+  background: linear-gradient(270deg, transparent, var(--team-b) 60%, #fff);
+  box-shadow: 0 0 20px var(--team-b);
+}
+.tc-hit-number {
+  position: absolute;
+  top: 53%;
+  right: 15%;
+  z-index: 4;
+  font-size: 58px;
+  font-weight: 950;
+  color: #fff4c7;
+  text-shadow: 0 3px 0 #111827, 0 0 24px #fd7b4e;
+  pointer-events: none;
+  animation: tc-hit-rise .78s .20s both;
+}
+.tc-hit-number.from-b { right: auto; left: 15%; }
+@keyframes tc-hit-flight {
+  from { opacity: 0; transform: translateX(0) scaleX(.28); }
+  32% { opacity: 1; }
+  to { opacity: 0; transform: translateX(var(--travel)) scaleX(.68); }
+}
+@keyframes tc-hit-rise {
+  from { opacity: 0; transform: translateY(8px) scale(.8); }
+  24% { opacity: 1; transform: translateY(-13px) scale(1.08); }
+  65% { opacity: 1; }
+  to { opacity: 0; transform: translateY(-96px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tc-fighter, .tc-vs, .tc-hit-trail { animation: none; }
+  .tc-hit-trail { display: none; }
+  .tc-hit-number { animation: tc-hit-fade .9s both; }
+}
+@keyframes tc-hit-fade { 65% { opacity: 1; } to { opacity: 0; } }
+.tc-fighter.lunge { animation-delay: 0s; }
+
+.tc-momentum {
+  position: absolute;
+  left: 26%; right: 26%; bottom: 26px;
+  display: grid; gap: 7px;
+  text-align: center;
+  color: #eaf4ff;
+  font-size: 29px; font-weight: 800; font-variant-numeric: tabular-nums;
+  text-shadow: 0 3px 4px #070d1d;
+}
+.tc-momentum-label { font-size: 20px; letter-spacing: .08em; }
+.tc-momentum-track {
+  height: 14px; overflow: hidden;
+  background: var(--team-b); border: 2px solid #9dabbe; border-radius: 999px;
+  box-shadow: 0 2px 10px #030a18;
+}
+#momentumA { display: block; height: 100%; background: var(--team-a); transition: width .22s ease-out; }
+.tc-hit-credit {
+  display: block; max-width: 185px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 22px; font-weight: 800; color: #eaf4ff;
+}
+.tc-hit-trail[data-attack="medium"] { height: 35px; filter: saturate(1.9); }
+.tc-hit-trail[data-attack="large"] { height: 48px; border-block: 5px solid #fff2a7; animation-duration: .44s; }
+.tc-hit-number[data-attack="large"] { font-size: 76px; color: #fff09d; }
+.tc-hit-trail[data-attack="likes"] { height: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  #momentumA { transition: none; }
+}

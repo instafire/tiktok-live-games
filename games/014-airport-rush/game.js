@@ -89,6 +89,10 @@
     privateJets: [],   // {viewer} jets flying alongside this flight
     votes: {},         // city -> {count, firstAt}
     votesByViewer: {}, // name -> city
+    nextVotes: {},
+    nextVotesByViewer: {},
+    nextCaptain: null,
+    nextJets: [],
     ranks: saved.ranks || {}, // name -> flights completed
     totalLikes: saved.totalLikes || 0,
     totalGifts: 0,
@@ -104,6 +108,9 @@
   var paxEl = document.getElementById('ap-pax');
   var voteListEl = document.getElementById('ap-vote-list');
   var planeEl = document.getElementById('ap-plane');
+  var hangarEl = document.getElementById('ap-plane-wrap');
+  var routeEl = document.getElementById('ap-route');
+  var routeCaption = document.getElementById('ap-route-caption');
   var windowsEl = document.getElementById('ap-windows');
   var captainEl = document.getElementById('ap-captain');
   var jetsEl = document.getElementById('ap-jets');
@@ -137,6 +144,7 @@
   }
   function findTraveller(name) {
     for (var i = 0; i < state.queue.length; i++) if (state.queue[i].name === name) return { list: 'queue', index: i, t: state.queue[i] };
+    if (state.phase !== 'boarding') return null;
     for (var j = 0; j < state.boarded.length; j++) if (state.boarded[j].name === name) return { list: 'boarded', index: j, t: state.boarded[j] };
     return null;
   }
@@ -170,8 +178,9 @@
     fuelBar.setLabel(state.phase === 'boarding' ? '⛽ FUEL' : '⛽ FUEL (next flight: ' + TikLive.fmtNum(state.nextFuel) + ')');
 
     // vote leaderboard, top 3
-    var top = Object.keys(state.votes).map(function (n) {
-      return { name: n, count: state.votes[n].count, firstAt: state.votes[n].firstAt };
+    var votes = state.phase === 'boarding' ? state.votes : state.nextVotes;
+    var top = Object.keys(votes).map(function (n) {
+      return { name: n, count: votes[n].count, firstAt: votes[n].firstAt };
     }).sort(function (a, b) { return b.count - a.count || a.firstAt - b.firstAt; }).slice(0, 3);
     voteListEl.innerHTML = top.length
       ? top.map(function (v, i) {
@@ -214,12 +223,28 @@
     standbyEl.textContent = extra > 0 ? '⏳ +' + extra + ' travellers on standby' : '';
 
     planeEl.classList.toggle('ap-flying', state.phase === 'flying');
+    renderFlightPath(Date.now());
     if (state.phase === 'boarding') {
       statusEl.textContent = state.boarded.length === 0 && state.queue.length === 0
         ? 'Comment to board! The plane waits — no take-off with zero passengers.'
         : state.fuel >= SETTINGS.fuelNeeded
           ? 'Tank full! Boarding the last travellers, then we fly…'
           : 'Boarding… ' + state.boarded.length + ' aboard, ' + state.queue.length + ' in queue. Likes fill the tank!';
+    }
+  }
+
+  function renderFlightPath(now) {
+    var progress = state.phase === 'flying'
+      ? Math.max(0, Math.min(1, 1 - (state.phaseEndsAt - now) / (SETTINGS.flightSeconds * 1000)))
+      : state.phase === 'landed' ? 1 : 0;
+    var leg = state.phase === 'boarding' ? 'gate' : state.phase === 'landed' ? 'arrived'
+      : progress < .25 ? 'climb' : progress > .77 ? 'approach' : 'cruise';
+    hangarEl.dataset.leg = leg;
+    routeEl.style.setProperty('--route', (progress * 100) + '%');
+    if (state.phase === 'boarding') routeCaption.textContent = 'Gate A1 · flight ' + state.flight;
+    else {
+      var verb = { climb: 'Departed for ', cruise: 'En route to ', approach: 'Approaching ', arrived: 'Arrived in ' };
+      routeCaption.textContent = verb[leg] + state.lastPostcard.destination;
     }
   }
 
@@ -267,10 +292,12 @@
     state.fuel = state.nextFuel;
     state.nextFuel = 0;
     state.boarded = [];
-    state.captain = null;
-    state.privateJets = [];
-    state.votes = {};
-    state.votesByViewer = {};
+    state.captain = state.nextCaptain;
+    state.privateJets = state.nextJets;
+    state.votes = state.nextVotes;
+    state.votesByViewer = state.nextVotesByViewer;
+    state.nextCaptain = null; state.nextJets = [];
+    state.nextVotes = {}; state.nextVotesByViewer = {};
     state.lastBoardedAt = Date.now();
     overlayEl.classList.add('hidden');
     planeEl.classList.remove('ap-takeoff');
@@ -297,16 +324,19 @@
       }
     }
     if (city) {
-      var prev = state.votesByViewer[ev.viewer.name];
+      var voting = state.phase === 'boarding' ? state.votes : state.nextVotes;
+      var voters = state.phase === 'boarding' ? state.votesByViewer : state.nextVotesByViewer;
+      var prev = voters[ev.viewer.name];
       if (prev && prev !== city) {
-        state.votes[prev].count--;
-        if (state.votes[prev].count <= 0) delete state.votes[prev];
+        voting[prev].count--;
+        if (voting[prev].count <= 0) delete voting[prev];
       }
       if (prev !== city) {
-        state.votesByViewer[ev.viewer.name] = city;
-        if (!state.votes[city]) state.votes[city] = { count: 0, firstAt: Date.now() };
-        state.votes[city].count++;
-        feed.push({ viewer: ev.viewer, text: '🗳️ voted ' + cityByName[city].flag + ' ' + city + ' (' + state.votes[city].count + ' votes)' });
+        voters[ev.viewer.name] = city;
+        if (!voting[city]) voting[city] = { count: 0, firstAt: Date.now() };
+        voting[city].count++;
+        feed.push({ viewer: ev.viewer, text: 'Voted ' + cityByName[city].flag + ' ' + city +
+          (state.phase === 'boarding' ? '' : ' for the next flight') + ' (' + voting[city].count + ' votes)' });
       }
     }
     render();
@@ -354,13 +384,16 @@
             var pf = findTraveller(ev.viewer.name);
             if (pf && pf.list === 'queue') state.queue.splice(pf.index, 1);
             if (pf && pf.list === 'boarded') state.boarded.splice(pf.index, 1);
-            state.privateJets.push({ viewer: ev.viewer });
+            var jets = state.phase === 'boarding' ? state.privateJets : state.nextJets;
+            if (!jets.some(function (jet) { return jet.viewer.name === ev.viewer.name; })) jets.push({ viewer: ev.viewer });
             feed.push({ viewer: ev.viewer, text: '🛩️ PRIVATE JET! ' + ev.viewer.name + ' takes off in their own jet alongside the plane!' });
             TikLive.audio.fanfare();
           } else {
             var cf = findTraveller(ev.viewer.name);
             var cap = cf ? cf.t : addTraveller(ev.viewer, true);
-            state.captain = { name: cap.name, photoUrl: cap.photoUrl, color: cap.color };
+            var seat = { name: cap.name, photoUrl: cap.photoUrl, color: cap.color };
+            if (state.phase === 'boarding') state.captain = seat;
+            else state.nextCaptain = seat;
             if (cf && cf.list === 'queue') { state.queue.splice(cf.index, 1); state.queue.unshift(cap); }
             feed.push({ viewer: ev.viewer, text: '🧑‍✈️ CAPTAIN\'S SEAT! ' + ev.viewer.name + ' is flying the plane!' });
             TikLive.audio.fanfare();
@@ -409,6 +442,7 @@
       if (state.fuel >= SETTINGS.fuelNeeded && state.boarded.length >= 1) takeOff();
     } else if (state.phase === 'flying') {
       if (now >= state.phaseEndsAt) land();
+      else renderFlightPath(now);
     } else if (state.phase === 'landed') {
       state.postcardLeft -= 0.1;
       document.getElementById('ap-overlay-note').textContent = 'Next flight boards in ' + Math.max(0, Math.ceil(state.postcardLeft)) + 's!';
@@ -465,6 +499,8 @@
       state.privateJets = [];
       state.votes = {};
       state.votesByViewer = {};
+      state.nextVotes = {}; state.nextVotesByViewer = {};
+      state.nextCaptain = null; state.nextJets = [];
       state.ranks = {};
       state.totalLikes = 0;
       state.totalGifts = 0;

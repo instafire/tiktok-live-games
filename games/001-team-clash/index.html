@@ -6,6 +6,7 @@
 <title>Team Clash — TikTok LIVE Game</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="../../engine/scenes.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -34,6 +35,11 @@
     <div class="tc-ground"></div>
     <div class="tc-side tc-side-a" id="sideA"></div>
     <div class="tc-mid"><div class="tc-vs">VS</div></div>
+    <div class="tc-momentum">
+      <span class="tc-momentum-label">ROUND DAMAGE</span>
+      <div class="tc-momentum-track"><span id="momentumA"></span></div>
+      <span id="momentumScore">0 — 0</span>
+    </div>
     <div class="tc-side tc-side-b" id="sideB"></div>
     <div class="tc-banner" id="banner" hidden></div>
     <div class="tc-victory" id="victory" hidden>
@@ -67,5 +73,7 @@
 </div>
 <script src="../../engine/tiklive.js"></script>
 <script src="game.js"></script>
+<script src="../../engine/scene-profiles.js"></script>
+<script src="../../engine/scenes.js"></script>
 </body>
 </html>

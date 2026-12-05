@@ -55,9 +55,13 @@ var S = {
 };
 
 var store = TikLive.createStore(SETTINGS.gameId);
-var attackQueue = TikLive.createQueue({ minGapMs: 250 });
+var pendingGifts = [];
+var nextTierAttack = {};
+var nextGiftAt = 0;
+var pendingLikes = new Map();
+var likeBucketStartedAt = 0;
+var pausedAt = 0;
 var cooldowns = TikLive.createCooldowns();
-var lastLiker = null;
 var rosterVersion = 0;
 var aiSeq = 0;
 
@@ -214,16 +218,39 @@ function recordAttacker(viewer, dmg) {
   S.attackers[viewer.name] = a;
 }
 
-function applyDamage(fromSide, toSide, amount, attackerViewer) {
+function applyDamage(fromSide, toSide, amount, attackerViewer, kind) {
   if (S.phase === 'victory' || S.paused || amount <= 0) return;
   var from = S.teams[fromSide];
   var to = S.teams[toSide];
   to.hp = Math.max(0, to.hp - amount);
   from.damage += amount;
   from.roundDamage += amount;
-  if (attackerViewer) recordAttacker(attackerViewer, amount);
-  if (S.phase === 'overtime') { endRound(fromSide); return; }
-  if (to.hp <= 0) endRound(fromSide);
+  if (attackerViewer) {
+    recordAttacker(attackerViewer, amount);
+    if (kind) animateDamage(fromSide, amount, kind, attackerViewer);
+  }
+  if (S.phase === 'overtime' || to.hp <= 0) endRound(fromSide);
+  return true;
+}
+
+function animateDamage(side, amount, kind, viewer) {
+  var arena = $('arena');
+  if (arena.querySelectorAll('.tc-hit-number').length >= 4) return;
+  var sideClass = side === 'B' ? ' from-b' : '';
+  var trail = TikLive.el('div', 'tc-hit-trail' + sideClass);
+  var number = TikLive.el('div', 'tc-hit-number' + sideClass);
+  number.textContent = '−' + TikLive.fmtNum(Math.round(amount));
+  trail.dataset.attack = kind;
+  number.dataset.attack = kind;
+  if (viewer) {
+    var credit = TikLive.el('span', 'tc-hit-credit');
+    credit.textContent = viewer.name;
+    number.append(credit);
+  }
+  trail.setAttribute('aria-hidden', 'true');
+  number.setAttribute('aria-hidden', 'true');
+  arena.append(trail, number);
+  setTimeout(function () { trail.remove(); number.remove(); }, 1000);
 }
 
 function finishTimer() {
@@ -299,6 +326,12 @@ function startRound() {
 
 function resetGame() {
   S.roundToken++;
+  pendingGifts.length = 0;
+  pendingLikes.clear();
+  nextTierAttack = {};
+  nextGiftAt = 0;
+  likeBucketStartedAt = 0;
+  pausedAt = 0;
   S.round = 1;
   S.phase = 'fight';
   S.paused = false;
@@ -352,7 +385,7 @@ function renderFighters() {
       var m = S.teams[side].members[n];
       var d = document.createElement('div');
       d.className = 'tc-fighter' + (m.isAI ? ' tc-ai' : '');
-      d.style.animationDelay = ((i % 6) * 0.18) + 's';
+      d.style.setProperty('--fighter-index', i % 6);
       d.innerHTML = '<div class="tc-fighter-av">' + TikLive.avatarHTML(m, 64) + '</div>' +
         '<div class="tc-fighter-name">' + TikLive.escapeHtml(m.name) + '</div>' +
         (m.isAI ? '<div class="tc-fighter-tag">BOT</div>' : '');
@@ -372,40 +405,64 @@ function renderHUD() {
   $('teamACount').textContent = memberCount('A') + ' fighters (' + viewerCount('A') + ' viewers)';
   $('teamBCount').textContent = memberCount('B') + ' fighters (' + viewerCount('B') + ' viewers)';
   $('roundLabel').textContent = 'ROUND ' + S.round;
-  if (S.phase === 'fight') $('timer').textContent = fmtClock(S.roundEndsAt - Date.now());
+  if (S.phase === 'fight') $('timer').textContent = fmtClock(S.paused ? S.remainingMs : S.roundEndsAt - Date.now());
   else if (S.phase === 'overtime') $('timer').textContent = 'OT';
   else $('timer').textContent = '—';
-  if (S.phase === 'fight') $('phaseLabel').textContent = S.paused ? 'PAUSED' : 'FIGHT!';
-  $('moraleA').textContent = Date.now() < S.teams.A.moraleUntil ? 'Morale +' + S.teams.A.morale + '%' : '';
-  $('moraleB').textContent = Date.now() < S.teams.B.moraleUntil ? 'Morale +' + S.teams.B.morale + '%' : '';
+  if (S.paused) $('phaseLabel').textContent = 'PAUSED';
+  else if (S.phase === 'fight') $('phaseLabel').textContent = 'FIGHT!';
+  else if (S.phase === 'overtime') $('phaseLabel').textContent = 'NEXT HIT WINS';
+  ['A', 'B'].forEach(function (side) {
+    var now = S.paused ? pausedAt : Date.now();
+    var team = S.teams[side];
+    var buffs = [];
+    if (now < team.moraleUntil) buffs.push('Morale +' + team.morale + '%');
+    if (now < team.buffUntil) buffs.push('Power ×' + team.buffMult + ' · ' + Math.ceil((team.buffUntil - now) / 1000) + 's');
+    $('morale' + side).textContent = buffs.join('  •  ');
+  });
+  var a = S.teams.A.roundDamage;
+  var b = S.teams.B.roundDamage;
+  var split = a + b ? a / (a + b) : .5;
+  $('momentumA').style.width = (split * 100) + '%';
+  $('momentumScore').textContent = TikLive.fmtNum(Math.round(a)) + ' — ' + TikLive.fmtNum(Math.round(b));
   var top = topAttackers(5).map(function (a) { return { name: a.name, photoUrl: a.photoUrl, value: Math.round(a.damage) }; });
   lb.render(top);
-  $('queueInfo').textContent = attackQueue.length() ? 'Attacks queued: ' + attackQueue.length() : '';
+  $('queueInfo').textContent = pendingGifts.length ? 'Attacks queued: ' + pendingGifts.length : '';
 }
 
 // ---------------------------------------------------------------- events
-var likeMeter = TikLive.createLikeMeter(SETTINGS.likeBucketMs, function (n) {
-  S.totalLikes += n;
-  var from = lastLiker ? teamOf(lastLiker.name) : null;
-  var to;
-  if (from) to = otherSide(from);
-  else to = S.teams.A.hp >= S.teams.B.hp ? 'A' : 'B'; // likes hit the team currently ahead
-  applyDamage(otherSide(to), to, n * SETTINGS.damagePerLike, lastLiker);
-  feed.push({ viewer: lastLiker, text: (lastLiker ? lastLiker.name : 'Viewers') + ' smashed ' +
-    (to === 'A' ? SETTINGS.teamA.name : SETTINGS.teamB.name) + ' with ' + n + ' likes!' });
-  renderHUD();
-  save();
-});
+function flushLikes(now) {
+  if (!pendingLikes.size || now - likeBucketStartedAt < SETTINGS.likeBucketMs) return;
+  var buckets = pendingLikes;
+  pendingLikes = new Map();
+  // Spectators target the leader at the start of this batch.
+  var leader = S.teams.A.hp >= S.teams.B.hp ? 'A' : 'B';
+  buckets.forEach(function (entry) {
+    var from = teamOf(entry.viewer.name) || otherSide(leader);
+    var to = otherSide(from);
+    var amount = entry.count * SETTINGS.damagePerLike;
+    if (!applyDamage(from, to, amount, entry.viewer, 'likes')) return;
+    feed.push({ viewer: entry.viewer, text: entry.viewer.name + ' hit ' +
+      (to === 'A' ? SETTINGS.teamA.name : SETTINGS.teamB.name) + ' with ' + entry.count + ' likes!' });
+  });
+}
 
-function doGiftAttack(ev, requeued) {
+function tickAudience() {
+  if (S.paused || S.phase === 'victory' || !TikLive.isConnected()) return;
+  var now = Date.now();
+  if (S.phase === 'fight' && now >= S.roundEndsAt) return;
+  flushLikes(now);
+  if (S.phase === 'victory' || now < nextGiftAt) return;
+  var ready = pendingGifts.findIndex(function (event) { return !(now < nextTierAttack[event.tier]); });
+  if (ready === -1) return;
+  var ev = pendingGifts.splice(ready, 1)[0];
   var atk = SETTINGS.giftAttacks[ev.tier] || SETTINGS.giftAttacks.small;
-  if (!cooldowns.check('gift:' + ev.tier, atk.cooldownMs)) {
-    if (!requeued) {
-      feed.push({ viewer: ev.viewer, text: ev.viewer.name + "'s " + atk.label + ' queued!' });
-      setTimeout(function () { attackQueue.push({ run: function () { doGiftAttack(ev, true); } }); }, 1200);
-    }
-    return;
-  }
+  nextGiftAt = now + 250;
+  nextTierAttack[ev.tier] = now + atk.cooldownMs;
+  doGiftAttack(ev, atk);
+}
+setInterval(tickAudience, 100);
+
+function doGiftAttack(ev, atk) {
   var from = teamOf(ev.viewer.name);
   if (!from) from = memberCount('A') <= memberCount('B') ? 'A' : 'B';
   var to = otherSide(from);
@@ -413,7 +470,7 @@ function doGiftAttack(ev, requeued) {
     S.teams[from].buffUntil = Date.now() + (atk.buffMs || 10000);
     S.teams[from].buffMult = atk.buffMult || 1.5;
   }
-  applyDamage(from, to, atk.damage, ev.viewer);
+  applyDamage(from, to, atk.damage, ev.viewer, ev.tier);
   feed.push({ viewer: ev.viewer, text: ev.viewer.name + ' sent a ' + atk.label + ' for ' +
     (from === 'A' ? SETTINGS.teamA.name : SETTINGS.teamB.name) + '!' });
   if (ev.tier === 'large') { shake(true); TikLive.audio.thud(); TikLive.audio.beep(180, 300); }
@@ -433,14 +490,18 @@ TikLive.on('comment', function (ev) {
 
 TikLive.on('like', function (ev) {
   S.events++;
-  lastLiker = ev.viewer;
-  likeMeter.add(ev.count || 1);
+  var count = ev.count || 1;
+  S.totalLikes += count;
+  if (!pendingLikes.size) likeBucketStartedAt = Date.now();
+  var current = pendingLikes.get(ev.viewer.name);
+  pendingLikes.set(ev.viewer.name, { viewer: ev.viewer, count: count + (current ? current.count : 0) });
 });
 
 TikLive.on('gift', function (ev) {
   S.events++;
   S.totalGifts++;
-  attackQueue.push({ run: function () { doGiftAttack(ev, false); } });
+  pendingGifts.push(ev);
+  tickAudience();
   renderHUD();
 });
 
@@ -450,7 +511,7 @@ TikLive.on('follow', function (ev) {
   var side = teamOf(ev.viewer.name) || (memberCount('A') <= memberCount('B') ? 'A' : 'B');
   var t = S.teams[side];
   t.morale += SETTINGS.followMorale;
-  t.moraleUntil = Date.now() + SETTINGS.moraleDurationMs;
+  t.moraleUntil = (S.paused ? pausedAt : Date.now()) + SETTINGS.moraleDurationMs;
   banner('Thanks for the follow, ' + ev.viewer.name + '! +' + SETTINGS.followMorale + ' morale for ' +
     (side === 'A' ? SETTINGS.teamA.name : SETTINGS.teamB.name));
   feed.push({ viewer: ev.viewer, text: ev.viewer.name + ' followed — +' + SETTINGS.followMorale + ' morale!' });
@@ -477,10 +538,23 @@ TikLive.on('join', function (ev) {
 
 // ---------------------------------------------------------------- controls
 $('btnStart').addEventListener('click', function () {
-  if (S.paused) { S.roundEndsAt = Date.now() + S.remainingMs; S.paused = false; $('phaseLabel').textContent = 'FIGHT!'; }
+  if (!S.paused) return;
+  var now = Date.now();
+  var elapsed = now - pausedAt;
+  S.roundEndsAt = now + S.remainingMs;
+  Object.values(S.teams).forEach(function (team) {
+    if (team.buffUntil > pausedAt) team.buffUntil += elapsed;
+    if (team.moraleUntil > pausedAt) team.moraleUntil += elapsed;
+  });
+  S.paused = false;
+  renderHUD();
 });
 $('btnPause').addEventListener('click', function () {
-  if (!S.paused && S.phase !== 'victory') { S.remainingMs = Math.max(0, S.roundEndsAt - Date.now()); S.paused = true; $('phaseLabel').textContent = 'PAUSED'; }
+  if (S.paused || S.phase === 'victory') return;
+  pausedAt = Date.now();
+  S.remainingMs = Math.max(0, S.roundEndsAt - pausedAt);
+  S.paused = true;
+  renderHUD();
 });
 $('btnReset').addEventListener('click', resetGame);
 $('btnMute').addEventListener('click', function () {
@@ -550,7 +624,7 @@ TikLive.registerGame(SETTINGS.gameId, {
       totalFollows: S.totalFollows,
       topAttackers: topAttackers(3).map(function (a) { return { name: a.name, damage: Math.round(a.damage) }; }),
       events: S.events,
-      queueLength: attackQueue.length()
+      queueLength: pendingGifts.length
     };
   },
   reset: resetGame

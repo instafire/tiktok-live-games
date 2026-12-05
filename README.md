@@ -14,6 +14,8 @@ on simulated events, with a documented hook for a real connector (see
 engine/         shared engine (tiklive.js + tiklive.css) — event bus, gift tiers,
                 viewer identity, stage scaling, HUD helpers, action queue,
                 rate limiting, like batching, simulator, persistence, audio
+                scenes.js + scenes.css render atmosphere and event effects
+                scene-profiles.js configures each game's surface and colors
 games/          one folder per game: 001-team-clash, 002-vault-vacuum, ...
                 each with index.html, game.js, style.css, README.md
 tests/          Playwright harness (harness.mjs), run-all.sh, sequences,
@@ -65,7 +67,10 @@ after), and saves a screenshot to `tests/screenshots/<slug>.png`.
    everything common (tiers, avatars, HUD, queue, cooldowns, like batching,
    persistence, audio). Game code holds only that game's logic and art.
 4. Art is CSS/canvas-drawn only — no external images, no hotlinked assets,
-   everything works offline.
+   everything works offline. For shared scene effects, add a profile with
+   the game ID, scene selector, motif, two colors and the free event you
+   want to acknowledge. Load the scene stylesheet and scripts in the same
+   order as the existing games. Keep scoring feedback in the game code.
 5. Write `tests/sequences/<slug>.json` covering the game's real mechanics
    (join keyword, a gift of each tier, likes, comment, share/follow).
 6. Run the harness on your game until it PASSes, then update PROGRESS.md.

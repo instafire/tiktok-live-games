@@ -21,3 +21,11 @@
 #win-sub { font-size: 36px; font-weight: 700; color: #fde68a; }
 #win-lists { font-size: 30px; color: #e2e8f0; max-width: 860px; }
 #win-count { font-size: 30px; opacity: .85; }
+
+#scene { top: 421px; }
+#strips { top: 1415px; }
+.strip { min-width: 0; }
+.strip div[id] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.chip { overflow: hidden; min-width: 0; white-space: nowrap; font-size: 21px; }
+#prompt { top: 1629px; bottom: auto; }
+#feed-wrap { top: 1680px; bottom: auto; width: auto; right: 30px; }

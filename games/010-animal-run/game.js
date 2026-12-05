@@ -95,7 +95,7 @@
     return state.adopted[code] || null;
   }
   function ensureLane(code) {
-    if (state.lanes[code]) return code;
+    if (laneFor(code)) return laneFor(code);
     if (state.laneOrder.length < SETTINGS.maxLanes) {
       state.lanes[code] = { pos: 0, vel: 0, boostUntil: 0, likes: 0, hops: 0, supporters: {}, gifters: {} };
       state.laneOrder.push(code);
@@ -118,8 +118,12 @@
   }
   function sprint(code, impulse, viewer, points) {
     var lane = state.lanes[code];
-    if (!lane) return;
+    if (!lane || state.phase !== 'racing') return;
     lane.vel += impulse;
+    if (viewer) {
+      lane.call = viewer.name + (points >= 25 ? ' · MEGA SPRINT' : ' · SPRINT');
+      lane.callUntil = Date.now() + 2300;
+    }
     if (viewer && points) {
       var g = lane.gifters[viewer.name] || { viewer: viewer, points: 0 };
       g.points += points;
@@ -136,30 +140,43 @@
       var c = countryByCode[code];
       var lane = TikLive.el('div', 'ar-lane');
       lane.id = 'ar-lane-' + code;
-      lane.style.borderColor = c.color;
+      lane.style.setProperty('--lane-color', c.color);
       lane.innerHTML =
         '<div class="ar-lane-head"><span class="ar-lane-flag">' + c.flag + '</span>' +
         '<span class="ar-lane-name">' + TikLive.escapeHtml(c.name) + ' — ' + TikLive.escapeHtml(c.animal) + '</span>' +
         '<span class="ar-lane-pct">0%</span></div>' +
         '<div class="ar-lane-track"><div class="ar-lane-fill" style="background:' + c.color + '"></div>' +
-        '<div class="ar-lane-animal">' + c.emoji + '</div>' +
-        '<div class="ar-lane-finish">🏁</div></div>' +
+        '<div class="ar-lane-animal"><span class="ar-dust"></span><span class="ar-runner">' + c.emoji + '</span></div>' +
+        '<div class="ar-lane-finish" aria-hidden="true"></div><span class="ar-lane-call"></span></div>' +
         '<div class="ar-lane-supporters"></div>';
       trackEl.appendChild(lane);
     });
     renderTally();
   }
   function renderTrack() {
+    var now = Date.now();
+    var order = state.laneOrder.slice().sort(function (a, b) { return state.lanes[b].pos - state.lanes[a].pos; });
     state.laneOrder.forEach(function (code) {
       var lane = state.lanes[code];
       var row = document.getElementById('ar-lane-' + code);
       if (!row) return;
       var pct = Math.min(100, (lane.pos / SETTINGS.trackLength) * 100);
-      row.querySelector('.ar-lane-pct').textContent = Math.floor(pct) + '%';
+      row.querySelector('.ar-lane-pct').textContent = '#' + (order.indexOf(code) + 1) + '  ·  ' + Math.floor(pct) + '%';
       row.querySelector('.ar-lane-fill').style.width = pct + '%';
-      row.querySelector('.ar-lane-animal').style.left = 'calc(' + pct + '% - 30px)';
+      var runner = row.querySelector('.ar-lane-animal');
+      runner.style.setProperty('--position', pct + '%');
+      row.classList.toggle('ar-moving', state.phase === 'racing' && lane.moving > 1);
+      row.classList.toggle('ar-boosted', state.phase === 'racing' && lane.boostUntil > now);
+      row.classList.toggle('ar-hopping', lane.hopUntil > now);
+      row.classList.toggle('ar-leading', order[0] === code && lane.pos > 0);
+      row.querySelector('.ar-lane-call').textContent = lane.callUntil > now ? lane.call : '';
+
       var sup = row.querySelector('.ar-lane-supporters');
       var names = Object.keys(lane.supporters).slice(0, 6);
+      var count = Object.keys(lane.supporters).length;
+      var signature = JSON.stringify(names.map(function (name) { return [name, lane.supporters[name].photoUrl]; })) + count;
+      if (sup.dataset.viewers === signature) return;
+      sup.dataset.viewers = signature;
       sup.innerHTML = names.map(function (n) {
         return '<span class="ar-sup">' + TikLive.avatarHTML(lane.supporters[n], 34) + ' ' + TikLive.escapeHtml(n) + '</span>';
       }).join('') + (Object.keys(lane.supporters).length > 6 ? '<span class="ar-sup-more">+' + (Object.keys(lane.supporters).length - 6) + ' more</span>' : '');
@@ -189,6 +206,7 @@
     state.phase = 'results';
     state.resultsLeft = SETTINGS.resultsSeconds;
     state.lastWinners = winners;
+    renderTrack();
     winners.forEach(function (code) {
       state.wins[code] = (state.wins[code] || 0) + 1;
     });
@@ -208,7 +226,7 @@
       title = countryByCode[w].flag + ' ' + countryByCode[w].animal.toUpperCase() + ' WINS!';
       sub = countryByCode[w].name + ' takes race ' + state.race +
         (state.laneOrder.length === 1 ? (beatClock ? ' — beat the clock! 🎯' : ' — finished the solo run') : '') +
-        ' • Championship: ' + state.wins[w] + ' win' + (state.wins[w] > 1 ? 's' : '');
+        ' • Championship: ' + state.wins[w] + ' win' + (state.wins[w] > 1 ? 's' : '') + ' · ' + state.raceElapsed.toFixed(1) + 's';
     }
     document.getElementById('ar-overlay-flag').textContent = winners.map(function (x) { return countryByCode[x].flag + countryByCode[x].emoji; }).join('  ');
     document.getElementById('ar-overlay-title').textContent = title;
@@ -228,7 +246,7 @@
   function resetRace() {
     state.laneOrder.forEach(function (code) {
       var lane = state.lanes[code];
-      lane.pos = 0; lane.vel = 0; lane.boostUntil = 0; lane.likes = 0; lane.hops = 0; lane.gifters = {};
+      lane.pos = 0; lane.vel = 0; lane.moving = 0; lane.callUntil = 0; lane.hopUntil = 0; lane.boostUntil = 0; lane.likes = 0; lane.hops = 0; lane.gifters = {};
     });
     state.race++;
     state.phase = 'racing';
@@ -282,6 +300,7 @@
   TikLive.on('like', function (ev) {
     var n = ev.count || 1;
     state.totalLikes += n;
+    if (state.phase !== 'racing') return;
     var code = state.viewers[ev.viewer.name] ? state.viewers[ev.viewer.name].country : null;
     var laneCode = code ? laneFor(code) : null;
     if (!laneCode) return;
@@ -291,6 +310,9 @@
     if (hops > 0) {
       lane.hops += hops;
       lane.pos += hops * SETTINGS.likeHopDistance;
+      lane.hopUntil = Date.now() + 420;
+      lane.call = ev.viewer.name + ' · LIKE HOP';
+      lane.callUntil = Date.now() + 1500;
       feed.push({ viewer: ev.viewer, text: '❤️ ' + TikLive.fmtNum(lane.likes) + ' likes — ' + countryByCode[laneCode].animal + ' hops forward!' });
       renderTrack();
     }
@@ -305,8 +327,10 @@
     }
     if (!cooldowns.check('gift:' + ev.viewer.name, SETTINGS.giftCooldownMs)) return;
     var tier = ev.tier || TikLive.tier(ev.coins);
+    var race = state.race;
     queue.push({
       run: function () {
+        if (race !== state.race || state.phase !== 'racing' || !state.lanes[laneCode]) return;
         if (tier === 'small') {
           sprint(laneCode, SETTINGS.sprintSmall, ev.viewer, 5);
           feed.push({ viewer: ev.viewer, text: '💨 ' + countryByCode[laneCode].animal + ' sprints!' });
@@ -357,14 +381,19 @@
       if (state.resultsLeft <= 0) resetRace();
       return;
     }
-    state.raceElapsed = (now - state.raceStartedAt) / 1000;
+    state.raceElapsed += .1;
     var idle = now - state.lastGiftAt > SETTINGS.idleJogAfterMs;
+    if (idle && !state.laneOrder.length) {
+      SETTINGS.countries.slice(0, Math.min(2, SETTINGS.maxLanes)).forEach(function (country) { ensureLane(country.code); });
+      statusEl.textContent = 'Exhibition race · join a country to cheer';
+    }
     var jogRate = idle ? SETTINGS.trackLength / SETTINGS.idleJogSeconds : 0;
     var dt = 0.1;
     state.laneOrder.forEach(function (code) {
       var lane = state.lanes[code];
       var boost = now < lane.boostUntil ? SETTINGS.largeBoostRate : 0;
-      lane.pos += (jogRate + boost) * dt + lane.vel * dt;
+      lane.moving = jogRate + boost + lane.vel;
+      lane.pos += lane.moving * dt;
       lane.vel *= 0.92; // sprint impulse decays
       if (lane.vel < 0.5) lane.vel = 0;
     });

@@ -28,3 +28,12 @@
 #results-best { font-size: 36px; font-weight: 700; color: #86efac; }
 #results-donors { font-size: 30px; color: #e2e8f0; max-width: 800px; }
 #results-count { font-size: 30px; opacity: .8; }
+
+#scene { top: 210px; }
+#hud-mid { top: 1410px; gap: 12px; }
+#rock-ahead { flex: 1.35; display: grid; place-items: center; font-size: 25px; font-weight: 800; color: #ffe5af; }
+#donors-wrap { top: 1530px; }
+#donors { flex-wrap: nowrap; overflow: hidden; }
+.donor-chip { min-width: 0; max-width: 252px; overflow: hidden; white-space: nowrap; }
+#feed-wrap { top: 1666px; bottom: auto; width: auto; right: 30px; }
+#prompt { top: 1332px; bottom: auto; }

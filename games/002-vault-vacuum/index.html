@@ -6,6 +6,7 @@
 <title>Vault Vacuum — TikTok LIVE Game</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="../../engine/scenes.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -51,6 +52,8 @@
     <div class="vv-machine-col">
       <div class="vv-h">MACHINE LADDER</div>
       <div id="ladder"></div>
+      <div id="upgradePrice" class="vv-upgrade-label"></div>
+      <div class="vv-upgrade-track"><span id="upgradeProgress"></span></div>
       <div class="vv-helpers" id="helpers"></div>
     </div>
     <div class="vv-side-col">
@@ -74,5 +77,7 @@
 </div>
 <script src="../../engine/tiklive.js"></script>
 <script src="game.js"></script>
+<script src="../../engine/scene-profiles.js"></script>
+<script src="../../engine/scenes.js"></script>
 </body>
 </html>

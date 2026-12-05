@@ -5,6 +5,7 @@
 <title>Airport Rush — TikTok LIVE Game</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="../../engine/scenes.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,10 +21,12 @@
   </div>
   <div id="ap-scene">
     <div id="ap-plane-wrap">
+      <div id="ap-route" aria-hidden="true"></div>
+      <div id="ap-route-caption"></div>
       <div id="ap-plane">
         <div id="ap-cockpit"><span id="ap-captain" class="ap-cap-empty">👨‍✈️</span></div>
         <div id="ap-windows"></div>
-        <div id="ap-tail">✈</div>
+        <div id="ap-tail" aria-hidden="true"></div>
       </div>
       <div id="ap-jets"></div>
       <div id="ap-runway"></div>
@@ -54,5 +57,7 @@
 </div>
 <script src="../../engine/tiklive.js"></script>
 <script src="game.js"></script>
+<script src="../../engine/scene-profiles.js"></script>
+<script src="../../engine/scenes.js"></script>
 </body>
 </html>

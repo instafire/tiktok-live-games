@@ -111,6 +111,10 @@
   var lastTick = Date.now();
   var lastSave = 0;
   var clinkAt = 0;
+  var miningClock = 0;
+  var nozzleX = 540;
+  var motion = matchMedia('(prefers-reduced-motion: reduce)');
+  var shopReady = '';
 
   // ------------------------------------------------------------ helpers
   function isPowerCut() { return Date.now() < state.powerCutUntil; }
@@ -129,9 +133,12 @@
   }
   function addDiamonds(n, viewer) {
     // avalanche / shower at the starting total: cap at the mountain's starting size
+    var before = state.remaining;
     state.remaining = Math.min(state.mountainTotal, state.remaining + n);
-    if (viewer) state.saboteurs[viewer.name] = (state.saboteurs[viewer.name] || 0) + n;
+    var added = state.remaining - before;
+    if (viewer && added > 0) state.saboteurs[viewer.name] = (state.saboteurs[viewer.name] || 0) + added;
     renderStrips();
+    return Math.round(added);
   }
   function vacuumDiamonds(n, viewer) {
     if (state.phase !== 'mining') return;
@@ -146,24 +153,25 @@
     if (state.remaining <= 0) winMountain();
   }
   function spawnDiamonds(n) {
+    if (motion.matches) return;
     for (var i = 0; i < n; i++) {
       particles.push({
-        x: 300 + Math.random() * 480, y: 640 + Math.random() * 60,
-        vx: (Math.random() - 0.5) * 60, vy: -(260 + Math.random() * 220),
+        x: 245 + Math.random() * 590, y: 580 + Math.random() * 128,
+        born: miningClock, time: .64 + Math.random() * .65,
         r: 10 + Math.random() * 9, spin: Math.random() * Math.PI
       });
     }
-    if (particles.length > 220) particles.splice(0, particles.length - 220);
+    if (particles.length > 96) particles.splice(0, particles.length - 96);
   }
   function doDrone(viewer) {
-    state.drones.push({ until: Date.now() + SETTINGS.droneDurationMs });
+    state.drones.push({ name: viewer.name, until: Math.max(Date.now(), state.powerCutUntil) + SETTINGS.droneDurationMs });
     feed.push({ viewer: viewer, text: '🤖 HELPER DRONE! Vacuuming on its own for ' + (SETTINGS.droneDurationMs / 1000) + 's!' });
     TikLive.audio.pop();
   }
   function doCrystalShower(viewer) {
-    addDiamonds(SETTINGS.crystalShowerAdd, viewer);
+    var added = addDiamonds(SETTINGS.crystalShowerAdd, viewer);
     for (var i = 0; i < 16; i++) rainDiamonds.push({ x: Math.random() * 1080, y: -20 - Math.random() * 200, vy: 320 + Math.random() * 220, r: 12 + Math.random() * 8 });
-    feed.push({ viewer: viewer, text: '😈 CRYSTAL SHOWER! +' + TikLive.fmtNum(SETTINGS.crystalShowerAdd) + ' diamonds back!' });
+    feed.push({ viewer: viewer, text: '😈 CRYSTAL SHOWER! +' + TikLive.fmtNum(added) + ' diamonds back!' });
     TikLive.audio.sad();
   }
   function doBucket(viewer) {
@@ -172,8 +180,10 @@
     TikLive.audio.chaChing();
   }
   function doPowerCut(viewer) {
-    var cutMs = SETTINGS.powerCutSeconds * 1000;
-    state.powerCutUntil = Date.now() + cutMs;
+    var now = Date.now();
+    var until = now + SETTINGS.powerCutSeconds * 1000;
+    var cutMs = Math.max(0, until - Math.max(now, state.powerCutUntil));
+    state.powerCutUntil = until;
     // helpers pause and resume after: freeze drone + tornado timers for the cut
     state.drones.forEach(function (d) { d.until += cutMs; });
     if (isTornado()) state.tornadoUntil += cutMs;
@@ -181,14 +191,14 @@
     TikLive.audio.thud();
   }
   function doTornado(viewer) {
-    state.tornadoUntil = Date.now() + SETTINGS.tornadoDurationMs;
+    state.tornadoUntil = Math.max(Date.now(), state.powerCutUntil) + SETTINGS.tornadoDurationMs;
     feed.push({ viewer: viewer, text: '🌪️ DIAMOND TORNADO! Huge vacuum for ' + (SETTINGS.tornadoDurationMs / 1000) + 's!' });
     TikLive.audio.fanfare();
   }
   function doAvalanche(viewer) {
-    addDiamonds(SETTINGS.avalancheAdd, viewer);
+    var added = addDiamonds(SETTINGS.avalancheAdd, viewer);
     for (var i = 0; i < 24; i++) rainDiamonds.push({ x: Math.random() * 1080, y: -20 - Math.random() * 300, vy: 380 + Math.random() * 260, r: 14 + Math.random() * 10 });
-    feed.push({ viewer: viewer, text: '😈 AVALANCHE! +' + TikLive.fmtNum(SETTINGS.avalancheAdd) + ' diamonds buried the cave!' });
+    feed.push({ viewer: viewer, text: '😈 AVALANCHE! +' + TikLive.fmtNum(added) + ' diamonds buried the cave!' });
     TikLive.audio.thud();
   }
   function topList(map, n) {
@@ -233,7 +243,12 @@
     renderShop();
     return true;
   }
+  function currentShopReady() {
+    var vac = nextVacuum(), upgrade = nextUpgrade();
+    return String(!!vac && state.banked >= vac.price) + '/' + String(!!upgrade && state.banked >= upgrade.price);
+  }
   function renderShop() {
+    shopReady = currentShopReady();
     shopEl.innerHTML = '';
     var vRow = TikLive.el('div', 'dc-shop-row');
     vRow.innerHTML = '<span class="dc-shop-label">Vacuums</span>';
@@ -245,6 +260,7 @@
       var item = TikLive.el('button', 'dc-shop-item' + (current ? ' dc-current' : '') + (owned ? ' dc-owned' : '') + (next ? (afford ? ' dc-buyable' : ' dc-next') : ''));
       item.type = 'button';
       item.textContent = (current ? '▶ ' : owned ? '✓ ' : '') + v.name + ' — ' + v.rate + '/s' + (owned || current ? '' : ' • 💎' + TikLive.fmtNum(v.price));
+      item.disabled = !next || !afford;
       if (next) item.addEventListener('click', function () { tryBuy('vacuum'); });
       vRow.appendChild(item);
     });
@@ -257,6 +273,7 @@
       var item = TikLive.el('button', 'dc-shop-item' + (owned ? ' dc-owned' : '') + (next ? (afford ? ' dc-buyable' : ' dc-next') : ''));
       item.type = 'button';
       item.textContent = (owned ? '✓ ' : '') + u.name + ' x' + u.mult + (owned ? '' : ' • 💎' + TikLive.fmtNum(u.price));
+      item.disabled = !next || !afford;
       if (next) item.addEventListener('click', function () { tryBuy('upgrade'); });
       uRow.appendChild(item);
     });
@@ -309,7 +326,7 @@
     if (state.phase === 'mining') {
       var rate = vacuumRate();
       if (rate > 0) {
-        var got = rate * dt;
+        var got = Math.min(state.remaining, rate * dt);
         state.remaining = Math.max(0, state.remaining - got);
         state.banked += got;
         state.vacuumedTotal += got;
@@ -326,8 +343,11 @@
       if (now - state.wonAt >= SETTINGS.winDelayMs) nextMountain();
     }
     state.drones = activeDrones();
-    particles.forEach(function (p) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 500 * dt; p.spin += dt * 6; });
-    particles = particles.filter(function (p) { return p.y < 420 && p.x > -40 && p.x < 1120; });
+    if (!isPowerCut()) {
+      miningClock += dt;
+      if (!motion.matches) nozzleX = 540 + Math.sin(miningClock * .91) * 192;
+    }
+    particles = particles.filter(function (p) { return miningClock - p.born < p.time; });
     rainDiamonds.forEach(function (c) { c.y += c.vy * dt; });
     rainDiamonds = rainDiamonds.filter(function (c) { return c.y < 780; });
     sparkles = sparkles.filter(function (s) { return now - s.at < 1200; });
@@ -342,6 +362,7 @@
   }
 
   function updateHud() {
+    if (shopReady !== currentShopReady()) renderShop();
     remainingEl.textContent = TikLive.fmtNum(Math.ceil(state.remaining));
     bankedEl.textContent = '🏦 Banked: ' + TikLive.fmtNum(Math.floor(state.banked));
     rateEl.textContent = 'Suction: ' + Math.round(vacuumRate() * 10) / 10 + '/s' + (Date.now() < state.suctionUntil ? ' ⚡+' + state.suctionPower : '');
@@ -372,8 +393,19 @@
     var W = 1080, H = 760;
     ctx.clearRect(0, 0, W, H);
     // cave walls
-    ctx.fillStyle = '#1c0f08';
+    var stone = ctx.createLinearGradient(0, 0, 0, H);
+    stone.addColorStop(0, '#11131f'); stone.addColorStop(.47, '#29243c'); stone.addColorStop(1, '#403342');
+    ctx.fillStyle = stone;
     ctx.fillRect(0, 0, W, H);
+    for (var wall = 0; wall < 7; wall++) {
+      var side = wall % 2 ? -1 : 1;
+      var edge = side > 0 ? 0 : W;
+      var low = 190 + wall * 82;
+      ctx.fillStyle = wall % 3 ? '#7586b420' : '#a4d7f747';
+      ctx.beginPath(); ctx.moveTo(edge, low);
+      ctx.lineTo(edge + side * (88 + wall * 12), low - 70);
+      ctx.lineTo(edge + side * 129, low - 28); ctx.lineTo(edge, low + 80); ctx.fill();
+    }
     ctx.fillStyle = '#2d1a0e';
     for (var i = 0; i < 8; i++) {
       ctx.beginPath();
@@ -410,10 +442,12 @@
       ctx.textAlign = 'left';
     });
     // vacuum hose + canister
-    var hx = 540 + Math.sin(Date.now() / 900) * 200;
+    var hx = nozzleX;
     ctx.strokeStyle = '#64748b'; ctx.lineWidth = 26; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(540, 0); ctx.lineTo(hx, 180); ctx.stroke();
-    ctx.fillStyle = '#334155';
+    var nozzleColors = ['#79acd0','#77d5ce','#9ba9fc','#ffbe82','#e4a9fb','#fff2bb'];
+    var nozzleColor = nozzleColors[state.vacuumIdx] || nozzleColors[0];
+    ctx.fillStyle = isPowerCut() ? '#334155' : nozzleColor;
     ctx.beginPath(); ctx.moveTo(hx - 34, 180); ctx.lineTo(hx + 34, 180); ctx.lineTo(hx + 22, 250); ctx.lineTo(hx - 22, 250); ctx.closePath(); ctx.fill();
     // glass canister filling with banked diamonds
     var canH = 130;
@@ -424,7 +458,7 @@
     ctx.fillStyle = '#7dd3fc';
     ctx.fillRect(884, 560 + canH * (1 - fillFrac), 132, canH * fillFrac);
     ctx.fillStyle = '#f0f9ff'; ctx.font = 'bold 22px system-ui, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('CANISTER', 950, 720);
+    ctx.fillText(SETTINGS.vacuums[state.vacuumIdx].name, 950, 720);
     ctx.textAlign = 'left';
     // helper drones
     activeDrones().forEach(function (d, i) {
@@ -449,7 +483,19 @@
       }
     }
     // flying diamonds streaming into the hose
-    particles.forEach(function (p) { drawDiamond(p.x, p.y, p.r, p.spin); });
+    particles.forEach(function (p) {
+      var life = (miningClock - p.born) / p.time;
+      var entry = Math.min(1, life * 1.35);
+      var speed = entry * entry;
+      var x = p.x + (hx - p.x) * speed + Math.sin(entry * Math.PI) * 38;
+      var y = p.y + (251 - p.y) * speed;
+      if (entry === 1) {
+        var transfer = (life - 1 / 1.35) / (1 - 1 / 1.35);
+        x = 885 + transfer * 68;
+        y = 558 + transfer * 116;
+      }
+      drawDiamond(x, y, p.r * (1 - life * .49), p.spin + life * 6);
+    });
     // shower / avalanche rain
     rainDiamonds.forEach(function (d) { drawDiamond(d.x, d.y, d.r, 0.3); });
     // follow sparkles
@@ -473,6 +519,7 @@
 
   // ------------------------------------------------------------ events
   var likeMeter = TikLive.createLikeMeter(500, function (batch) {
+    if (Date.now() >= state.suctionUntil) state.suctionPower = 0;
     state.suctionPower += batch * SETTINGS.likeSuction;
     state.suctionUntil = Date.now() + SETTINGS.likeSuctionWindowMs;
   });

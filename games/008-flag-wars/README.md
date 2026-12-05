@@ -32,7 +32,7 @@ territory percentages; 15s break, then the map resets and a new round starts.
 ## Map simplification (documented)
 
 A real detailed world map cannot ship offline in this build. The map is a
-recognisable abstract world: **24 labelled regions** arranged roughly
+recognisable abstract world: **24 labelled regions connected by land and sea routes** arranged roughly
 geographically (Americas left, Europe/Africa centre, Asia/Australia right).
 18 playable countries start owning their home regions; 6 regions
 (Alaska, Greenland, Peru, Kenya, Indonesia, Chile) start **neutral grey**

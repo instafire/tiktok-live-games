@@ -67,3 +67,38 @@
 .ap-pc-none { font-size: 28px; color: #57534e; }
 #ap-overlay-jets { font-size: 28px; font-weight: 800; color: #4c1d95; margin-top: 20px; }
 #ap-overlay-note { font-size: 28px; margin-top: 24px; opacity: .8; }
+
+#ap-plane-wrap {
+  border: 2px solid #a6c2ce; padding: 78px 18px 0; isolation: isolate;
+  background:
+    radial-gradient(ellipse at 25% 57%, #fcfff5d9 0 14%, transparent 40%),
+    radial-gradient(ellipse at 81% 35%, #f5ffffc7 0 8%, transparent 36%),
+    linear-gradient(#649cc2, #c1e2e7 78%, #eaf1d8);
+}
+#ap-plane {
+  background: linear-gradient(#fffefa 0 24%, #e5f0f1 36% 67%, #479bb0 69% 76%, #205474 77% 88%, #173b52 100%);
+  border-color: #4e7190;
+  box-shadow: 0 10px 26px #26506c66, inset 0 5px 0 #ffffff9e;
+}
+#ap-tail {
+  right: 12px; top: -52px; width: 117px; height: 102px;
+  transform: none; clip-path: polygon(30% 100%, 57% 0, 95% 0, 82% 100%);
+  background: linear-gradient(148deg, #f6c580, #ef8c61 57%, #a84057);
+  z-index: -1;
+}
+#ap-route { position: absolute; left: 24px; right: 24px; top: 27px; height: 8px; background: #49789b74; border-radius: 8px; }
+#ap-route::before { content: ""; position: absolute; width: var(--route, 0%); height: 100%; background: #fff1b2; border-radius: inherit; }
+#ap-route::after {
+  content: ""; position: absolute; left: clamp(7px, var(--route, 0%), calc(100% - 7px)); top: 50%; transform: translate(-50%,-50%);
+  width: 20px; height: 20px; border: 3px solid #c1ebf0; border-radius: 50%; background: #125475;
+}
+#ap-route-caption { position: absolute; left: 24px; top: 39px; color: #153b55; font-weight: 850; font-size: 24px; }
+#ap-plane-wrap[data-leg="cruise"] #ap-plane { animation: ap-level-flight 2.6s ease-in-out infinite alternate; }
+#ap-plane-wrap[data-leg="approach"] #ap-plane { animation: ap-approach 1.2s ease-out both; }
+#ap-plane-wrap[data-leg="cruise"] #ap-runway { opacity: .13; }
+#ap-runway { transition: opacity .4s; }
+@keyframes ap-level-flight { from { transform: translateY(-12px) rotate(-1deg); } to { transform: translateY(-8px) rotate(.5deg); } }
+@keyframes ap-approach { from { transform: translateY(-21px) rotate(3deg); } to { transform: translateY(4px) rotate(0); } }
+@media (prefers-reduced-motion: reduce) {
+  #ap-plane-wrap #ap-plane { animation: none; transform: none; }
+}

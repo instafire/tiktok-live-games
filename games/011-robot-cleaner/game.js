@@ -101,6 +101,9 @@
   var overlayEl = document.getElementById('rc-overlay');
   var lastTick = Date.now();
   var lastSave = 0;
+  var cleanMarks = [];
+  var lastMarkAt = 0;
+  var motion = matchMedia('(prefers-reduced-motion: reduce)');
 
   // ------------------------------------------------------------ helpers
   function totalDirt() {
@@ -125,16 +128,16 @@
   }
   function addSpot(kind, amount, name, viewer, pos) {
     var p = pos || randInFloor(50);
-    var spot = { x: p.x, y: p.y, r: 26 + Math.min(46, Math.sqrt(amount) * 3.2), amount: amount, kind: kind, name: name || null, viewer: viewer || null };
+    var spot = { x: p.x, y: p.y, startingAmount: amount, r: 26 + Math.min(46, Math.sqrt(amount) * 3.2), amount: amount, kind: kind, name: name || null, viewer: viewer || null };
     state.spots.push(spot);
     return spot;
   }
   function spawnFloor(dirtTotal) {
     state.spots = [];
-    var per = dirtTotal / SETTINGS.initialSpots;
-    for (var i = 0; i < SETTINGS.initialSpots; i++) {
-      addSpot('dirt', per * (0.7 + Math.random() * 0.6));
-    }
+    cleanMarks = [];
+    var weights = Array.from({ length: SETTINGS.initialSpots }, function () { return .7 + Math.random() * .6; });
+    var sum = weights.reduce(function (total, weight) { return total + weight; }, 0);
+    weights.forEach(function (weight) { addSpot('dirt', dirtTotal * weight / sum); });
   }
   function cleanSpotAt(x, y, radius, rate, dt, viewer) {
     // Clean the dirtiest spot within radius of (x, y); returns dirt cleaned.
@@ -147,6 +150,12 @@
     if (!best) return 0;
     var cleaned = Math.min(best.amount, rate * dt);
     best.amount -= cleaned;
+    var now = Date.now();
+    if (cleaned > 0 && (cleaned >= 5 || now - lastMarkAt > 110)) {
+      cleanMarks.push({ x: x, y: y, r: Math.min(radius, 119), at: now });
+      if (cleanMarks.length > 44) cleanMarks.shift();
+      lastMarkAt = now;
+    }
     state.cleanedTotal += cleaned;
     if (viewer) state.helpers[viewer.name] = (state.helpers[viewer.name] || 0) + cleaned;
     if (best.amount <= 0) {
@@ -182,7 +191,7 @@
       .map(function (k) { return k + ' (' + TikLive.fmtNum(Math.round(map[k])) + ')'; }).join('  •  ') || '';
   }
   function save() {
-    store.save({ dirtTotal: state.dirtTotal, round: state.round, wins: state.wins, spots: state.spots.map(function (s) { return { x: s.x, y: s.y, r: s.r, amount: s.amount, kind: s.kind, name: s.name }; }) });
+    store.save({ dirtTotal: state.dirtTotal, round: state.round, wins: state.wins, spots: state.spots.map(function (s) { return { x: s.x, y: s.y, r: s.r, amount: s.amount, startingAmount: s.startingAmount, kind: s.kind, name: s.name }; }) });
   }
 
   // ------------------------------------------------------------ win flow
@@ -195,8 +204,8 @@
       'Floor ' + state.round + ' spotless in ' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') +
       ' — ' + TikLive.fmtNum(Math.round(state.cleanedTotal)) + ' dirt cleaned!';
     document.getElementById('rc-overlay-top').innerHTML =
-      '<div class="rc-ov-head">TOP HELPERS</div><div class="rc-ov-row">' + (topList(state.helpers, 3) || '—') + '</div>' +
-      '<div class="rc-ov-head">TOP SABOTEURS</div><div class="rc-ov-row">' + (topList(state.saboteurs, 3) || '—') + '</div>';
+      '<div class="rc-ov-head">TOP HELPERS</div><div class="rc-ov-row">' + TikLive.escapeHtml(topList(state.helpers, 3) || '—') + '</div>' +
+      '<div class="rc-ov-head">TOP SABOTEURS</div><div class="rc-ov-row">' + TikLive.escapeHtml(topList(state.saboteurs, 3) || '—') + '</div>';
     document.getElementById('rc-overlay-note').textContent = 'Next floor spawns in ' + SETTINGS.winSeconds + 's — 25% dirtier!';
     overlayEl.classList.remove('hidden');
     statusEl.textContent = '✨ Floor ' + state.round + ' spotless!';
@@ -224,7 +233,7 @@
   }
   function checkWin() {
     if (state.phase !== 'cleaning') return;
-    if (totalDirt() <= 0 && !isTrashRaining()) winFloor();
+    if (totalDirt() <= 0 && !isTrashRaining() && !state.falling.length) winFloor();
   }
 
   // ------------------------------------------------------------ gift effects
@@ -284,6 +293,7 @@
   TikLive.on('like', function (ev) {
     var n = ev.count || 1;
     state.totalLikes += n;
+    if (Date.now() >= state.likePowerUntil) state.likePower = 0;
     state.likePower += n * SETTINGS.likeCleanPerLike;
     state.likePowerUntil = Date.now() + SETTINGS.likePowerWindowMs;
   });
@@ -413,7 +423,11 @@
     jamEl.textContent = isJammed() ? '🧦 JAMMED! ' + Math.ceil((state.jammedUntil - Date.now()) / 1000) + 's' : '';
     var done = state.dirtTotal > 0 ? Math.max(0, Math.min(100, (state.dirtTotal - dirt) / state.dirtTotal * 100)) : 100;
     barFill.style.width = done + '%';
-    rateEl.textContent = 'Cleaning: ' + (Math.round(cleanRate() * 10) / 10) + '/s' +
+    var now = Date.now();
+    var rate = (isJammed() ? 0 : cleanRate()) + state.minis.length * SETTINGS.miniRobotCleanPerSec;
+    if (now < state.mopCrewUntil) rate += SETTINGS.mopCrewCleanPerSec * 3;
+    if (now < state.scrubberUntil) rate += SETTINGS.scrubberCleanPerSec;
+    rateEl.textContent = 'Cleaning power: ' + (Math.round(rate * 10) / 10) + '/s' +
       (state.minis.length ? ' • 🤖x' + state.minis.length : '') +
       (Date.now() < state.mopCrewUntil ? ' • 🧹 mop crew' : '') +
       (Date.now() < state.scrubberUntil ? ' • 🧽 scrubber' : '') +
@@ -425,8 +439,13 @@
     var W = 1080, H = 960;
     ctx.clearRect(0, 0, W, H);
     // supermarket floor tiles
-    ctx.fillStyle = '#e8e0d0';
-    ctx.fillRect(0, 0, W, H);
+    var tiles = ['#e8e1d5', '#e0e5d9', '#eae5db'];
+    for (var row = 0; row < 11; row++) {
+      for (var col = 0; col < 12; col++) {
+        ctx.fillStyle = tiles[(col * 7 + row) % tiles.length];
+        ctx.fillRect(col * 90, row * 90, 90, 90);
+      }
+    }
     ctx.strokeStyle = '#cfc4ae';
     ctx.lineWidth = 2;
     for (var tx = 0; tx <= W; tx += 90) { ctx.beginPath(); ctx.moveTo(tx, 0); ctx.lineTo(tx, H); ctx.stroke(); }
@@ -441,8 +460,22 @@
       ctx.fillRect(40 + s * 210, 6, 150, 22);
       ctx.fillRect(40 + s * 210, H - 28, 150, 22);
     }
+    // Wet tracks appear where dirt is actually lifted and evaporate as the floor dries.
+    var clock = Date.now();
+    cleanMarks = cleanMarks.filter(function (mark) { return clock - mark.at < 1800; });
+    cleanMarks.forEach(function (mark) {
+      var age = (clock - mark.at) / 1800;
+      ctx.fillStyle = 'rgba(119,170,157,' + (1 - age) * .17 + ')';
+      ctx.beginPath(); ctx.ellipse(mark.x, mark.y, mark.r, mark.r * .55, 0, 0, Math.PI * 2); ctx.fill();
+      if (!motion.matches && age < .27) {
+        ctx.strokeStyle = '#f5ffef'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(mark.x - 7, mark.y); ctx.lineTo(mark.x + 7, mark.y);
+        ctx.moveTo(mark.x, mark.y - 7); ctx.lineTo(mark.x, mark.y + 7); ctx.stroke();
+      }
+    });
     // dirt spots
     state.spots.forEach(function (sp) {
+      var radius = sp.r * (.32 + .68 * Math.sqrt(sp.amount / (sp.startingAmount || sp.amount || 1)));
       if (sp.kind === 'mud') {
         ctx.fillStyle = 'rgba(101, 67, 33, 0.85)';
       } else if (sp.kind === 'trash') {
@@ -451,11 +484,11 @@
         ctx.fillStyle = 'rgba(139, 90, 43, 0.8)';
       }
       ctx.beginPath();
-      ctx.ellipse(sp.x, sp.y, sp.r, sp.r * 0.72, 0, 0, Math.PI * 2);
+      ctx.ellipse(sp.x, sp.y, radius, radius * 0.72, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = 'rgba(0,0,0,0.18)';
       ctx.beginPath();
-      ctx.ellipse(sp.x - sp.r * 0.3, sp.y - sp.r * 0.2, sp.r * 0.45, sp.r * 0.3, 0, 0, Math.PI * 2);
+      ctx.ellipse(sp.x - radius * .3, sp.y - radius * .2, radius * .45, radius * .3, 0, 0, Math.PI * 2);
       ctx.fill();
       if (sp.kind === 'crumbs') {
         ctx.fillStyle = '#78350f';
@@ -529,7 +562,7 @@
       ctx.textAlign = 'left';
     });
     // main robot
-    drawRobot(state.robot.x, state.robot.y, state.robot.angle, 46, '#dc2626');
+    drawRobot(state.robot.x, state.robot.y, state.robot.angle, 46, '#dc2626', isJammed());
     if (isJammed()) {
       ctx.fillStyle = '#f8fafc';
       ctx.font = 'bold 30px system-ui, sans-serif'; ctx.textAlign = 'center';
@@ -542,28 +575,34 @@
       ctx.fillRect(c.x, c.y, 10, 16);
     });
   }
-  function drawRobot(x, y, angle, r, color) {
+  function drawRobot(x, y, angle, r, color, jammed) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = '#36464258';
+    ctx.beginPath(); ctx.ellipse(0, r * .57, r * 1.08, r * .72, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.rotate(angle);
     ctx.save();
-    ctx.translate(x, y);
-    // spinning brush under the robot
-    ctx.fillStyle = 'rgba(0,0,0,0.25)';
-    ctx.beginPath(); ctx.ellipse(0, r * 0.75, r * 0.9, r * 0.35, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = color;
+    ctx.translate(r * .67, r * .43);
+    if (!jammed && !motion.matches) ctx.rotate(Date.now() / 68);
+    ctx.strokeStyle = jammed ? '#a65138' : '#3b6968';
+    ctx.lineWidth = 3.5;
+    for (var arm = 0; arm < 3; arm++) {
+      ctx.rotate(Math.PI * 2 / 3);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(r * .5, r * .13); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.fillStyle = '#263844';
     ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, Math.PI * 2); ctx.fill();
-    // eyes look in the travel direction
-    var ex = Math.cos(angle) * r * 0.22, ey = Math.sin(angle) * r * 0.22;
-    ctx.fillStyle = '#111827';
-    ctx.beginPath(); ctx.arc(ex - 10, ey - 8, 6, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(ex + 10, ey - 8, 6, 0, Math.PI * 2); ctx.fill();
-    // brush bristles at the front
-    ctx.strokeStyle = '#78350f'; ctx.lineWidth = 4;
-    for (var b = -2; b <= 2; b++) {
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(angle) * r * 0.9 + Math.cos(angle + Math.PI / 2) * b * 10, Math.sin(angle) * r * 0.9 + Math.sin(angle + Math.PI / 2) * b * 10);
-      ctx.lineTo(Math.cos(angle) * (r + 14) + Math.cos(angle + Math.PI / 2) * b * 10, Math.sin(angle) * (r + 14) + Math.sin(angle + Math.PI / 2) * b * 10);
-      ctx.stroke();
+    var shell = ctx.createRadialGradient(-r * .24, -r * .39, 1, 0, 0, r);
+    shell.addColorStop(0, '#fffafd'); shell.addColorStop(.47, color); shell.addColorStop(1, '#243949');
+    ctx.fillStyle = shell;
+    ctx.beginPath(); ctx.arc(0, 0, r * .91, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1d3951';
+    ctx.beginPath(); ctx.roundRect(-r * .54, -r * .52, r * .93, r * 1.04, 7); ctx.fill();
+    ctx.fillStyle = jammed ? '#ffb260' : '#bafed3';
+    ctx.fillRect(r * .17, -r * .29, r * .11, r * .58);
+    ctx.strokeStyle = '#89aabf'; ctx.lineWidth = 2;
+    for (var line = -1; line <= 1; line++) {
+      ctx.beginPath(); ctx.moveTo(-r * .36, line * r * .2); ctx.lineTo(0, line * r * .2); ctx.stroke();
     }
     ctx.restore();
   }

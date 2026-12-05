@@ -158,6 +158,9 @@
   var heliEl = document.getElementById('re-heli');
   var overlayEl = document.getElementById('re-overlay');
   var rescuerEl = document.getElementById('re-rescuer');
+  var elevatorEl = document.getElementById('re-elevator');
+  var zombieNodes = new Map();
+  var damageMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   // ------------------------------------------------------------ helpers
   function renderBars() {
@@ -169,17 +172,38 @@
     buildingEl.textContent = 'BUILDING ' + state.building + '/' + SETTINGS.buildingsPerCampaign;
     floorEl.textContent = 'FLOOR ' + Math.min(state.floor, SETTINGS.floorsPerBuilding) + '/' + SETTINGS.floorsPerBuilding;
     killsEl.textContent = '☠️ ' + state.kills + ' kills';
+    var route = Math.min(100, (state.floor - 1 + state.climbProgress) / SETTINGS.floorsPerBuilding * 100);
+    elevatorEl.style.setProperty('--ascent', route + '%');
+    elevatorEl.dataset.floor = 'F' + Math.min(SETTINGS.floorsPerBuilding, state.floor);
+    rescuerEl.classList.toggle('re-defended', state.barricades > 0);
   }
   function renderZombies() {
-    zombiesEl.innerHTML = '';
+    var active = new Set();
     state.zombies.forEach(function (z) {
-      var t = SETTINGS.zombieTypes[z.typeIdx];
-      var el = TikLive.el('div', 're-zombie');
-      el.style.left = z.x + 'px';
-      el.innerHTML = '<div class="re-z-name">' + TikLive.escapeHtml(z.name) + '</div>' +
-        '<div class="re-z-emoji">' + t.emoji + '</div>' +
-        '<div class="re-z-hp"><div class="re-z-hp-fill" style="width:' + Math.round((z.health / z.maxHealth) * 100) + '%"></div></div>';
-      zombiesEl.appendChild(el);
+      active.add(z.id);
+      var node = zombieNodes.get(z.id);
+      var type = SETTINGS.zombieTypes[z.typeIdx];
+      if (!node) {
+        var root = TikLive.el('div', 're-zombie');
+        root.dataset.rank = Math.floor(z.typeIdx / 5);
+        root.append(TikLive.el('div', 're-z-name', TikLive.escapeHtml(z.name)));
+        root.append(TikLive.el('div', 're-z-emoji', type.emoji));
+        var hp = TikLive.el('div', 're-z-hp');
+        var fill = TikLive.el('div', 're-z-hp-fill');
+        hp.append(fill); root.append(hp); zombiesEl.append(root);
+        node = { root: root, fill: fill, health: z.maxHealth };
+        zombieNodes.set(z.id, node);
+      }
+      node.root.style.left = z.x + 'px';
+      node.fill.style.width = Math.max(0, z.health / z.maxHealth * 100) + '%';
+      node.root.classList.toggle('walking', z.x > 180);
+      if (z.health < node.health && !damageMotion.matches) {
+        node.root.animate([{ filter: 'brightness(1.85)' }, { filter: 'brightness(1)' }], { duration: 180 });
+      }
+      node.health = z.health;
+    });
+    zombieNodes.forEach(function (node, id) {
+      if (!active.has(id)) { node.root.remove(); zombieNodes.delete(id); }
     });
   }
   function renderVote() {
@@ -187,9 +211,11 @@
     voteEl.classList.remove('hidden');
     var counts = [0, 0, 0];
     Object.keys(state.vote.votes).forEach(function (n) { counts[state.vote.votes[n].choice]++; });
+    var total = counts.reduce(function (a, b) { return a + b; }, 0);
     cardsEl.innerHTML = '';
     state.vote.cards.forEach(function (card, i) {
       var el = TikLive.el('div', 're-card');
+      el.style.setProperty('--vote-share', total ? Math.ceil(counts[i] / total * 100) + '%' : '0%');
       el.innerHTML = '<div class="re-card-num">' + (i + 1) + '</div>' +
         '<div class="re-card-name">' + TikLive.escapeHtml(card.name) + '</div>' +
         '<div class="re-card-desc">' + TikLive.escapeHtml(card.family) + ' • ' + TikLive.escapeHtml(card.desc) + '</div>' +
@@ -240,6 +266,7 @@
       return;
     }
     state.health -= dmg;
+    if (!damageMotion.matches) rescuerEl.animate([{ filter: 'sepia(1) saturate(3)' }, { filter: 'none' }], { duration: 240 });
     feed.push({ viewer: z.viewer || { name: z.name, photoUrl: '' }, text: SETTINGS.zombieTypes[z.typeIdx].emoji + ' ' + SETTINGS.zombieTypes[z.typeIdx].name + ' hit the rescuer -' + dmg + ' HP!' });
     TikLive.audio.thud();
     renderBars();
@@ -509,12 +536,12 @@
       }
     }
     // zombies advance and attack
-    var moved = false;
     state.zombies.forEach(function (z) {
       var t = SETTINGS.zombieTypes[z.typeIdx];
-      if (z.x > 180) { z.x -= t.speed * 0.1; moved = true; }
+      if (z.x > 180) { z.x -= t.speed * 0.1; }
       else zombieAttack(z, now);
     });
+    if (state.phase !== 'climbing' && state.phase !== 'voting') return;
     // rescuer auto-attack: nearest zombie in range
     if (now - state.lastAttackAt >= SETTINGS.attackIntervalMs && state.zombies.length) {
       state.lastAttackAt = now;
@@ -532,7 +559,7 @@
         }
       }
     }
-    if (moved) renderZombies();
+    renderZombies();
     // rescuer bobs while climbing
     rescuerEl.style.transform = 'translateY(' + Math.round(Math.sin(now / 300) * 4) + 'px)';
     renderBars();

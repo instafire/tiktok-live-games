@@ -38,3 +38,55 @@
 .ar-ov-head { font-size: 28px; font-weight: 800; letter-spacing: 2px; margin-top: 28px; color: #b45309; }
 .ar-ov-row { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 30px; margin-top: 10px; }
 #ar-overlay-note { font-size: 28px; margin-top: 28px; opacity: .8; }
+
+#ar-track {
+  background:
+    linear-gradient(90deg, #2944575e 2px, transparent 2px) 0 0 / 64px 64px,
+    linear-gradient(#527d68, #135f4b 60%, #174a49);
+  border: 3px solid #d5fee2a8; border-radius: 25px; padding: 18px 14px;
+}
+.ar-lane {
+  border-color: color-mix(in srgb, var(--lane-color) 65%, #39515b);
+  background: linear-gradient(155deg, #fcf9ee, #e8efe5);
+  min-width: 0;
+}
+.ar-lane.ar-leading { box-shadow: 0 0 0 3px #ffdf81, 0 6px 18px #172d4788; }
+.ar-lane-pct { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ar-lane-track {
+  height: 74px; border: 2px solid #a9674f;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(25% - 2px), #fff1bf66 calc(25% - 2px) 25%),
+    linear-gradient(#b86a51 0%, #d79362 56%, #a9634d 100%);
+}
+.ar-lane-fill { background: color-mix(in srgb, var(--lane-color) 56%, #ecd582) !important; }
+.ar-lane-animal {
+  --position: 0%;
+  left: clamp(4px, calc(var(--position) - 36px), calc(100% - 76px)); top: 0;
+  width: 72px; height: 74px; text-align: center; z-index: 1;
+}
+.ar-runner { display: inline-block; transform-origin: center 80%; }
+.ar-lane-finish {
+  width: 24px; height: 100%; top: 0; right: 17px;
+  background: repeating-conic-gradient(#343847 0% 25%, #fff3df 0% 50%) 0 0 / 24px 24px;
+  opacity: .83;
+}
+.ar-moving .ar-runner { animation: ar-stride .42s ease-in-out infinite; }
+.ar-boosted .ar-runner { animation-duration: .24s; filter: drop-shadow(-8px 0 8px #ffe8ad); }
+.ar-hopping .ar-runner { animation: ar-hop .42s ease-out both; }
+.ar-lane-call {
+  position: absolute; top: 7px; left: 102px;
+  max-width: 66%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  background: #302137d9; color: #ffefd0;
+  padding: 3px 10px; border-radius: 999px; font-size: 19px; font-weight: 750;
+  z-index: 2;
+}
+.ar-lane-call:empty { display: none; }
+.ar-dust { position: absolute; inset: auto auto 12px -14px; width: 18px; height: 8px; border-radius: 50%; background: #fff0b7; opacity: 0; }
+.ar-moving .ar-dust { animation: ar-dust .4s ease-out infinite; }
+@keyframes ar-stride { 0%,100% { transform: rotate(-6deg) scale(1,.91); } 48% { transform: translateY(-8px) rotate(6deg) scale(.94,1.04); } }
+@keyframes ar-dust { from { opacity: .84; transform: scale(.5); } to { transform: translateX(-23px) scale(1.6); opacity: 0; } }
+@keyframes ar-hop { 0%,100% { transform: translateY(0); } 48% { transform: translateY(-17px) rotate(-10deg) scale(1.08); } }
+@media (prefers-reduced-motion: reduce) {
+  .ar-lane .ar-runner, .ar-lane .ar-dust { animation: none; }
+  .ar-lane-animal, .ar-lane-fill { transition: none; }
+}

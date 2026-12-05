@@ -508,13 +508,25 @@
       ctx.fillStyle = g % 2 ? '#166534' : '#14532d';
       ctx.fillRect(0, g * H / 10, W, H / 10 + 1);
     }
-    // Grandstand dots along the top.
-    for (var d = 0; d < 90; d++) {
-      ctx.fillStyle = CAR_COLORS[d % CAR_COLORS.length];
-      ctx.beginPath();
-      ctx.arc(360 + (d % 30) * 22, 26 + Math.floor(d / 30) * 20, 6, 0, 7);
-      ctx.fill();
+    // Grandstand with tiered seats and a roof casting shade on the crowd.
+    ctx.fillStyle = '#0d1622';
+    ctx.fillRect(344, 5, 674, 92);
+    for (var row = 0; row < 3; row++) {
+      ctx.fillStyle = '#314057';
+      ctx.fillRect(351, 23 + row * 23, 660, 19);
+      for (var seat = 0; seat < 30; seat++) {
+        var seatX = 360 + seat * 22;
+        var seatY = 30 + row * 23;
+        ctx.fillStyle = CAR_COLORS[(seat * 3 + row) % CAR_COLORS.length];
+        ctx.fillRect(seatX - 5, seatY, 10, 9);
+        ctx.fillStyle = '#f6d8b6';
+        ctx.beginPath(); ctx.arc(seatX, seatY - 2, 3.5, 0, Math.PI * 2); ctx.fill();
+      }
     }
+    ctx.fillStyle = '#8297b3';
+    ctx.fillRect(340, 6, 683, 12);
+    ctx.fillStyle = '#d6e3ef';
+    ctx.fillRect(340, 6, 683, 3);
     // Track: kerbs then asphalt.
     function ellipse(rx2, ry2, width, style, dash) {
       ctx.beginPath();
@@ -527,8 +539,11 @@
     }
     ellipse(rx, ry, 168, '#dc2626', [46, 46]);
     ellipse(rx, ry, 168, '#f8fafc', [0, 46, 46, 0]);
-    ellipse(rx, ry, 150, '#334155');
-    ellipse(rx, ry, 150, 'rgba(255,255,255,.06)');
+    var asphalt = ctx.createLinearGradient(0, 100, W, H);
+    asphalt.addColorStop(0, '#505965'); asphalt.addColorStop(.58, '#354152'); asphalt.addColorStop(1, '#252d3a');
+    ellipse(rx, ry, 150, asphalt);
+    ellipse(rx + 43, ry + 43, 15, 'rgba(10,18,29,.26)');
+    ellipse(rx - 31, ry - 31, 11, 'rgba(10,18,29,.22)');
     ellipse(rx - 75, ry - 75, 4, 'rgba(255,255,255,.5)');
     ellipse(rx + 75, ry + 75, 4, 'rgba(255,255,255,.5)');
     // Start/finish chequers at the bottom of the loop.
@@ -557,7 +572,8 @@
     ctx.fillText(SETTINGS.lapsPerRace + ' laps · first home wins', cx, cy + 24);
     // Cars, back-markers first so the leader draws on top.
     var t = now();
-    order().slice().reverse().forEach(function (car) {
+    var positions = order();
+    positions.slice().reverse().forEach(function (car) {
       var frac = ((car.dist % SETTINGS.trackUnitsPerLap) +
         SETTINGS.trackUnitsPerLap) % SETTINGS.trackUnitsPerLap /
         SETTINGS.trackUnitsPerLap;
@@ -578,12 +594,25 @@
       ctx.translate(x, y);
       ctx.rotate(heading);
       if (flaming) {
-        ctx.font = '44px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('🔥', -58, 16);
+        var thrust = 49 + 19 * Math.sin(t / 32 + car.slot);
+        var plume = ctx.createLinearGradient(-42 - thrust, 0, -40, 0);
+        plume.addColorStop(0, 'rgba(251,91,50,0)');
+        plume.addColorStop(.55, '#ff8729');
+        plume.addColorStop(1, '#e0faff');
+        ctx.fillStyle = plume;
+        ctx.beginPath();
+        ctx.moveTo(-41, -9);
+        ctx.quadraticCurveTo(-68, -12, -42 - thrust, 2);
+        ctx.quadraticCurveTo(-60, 12, -41, 9);
+        ctx.fill();
       }
-      // Body.
-      ctx.fillStyle = car.color;
+      // Body and an aerodynamic nose framed by the front wing.
+      var bodyColor = ctx.createLinearGradient(0, -21, 0, 22);
+      bodyColor.addColorStop(0, '#dce6ef');
+      bodyColor.addColorStop(.18, car.color);
+      bodyColor.addColorStop(.81, car.color);
+      bodyColor.addColorStop(1, '#131e31');
+      ctx.fillStyle = bodyColor;
       ctx.strokeStyle = 'rgba(0,0,0,.55)';
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -592,7 +621,11 @@
       // Nose + rear wing (DRS flap opens flat).
       ctx.fillRect(34, -7, 22, 14);
       ctx.fillStyle = '#111827';
+      ctx.fillRect(48, -17, 8, 34);
       ctx.fillRect(-46, drs ? -24 : -20, 10, drs ? 48 : 40);
+      ctx.fillStyle = '#b3d5ed';
+      ctx.fillRect(drs ? -43 : -45, -16, 2, 32);
+      ctx.fillRect(49, -14, 2, 28);
       // Wheels.
       ctx.fillStyle = '#030712';
       [[26, -24], [26, 16], [-30, -24], [-30, 16]].forEach(function (w) {
@@ -632,7 +665,7 @@
       ctx.restore();
       // Name tag (upright) — humans and the leader only, so the
       // grid pack stays readable.
-      if (car.isBot && order()[0] !== car) return;
+      if (car.isBot && positions[0] !== car) return;
       ctx.font = '800 21px system-ui, sans-serif';
       ctx.textAlign = 'center';
       var label = car.name + (car.isBot ? '' : ' ⭐');

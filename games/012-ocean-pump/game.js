@@ -161,8 +161,8 @@
       'Cove ' + state.cove + ' pumped dry in ' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') +
       ' — ' + TikLive.fmtNum(Math.round(state.pumpedTotal)) + ' litres pumped!';
     document.getElementById('op-overlay-top').innerHTML =
-      '<div class="op-ov-head">TOP HELPERS</div><div class="op-ov-row">' + (topList(state.helpers, 3) || '—') + '</div>' +
-      '<div class="op-ov-head">TOP SABOTEURS</div><div class="op-ov-row">' + (topList(state.saboteurs, 3) || '—') + '</div>';
+      '<div class="op-ov-head">TOP HELPERS</div><div class="op-ov-row">' + TikLive.escapeHtml(topList(state.helpers, 3) || '—') + '</div>' +
+      '<div class="op-ov-head">TOP SABOTEURS</div><div class="op-ov-row">' + TikLive.escapeHtml(topList(state.saboteurs, 3) || '—') + '</div>';
     document.getElementById('op-overlay-note').textContent = 'A fresh 10,000,000-litre cove fills in ' + SETTINGS.winSeconds + 's!';
     overlayEl.classList.remove('hidden');
     statusEl.textContent = '🏝️ Cove ' + state.cove + ' dry!';
@@ -189,7 +189,8 @@
 
   // ------------------------------------------------------------ Kraken
   function spawnKraken(summoned, viewer) {
-    state.kraken = { until: Date.now() + SETTINGS.krakenCountdownSeconds * 1000, summoned: !!summoned };
+    var now = Date.now();
+    state.kraken = { surfacedAt: now, until: now + SETTINGS.krakenCountdownSeconds * 1000, summoned: !!summoned };
     krakenEl.classList.remove('hidden');
     if (!summoned && state.bankedHarpoons > 0) {
       // A banked harpoon blocks a SCHEDULED Kraken the moment it surfaces.
@@ -199,11 +200,12 @@
       dismissKraken('blocked');
       return;
     }
-    feed.push({ viewer: viewer || { name: 'Stream' }, text: '🦑 THE KRAKEN IS HERE! 60s — send a LARGE gift to harpoon it!' });
+    feed.push({ viewer: viewer || { name: 'Stream' }, text: '🦑 THE KRAKEN IS HERE! ' + SETTINGS.krakenCountdownSeconds + 's — send a LARGE gift to harpoon it!' });
     TikLive.audio.thud();
     TikLive.audio.beep(180, 400);
   }
   function dismissKraken(how) {
+    krakenWake = { at: Date.now(), how: how };
     state.kraken = null;
     krakenEl.classList.add('hidden');
     state.nextKrakenAt = Date.now() + nextKrakenDelay();
@@ -322,6 +324,7 @@
   TikLive.on('like', function (ev) {
     var n = ev.count || 1;
     state.totalLikes += n;
+    if (Date.now() >= state.likePowerUntil) state.likePower = 0;
     state.likePower += n; // +1 pumping power per like
     state.likePowerUntil = Date.now() + SETTINGS.likePowerWindowMs;
   });
@@ -389,7 +392,7 @@
         var rate = pumpRate();
         if (rate > 0) drainLitres(rate * dt, null);
         // scheduled Kraken
-        if (!krakenActive() && now >= state.nextKrakenAt) spawnKraken(false, null);
+        if (state.phase === 'pumping' && !krakenActive() && now >= state.nextKrakenAt) spawnKraken(false, null);
         // Kraken countdown
         if (krakenActive()) {
           var secsLeft = Math.max(0, Math.ceil((state.kraken.until - now) / 1000));
@@ -401,7 +404,7 @@
       if (now - lastSave > 15000) { lastSave = now; save(); }
     }
     updateHud();
-    draw();
+    draw(TikLive.isConnected() ? dt : 0);
     requestAnimationFrame(tick);
   }
 
@@ -419,11 +422,14 @@
   }
 
   // ------------------------------------------------------------ drawing
+  var visualWater = null;
+  var krakenWake = null;
+  var reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   function waterTopY() {
     var frac = SETTINGS.startLitres > 0 ? Math.max(0, Math.min(1, state.litres / SETTINGS.startLitres)) : 0;
-    return 260 + (1 - frac) * 560; // full cove: water high; empty: water gone
+    return 260 + (1 - frac) * 725;
   }
-  function draw() {
+  function draw(dt) {
     var W = 1080, H = 960;
     var now = Date.now();
     ctx.clearRect(0, 0, W, H);
@@ -457,39 +463,63 @@
         ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 8, ry + 26); ctx.stroke();
       }
     }
-    // sand
-    ctx.fillStyle = '#fde68a';
-    ctx.fillRect(0, 700, W, H - 700);
-    ctx.fillStyle = '#f59e0b';
-    for (var s = 0; s < 8; s++) {
-      ctx.beginPath(); ctx.ellipse(120 + s * 130, 880, 26, 8, 0, 0, Math.PI * 2); ctx.fill();
+    // The receding tide exposes the cove floor, including the seagrass beds.
+    var sand = ctx.createLinearGradient(0, 300, 0, H);
+    sand.addColorStop(0, '#f7dda0'); sand.addColorStop(.6, '#e4ba81'); sand.addColorStop(1, '#a57558');
+    ctx.fillStyle = sand;
+    ctx.beginPath(); ctx.moveTo(0, 317); ctx.quadraticCurveTo(540, 234, W, 320);
+    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+    for (var grain = 0; grain < 94; grain++) {
+      var gx = grain * 157 % W, gy = 325 + grain * 117 % 625;
+      ctx.fillStyle = grain % 3 ? '#9a6b4758' : '#fff4b78a';
+      ctx.beginPath(); ctx.ellipse(gx, gy, 5 + grain % 11, 2 + grain % 4, -.2, 0, Math.PI * 2); ctx.fill();
     }
-    // palm trees
-    drawPalm(90, 720);
-    drawPalm(990, 730);
-    // water
-    var wy = waterTopY();
+    // Waterline eases after a storm or drain so viewers can see the level change.
+    var targetY = waterTopY();
+    if (visualWater === null || reducedMotion.matches) visualWater = targetY;
+    visualWater += (targetY - visualWater) * Math.min(1, dt * 6);
+    var wy = visualWater;
+    function crest(x) {
+      var wave = reducedMotion.matches ? 0 : now;
+      var swell = !reducedMotion.matches && now < state.waveUntil ? 12 : 0;
+      return wy + Math.sin(x / 94 + wave / 560) * 6 + Math.sin(x / 56 + wave / 165) * swell;
+    }
     if (wy < H) {
       var water = ctx.createLinearGradient(0, wy, 0, H);
-      water.addColorStop(0, '#2dd4bf'); water.addColorStop(1, '#0e7490');
+      water.addColorStop(0, '#65ebd7b6'); water.addColorStop(.22, '#28b7b2e8'); water.addColorStop(1, '#0d5474');
       ctx.fillStyle = water;
-      ctx.beginPath();
-      ctx.moveTo(0, wy);
-      for (var wx = 0; wx <= W; wx += 40) {
-        ctx.lineTo(wx, wy + Math.sin(wx / 90 + now / 500) * 8 + (now < state.waveUntil ? Math.sin(wx / 60 + now / 120) * 14 : 0));
+      ctx.beginPath(); ctx.moveTo(0, crest(0));
+      for (var x = 16; x <= W + 16; x += 16) ctx.lineTo(x, crest(x));
+      ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+
+      for (var line = 0; line < 3; line++) {
+        if (wy + line * 24 >= H) continue;
+        ctx.strokeStyle = ['#e8fff4d9', '#ccfff79a', '#a5f2ea59'][line];
+        ctx.lineWidth = [4, 2.5, 2][line];
+        ctx.beginPath();
+        for (var point = 0; point <= W + 16; point += 16) {
+          var y = crest(point) + line * 24 + Math.sin(point / 150 + line) * line * 4;
+          if (point === 0) ctx.moveTo(point, y); else ctx.lineTo(point, y);
+        }
+        ctx.stroke();
       }
-      ctx.lineTo(W, H); ctx.lineTo(0, H);
-      ctx.closePath(); ctx.fill();
-      // whirlpool spiral while a whirlpool drain just fired
       if (now < state.waveUntil && state.largeGiftCount % 2 === 1) {
-        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-        ctx.lineWidth = 6;
-        for (var sp = 0; sp < 3; sp++) {
+        ctx.strokeStyle = '#e3fffbdc'; ctx.lineWidth = 5;
+        var turn = reducedMotion.matches ? 0 : now / 300;
+        for (var spiral = 0; spiral < 4; spiral++) {
           ctx.beginPath();
-          ctx.arc(540, wy + 120, 40 + sp * 45, now / 300 + sp, now / 300 + sp + 4.2);
+          ctx.ellipse(540, Math.min(H - 95, wy + 120), 36 + spiral * 49, 15 + spiral * 19, 0, turn + spiral, turn + spiral + 4.2);
           ctx.stroke();
         }
       }
+    }
+    drawPalm(90, 720);
+    drawPalm(990, 730);
+    if (krakenWake && now - krakenWake.at < 1150) {
+      var wake = (now - krakenWake.at) / 1150;
+      ctx.strokeStyle = 'rgba(239,255,251,' + (1 - wake) * .8 + ')';
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.ellipse(540, Math.min(820, wy + 160), 45 + wake * 310, 16 + wake * 78, 0, 0, Math.PI * 2); ctx.stroke();
     }
     // buoys bobbing on the water
     state.buoys.forEach(function (b, i) {
@@ -534,16 +564,22 @@
     });
     // Kraken rising from the water
     if (krakenActive()) {
-      var kx = 540, ky = Math.min(wy + 40, 700);
+      var rise = reducedMotion.matches ? 1 : Math.min(1, (now - state.kraken.surfacedAt) / 740);
+      var kx = 540, ky = Math.min(wy + 35, 626) + (1 - rise) * 128;
       var secsLeft = Math.max(0, Math.ceil((state.kraken.until - now) / 1000));
-      ctx.fillStyle = '#dc2626';
-      for (var t = -3; t <= 3; t++) {
-        var sway = Math.sin(now / 400 + t) * 18;
-        ctx.beginPath();
-        ctx.ellipse(kx + t * 62 + sway, ky + 150 + Math.abs(t) * 22, 26, 90, t * 0.12, 0, Math.PI * 2);
-        ctx.fill();
+      var skin = ctx.createLinearGradient(0, ky - 50, 0, ky + 300);
+      skin.addColorStop(0, '#ed976f'); skin.addColorStop(.32, '#b13e56'); skin.addColorStop(1, '#512747');
+      for (var arm = -3; arm <= 3; arm++) {
+        var sway = reducedMotion.matches ? 0 : Math.sin(now / 460 + arm) * 27;
+        ctx.strokeStyle = skin; ctx.lineWidth = 42 - Math.abs(arm) * 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(kx + arm * 25, ky + 106);
+        ctx.bezierCurveTo(kx + arm * 53, ky + 165, kx + arm * 100 + sway, ky + 244,
+          kx + arm * 91 + sway, ky + 119 + Math.abs(arm) * 7);
+        ctx.stroke();
       }
-      ctx.beginPath(); ctx.arc(kx, ky + 60, 110, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = skin;
+      ctx.beginPath(); ctx.ellipse(kx, ky + 60, 111, 109, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#fff';
       ctx.beginPath(); ctx.arc(kx - 42, ky + 30, 22, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(kx + 42, ky + 30, 22, 0, Math.PI * 2); ctx.fill();
@@ -591,7 +627,9 @@
     ctx.fillStyle = '#92400e';
     ctx.fillRect(-44, 10, 88, 16);
     // handle (bobs with the pump rate)
-    var bob = Math.sin(Date.now() / (pumpRate() > 2000 ? 180 : 450)) * 14;
+    var rate = pumpRate();
+    var bob = jailed || reducedMotion.matches || !TikLive.isConnected() ? 0
+      : Math.sin(Date.now() / Math.max(145, 450 - rate / 90)) * 14;
     ctx.strokeStyle = '#78350f'; ctx.lineWidth = 12;
     ctx.beginPath(); ctx.moveTo(0, -90); ctx.lineTo(0, -150 + bob); ctx.stroke();
     ctx.fillStyle = '#78350f';
@@ -599,7 +637,7 @@
     // spout + water jet when pumping
     ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 10;
     ctx.beginPath(); ctx.moveTo(34, -60); ctx.lineTo(80, -90); ctx.stroke();
-    if (pumpRate() > 0 && !jailed) {
+    if (rate > 0 && !jailed) {
       ctx.fillStyle = '#38bdf8';
       for (var d = 0; d < 5; d++) {
         ctx.beginPath();

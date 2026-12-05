@@ -68,7 +68,16 @@
   if (roundOverride > 0) SETTINGS.roundLengthSeconds = roundOverride;
 
   // ------------------------------------------------------------ state
-  var COLS = 6;
+  // Positions follow the theatre map. Routes define playable land/sea crossings.
+  var mapPositions = [[0,0],[1,0],[1,1],[1,2],[2,0],[3,1],[2,3],[2,5],
+    [1,3],[4,2],[4,1],[3,2],[5,2],[4,3],[3,4],[4,4],
+    [5,3],[6,2],[7,2],[6,4],[7,5],[4,5],[6,1],[1,5]];
+  var routes = [[0,1],[0,22],[1,2],[1,4],[2,3],[3,6],[3,8],[4,5],[5,9],[5,10],
+    [6,7],[6,8],[6,14],[7,23],[8,23],[9,10],[9,11],[9,12],[10,22],[11,14],
+    [12,13],[13,14],[13,15],[13,16],[14,15],[14,21],[15,21],[16,17],[16,19],
+    [17,18],[17,19],[17,22],[18,22],[19,20],[20,21]];
+  var mapTiles = [];
+  var queuedLikes = new Map();
   var countryByCode = {};
   SETTINGS.countries.forEach(function (c) { countryByCode[c.code] = c; });
 
@@ -95,7 +104,7 @@
   var cooldowns = TikLive.createCooldowns();
   var queue = TikLive.createQueue({ minGapMs: 250 });
   var feed = TikLive.feed(6);
-  var likeMeter = TikLive.createLikeMeter(500, function (n) { onLikeBucket(n, null); });
+
 
   var mapEl = document.getElementById('fw-map');
   var timerEl = document.getElementById('fw-timer');
@@ -129,34 +138,55 @@
     return Math.round((regionCount(code) / regions.length) * 100);
   }
   function neighbours(idx) {
-    var out = [];
-    var r = Math.floor(idx / COLS), c = idx % COLS;
-    if (c > 0) out.push(idx - 1);
-    if (c < COLS - 1) out.push(idx + 1);
-    if (r > 0) out.push(idx - COLS);
-    if (r < Math.floor(regions.length / COLS)) out.push(idx + COLS);
-    return out.filter(function (i) { return i >= 0 && i < regions.length; });
+    return routes.filter(function (route) { return route.includes(idx); })
+      .map(function (route) { return route[0] === idx ? route[1] : route[0]; });
   }
-  // One border push: a country captures one adjacent enemy/neutral region.
+
+  function capture(from, target, owner, kind) {
+    regions[target].owner = owner;
+    renderMap();
+    var tile = mapTiles[target];
+    if (tile) {
+      tile.dataset.hit = kind;
+      tile.getAnimations().forEach(function (motion) { motion.cancel(); });
+      tile.animate([{ opacity: .65 }, { opacity: 1 }], { duration: 650 });
+    }
+    if (from >= 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var start = mapPositions[from];
+      var end = mapPositions[target];
+      var trail = TikLive.el('span', 'fw-attack', kind === 'air' ? '✦' : kind === 'missile' ? '◆' : '›');
+      trail.setAttribute('aria-hidden', 'true');
+      trail.style.left = ((start[0] + .5) * 12.5) + '%';
+      trail.style.top = ((start[1] + .5) * 100 / 6) + '%';
+      trail.style.color = owner ? countryByCode[owner].color : '#f5cd92';
+      mapEl.append(trail);
+      var deltaX = (end[0] - start[0]) * mapEl.clientWidth / 8;
+      var deltaY = (end[1] - start[1]) * mapEl.clientHeight / 6;
+      trail.animate([
+        { transform: 'translate(-50%, -50%) scale(.8)', opacity: .4 },
+        { transform: 'translate(' + deltaX + 'px,' + deltaY + 'px) scale(1.3)', opacity: 1, offset: .77 },
+        { transform: 'translate(' + deltaX + 'px,' + deltaY + 'px) scale(1.75)', opacity: 0 }
+      ], { duration: 650 }).finished.finally(function () { trail.remove(); }).catch(function () {});
+    }
+  }
+
+  // One border push: choose a reachable territory and show its crossing.
   function borderPush(code, force) {
-    var owned = [];
-    regions.forEach(function (r, i) { if (r.owner === code) owned.push(i); });
-    if (!owned.length) return false;
-    var targets = [];
-    owned.forEach(function (i) {
-      neighbours(i).forEach(function (j) {
-        if (regions[j].owner !== code) targets.push(j);
+    var options = [];
+    regions.forEach(function (region, index) {
+      if (region.owner !== code) return;
+      neighbours(index).forEach(function (target) {
+        var owner = regions[target].owner;
+        if (owner !== code && (owner || SETTINGS.neutralBehaviour === 'capturable')) options.push([index, target]);
       });
     });
-    if (!targets.length) return false;
-    var target = targets[Math.floor(Math.random() * targets.length)];
-    var defCode = regions[target].owner;
-    var defSoldiers = defCode ? state.countries[defCode].soldiers : SETTINGS.neutralDefence;
-    var atkSoldiers = state.countries[code].soldiers;
-    var chance = SETTINGS.captureBaseChance + Math.max(-0.2, Math.min(0.5, (atkSoldiers - defSoldiers) / 200));
+    if (!options.length) return false;
+    var choice = options[Math.floor(Math.random() * options.length)];
+    var defCode = regions[choice[1]].owner;
+    var defenders = defCode ? state.countries[defCode].soldiers : SETTINGS.neutralDefence;
+    var chance = SETTINGS.captureBaseChance + Math.max(-.2, Math.min(.5, (state.countries[code].soldiers - defenders) / 200));
     if (!force && Math.random() > chance) return false;
-    regions[target].owner = code;
-    renderMap();
+    capture(choice[0], choice[1], code, 'border');
     renderLeader();
     return true;
   }
@@ -208,14 +238,38 @@
 
   // ------------------------------------------------------------ rendering
   function renderMap() {
-    mapEl.innerHTML = '';
-    regions.forEach(function (r) {
-      var d = TikLive.el('div', 'fw-region' + (r.owner ? '' : ' fw-neutral'));
-      var c = r.owner ? countryByCode[r.owner] : null;
-      d.style.background = c ? c.color : SETTINGS.neutralColor;
-      d.innerHTML = '<span class="fw-region-flag">' + (c ? c.flag : '🏳️') + '</span>' +
-        '<span class="fw-region-name">' + TikLive.escapeHtml(r.name) + '</span>';
-      mapEl.appendChild(d);
+    if (!mapTiles.length) {
+      var chart = document.createElement('canvas');
+      chart.className = 'fw-routes';
+      chart.width = 800;
+      chart.height = 600;
+      chart.setAttribute('aria-hidden', 'true');
+      var pen = chart.getContext('2d');
+      pen.strokeStyle = '#b9dbf24f';
+      pen.lineWidth = 2;
+      pen.setLineDash([6, 8]);
+      routes.forEach(function (route) {
+        var from = mapPositions[route[0]], to = mapPositions[route[1]];
+        pen.beginPath(); pen.moveTo(from[0] * 100 + 50, from[1] * 100 + 50);
+        pen.lineTo(to[0] * 100 + 50, to[1] * 100 + 50); pen.stroke();
+      });
+      mapEl.append(chart);
+      mapTiles = regions.map(function (region, index) {
+        var tile = TikLive.el('div', 'fw-region');
+        var position = mapPositions[index];
+        tile.style.gridColumn = position[0] + 1;
+        tile.style.gridRow = position[1] + 1;
+        tile.append(TikLive.el('span', 'fw-region-flag'), TikLive.el('span', 'fw-region-name', TikLive.escapeHtml(region.name)));
+        mapEl.append(tile);
+        return tile;
+      });
+    }
+    regions.forEach(function (region, index) {
+      var tile = mapTiles[index];
+      var country = region.owner ? countryByCode[region.owner] : null;
+      tile.style.setProperty('--owner', country ? country.color : SETTINGS.neutralColor);
+      tile.classList.toggle('fw-neutral', !country);
+      tile.firstElementChild.textContent = country ? country.flag : '•';
     });
   }
   function renderLeader() {
@@ -282,6 +336,7 @@
     save();
   }
   function resetRound() {
+    queuedLikes.clear();
     regions = SETTINGS.regions.map(function (r) { return { name: r.name, owner: r.owner }; });
     SETTINGS.countries.forEach(function (c) {
       state.countries[c.code] = { soldiers: 0, likes: 0, likePushes: 0, members: {}, tanks: 0, planes: 0, missiles: 0 };
@@ -309,21 +364,21 @@
   }
 
   // ------------------------------------------------------------ events
-  function onLikeBucket(n, viewer) {
-    state.totalLikes += n;
-    var code = viewer ? countryOf(viewer.name) : null;
-    if (code) {
-      var c = state.countries[code];
-      c.likes += n;
-      var pushes = Math.floor(c.likes / SETTINGS.likeTerritoryEvery) - c.likePushes;
-      if (pushes > 0) {
-        c.likePushes += pushes;
-        for (var i = 0; i < pushes; i++) borderPush(code, false);
-        feed.push({ viewer: viewer, text: countryByCode[code].flag + ' likes hit ' + TikLive.fmtNum(c.likes) + ' — border push!' });
-      }
-    }
+  setInterval(function () {
+    if (state.phase !== 'fight') { queuedLikes.clear(); return; }
+    queuedLikes.forEach(function (batch, code) {
+      if (!code) return;
+      var team = state.countries[code];
+      team.likes += batch.count;
+      var pushes = Math.floor(team.likes / SETTINGS.likeTerritoryEvery) - team.likePushes;
+      team.likePushes += pushes;
+      // One large chat packet should stay readable on a small map.
+      for (var i = 0; i < Math.min(pushes, regions.length); i++) borderPush(code, false);
+      if (pushes) feed.push({ viewer: batch.viewer, text: countryByCode[code].flag + ' likes reached ' + TikLive.fmtNum(team.likes) + ' — border push!' });
+    });
+    queuedLikes.clear();
     renderLeader();
-  }
+  }, 500);
 
   TikLive.on('comment', function (ev) {
     state.lastHumanEventAt = Date.now();
@@ -339,9 +394,11 @@
   });
   TikLive.on('like', function (ev) {
     state.lastHumanEventAt = Date.now();
-    likeMeter.add(ev.count || 1);
-    // likes also credit the viewer's country immediately for the meter feel
-    if (ev.viewer) onLikeBucket(0, ev.viewer);
+    var count = ev.count || 1;
+    state.totalLikes += count;
+    var code = countryOf(ev.viewer.name);
+    var batch = queuedLikes.get(code);
+    queuedLikes.set(code, { count: count + (batch ? batch.count : 0), viewer: ev.viewer });
   });
   TikLive.on('gift', function (ev) {
     state.lastHumanEventAt = Date.now();
@@ -354,8 +411,10 @@
     }
     var c = state.countries[code];
     var tier = ev.tier || TikLive.tier(ev.coins);
+    var giftRound = state.round;
     queue.push({
       run: function () {
+        if (giftRound !== state.round || state.phase !== 'fight') return;
         if (tier === 'small') {
           addSoldiers(code, SETTINGS.soldierGiftSmall);
           addContribution(ev.viewer, 5);
@@ -376,7 +435,7 @@
               var cleared = false;
               regions.forEach(function (r, i) {
                 if (!cleared && r.owner === enemy && neighbours(i).some(function (j) { return regions[j].owner === code; })) {
-                  r.owner = null; cleared = true;
+                  capture(neighbours(i).find(function (j) { return regions[j].owner === code; }), i, null, 'air'); cleared = true;
                 }
               });
               feed.push({ viewer: ev.viewer, text: '✈️ AIRSTRIKE on ' + countryByCode[enemy].flag + ' ' + countryByCode[enemy].name + ' — units cleared!' });
@@ -401,7 +460,7 @@
           if (targets.length) {
             var t = targets[Math.floor(Math.random() * targets.length)];
             var prevOwner = regions[t].owner;
-            regions[t].owner = code;
+            capture(regions.findIndex(function (region) { return region.owner === code; }), t, code, 'missile');
             feed.push({ viewer: ev.viewer, text: '🚀 MISSILE! ' + countryByCode[code].flag + ' captured ' + regions[t].name + ' from ' + countryByCode[prevOwner].flag + '!' });
             renderMap();
           } else {

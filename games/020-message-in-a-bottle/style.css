@@ -60,3 +60,63 @@
 #mb-goal-emoji { font-size: 110px; }
 #mb-goal-title { font-size: 56px; font-weight: 900; margin-top: 12px; }
 #mb-goal-sub { font-size: 30px; margin-top: 14px; color: #7c2d12; }
+
+/* The sunset reflects across the incoming tide. */
+#mb-sea {
+  background:
+    radial-gradient(ellipse at 78% 6%, #ffd799c4, transparent 32%),
+    linear-gradient(#567799 0, #1a8793 16%, #176d85 55%, #1d9c96 100%);
+}
+#mb-sea::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-radial-gradient(ellipse at 79% -20%, transparent 0 37px, #fff4c14d 39px 41px, transparent 43px 69px);
+  mask-image: radial-gradient(ellipse at 78% 0%, #000 10%, transparent 77%);
+  pointer-events: none;
+}
+.mb-wave {
+  background: linear-gradient(180deg, #fff9e229, #8bfcdb66 60%, #e4fff6d1 86%, #b0fae5b5);
+  box-shadow: 0 7px 13px #062e3c42;
+}
+.mb-wave.w2 { background: linear-gradient(180deg, transparent, #b4f7e63d 68%, #d2fff5cc 86%, #b0fae58c); }
+.mb-wave.w3 { background: linear-gradient(180deg, transparent, #8bfcdb55 70%, #fffae3db 90%); }
+#mb-sand {
+  background:
+    radial-gradient(circle, #9a4e2b39 0 1.5px, transparent 2px) 0 0 / 29px 23px,
+    radial-gradient(circle, #fff7d1ad 0 1.5px, transparent 2px) 8px 6px / 37px 33px,
+    linear-gradient(#efc391, #d89569);
+}
+.mb-bottle-body {
+  background: linear-gradient(103deg, #70c0d7dd, #e5ffffed 22%, #a7e7e5d4 33%, #5daec8df 82%, #ddfffdd9);
+  box-shadow: inset 0 4px 11px #f9ffff7a, 0 10px 19px #1d344268;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mb-wave, .mb-bottle { animation: none; }
+}
+
+#mb-queue { overflow: auto hidden; scrollbar-width: thin; scrollbar-color: #ae754e transparent; padding: 43px 6px 8px; }
+button.mb-bottle { border: 0; background: transparent; color: inherit; text-align: center; padding: 0; font: inherit; }
+button.mb-bottle:focus-visible { outline: 3px solid #294e60; outline-offset: 5px; }
+.mb-bottle.mb-new { animation: mb-arrive .67s ease-out, mb-bob 3s .67s ease-in-out infinite alternate; }
+#mb-opened-card {
+  position: relative;
+  border: 3px solid #d1aa68;
+  padding: 38px 46px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 44px, #ac7b3821 45px 46px),
+    linear-gradient(140deg, #fff6d5, #fffaf0 37%, #f6ddb4 100%);
+}
+#mb-opened-card::after {
+  content: ""; position: absolute; right: 19px; bottom: 18px; width: 38px; height: 38px;
+  border-radius: 50%; background: radial-gradient(circle at 35% 27%, #de9272, #a54243); box-shadow: 0 3px 6px #70493583;
+}
+#mb-opened-text { max-height: 300px; overflow: auto; scrollbar-width: thin; }
+#mb-opened-text p + p { margin-top: 14px; border-top: 2px dashed #be9d6b77; padding-top: 14px; }
+@keyframes mb-arrive {
+  from { transform: translate(-25px,-33px) rotate(-8deg); opacity: .3; }
+  to { transform: translate(0,0) rotate(-2deg); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mb-bottle.mb-new { animation: none; }
+}

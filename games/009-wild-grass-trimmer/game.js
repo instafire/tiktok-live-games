@@ -73,6 +73,8 @@
   var BLADES = 520;
   var blades = [];
   var clippings = [];
+  var regrowthAt = 0;
+  var reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   var trimmerAngle = 0;
   var trimmerX = 540;
   var trimmerDir = 1;
@@ -87,12 +89,13 @@
       order: i
     });
   }
-  // shuffle cut order once so cutting spreads across the field
-  var cutOrder = blades.map(function (b, idx) { return idx; });
-  for (var s = cutOrder.length - 1; s > 0; s--) {
-    var j = Math.floor(rand() * (s + 1));
-    var tmp = cutOrder[s]; cutOrder[s] = cutOrder[j]; cutOrder[j] = tmp;
+  // Mow continuous passes. Alternating directions produce a readable cut front.
+  function bladePass(blade) {
+    var pass = Math.floor((1800 - blade.y) / 132);
+    return pass * 1080 + (pass % 2 ? 1080 - blade.x : blade.x);
   }
+  var cutOrder = blades.map(function (_, index) { return index; })
+    .sort(function (a, b) { return bladePass(blades[a]) - bladePass(blades[b]); });
   var cutRank = new Array(BLADES);
   cutOrder.forEach(function (bladeIdx, rank) { cutRank[bladeIdx] = rank; });
 
@@ -127,22 +130,38 @@
     field.addColorStop(0, '#7cc24f'); field.addColorStop(1, '#3f8f2a');
     ctx.fillStyle = field; ctx.fillRect(0, 640, 1080, 1280);
 
-    // grass blades: cut fraction decides how many are stubs
+    // The cut follows repeatable swaths instead of isolated random blades.
     var cutFrac = 1 - (state.grassLeft / state.startTotal);
     var cutCount = Math.floor(cutFrac * BLADES);
     var speed = currentRate();
+    var age = Math.max(0, Date.now() - regrowthAt);
+    for (var stripe = 0; stripe < 9; stripe++) {
+      var cutWidth = Math.max(0, Math.min(1, cutFrac * 9 - stripe)) * 1080;
+      var stripeY = 1800 - (stripe + 1) * 132;
+      ctx.fillStyle = stripe % 2 ? '#d6f2a441' : '#233e182c';
+      ctx.fillRect(stripe % 2 ? 1080 - cutWidth : 0, stripeY, cutWidth, 132);
+    }
     for (var i = 0; i < BLADES; i++) {
       var b = blades[i];
       var cut = cutRank[i] < cutCount;
-      var sway = Math.sin(t * (1.2 + speed / 4000) + b.sway) * (cut ? 1 : 7);
-      var h = cut ? 10 : b.h;
-      var g = Math.round(120 * b.shade), r = Math.round(60 * b.shade);
-      ctx.strokeStyle = 'rgb(' + r + ',' + g + ',30)';
-      ctx.lineWidth = 5;
+      var deep = Math.max(.2, (b.y - 470) / 1360);
+      var sway = reducedMotion.matches ? 0 : Math.sin(t * (1.2 + Math.min(3, speed / 4000)) + b.sway) * (cut ? 1 : 9) * deep;
+      var h = (cut ? 11 : b.h) * deep;
+      var g = Math.round((cut ? 143 : 131) * b.shade), r = Math.round((cut ? 73 : 44) * b.shade);
+      ctx.fillStyle = 'rgb(' + r + ',' + g + ',38)';
+      var tip = b.x + b.lean * deep + sway;
+      var halfWidth = (3 + b.shade * 3.7) * deep;
       ctx.beginPath();
-      ctx.moveTo(b.x, b.y);
-      ctx.quadraticCurveTo(b.x + b.lean * 0.5 + sway, b.y - h * 0.6, b.x + b.lean + sway, b.y - h);
-      ctx.stroke();
+      ctx.moveTo(b.x - halfWidth, b.y);
+      ctx.quadraticCurveTo(b.x + sway, b.y - h * .54, tip, b.y - h);
+      ctx.quadraticCurveTo(b.x + sway + halfWidth, b.y - h * .48, b.x + halfWidth, b.y);
+      ctx.fill();
+    }
+    if (!reducedMotion.matches && age < 1050) {
+      var wave = age / 1050;
+      ctx.strokeStyle = 'rgba(220,255,130,' + (1 - wave) * .65 + ')';
+      ctx.lineWidth = 12 * (1 - wave) + 2;
+      ctx.beginPath(); ctx.ellipse(540, 1370, 60 + wave * 620, 20 + wave * 230, 0, 0, Math.PI * 2); ctx.stroke();
     }
     // wildflowers
     state.flowers.forEach(function (f) {
@@ -168,15 +187,34 @@
     });
     // machines
     state.machines.forEach(function (m) {
-      var y = m.type === 'tractor' ? 1150 : 1350;
-      var w = m.type === 'tractor' ? 260 : 200;
-      ctx.fillStyle = m.type === 'tractor' ? '#dc2626' : '#16a34a';
-      ctx.fillRect(m.x - w / 2, y, w, 90);
-      ctx.fillStyle = '#1f2937';
-      ctx.beginPath(); ctx.arc(m.x - w / 3, y + 95, 34, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(m.x + w / 3, y + 95, 34, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 30px system-ui, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(m.type === 'tractor' ? '🚜 TRACTOR' : '🚜 MOWER', m.x, y + 58);
+      var large = m.type === 'tractor';
+      var y = m.lane;
+      ctx.save();
+      ctx.translate(m.x, y);
+      ctx.scale(m.dir, 1);
+      ctx.fillStyle = '#233d265e';
+      ctx.beginPath(); ctx.ellipse(0, 43, large ? 130 : 94, 21, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = large ? '#f8b75a' : '#bde571';
+      ctx.beginPath(); ctx.roundRect(-93, -32, large ? 194 : 171, 58, 9); ctx.fill();
+      ctx.fillStyle = '#355964';
+      ctx.beginPath(); ctx.roundRect(-59, -91, large ? 87 : 62, 63, 10); ctx.fill();
+      ctx.fillStyle = '#ade4d8';
+      ctx.fillRect(-48, -80, large ? 63 : 41, 32);
+      ctx.fillStyle = '#effdc8';
+      ctx.fillRect(large ? 89 : 68, -22, 10, 13);
+      [[-59, large ? 37 : 28], [63, 24]].forEach(function (wheel) {
+        ctx.save(); ctx.translate(wheel[0], 22);
+        ctx.rotate(m.x / wheel[1]);
+        ctx.fillStyle = '#222d35';
+        ctx.beginPath(); ctx.arc(0, 0, wheel[1], 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#778b73';
+        ctx.beginPath(); ctx.arc(0, 0, wheel[1] * .48, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(-3, -wheel[1] * .73, 6, wheel[1] * 1.46);
+        ctx.restore();
+      });
+      ctx.restore();
+      ctx.fillStyle = '#18392b'; ctx.font = '800 24px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText(m.viewer.name.slice(0, 18), m.x, y - 109);
     });
     // clippings
     clippings = clippings.filter(function (p) { return p.life > 0; });
@@ -186,10 +224,10 @@
       ctx.fillRect(p.x, p.y, 8, 4);
     });
     // trimmer head at the bottom, sweeping side to side
-    trimmerX += trimmerDir * (2 + speed / 600);
+    if (!reducedMotion.matches && TikLive.isConnected()) trimmerX += trimmerDir * (2 + Math.min(18, speed / 600));
     if (trimmerX > 900) trimmerDir = -1;
     if (trimmerX < 180) trimmerDir = 1;
-    trimmerAngle += 0.06 + speed / 9000;
+    if (!reducedMotion.matches && TikLive.isConnected()) trimmerAngle += .06 + Math.min(.63, speed / 9000);
     var hx = trimmerX, hy = 1780;
     ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 26;
     ctx.beginPath(); ctx.moveTo(hx, 1920); ctx.lineTo(hx, hy + 40); ctx.stroke();
@@ -240,6 +278,7 @@
     var before = state.grassLeft;
     state.grassLeft = Math.min(state.startTotal, state.grassLeft + amount); // never above the meadow total
     state.totalRegrown += state.grassLeft - before;
+    if (state.grassLeft > before) regrowthAt = Date.now();
     feed.push({ viewer: viewer, text: '🌱 REGROWTH WAVE! +' + TikLive.fmtNum(state.grassLeft - before) + ' grass!' });
     for (var i = 0; i < 24; i++) {
       clippings.push({ x: 100 + Math.random() * 880, y: 700 + Math.random() * 600, vx: (Math.random() - 0.5) * 2, vy: -1 - Math.random() * 2, life: 1 });
@@ -254,7 +293,10 @@
       feed.push({ viewer: viewer, text: '3 machines already out — your ' + type + ' is queued! 🚜' });
       return;
     }
-    state.machines.push({ type: type, until: Date.now() + (type === 'tractor' ? SETTINGS.tractorDurationMs : SETTINGS.mowerDurationMs), x: 100, dir: 1, speed: type === 'tractor' ? 3.2 : 2.2 });
+    var lane = [1100, 1300, 1510].find(function (y) {
+      return !state.machines.some(function (machine) { return machine.lane === y; });
+    }) || 1650;
+    state.machines.push({ type: type, viewer: viewer, lane: lane, until: Date.now() + (type === 'tractor' ? SETTINGS.tractorDurationMs : SETTINGS.mowerDurationMs), x: 100, dir: 1, speed: type === 'tractor' ? 3.2 : 2.2 });
     feed.push({ viewer: viewer, text: (type === 'tractor' ? '🚜 TRACTOR' : '🚜 MOWER') + ' rolling in — wide strip cutting!' });
     TikLive.audio.thud();
   }
@@ -375,8 +417,9 @@
     // burst of cutting around your flag
     cutGrass(SETTINGS.followCutBurst, ev.viewer, 5);
     feed.push({ viewer: ev.viewer, text: 'followed — cutting burst around their flag! ✂️' });
+    var flag = state.flags[ev.viewer.name] || { x: trimmerX, y: 1750 };
     for (var i = 0; i < 12; i++) {
-      clippings.push({ x: 300 + Math.random() * 480, y: 1000 + Math.random() * 500, vx: (Math.random() - 0.5) * 5, vy: -2 - Math.random() * 3, life: 1 });
+      clippings.push({ x: flag.x + (Math.random() - .5) * 110, y: flag.y - Math.random() * 60, vx: (Math.random() - 0.5) * 5, vy: -2 - Math.random() * 3, life: 1 });
     }
   });
   TikLive.on('share', function (ev) {
@@ -414,9 +457,8 @@
       if (m.x > 1000) m.dir = -1;
       if (m.x < 80) m.dir = 1;
     });
-    var before = state.machines.length;
     state.machines = state.machines.filter(function (m) { return m.until > now; });
-    if (state.machines.length < before && state.machineQueue.length) {
+    while (state.machines.length < SETTINGS.maxMachines && state.machineQueue.length) {
       var next = state.machineQueue.shift();
       spawnMachine(next.type, next.viewer);
     }

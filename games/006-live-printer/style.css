@@ -50,3 +50,90 @@
 @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 #celebration { position: absolute; inset: 0; z-index: 10; background: rgba(124,74,30,.75); display: flex; align-items: center; justify-content: center; font-size: 84px; font-weight: 900; color: #fde68a; text-align: center; padding: 40px; }
 #celebration.hidden { display: none; }
+
+/* Thermal labels and enamel printer housings. */
+#stage {
+  background:
+    radial-gradient(ellipse at 54% 10%, #fff9ea, transparent 42%),
+    repeating-linear-gradient(0deg, transparent 0 47px, #a87d521d 47px 49px),
+    repeating-linear-gradient(90deg, transparent 0 47px, #a87d521d 47px 49px),
+    linear-gradient(145deg, #f9e8cd, #f2d7ac 70%, #e8be93);
+}
+#topbar { padding-top: 40px; }
+#printer-row { isolation: isolate; }
+#printer-row::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 26px;
+  right: 26px;
+  top: 150px;
+  height: 59px;
+  border-radius: 12px;
+  border-bottom: 9px solid #66472f;
+  background: linear-gradient(#a77349, #744c32);
+  box-shadow: 0 21px 30px #724e3766;
+}
+.printer-body {
+  border: 3px solid #947f6b;
+  box-shadow: inset 0 6px 0 #ffffffb5, inset 0 -22px 0 #3b302c22, 0 10px 0 #352a2d77;
+  background: linear-gradient(155deg, #fffefa, #e9d6ba 66%, #bc9d82);
+}
+.printer-body.alt { background: linear-gradient(145deg, #ecfdff, #94ccdb 65%, #567fa1); }
+.printer-body.alt2 { background: linear-gradient(145deg, #fff1f1, #e9a9b8 65%, #ad708b); }
+.printer-body::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 20px;
+  width: 45px;
+  height: 14px;
+  background: repeating-linear-gradient(90deg, #4c4b5678 0 2px, transparent 2px 7px);
+}
+.printer-eye { border: 4px solid #304136; background: #8effb3; box-shadow: 0 0 15px #32c977, inset 0 2px 0 #ddffe7; }
+.printer.busy .printer-body { animation: printer-mechanism .44s ease-out; transform-origin: center bottom; }
+.paper-out {
+  background: repeating-linear-gradient(0deg, #fffdf6 0 10px, #c9b8a4 10px 12px, #fffdf6 12px 15px);
+  box-shadow: 0 10px 13px #3b241747;
+}
+#active-slip {
+  border: 2px solid #ac8b6855;
+  border-bottom: 6px dashed #ac8b6890;
+  box-shadow: 0 15px 25px #7b54354d;
+}
+#pile-wrap { padding: 20px 24px 24px; border: 4px solid #a2754b; border-radius: 16px; background: #bc8f5c4d; }
+#pinboard .pin { border-top: 5px solid #cf9c52; }
+@keyframes printer-mechanism {
+  0%, 100% { transform: scale(1); }
+  35%, 62% { transform: scale(1.025, .975); }
+  48%, 83% { transform: scale(.99, 1.02); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .printer.busy .printer-body, .printer.busy .printer-eye, .slip, #idle-note { animation: none; }
+}
+
+.printer.busy .paper-out {
+  height: 0;
+  transition: none;
+  border: 0;
+  border-top: 2px solid #cfbeab;
+  padding-top: 12px;
+  color: #543a2e;
+  text-align: center;
+  font: 800 17px ui-monospace, monospace;
+  white-space: nowrap;
+}
+.printer .paper-out[data-paper="gold"], .printer .paper-out[data-paper="poster"] {
+  background: linear-gradient(#fff6bc 0 50%, #e4be67 51% 53%, #fff3be 54%);
+}
+.printer .paper-out[data-paper="follow"] { background: #d8f4d6; }
+.printer .paper-out[data-paper="like"] { background: #fbe8ed; }
+#active-slip.featured-poster {
+  border-color: #bf8535;
+  border-bottom-style: dashed;
+  background: #fff0bc;
+  box-shadow: 0 0 0 7px #fff4c180, 0 20px 48px #68431950;
+}
+@media (prefers-reduced-motion: reduce) {
+  .printer.busy .paper-out { height: 47px; }
+}

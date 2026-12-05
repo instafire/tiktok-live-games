@@ -61,3 +61,24 @@
 #lc-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.4); margin-top: 8px; }
 #lc-bottom { padding: 12px 30px 26px; margin-top: auto; }
 #lc-cta { font-size: 25px; font-weight: 800; text-align: center; background: rgba(0,0,0,.5); border-radius: 16px; padding: 14px 10px; color: #fff; line-height: 1.35; }
+
+/* Amber footlights and dark rigging behind the reactive show beams. */
+#lc-venue {
+  border-color: #927fb8;
+  background:
+    radial-gradient(ellipse at 45% 17%, #a1396a, transparent 35%),
+    radial-gradient(ellipse at 80% 23%, #2d4384, transparent 49%),
+    linear-gradient(#26173a 0 37%, #0c1324 70%);
+}
+#lc-stage-area::before {
+  content: "";
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -14px;
+  height: 12px;
+  background: radial-gradient(circle, #fff5cb 0 2px, #f8b26788 4px, transparent 6px) 0 0 / 48px 12px;
+  box-shadow: 0 5px 12px #130b26aa;
+  pointer-events: none;
+}

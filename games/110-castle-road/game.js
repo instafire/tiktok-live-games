@@ -448,6 +448,50 @@
       return Math.round(v + (cb[i] - v) * t);
     }).join(',') + ')';
   }
+  function paintCastle(x, y, scale, sunset, clock) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    var stone = lerpColor('#9ebac4', '#b27275', sunset);
+    var shade = lerpColor('#658291', '#61516f', sunset);
+    var roof = lerpColor('#426c80', '#563451', sunset);
+    ctx.fillStyle = shade;
+    ctx.fillRect(-119, -104, 238, 109);
+    ctx.fillStyle = stone;
+    ctx.fillRect(-92, -136, 172, 135);
+
+    [-108, -53, 25, 101].forEach(function (tx, i) {
+      var top = i === 1 ? -186 : i === 2 ? -168 : -131;
+      ctx.fillStyle = stone;
+      ctx.fillRect(tx - 22, top, 44, -top);
+      ctx.fillStyle = shade;
+      ctx.fillRect(tx + 10, top, 12, -top);
+      ctx.fillStyle = roof;
+      ctx.beginPath();
+      ctx.moveTo(tx - 30, top);
+      ctx.lineTo(tx + 4, top - 48);
+      ctx.lineTo(tx + 29, top);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ffe9ab';
+      for (var wy = top + 28; wy < -19; wy += 34) {
+        ctx.beginPath();
+        ctx.roundRect(tx - 7, wy, 9, 17, [6, 6, 1, 1]); ctx.fill();
+      }
+    });
+    ctx.fillStyle = '#2d3b50';
+    ctx.beginPath();
+    ctx.roundRect(-19, -38, 32, 40, [16, 16, 0, 0]); ctx.fill();
+    ctx.fillStyle = '#ffd584';
+    ctx.fillRect(-50, -264, 3, 34);
+    ctx.beginPath();
+    ctx.moveTo(-47, -263);
+    ctx.quadraticCurveTo(-31, -269 + Math.sin(clock / 230) * 4, -11, -266);
+    ctx.lineTo(-47, -248);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function draw() {
     var w = canvas.width, h = canvas.height;
     var l = land();
@@ -461,20 +505,37 @@
     sky.addColorStop(1, lerpColor('#fef3c7', '#7c2d12', sunset * 0.55));
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
-    // sun descending
-    var sunX = w * 0.78, sunY = 150 + sunset * 430;
-    ctx.font = '110px system-ui'; ctx.textAlign = 'center';
-    ctx.fillText(sunset > 0.7 ? '🌇' : '☀️', sunX, sunY);
-    ctx.font = '54px system-ui';
-    ctx.fillText('☁️', 140 + Math.sin(state.scroll / 300) * 24, 130);
-    ctx.fillText('☁️', 430, 96);
-    ctx.fillText('🕊️', 250 + (state.scroll / 6) % 520, 210);
-    // castle silhouette, growing as the run progresses
-    var castleScale = 0.45 + prog * 1.15;
-    ctx.font = Math.round(190 * castleScale) + 'px system-ui';
-    ctx.globalAlpha = 0.55 + prog * 0.45;
-    ctx.fillText('🏰', w * 0.8, 700 - castleScale * 60);
-    ctx.globalAlpha = 1;
+    // Light warms as the bicycle nears the castle.
+    var clock = now();
+    var sunX = w * .78, sunY = 147 + sunset * 430;
+    var glow = ctx.createRadialGradient(sunX, sunY, 22, sunX, sunY, 208);
+    glow.addColorStop(0, '#fff4ca'); glow.addColorStop(.22, '#ffdb9460'); glow.addColorStop(1, '#ffdb9400');
+    ctx.fillStyle = glow; ctx.fillRect(sunX - 208, sunY - 208, 416, 416);
+    ctx.fillStyle = lerpColor('#fffbd5', '#ffd58c', sunset);
+    ctx.beginPath(); ctx.arc(sunX, sunY, 43, 0, Math.PI * 2); ctx.fill();
+
+    for (var cloud = 0; cloud < 4; cloud++) {
+      var cloudX = ((cloud * 305 - state.scroll * .07 + 200) % (w + 220) + w + 220) % (w + 220) - 110;
+      var cloudY = 112 + (cloud * 53) % 117;
+      ctx.fillStyle = sunset > .5 ? '#ffe3b866' : '#ffffff81';
+      ctx.beginPath();
+      ctx.ellipse(cloudX, cloudY, 91, 13, 0, 0, Math.PI * 2);
+      ctx.ellipse(cloudX - 5, cloudY - 11, 53, 18, .14, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (var bird = 0; bird < 5; bird++) {
+      var birdX = ((clock / 39 + bird * 27) % (w + 140)) - 65;
+      var birdY = 254 + bird * 6;
+      var wing = Math.sin(clock / 135 + bird * .7) * 9;
+      ctx.strokeStyle = '#3f527488';
+      ctx.lineWidth = 2.7;
+      ctx.beginPath();
+      ctx.moveTo(birdX - 10, birdY + wing);
+      ctx.quadraticCurveTo(birdX - 5, birdY - 4, birdX, birdY + 2);
+      ctx.quadraticCurveTo(birdX + 5, birdY - 4, birdX + 10, birdY + wing);
+      ctx.stroke();
+    }
+    ctx.textAlign = 'center';
     // far + near land layers (parallax scroll)
     function hills(baseY, amp, color, speed, seedOff) {
       ctx.fillStyle = color;
@@ -489,7 +550,9 @@
       ctx.closePath();
       ctx.fill();
     }
-    hills(640, 66, l.far, 0.35, 400);
+    hills(598, 89, lerpColor(l.far, l.sky[1], .47), .13, 180);
+    hills(694, 45, l.far, .35, 400);
+    paintCastle(w * .73, 705, .48 + prog * 1.16, sunset, clock);
     if (l.id === 'cliffs') { // sea band
       ctx.fillStyle = 'rgba(14,165,233,.75)';
       ctx.fillRect(0, 690, w, 130);

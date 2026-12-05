@@ -73,6 +73,8 @@
   var showEl = document.getElementById('ds-show');
   var stageEl = document.getElementById('ds-stage');
   var flashEl = document.getElementById('ds-flash');
+  var cueEl = document.getElementById('ds-cue');
+  var fixtureTimer = null;
 
   // ------------------------------------------------------------ dancers (CSS figures)
   function buildDancers() {
@@ -80,6 +82,9 @@
     SETTINGS.dancers.forEach(function (d, i) {
       var el = TikLive.el('div', 'ds-dancer ds-move-' + d.move);
       el.id = 'ds-dancer-' + i;
+      el.style.setProperty('--costume', d.color);
+      el.style.setProperty('--skin', d.skin);
+      el.style.setProperty('--dance-offset', i * .08 + 's');
       el.innerHTML =
         '<div class="ds-figure">' +
         '<div class="ds-head" style="background:' + d.skin + '"><div class="ds-hair" style="background:' + d.hair + '"></div></div>' +
@@ -157,9 +162,12 @@
     var secs = danceSeconds(job.kind);
     state.current = {
       dancerIdx: job.dancerIdx, kind: job.kind, gifter: job.gifter,
-      coins: job.coins, endsAt: Date.now() + secs * 1000
+      coins: job.coins, duration: secs * 1000, endsAt: Date.now() + secs * 1000
     };
     clearDancing();
+    stageEl.dataset.routine = job.kind;
+    stageEl.style.setProperty('--featured', job.dancerIdx >= 0 ? SETTINGS.dancers[job.dancerIdx].color : '#a2d8ff');
+    stageEl.style.setProperty('--spot-x', job.dancerIdx >= 0 ? (12.5 + job.dancerIdx * 25) + '%' : '50%');
     if (job.kind === 'group') {
       SETTINGS.dancers.forEach(function (d, i) { dancerEl(i).classList.add('ds-dancing'); });
       state.groupDances++;
@@ -183,6 +191,7 @@
   }
   function finishDance() {
     state.current = null;
+    delete stageEl.dataset.routine;
     state.dancesDone++;
     clearDancing();
     renderBanner();
@@ -224,7 +233,8 @@
   TikLive.on('like', function (ev) {
     likeMeter.add(ev.count || 1);
     stageEl.classList.add('ds-pulse');
-    setTimeout(function () { stageEl.classList.remove('ds-pulse'); }, 400);
+    clearTimeout(fixtureTimer);
+    fixtureTimer = setTimeout(function () { stageEl.classList.remove('ds-pulse'); }, 400);
   });
   TikLive.on('comment', function (ev) {
     state.totalComments++;
@@ -261,6 +271,11 @@
     var now = Date.now();
     if (state.current && now >= state.current.endsAt) finishDance();
     if (!state.current && state.queue.length) startDance(state.queue.shift());
+    var active = state.current;
+    var next = state.queue[0];
+    cueEl.textContent = active ? Math.max(0, Math.ceil((active.endsAt - now) / 1000)) + 's left' : '';
+    if (next) cueEl.textContent += (active ? ' · ' : '') + 'Next: ' + next.gifter.name;
+    stageEl.style.setProperty('--set-progress', active ? Math.min(100, 100 * (1 - (active.endsAt - now) / active.duration)) + '%' : '0%');
     // energy slowly drains so the room has to keep it up
     state.energy = Math.max(0, state.energy - SETTINGS.energyDecayPerSec * 0.25);
     renderEnergy();
@@ -311,6 +326,7 @@
     },
     reset: function () {
       state.current = null;
+      delete stageEl.dataset.routine;
       state.queue = [];
       state.rotateIdx = 0;
       state.totalGifts = 0;

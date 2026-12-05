@@ -56,6 +56,10 @@
   var heldCountEl = document.getElementById('mb-held-count');
   var goalOverlayEl = document.getElementById('mb-goal-overlay');
   var seaEl = document.getElementById('mb-sea');
+  var paperEl = document.getElementById('mb-opened-card');
+  var reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  var lastBottleId = 0;
+  var sparkleRemainder = 0;
   document.getElementById('mb-feed').appendChild(feed.root);
 
   // ------------------------------------------------------------ helpers
@@ -74,11 +78,17 @@
   }
   // ------------------------------------------------------------ rendering
   function renderQueue() {
+    var focus = document.activeElement && document.activeElement.dataset.bottleId;
+    var scroll = queueEl.scrollLeft;
     queueEl.innerHTML = '';
     var visible = state.queue.slice(0, SETTINGS.maxVisibleBottles);
     visible.forEach(function (b) {
-      var el = TikLive.el('div', 'mb-bottle' + (b.kind === 'golden' ? ' golden' : '') + (b.kind === 'follow' || b.kind === 'share' ? ' ribboned' : ''));
+      var el = TikLive.el('button', 'mb-bottle' + (b.kind === 'golden' ? ' golden' : '') + (b.kind === 'follow' || b.kind === 'share' ? ' ribboned' : ''));
+      el.type = 'button';
       el.setAttribute('data-bottle-id', String(b.id));
+      el.setAttribute('aria-label', 'Open ' + b.viewer.name + '’s ' + (b.kind === 'golden' ? 'golden ' : '') + 'bottle');
+      el.classList.toggle('glowing', b.id === lastBottleId && state.sparkle > 0);
+      if (Date.now() - b.createdAt < 600) el.classList.add('mb-new');
       var ribbon = b.ribbon ? '<div class="mb-ribbon">' + TikLive.escapeHtml(b.ribbon) + '</div>' : '';
       var badge = b.count > 1 ? '<div class="mb-count-badge">×' + b.count + '</div>' : '';
       var label = b.text ? TikLive.escapeHtml(b.text.length > 42 ? b.text.slice(0, 42) + '…' : b.text) : '';
@@ -89,7 +99,9 @@
         '</div>' + ribbon + badge;
       el.addEventListener('click', function () { openBottleById(b.id); });
       queueEl.appendChild(el);
+      if (el.dataset.bottleId === focus) el.focus({ preventScroll: true });
     });
+    queueEl.scrollLeft = scroll;
     var extra = state.queue.length - visible.length;
     queueMoreEl.textContent = extra > 0 ? '+ ' + extra + ' more bottles riding in with the surf…' : '';
     renderHud();
@@ -125,7 +137,22 @@
     openedEl.classList.remove('hidden');
     document.getElementById('mb-opened-who').innerHTML =
       TikLive.avatarHTML(b.viewer, 64) + '<span>' + TikLive.escapeHtml(b.viewer.name) + '</span>';
-    document.getElementById('mb-opened-text').textContent = b.text || '(a bottle with no message inside)';
+    var note = document.getElementById('mb-opened-text');
+    note.replaceChildren();
+    var messages = b.messages || [b.text];
+    messages.forEach(function (message) {
+      var paragraph = document.createElement('p');
+      paragraph.textContent = message || '(a bottle with no message inside)';
+      note.append(paragraph);
+    });
+    note.scrollTop = 0;
+    if (!reducedMotion.matches) {
+      paperEl.getAnimations().forEach(function (motion) { motion.cancel(); });
+      paperEl.animate([
+        { opacity: .25, transform: 'translateY(37px) rotate(-3deg) scale(.94)' },
+        { opacity: 1, transform: 'translateY(0) rotate(0) scale(1)' }
+      ], { duration: 420, easing: 'cubic-bezier(.19,.81,.34,1)' });
+    }
     document.getElementById('mb-opened-kind').textContent = kindLabel(b);
     openedEl.classList.toggle('golden', b.kind === 'golden');
   }
@@ -137,8 +164,9 @@
       kind: kind || 'comment', ribbon: ribbon || '', count: 1, createdAt: Date.now()
     };
     if (kind === 'golden') {
-      // Golden bottles jump the queue: opened next.
-      state.queue.unshift(b);
+      // Golden bottles go ahead of regular mail, in arrival order.
+      var position = state.queue.findIndex(function (bottle) { return bottle.kind !== 'golden'; });
+      state.queue.splice(position < 0 ? state.queue.length : position, 0, b);
       feed.push({ viewer: viewer, text: '⭐ sent a GOLDEN bottle — it jumps the queue!' });
       TikLive.audio.chaChing();
     } else {
@@ -149,6 +177,9 @@
       }
       if (existing) {
         existing.count++;
+        if (!existing.messages) existing.messages = [existing.text];
+        existing.messages.push(b.text);
+        lastBottleId = existing.id;
         feed.push({ viewer: viewer, text: 'sent another bottle — folded into their bottle (×' + existing.count + ')' });
       } else {
         state.queue.push(b);
@@ -158,6 +189,7 @@
         TikLive.audio.pop();
       }
     }
+    if (state.queue.includes(b)) lastBottleId = b.id;
     state.totalBottles++;
     renderQueue();
     save();
@@ -237,15 +269,16 @@
   TikLive.on('like', function (ev) {
     var n = ev.count || 1;
     state.totalLikes += n;
-    var sparkles = Math.floor(n / SETTINGS.likeSparkleEvery);
+    sparkleRemainder += n;
+    var sparkles = Math.floor(sparkleRemainder / SETTINGS.likeSparkleEvery);
+    sparkleRemainder %= SETTINGS.likeSparkleEvery;
     if (sparkles > 0) {
       state.sparkle += sparkles;
-      var newest = state.queue[state.queue.length - 1];
+      var newest = queueEl.querySelector('[data-bottle-id="' + lastBottleId + '"]');
       feed.push({ viewer: ev.viewer, text: '❤️ the waves sparkle +' + sparkles + (newest ? ' — the newest bottle glows!' : '!') });
-      var bottles = queueEl.querySelectorAll('.mb-bottle');
-      if (bottles.length) {
-        bottles[bottles.length - 1].classList.add('glowing');
-        setTimeout(function () { bottles[bottles.length - 1].classList.remove('glowing'); }, 2500);
+      if (newest) {
+        newest.classList.add('glowing');
+        setTimeout(function () { newest.classList.remove('glowing'); }, 2500);
       }
       renderHud();
     }
@@ -318,6 +351,7 @@
       state.readCount = 0;
       state.heldCount = 0;
       state.sparkle = 0;
+      sparkleRemainder = 0; lastBottleId = 0;
       state.totalLikes = 0;
       state.totalGifts = 0;
       state.goalReached = false;

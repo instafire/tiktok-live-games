@@ -61,9 +61,11 @@ var state = {
 };
 var balls = [];           // {x,y,vx,vy,r,color,name,golden,sucked}
 var confetti = [];
+var inHose = [];
+var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 var bannerTimer = null;
 var lastTick = Date.now();
-var popPitchBase = 0;
+
 
 function ballsLeft() { return balls.length; }
 function roundBallCount(round) {
@@ -119,22 +121,51 @@ function spawnGolden(viewer) {
 }
 function fillRoom(n) {
   balls = [];
+  inHose = [];
   for (var i = 0; i < n; i++) spawnBall(false, null);
 }
 function vacuumBalls(n, why) {
   var removed = 0;
   for (var i = balls.length - 1; i >= 0 && removed < n; i--) {
     var b = balls[i];
-    if (b.golden) state.goldenCollected++;
-    balls.splice(i, 1);
+    collectBall(i, HOSE, false);
     removed++;
-    state.vacuumed++;
-    pop(false);
-    burstConfetti(b.x, b.y, b.color, 4);
   }
   if (removed) pushFeed(null, '💨 ' + removed + ' ball' + (removed > 1 ? 's' : '') + ' vacuumed' + (why ? ' — ' + why : '') + '!');
   return removed;
 }
+function collectBall(index, hose, physical) {
+  var ball = balls.splice(index, 1)[0];
+  state.vacuumed++;
+  if (ball.golden) {
+    state.goldenCollected++;
+    TikLive.audio.chaChing();
+    burstConfetti(ball.x, ball.y, '#facc15', 14);
+    pushFeed(null, '⭐ Golden ball vacuumed — bonus!');
+  }
+  if (!reducedMotion.matches && inHose.length < 42) {
+    inHose.push({ ball: ball, x: hose.x, y: hose.y - 85, age: 0, duration: physical ? .19 : .34 + Math.random() * .18 });
+  }
+  if (physical || inHose.length <= 1) pop(physical);
+}
+
+function animateCollected(dt) {
+  inHose = inHose.filter(function (flight) { return flight.age < flight.duration; });
+  inHose.forEach(function (flight) {
+    flight.age += dt;
+    var t = Math.min(1, flight.age / flight.duration);
+    var travel = t * t;
+    var ball = flight.ball;
+    ctx.save();
+    ctx.translate(ball.x + (flight.x - ball.x) * travel,
+      ball.y + (flight.y - ball.y) * travel - 42 * Math.sin(t * Math.PI));
+    ctx.scale(1 - .85 * t, 1 - .85 * t);
+    ctx.globalAlpha = 1 - t * t;
+    drawBall({ x: 0, y: 0, r: ball.r, color: ball.color, golden: ball.golden, name: null });
+    ctx.restore();
+  });
+}
+
 function burstConfetti(x, y, color, n) {
   for (var i = 0; i < n; i++) {
     confetti.push({ x: x, y: y, vx: (Math.random() - 0.5) * 500, vy: -100 - Math.random() * 300, life: 0.9, s: 8 + Math.random() * 8, color: color || COLORS[Math.floor(Math.random() * COLORS.length)] });
@@ -148,7 +179,7 @@ function pop(rising) {
 function checkWin() {
   if (state.phase !== 'run') return;
   if (ballsLeft() > 0) return;
-  if (Date.now() < state.clogUntil) return; // clog during final ball: win waits
+  if (Date.now() < state.clogUntil || inHose.length) return; // finish the last intake before celebrating
   state.phase = 'win';
   state.winUntil = Date.now() + SETTINGS.winScreenMs;
   TikLive.audio.fanfare();
@@ -267,7 +298,7 @@ function drawBall(b) {
   }
   ctx.restore();
 }
-function drawHose(x, y, clogged, label) {
+function drawHose(x, y, clogged, secondary) {
   ctx.save();
   ctx.translate(x, y);
   if (clogged) ctx.rotate(Math.sin(Date.now() / 60) * 0.05); // shaking clog
@@ -281,9 +312,21 @@ function drawHose(x, y, clogged, label) {
   ctx.beginPath(); ctx.moveTo(-58, -10); ctx.lineTo(58, -10); ctx.lineTo(44, -86); ctx.lineTo(-44, -86); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#111827';
   ctx.beginPath(); ctx.ellipse(0, -86, 46, 14, 0, 0, Math.PI * 2); ctx.fill();
-  // suction cone
+  // Curved air streams flow toward the visible intake.
   if (!clogged) {
-    var pulse = 0.6 + Math.sin(Date.now() / 200) * 0.15;
+    var t = reducedMotion.matches ? 0 : Date.now();
+    var pulse = 0.6 + Math.sin(t / 200) * 0.15;
+    var color = secondary ? '199,164,255' : '100,233,255';
+    for (var i = 0; i < 8; i++) {
+      var age = (t / 440 + i * .163) % 1;
+      var distance = 55 + (1 - age) * 280;
+      var width = 18 + (1 - age) * 108;
+      ctx.strokeStyle = 'rgba(' + color + ',' + (.4 * Math.sin(age * Math.PI)) + ')';
+      ctx.lineWidth = 6 * (1 - age) + 1;
+      ctx.beginPath();
+      ctx.ellipse(0, -78 - distance, width, 14 + 15 * (1 - age), 0, .12, 3.05);
+      ctx.stroke();
+    }
     ctx.fillStyle = 'rgba(56,189,248,' + (0.18 * pulse + 0.08) + ')';
     ctx.beginPath(); ctx.moveTo(-44, -86); ctx.lineTo(44, -86); ctx.lineTo(170, -420); ctx.lineTo(-170, -420); ctx.closePath(); ctx.fill();
   } else {
@@ -293,7 +336,7 @@ function drawHose(x, y, clogged, label) {
   }
   ctx.restore();
 }
-function draw() {
+function draw(dt) {
   var now = Date.now();
   ctx.clearRect(0, 0, 1080, 1920);
   // funfair backdrop: striped tent top + floor
@@ -314,18 +357,32 @@ function draw() {
     var bx = f * 62 + 10;
     ctx.beginPath(); ctx.moveTo(bx, 480); ctx.lineTo(bx + 44, 480); ctx.lineTo(bx + 22, 530); ctx.closePath(); ctx.fill();
   }
-  // floor
-  ctx.fillStyle = '#a16207';
+  // Padded walls and tiled carnival floor under the crowd of balls.
+  ctx.fillStyle = '#422f7060';
+  ctx.fillRect(0, 1402, 1080, 98);
+  for (var pad = 0; pad < 12; pad++) {
+    ctx.fillStyle = pad % 2 ? '#8266b9' : '#b063a7';
+    roundRect(pad * 90 + 4, 1407, 82, 87, 11); ctx.fill();
+    ctx.fillStyle = '#fff3f740'; ctx.fillRect(pad * 90 + 14, 1416, 64, 4);
+  }
+  ctx.fillStyle = '#563d76';
   ctx.fillRect(0, 1500, 1080, 420);
-  ctx.fillStyle = '#ca8a04';
-  ctx.fillRect(0, 1500, 1080, 18);
+  for (var tile = 0; tile < 12; tile++) {
+    for (var row = 0; row < 5; row++) {
+      ctx.fillStyle = (tile + row) % 2 ? '#644877' : '#77558d';
+      ctx.fillRect(tile * 90, 1500 + row * 88, 89, 87);
+    }
+  }
+  ctx.fillStyle = '#fac7d4';
+  ctx.fillRect(0, 1494, 1080, 10);
   // balls (sorted so lower ones draw last)
   var sorted = balls.slice().sort(function (a, b) { return a.y - b.y; });
   sorted.forEach(drawBall);
   // hoses
   var clogged = now < state.clogUntil;
   drawHose(HOSE.x, HOSE.y, clogged);
-  if (now < state.secondHoseUntil) drawHose(HOSE2.x, HOSE2.y, false);
+  if (now < state.secondHoseUntil) drawHose(HOSE2.x, HOSE2.y, clogged, true);
+  animateCollected(dt);
   // confetti
   confetti = confetti.filter(function (p) { return p.life > 0; });
   confetti.forEach(function (p) {
@@ -400,8 +457,8 @@ function tick() {
     }
     var rate = suctionRate();
     // ball physics: gentle drift, bounce off walls/floor, suction pull near hoses
-    var mouths = [{ x: HOSE.x, y: HOSE.y - 90 }];
-    if (now < state.secondHoseUntil) mouths.push({ x: HOSE2.x, y: HOSE2.y - 90 });
+    var mouths = [HOSE];
+    if (now < state.secondHoseUntil) mouths.push(HOSE2);
     var pull = rate > 0 ? 900 + rate * 260 : 0;
     balls.forEach(function (b) {
       b.x += b.vx * dt; b.y += b.vy * dt;
@@ -410,7 +467,7 @@ function tick() {
       if (rate > 0) {
         var nearest = null, nd = Infinity;
         mouths.forEach(function (m) {
-          var dx = m.x - b.x, dy = m.y - b.y;
+          var dx = m.x - b.x, dy = m.y - 90 - b.y;
           var d = Math.sqrt(dx * dx + dy * dy) || 1;
           if (d < nd) { nd = d; nearest = { dx: dx, dy: dy, d: d }; }
         });
@@ -428,20 +485,14 @@ function tick() {
     // vacuum balls that reach a mouth
     for (var i = balls.length - 1; i >= 0; i--) {
       var b2 = balls[i];
-      var eaten = false;
+      var intake = null;
       if (rate > 0) {
         for (var m2 = 0; m2 < mouths.length; m2++) {
-          var dx2 = mouths[m2].x - b2.x, dy2 = mouths[m2].y - b2.y;
-          if (Math.sqrt(dx2 * dx2 + dy2 * dy2) < 55) { eaten = true; break; }
+          var dx2 = mouths[m2].x - b2.x, dy2 = mouths[m2].y - 90 - b2.y;
+          if (dx2 * dx2 + dy2 * dy2 < 55 * 55) { intake = mouths[m2]; break; }
         }
       }
-      if (eaten) {
-        if (b2.golden) { state.goldenCollected++; TikLive.audio.chaChing(); burstConfetti(b2.x, b2.y, '#facc15', 14); pushFeed(null, '⭐ Golden ball vacuumed — bonus!'); }
-        balls.splice(i, 1);
-        state.vacuumed++;
-        pop(true);
-        burstConfetti(b2.x, b2.y, b2.color, 3);
-      }
+      if (intake) collectBall(i, intake, true);
     }
     checkWin();
   }
@@ -470,7 +521,7 @@ function tick() {
   else if (now < state.doubleUntil) status.textContent = '⚡ Double suction running!';
   else if (now < state.secondHoseUntil) status.textContent = '🌀 Two hoses running!';
   else status.textContent = state.likeBoost > 0.5 ? '♥ Likes powering the vacuum!' : 'Vacuum running…';
-  draw();
+  draw(connected ? dt : 0);
   requestAnimationFrame(tick);
 }
 

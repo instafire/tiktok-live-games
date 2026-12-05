@@ -5,6 +5,7 @@
 <title>Rooftop Evac — TikTok LIVE Game</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="../../engine/scenes.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,7 +17,8 @@
     <div id="re-climb"></div>
   </div>
   <div id="re-scene">
-    <div id="re-skyline">🏙️ 🌆 🏢 🏬 🏙️</div>
+    <div id="re-skyline" aria-hidden="true"></div>
+    <div id="re-elevator" aria-hidden="true"></div>
     <div id="re-heli" class="hidden">🚁</div>
     <div id="re-fire-l">🔥</div>
     <div id="re-fire-r">🔥</div>
@@ -44,5 +46,7 @@
 </div>
 <script src="../../engine/tiklive.js"></script>
 <script src="game.js"></script>
+<script src="../../engine/scene-profiles.js"></script>
+<script src="../../engine/scenes.js"></script>
 </body>
 </html>

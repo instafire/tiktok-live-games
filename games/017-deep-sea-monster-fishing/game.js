@@ -60,16 +60,22 @@
   var queue = TikLive.createQueue({ minGapMs: 200 });
   var feed = TikLive.feed(5);
   var board = TikLive.leaderboard(SETTINGS.maxLeaderboard);
-  var likeMeter = TikLive.createLikeMeter(1000, function (batch) {
-    // likes batch into a continuous reel rate, not per-event physics
-    // (totalLikes is counted at emit time, above)
-    var pull = batch * SETTINGS.likePull;
-    state.pullRate = pull / SETTINGS.likeReelSeconds;
-    state.pullBoostUntil = Date.now() + SETTINGS.likeReelSeconds * 1000;
-    creditPull(lastLikeViewer, pull);
-    feed.push({ viewer: lastLikeViewer, text: '❤️ ' + TikLive.fmtNum(batch) + ' likes — reeling!' });
-  });
-  var lastLikeViewer = null;
+  var pendingReels = new Map();
+  var activeReels = [];
+  var boardSignature = '';
+  setInterval(function () {
+    if (!TikLive.isConnected()) return;
+    if (state.phase === 'fishing' && pendingReels.size) {
+      var count = 0;
+      pendingReels.forEach(function (entry) {
+        count += entry.count;
+        var total = entry.count * SETTINGS.likePull;
+        activeReels.push({ viewer: entry.viewer, remaining: total, rate: total / SETTINGS.likeReelSeconds });
+      });
+      feed.push({ text: TikLive.fmtNum(count) + ' likes · crew reeling!' });
+    }
+    pendingReels.clear();
+  }, 1000);
 
   var roundEl = document.getElementById('ds-round');
   var topPullerEl = document.getElementById('ds-top-puller');
@@ -162,8 +168,9 @@
     monsterEl.style.top = y + 'px';
     monsterLabelEl.style.top = (y + 150) + 'px';
     var stunned = Date.now() < state.stunUntil;
-    monsterEl.style.filter = stunned ? 'grayscale(1) brightness(1.4)' : 'none';
-    monsterEl.textContent = stunned ? '😵' : '🐙';
+    monsterEl.classList.toggle('stunned', stunned);
+    lineEl.style.setProperty('--heat', Math.min(100, state.heat) + '%');
+    lineEl.classList.toggle('strained', state.heat >= 72);
     // fishing line runs from the boat down to the monster
     lineEl.style.top = '120px';
     lineEl.style.height = Math.max(60, y - 110) + 'px';
@@ -172,7 +179,11 @@
     var rows = Object.keys(state.pullers).map(function (n) {
       return { name: state.pullers[n].viewer.name, photoUrl: state.pullers[n].viewer.photoUrl || '', value: Math.round(state.pullers[n].total) };
     }).sort(function (a, b) { return b.value - a.value; });
-    board.render(rows);
+    var signature = JSON.stringify(rows.slice(0, SETTINGS.maxLeaderboard));
+    if (signature !== boardSignature) {
+      boardSignature = signature;
+      board.render(rows);
+    }
   }
   function spawnBubbles(n) {
     for (var i = 0; i < n; i++) {
@@ -204,6 +215,7 @@
 
   // ------------------------------------------------------------ round flow
   function startRound() {
+    pendingReels.clear(); activeReels = [];
     state.depth = roundStartDepth();
     state.heat = 0;
     state.phase = 'fishing';
@@ -255,8 +267,9 @@
   TikLive.on('like', function (ev) {
     var n = ev.count || 1;
     state.totalLikes += n;
-    lastLikeViewer = ev.viewer;
-    likeMeter.add(n);
+    if (state.phase !== 'fishing') return;
+    var prior = pendingReels.get(ev.viewer.name);
+    pendingReels.set(ev.viewer.name, { viewer: ev.viewer, count: n + (prior ? prior.count : 0) });
   });
   TikLive.on('comment', function (ev) {
     state.totalComments++;
@@ -266,8 +279,9 @@
       return;
     }
     if (state.phase === 'fishing') {
-      state.depth = Math.max(0, state.depth - SETTINGS.commentPull);
-      creditPull(ev.viewer, SETTINGS.commentPull);
+      var pulled = Math.min(state.depth, SETTINGS.commentPull);
+      state.depth -= pulled;
+      creditPull(ev.viewer, pulled);
       feed.push({ viewer: ev.viewer, text: '💪 strong pull! −' + SETTINGS.commentPull + ' m' });
       TikLive.audio.pop();
       if (state.depth <= 0) endRoundCaught();
@@ -283,8 +297,9 @@
   TikLive.on('follow', function (ev) {
     state.totalFollows++;
     if (state.phase === 'fishing') {
-      state.depth = Math.max(0, state.depth - SETTINGS.followPull);
-      creditPull(ev.viewer, SETTINGS.followPull);
+      var pulled = Math.min(state.depth, SETTINGS.followPull);
+      state.depth -= pulled;
+      creditPull(ev.viewer, pulled);
       feed.push({ viewer: ev.viewer, text: 'followed — pull burst! −' + SETTINGS.followPull + ' m' });
       if (state.depth <= 0) endRoundCaught();
     }
@@ -343,11 +358,17 @@
       state.heat = Math.min(100, state.heat + heatRate() * dt);
     }
     // reel rate from batched likes
-    if (now < state.pullBoostUntil) {
-      state.depth = Math.max(0, state.depth - state.pullRate * dt);
-    } else {
-      state.pullRate = 0;
-    }
+    state.pullRate = 0;
+    activeReels = activeReels.filter(function (reel) {
+      if (state.depth <= 0) return false;
+      var pulled = Math.min(reel.remaining, reel.rate * dt, state.depth);
+      state.depth -= pulled;
+      reel.remaining -= pulled;
+      state.pullRate += reel.rate;
+      creditPull(reel.viewer, pulled);
+      return reel.remaining > .00001;
+    });
+    if (state.depth <= 0) { endRoundCaught(); return; }
     // empty room: the monster slowly sinks back, so the round stalls, not auto-wins
     state.depth = Math.min(roundStartDepth() * 2, state.depth + sinkRate() * dt);
     if (state.depth <= 0) { endRoundCaught(); return; }
@@ -397,6 +418,7 @@
       };
     },
     reset: function () {
+      activeReels = []; pendingReels.clear();
       state.round = 1; state.depthLevel = 0;
       state.depth = SETTINGS.startDepth; state.heat = 0;
       state.phase = 'fishing'; state.stunUntil = 0;

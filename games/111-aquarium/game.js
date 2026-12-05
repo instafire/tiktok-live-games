@@ -631,6 +631,84 @@
   }
 
   // ------------------------------------------------------------ drawing
+  var fishArt = [
+    { top: '#fff2a2', body: '#ffa535', shade: '#d64a3b', height: 24 },
+    { top: '#b8ffef', body: '#25c9b7', shade: '#166ba6', height: 19 },
+    { top: '#fff4bb', body: '#f6cc84', shade: '#c48563', height: 33 },
+    { top: '#dcf5a0', body: '#94bb64', shade: '#38664b', height: 25 },
+    { top: '#d7f0f8', body: '#759ab0', shade: '#385d7a', height: 16 }
+  ];
+
+  function drawSwimmer(stage, size, t, seed) {
+    var art = fishArt[stage];
+    var tail = Math.sin(t / (stage === 4 ? 135 : 82) + seed) * 9;
+    var h = art.height;
+    ctx.scale(size / 100, size / 100);
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#123a527d';
+    ctx.lineWidth = 2.5;
+
+    if (stage === 3) {
+      // Flippers alternate around the turtle's shell.
+      for (var i = 0; i < 4; i++) {
+        ctx.save();
+        ctx.translate(i < 2 ? -17 : 20, i % 2 ? 16 : -15);
+        ctx.rotate((i % 2 ? .5 : -.5) + tail * (i % 2 ? .040 : -.040));
+        ctx.fillStyle = art.shade;
+        ctx.beginPath(); ctx.ellipse(0, 0, 8, 27, .65, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = art.body;
+      ctx.beginPath(); ctx.ellipse(32, -3, 18, 12, -.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.fillStyle = art.shade;
+      ctx.beginPath();
+      ctx.moveTo(-22, 0);
+      ctx.quadraticCurveTo(-38, -2, -50 + tail, stage === 4 ? -26 : -16);
+      ctx.quadraticCurveTo(-46 + tail, 0, -50 + tail * .7, 15);
+      ctx.quadraticCurveTo(-34, 9, -22, 0);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-18, -h * .65);
+      ctx.quadraticCurveTo(-6, -h * .98, stage === 4 ? -1 : -15, -h - 18);
+      ctx.quadraticCurveTo(14, -h - 14, 22, -h * .62);
+      ctx.fill(); ctx.stroke();
+    }
+
+    var coat = ctx.createLinearGradient(0, -h, 0, h);
+    coat.addColorStop(0, art.top); coat.addColorStop(.36, art.body); coat.addColorStop(1, art.shade);
+    ctx.fillStyle = coat;
+    ctx.beginPath();
+    ctx.moveTo(-32, 0);
+    ctx.bezierCurveTo(-29, -h * 1.2, 18, -h * 1.25, stage === 4 ? 50 : 36, -2);
+    ctx.bezierCurveTo(24, h * 1.17, -23, h * 1.03, -32, 0);
+    ctx.fill(); ctx.stroke();
+
+    if (stage === 2) {
+      ctx.save();
+      ctx.clip();
+      ctx.strokeStyle = '#5f5469bb';
+      ctx.lineWidth = 7;
+      for (var band = -19; band < 27; band += 19) {
+        ctx.beginPath(); ctx.moveTo(band, -h); ctx.quadraticCurveTo(band + 12, -4, band - 5, h); ctx.stroke();
+      }
+      ctx.restore();
+    } else if (stage === 3) {
+      ctx.strokeStyle = '#466b40';
+      ctx.beginPath(); ctx.ellipse(-5, 0, 23, 15, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-28, 0); ctx.lineTo(16, 0); ctx.moveTo(-5, -15); ctx.lineTo(-5, 15); ctx.stroke();
+    } else {
+      ctx.fillStyle = stage === 4 ? '#cce3e9' : art.top;
+      ctx.beginPath(); ctx.ellipse(0, 6, 18, 5, -.24 + tail * .022, 0, Math.PI * 2); ctx.fill();
+    }
+
+    var eyeX = stage >= 3 ? 36 : 22;
+    ctx.fillStyle = '#143349';
+    ctx.beginPath(); ctx.arc(eyeX, -6, stage === 4 ? 3.1 : 4.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(eyeX + 1, -7, 1.3, 0, Math.PI * 2); ctx.fill();
+  }
+
   function drawFish(fish, t) {
     var stage = stageOf(fish);
     var st = SETTINGS.stages[stage];
@@ -647,12 +725,7 @@
     }
     ctx.globalAlpha = respawning ? 0.35 : (fish.ambient ? 0.82 : 1);
     ctx.scale(fish.dir, 1);
-    ctx.font = st.size + 'px system-ui';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    // Most fish emoji face left; flip so they face travel direction.
-    ctx.scale(-1, 1);
-    ctx.fillText(st.emoji, 0, 0);
+    drawSwimmer(stage, st.size * 1.33, t, fish.seed);
     ctx.restore();
     ctx.save();
     ctx.globalAlpha = respawning ? 0.6 : 1;
@@ -733,16 +806,19 @@
       ctx.fill();
     }
     ctx.restore();
-    // Rising bubbles (deterministic from time).
-    ctx.font = '30px system-ui';
-    ctx.textAlign = 'center';
+    // Ripple highlights and drifting air, drawn in the tank's own coordinates.
+    ctx.strokeStyle = '#c6feff';
+    ctx.lineWidth = 2;
     for (var b = 0; b < 26; b++) {
       var bx = (b * 173) % w + Math.sin(t / 700 + b) * 12;
-      var by = h - ((t / 14 + b * 137) % (h + 80));
-      ctx.globalAlpha = 0.35 + (b % 4) * 0.12;
-      ctx.fillText('🫧', bx, by);
+      var by = h - ((t / (12 + b % 6) + b * 137) % (h + 80));
+      var radius = 5 + b % 5 * 2;
+      ctx.globalAlpha = 0.25 + (b % 4) * 0.12;
+      ctx.beginPath(); ctx.arc(bx, by, radius, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(bx, by, radius * .7, 3.6, 4.7); ctx.stroke();
     }
     ctx.globalAlpha = 1;
+    ctx.textAlign = 'center';
     // Sandy floor, rocks, plants, treasure.
     ctx.fillStyle = '#fde68a';
     ctx.beginPath();

@@ -44,3 +44,36 @@
 #re-overlay-emoji { font-size: 100px; line-height: 1; }
 #re-overlay-title { font-size: 52px; font-weight: 900; margin-top: 16px; }
 #re-overlay-sub { font-size: 30px; margin-top: 12px; color: #7c2d12; }
+
+#re-skyline {
+  position: absolute; inset: 5% 0 19%; opacity: .68;
+  clip-path: polygon(0 30%, 7% 30%, 7% 51%, 16% 51%, 16% 12%, 25% 12%, 25% 43%, 33% 43%, 33% 21%, 48% 21%, 48% 49%, 64% 49%, 64% 4%, 80% 4%, 80% 32%, 93% 32%, 93% 25%, 100% 25%, 100% 100%, 0 100%);
+  background:
+    repeating-linear-gradient(0deg, #152736 0 18px, transparent 18px 32px),
+    repeating-linear-gradient(90deg, #152736 0 21px, #be856263 21px 30px, #142130 30px 48px);
+}
+#re-elevator {
+  position: absolute; top: 10%; bottom: 20%; left: 5%; width: 38px; pointer-events: none;
+  background: repeating-linear-gradient(0deg, #cb9e6e50 0 4%, #273748 4% 10%);
+  border: 3px solid #ae8e7199; border-radius: 7px;
+}
+#re-elevator::before {
+  content: attr(data-floor); position: absolute; bottom: clamp(0px, calc(var(--ascent, 0%) - 23px), calc(100% - 44px));
+  left: 1px; padding: 5px 2px; width: 30px; text-align: center;
+  color: #342739; background: #ffe39f; border-radius: 4px; font-weight: 900;
+  box-shadow: 0 0 14px #ffd38d9c;
+}
+.re-zombie { transition: left .1s linear; }
+.re-zombie.walking .re-z-emoji { animation: re-walk .64s ease-in-out infinite alternate; transform-origin: center 77%; }
+.re-zombie[data-rank="1"] .re-z-emoji { filter: sepia(.15) hue-rotate(20deg) drop-shadow(0 0 9px #7ee6c4); }
+.re-zombie[data-rank="2"] .re-z-emoji { filter: hue-rotate(122deg) drop-shadow(0 0 13px #ff8bbf); font-size: 1.17em; }
+#re-rescuer.re-defended { filter: drop-shadow(0 0 16px #a6e6fd); }
+.re-card { position: relative; overflow: hidden; }
+.re-card::after {
+  content: ""; position: absolute; bottom: 0; height: 5px; left: 0; width: var(--vote-share, 0%); background: #ffd883;
+}
+@keyframes re-walk { from { transform: rotate(-6deg); } to { transform: translateY(-8px) rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .re-zombie { transition: none; }
+  .re-zombie.walking .re-z-emoji { animation: none; }
+}

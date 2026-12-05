@@ -62,6 +62,9 @@ var store = TikLive.createStore(SETTINGS.gameId);
 var attackQueue = TikLive.createQueue({ minGapMs: 250 });
 var cooldowns = TikLive.createCooldowns();
 var lastTick = Date.now();
+var billNodes = [];
+var flyingCash = 0;
+var cashMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 // ---------------------------------------------------------------- HUD
 var barPile = TikLive.progressBar('PILE REMAINING');
@@ -97,15 +100,38 @@ function sparkle(gold) {
   }
 }
 
-function spawnSuctionChip() {
+function drawSuction(vacuumed, suction) {
+  if (cashMotion.matches || flyingCash >= 9) return;
+  var nozzle = $('nozzle');
   var pile = $('pile');
-  var c = document.createElement('div');
-  c.className = 'vv-chip';
-  c.textContent = '$';
-  c.style.left = (60 + Math.random() * 300) + 'px';
-  c.style.bottom = (40 + Math.random() * 160) + 'px';
-  pile.appendChild(c);
-  setTimeout(function () { c.remove(); }, 900);
+  var origin = pile.getBoundingClientRect();
+  var target = nozzle.getBoundingClientRect();
+  var scale = origin.width / pile.offsetWidth;
+  if (!scale) return;
+
+  var bill = TikLive.el('span', 'vv-flying-bill', '$');
+  var x = pile.offsetWidth * (.26 + Math.random() * .42);
+  var y = pile.offsetHeight * (.46 + Math.random() * .45);
+  var dx = (target.right - origin.left) / scale - x;
+  var dy = ((target.top + target.bottom) / 2 - origin.top) / scale - y;
+  var turn = Math.random() * 54 - 27;
+  bill.style.left = x + 'px';
+  bill.style.top = y + 'px';
+  bill.setAttribute('aria-hidden', 'true');
+  pile.append(bill);
+  flyingCash++;
+  var animation = bill.animate([
+    { transform: 'translate(-50%, -50%) rotate(' + turn + 'deg) scale(.95)', opacity: .96 },
+    { transform: 'translate(' + dx * .46 + 'px, ' + (dy * .5 - 36) + 'px) rotate(17deg) scale(.7)', offset: .48 },
+    { transform: 'translate(' + dx + 'px, ' + dy + 'px) rotate(-14deg) scale(.12)', opacity: 0 }
+  ], { duration: Math.max(280, 880 - suction * 3) });
+  animation.finished.catch(function () {}).finally(function () {
+    bill.remove();
+    flyingCash--;
+  });
+  if (vacuumed >= 5) {
+    nozzle.classList.add('vv-boosting');
+  }
 }
 
 // ---------------------------------------------------------------- economy
@@ -175,14 +201,29 @@ function winGame() {
   save();
 }
 
-function respawnPile(overflow) {
-  S.pileNumber++;
-  S.pileValue = Math.round(S.pileValue * SETTINGS.pileRespawnMultiplier);
-  S.pileRemaining = Math.max(0, S.pileValue - overflow);
+function bankVacuumed(amount) {
+  S.cash += amount * SETTINGS.cashPerUnitVacuumed;
+  S.totalVacuumed += amount;
+  S.pileRemaining -= amount;
+  if (S.pileRemaining > 0) return;
+
+  var firstPile = S.pileNumber;
+  do {
+    S.pileNumber++;
+    var value = Math.round(S.pileValue * SETTINGS.pileRespawnMultiplier);
+    if (value <= S.pileValue) {
+      var equalPiles = Math.floor(-S.pileRemaining / Math.max(1, value));
+      S.pileNumber += equalPiles;
+      S.pileRemaining += equalPiles * Math.max(1, value);
+    }
+    S.pileValue = Math.max(1, value);
+    S.pileRemaining += S.pileValue;
+  } while (S.pileRemaining <= 0);
+
   TikLive.audio.chaChing();
-  feed.push({ viewer: null, text: 'Pile #' + (S.pileNumber - 1) + ' cleared! Fresh pile #' + S.pileNumber +
-    ' spawned — worth $' + TikLive.fmtNum(S.pileValue) + '.' });
-  banner('Pile cleared! Fresh pile #' + S.pileNumber + ' — $' + TikLive.fmtNum(S.pileValue));
+  var cleared = S.pileNumber - firstPile;
+  feed.push({ text: cleared + (cleared === 1 ? ' pile' : ' piles') + ' cleared. Fresh pile #' + S.pileNumber + '.' });
+  banner('Pile #' + S.pileNumber + ' delivered · $' + TikLive.fmtNum(S.pileValue));
   sparkle(true);
 }
 
@@ -193,20 +234,10 @@ function tick() {
   if (S.paused) { renderHUD(); return; }
   var suction = currentSuction();
   var vac = suction * (dt / 1000);
-  if (vac > 0) {
-    if (vac >= S.pileRemaining) {
-      var overflow = vac - S.pileRemaining;
-      S.cash += S.pileRemaining * SETTINGS.cashPerUnitVacuumed;
-      S.totalVacuumed += S.pileRemaining;
-      S.cash += overflow * SETTINGS.cashPerUnitVacuumed; // overflow banks into the next pile
-      S.totalVacuumed += overflow;
-      respawnPile(overflow);
-    } else {
-      S.pileRemaining -= vac;
-      S.cash += vac * SETTINGS.cashPerUnitVacuumed;
-      S.totalVacuumed += vac;
-    }
-    if (Math.random() < 0.35) spawnSuctionChip();
+  $('nozzle').classList.remove('vv-boosting');
+  if (Number.isFinite(vac) && vac > 0) {
+    bankVacuumed(vac);
+    if (Math.random() < Math.min(.9, .18 + suction / 105)) drawSuction(vac, suction);
   }
   if (SETTINGS.autoBuy) { while (buyNext(true)) { /* keep climbing while affordable */ } }
   if (SETTINGS.sessionTimerMs > 0 && !S.sessionOver && now - S.startedAt >= SETTINGS.sessionTimerMs) {
@@ -222,7 +253,10 @@ setInterval(tick, TICK_MS);
 function renderPile() {
   var frac = S.pileValue > 0 ? S.pileRemaining / S.pileValue : 0;
   $('pileWrap').style.height = Math.round(70 + 330 * frac) + 'px';
-  $('pile').style.opacity = 0.35 + 0.65 * frac;
+  var visibleBills = Math.ceil(frac * billNodes.length);
+  billNodes.forEach(function (bill, index) {
+    bill.classList.toggle('vv-bill-spent', index >= visibleBills);
+  });
 }
 
 function renderLadder() {
@@ -250,6 +284,7 @@ function renderLadder() {
     ? 'Buy ' + next.name + ' ($' + TikLive.fmtNum(next.price) + ')'
     : 'Golden Truck owned!';
   $('btnBuy').disabled = !next || S.cash < next.price;
+  $('vault').dataset.machine = S.machineIndex;
 }
 
 function renderHelpers() {
@@ -274,6 +309,13 @@ function renderHelpers() {
 
 function renderHUD() {
   var suction = currentSuction();
+  var next = nextMachine();
+  $('btnBuy').disabled = !next || S.cash < next.price;
+  $('upgradePrice').textContent = next
+    ? next.name + ' · $' + TikLive.fmtNum(Math.max(0, Math.ceil(next.price - S.cash))) + ' to buy'
+    : 'All machines unlocked';
+  $('upgradeProgress').style.width = (next ? Math.min(100, 100 * S.cash / next.price) : 100) + '%';
+  $('vault').classList.toggle('vv-paused', S.paused);
   $('cashTotal').textContent = '$' + TikLive.fmtNum(Math.floor(S.cash));
   $('cashSub').textContent = 'Pile #' + S.pileNumber + ' — ' + machine().name + ' in use' +
     (S.won ? ' — GOLDEN TRUCK!' : '');
@@ -311,6 +353,7 @@ function renderHUD() {
     b.style.bottom = Math.floor(i / 6) * 46 + 'px';
     b.style.transform = 'rotate(' + ((i * 29) % 24 - 12) + 'deg)';
     pile.appendChild(b);
+    billNodes.push(b);
   }
 })();
 
@@ -481,7 +524,7 @@ setInterval(save, 15000);
   try {
     S.cash = saved.cash || 0;
     S.pileValue = saved.pileValue || SETTINGS.startingPileValue;
-    S.pileRemaining = saved.pileRemaining || S.pileValue;
+    S.pileRemaining = saved.pileRemaining ?? S.pileValue;
     S.pileNumber = saved.pileNumber || 1;
     S.machineIndex = Math.min(saved.machineIndex || 0, SETTINGS.machines.length - 1);
     S.totalVacuumed = saved.totalVacuumed || 0;

@@ -172,3 +172,77 @@
 .vv-controls button:disabled { opacity: .45; cursor: default; }
 .vv-controls button:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
 .vv-session { font-size: 26px; font-weight: 700; color: #cbd5e1; margin-left: auto; }
+
+/* Machined panels, bevels and a rotating suction gauge. */
+.vv-vault {
+  border: 4px solid #889bb0;
+  background:
+    radial-gradient(ellipse at 50% 0%, #8299b2 0%, transparent 44%),
+    repeating-linear-gradient(90deg, transparent 0 124px, #0d1627 124px 129px, #65788d 129px 131px),
+    linear-gradient(#344355 0 77%, #101827 77% 78%, #27384d 78% 100%);
+  box-shadow: 0 18px 35px #050912aa, inset 0 0 58px #050912;
+}
+.vv-door-ring {
+  border: 15px solid transparent;
+  background:
+    radial-gradient(circle, #24354b 67%, transparent 69%) padding-box,
+    repeating-conic-gradient(#bdccda 0 2deg, #596e83 2deg 14deg) border-box;
+}
+.vv-door {
+  background: conic-gradient(from 18deg, #93a6bb, #344154, #9baabd, #4c6077, #93a6bb);
+}
+.vv-door-hub { border: 6px solid #101b2b; box-shadow: 0 0 0 4px #d8aa44, 0 0 30px #ffcd53a0; }
+.vv-nozzle {
+  background: linear-gradient(#f1f9ff 0 13%, #b8cadc 16%, #657b93 48%, #a5bbce 67%, #344a60 93%);
+  box-shadow: 0 14px 12px #071220a0;
+}
+.vv-hose {
+  background:
+    repeating-linear-gradient(0deg, #0c162655 0 3px, transparent 3px 19px, #e8f7ff4a 19px 22px),
+    linear-gradient(90deg, #233449, #9bb2c8 45%, #3d5266 75%, #203247);
+}
+.vv-bill {
+  background:
+    radial-gradient(ellipse at center, #efffd288 0 24%, transparent 25%),
+    repeating-linear-gradient(120deg, transparent 0 8px, #19573225 8px 9px),
+    linear-gradient(145deg, #baf3a3, #65d997 60%, #319b71);
+  box-shadow: inset 0 0 0 3px #f4ffda4a, 0 4px 0 #0f442e, 0 7px 8px #07122970;
+}
+.vv-chip { box-shadow: 0 0 0 3px #b47a19, inset 0 0 0 2px #fff8af, 0 0 20px #ffe869b3; }
+
+.vv-vault { --vacuum-light: #a4d8ff; --vacuum-body: #637993; }
+.vv-vault[data-machine="1"] { --vacuum-light: #ffdaa0; --vacuum-body: #a65535; }
+.vv-vault[data-machine="2"] { --vacuum-light: #c4ffb3; --vacuum-body: #468859; }
+.vv-vault[data-machine="3"] { --vacuum-light: #d6b3ff; --vacuum-body: #614592; }
+.vv-vault[data-machine="4"] { --vacuum-light: #9bf2ff; --vacuum-body: #2c6682; }
+.vv-vault[data-machine="5"] { --vacuum-light: #fff1a7; --vacuum-body: #a87329; }
+.vv-nozzle {
+  background: linear-gradient(#e7f8ff 3%, var(--vacuum-light) 18%, var(--vacuum-body) 62%, #182a3b);
+  border-right: 9px solid #142636;
+}
+.vv-nozzle::after {
+  inset: 12px -22px 12px auto;
+  width: 22px;
+  border: 4px solid #223346;
+  border-radius: 7px;
+  background: repeating-linear-gradient(0deg, #102032 0 6px, var(--vacuum-light) 7px 8px);
+}
+.vv-nozzle.vv-boosting::after { box-shadow: 3px 0 18px var(--vacuum-light); }
+.vv-bill { transition: opacity .24s ease; }
+.vv-bill-spent { opacity: 0; }
+.vv-flying-bill {
+  position: absolute; width: 54px; height: 28px; z-index: 4;
+  display: grid; place-items: center;
+  border-radius: 4px; border: 2px solid #33855d;
+  background: linear-gradient(145deg, #d6ffb7, #6ae3a0);
+  color: #175d45; font-size: 18px; font-weight: 900;
+  pointer-events: none;
+}
+.vv-upgrade-label { margin-top: 8px; color: #ffdd8c; font-size: 23px; font-weight: 800; }
+.vv-upgrade-track { height: 10px; margin-top: 4px; overflow: hidden; border-radius: 999px; background: #344958; }
+#upgradeProgress { display: block; height: 100%; background: linear-gradient(90deg, #df9f49, #fff0a7); }
+.vv-paused .vv-nozzle { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .vv-nozzle { animation: none; }
+  .vv-bill { transition: none; }
+}

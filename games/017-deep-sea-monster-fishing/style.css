@@ -49,3 +49,46 @@
 .ds-ov-head { font-size: 28px; font-weight: 800; letter-spacing: 2px; margin-top: 28px; color: #0369a1; }
 .ds-ov-row { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 30px; margin-top: 10px; }
 #ds-overlay-note { font-size: 28px; margin-top: 28px; opacity: .8; }
+
+#ds-scene {
+  background:
+    radial-gradient(ellipse at 50% 4%, #88dce8c7, transparent 33%),
+    radial-gradient(ellipse at 45% 70%, #40357483, transparent 57%),
+    linear-gradient(#43a9bb, #1c5c87 26%, #182849 71%, #111525);
+}
+#ds-rays { mask-image: linear-gradient(#000, transparent 91%); }
+#ds-line {
+  background: color-mix(in srgb, #d8fff7, #f48b68 var(--heat, 0%));
+  box-shadow: 0 0 9px color-mix(in srgb, #8be3ed, #fa7c52 var(--heat, 0%));
+}
+#ds-line.strained { animation: ds-line-strain .2s linear infinite alternate; }
+#ds-monster { width: 236px; height: 181px; isolation: isolate; filter: drop-shadow(0 11px 18px #0b132dcf); }
+#ds-monster .ds-body {
+  position: absolute; z-index: 1; inset: 0 42px 55px; border-radius: 54% 51% 42% 44%;
+  background: radial-gradient(ellipse at 35% 27%, #e29db2, #a66eb0 37%, #47345f 80%);
+  border: 3px solid #aa7dac;
+}
+.ds-eyes { position: absolute; z-index: 2; left: 81px; top: 54px; width: 23px; height: 18px; border-radius: 50%;
+  background: radial-gradient(circle at 54% 48%, #302442 0 30%, #fff0b8 32%); box-shadow: 49px 0 0 #fff0b8;
+}
+#ds-monster i {
+  position: absolute; width: 111px; height: 34px; top: 98px; left: calc(16px + var(--arm, 0) * 17px);
+  transform-origin: 90% 40%; border-radius: 77% 15% 59% 48%;
+  background: linear-gradient(170deg, #bb7bb2, #713f7c 56%, #a65d99);
+  animation: ds-tentacle 1.4s ease-in-out infinite alternate;
+  animation-delay: calc(var(--arm, 0) * -.18s);
+  --bend: calc(-35deg + var(--arm, 0) * 26deg);
+  rotate: var(--bend);
+}
+#ds-monster i:nth-of-type(2) { --arm: 1; }
+#ds-monster i:nth-of-type(3) { --arm: 2; }
+#ds-monster i:nth-of-type(4) { --arm: 3; }
+#ds-monster i:nth-of-type(5) { --arm: 4; }
+#ds-monster i:nth-of-type(6) { --arm: 5; }
+#ds-monster.stunned { filter: grayscale(.7) drop-shadow(0 0 24px #ffeb9f); }
+#ds-monster.stunned i { animation-play-state: paused; }
+@keyframes ds-tentacle { from { transform: rotate(-8deg) scaleX(.92); } to { transform: rotate(14deg) scaleX(1.1); } }
+@keyframes ds-line-strain { from { translate: -2px; } to { translate: 2px; } }
+@media (prefers-reduced-motion: reduce) {
+  #ds-monster i, #ds-line.strained, #ds-bomb { animation: none; }
+}

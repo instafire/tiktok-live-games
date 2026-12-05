@@ -1,0 +1,89 @@
+/* Clipped stage decoration. The game remains the only interactive layer. */
+.tl-scene-layer {
+  position: absolute;
+  isolation: isolate;
+  z-index: 3;
+  border-radius: 18px;
+  overflow: hidden;
+  pointer-events: none;
+  contain: paint;
+}
+.tl-scene-layer canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tl-scene-frame { position: absolute; inset: 0; border-radius: inherit; }
+.tl-scene-frame::before,
+.tl-scene-frame::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.tl-scene-frame::before {
+  background:
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--scene-primary) 32%, transparent), transparent 35%),
+    radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--scene-secondary) 28%, transparent), transparent 40%);
+  box-shadow: inset 0 0 80px rgba(8, 13, 24, .26);
+}
+.tl-scene-frame::after {
+  inset: 10px;
+  border: 1px solid color-mix(in srgb, var(--scene-secondary) 50%, transparent);
+  background:
+    linear-gradient(var(--scene-primary), var(--scene-primary)) 0 0 / 62px 3px,
+    linear-gradient(var(--scene-primary), var(--scene-primary)) 0 0 / 3px 29px,
+    linear-gradient(var(--scene-secondary), var(--scene-secondary)) 100% 100% / 62px 3px,
+    linear-gradient(var(--scene-secondary), var(--scene-secondary)) 100% 100% / 3px 29px;
+  background-repeat: no-repeat;
+  opacity: .7;
+}
+.tl-scene-bleed,
+.tl-scene-bleed .tl-scene-frame { border-radius: 0; }
+.tl-scene-bleed .tl-scene-frame::after { display: none; }
+.tl-scene-layer:is([data-motif="water"], [data-motif="waves"]) .tl-scene-frame::before {
+  background:
+    repeating-linear-gradient(116deg, transparent 0 36px, rgba(213, 255, 255, .13) 47px, transparent 62px 128px),
+    linear-gradient(180deg, color-mix(in srgb, var(--scene-secondary) 23%, transparent), transparent 28%);
+  mask-image: linear-gradient(#000, transparent 36%, transparent 85%, #000);
+}
+.tl-scene-layer:is([data-motif="grid"], [data-motif="glitch"], [data-motif="metal"]) .tl-scene-frame::before {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 37px, color-mix(in srgb, var(--scene-secondary) 10%, transparent) 37px 38px),
+    repeating-linear-gradient(0deg, transparent 0 37px, color-mix(in srgb, var(--scene-secondary) 10%, transparent) 37px 38px);
+  mask-image: radial-gradient(ellipse, transparent 48%, #000 100%);
+}
+.tl-scene-layer:is([data-motif="speed"], [data-motif="sand"], [data-motif="snow"]) .tl-scene-frame::after {
+  border: 0;
+  background:
+    repeating-linear-gradient(119deg, var(--scene-primary) 0 5px, transparent 5px 12px) 1% 1% / 90px 6px,
+    repeating-linear-gradient(119deg, var(--scene-secondary) 0 5px, transparent 5px 12px) 99% 99% / 90px 6px;
+  background-repeat: no-repeat;
+}
+.tl-scene-layer:is([data-motif="stage"], [data-motif="hearts"]) .tl-scene-frame::before {
+  background:
+    conic-gradient(from 148deg at 12% 0%, transparent 0 4deg, color-mix(in srgb, var(--scene-primary) 26%, transparent) 11deg, transparent 29deg),
+    conic-gradient(from 182deg at 88% 0%, transparent 0 4deg, color-mix(in srgb, var(--scene-secondary) 22%, transparent) 13deg, transparent 31deg);
+  mask-image: linear-gradient(#000, transparent 55%);
+}
+.tl-scene-layer:is([data-motif="mist"], [data-motif="embers"]) .tl-scene-frame::before {
+  background: radial-gradient(ellipse, transparent 54%, rgba(13, 8, 23, .54));
+}
+.tl-scene-layer:is([data-motif="clouds"], [data-motif="meadow"], [data-motif="mist"], [data-motif="steam"]) .tl-scene-frame::after {
+  display: none;
+}
+.tl-scene-layer:is([data-motif="beads"], [data-motif="paint"], [data-motif="paper"]) .tl-scene-frame::after {
+  border-style: dashed;
+  opacity: .42;
+}
+.tl-scene-enhanced :is(.tl-bar-track, .tl-bar-fill, .tl-lb-row, .tl-feed-row) {
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 2px 5px rgba(8, 13, 24, .20);
+}
+.tl-scene-enhanced .tl-bar-fill {
+  border-top: 2px solid rgba(255, 255, 255, .28);
+}
+.tl-scene-enhanced .tl-lb-rank { font-variant-numeric: tabular-nums; }
+.tl-scene-enhanced .tl-lb-row:first-child {
+  outline: 1px solid rgba(255, 214, 134, .46);
+  outline-offset: -1px;
+}
+.tl-scene-enhanced button:focus-visible,
+#tl-sim-panel :is(button, input):focus-visible {
+  outline: 3px solid #79e9ff;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-scene-enhanced .tl-bar-fill { transition: none; }
+}

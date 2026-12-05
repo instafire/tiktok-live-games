@@ -35,3 +35,32 @@
 .fw-ov-head { font-size: 28px; font-weight: 800; letter-spacing: 2px; margin-top: 28px; color: #93c5fd; }
 .fw-ov-row { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 30px; margin-top: 10px; }
 #fw-overlay-note { font-size: 28px; margin-top: 28px; opacity: .85; }
+
+#fw-map {
+  position: relative;
+  isolation: isolate;
+  grid-template: repeat(6, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
+  gap: 5px;
+  border: 2px solid #435e7a;
+  border-radius: 20px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 49px, #84b7da19 50px),
+    repeating-linear-gradient(90deg, transparent 0 49px, #84b7da19 50px),
+    radial-gradient(ellipse at 20% 20%, #233951, transparent 64%),
+    #111e38;
+}
+.fw-routes { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.fw-region {
+  margin: 7px 3px;
+  border: 2px solid color-mix(in srgb, var(--owner) 62%, #a4c9df);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--owner) 65%, #142539), #111e36 88%);
+}
+.fw-region[data-hit] { box-shadow: inset 0 0 0 3px #daecff29, 0 0 14px color-mix(in srgb, var(--owner) 50%, transparent); }
+.fw-region-flag { font-size: 47px; }
+.fw-region-name { font-size: 18px; }
+.fw-neutral { border-style: dashed; }
+.fw-attack {
+  position: absolute; z-index: 1; pointer-events: none;
+  font-size: 64px; font-weight: 900;
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #9ae3ff);
+}

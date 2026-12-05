@@ -5,6 +5,7 @@
 <title>Quiet Run — TikTok LIVE Game</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../engine/tiklive.css">
+<link rel="stylesheet" href="../../engine/scenes.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,12 +18,14 @@
     <div id="qr-she-line"><span id="qr-she-dist">👣 SHE is 100m behind you</span><span id="qr-she-bar"><span id="qr-she-fill"></span></span></div>
   </div>
   <div id="qr-corridor">
+    <div id="qr-exit-light" aria-hidden="true"></div>
     <div id="qr-wall-left"></div>
     <div id="qr-wall-right"></div>
     <div id="qr-floor"></div>
     <div id="qr-she"><div class="qr-she-hair"></div><div class="qr-she-eye left"></div><div class="qr-she-eye right"></div></div>
     <div id="qr-obstacles"></div>
-    <div id="qr-player">🏃</div>
+    <div id="qr-player" aria-hidden="true"></div>
+    <div id="qr-action-cue"></div>
     <div id="qr-flicker"></div>
     <div id="qr-vignette"></div>
   </div>
@@ -51,5 +54,7 @@
 </div>
 <script src="../../engine/tiklive.js"></script>
 <script src="game.js"></script>
+<script src="../../engine/scene-profiles.js"></script>
+<script src="../../engine/scenes.js"></script>
 </body>
 </html>

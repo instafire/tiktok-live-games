@@ -92,6 +92,9 @@
 
   // Pooled rendered presents (max SETTINGS.maxVisiblePresents). Each is a
   // cheap canvas rect; the rest of the pile exists only as a number.
+  var deliveries = [];
+  var pausedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  var animationTime = 0;
   var pool = []; // {x, y, w, h, color, ribbon, rot}
   var particles = []; // fireworks / pops: {x, y, vx, vy, life, color, size}
   var COLORS = ['#e11d48', '#16a34a', '#d97706', '#2563eb', '#9333ea', '#db2777', '#0891b2'];
@@ -114,7 +117,10 @@
   }
   function removeVisible(n) {
     var take = Math.min(n, pool.length);
-    for (var i = 0; i < take; i++) pool.splice(Math.floor(Math.random() * pool.length), 1);
+    for (var i = 0; i < take; i++) {
+      var box = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+      if (!pausedMotion.matches && i < 5 && deliveries.length < 30) deliveries.push({box: box, at: animationTime});
+    }
     return take;
   }
 
@@ -239,6 +245,28 @@
       return '<div class="pp-penguin">🐧<span class="pp-penguin-name">' + TikLive.escapeHtml(h.name) + '</span></div>';
     }).join('');
   }
+  function drawParcel(parcel, x, y, rotation, size) {
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(rotation); ctx.scale(size, size);
+    var w = parcel.w, h = parcel.h;
+    ctx.fillStyle = '#536b9640';
+    ctx.beginPath(); ctx.ellipse(4, h / 2 + 3, w * .62, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = parcel.color;
+    ctx.fillRect(-w / 2, -h / 2, w, h);
+    ctx.fillStyle = '#0f1d414e';
+    ctx.fillRect(w * .29, -h / 2, w * .21, h);
+    ctx.fillStyle = '#fff2d44a'; ctx.fillRect(-w / 2, -h / 2, w, h * .25);
+    ctx.fillStyle = parcel.ribbon;
+    ctx.fillRect(-3, -h / 2, 6, h);
+    ctx.fillRect(-w / 2, -3, w, 6);
+    ctx.strokeStyle = parcel.ribbon; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(0, -h / 2 + 3);
+    ctx.bezierCurveTo(-18, -h / 2 - 1, -12, -h / 2 - 15, 0, -h / 2 + 3);
+    ctx.bezierCurveTo(12, -h / 2 - 15, 18, -h / 2 - 1, 0, -h / 2 + 3);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawScene() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     // dusk sky + snow field
@@ -249,13 +277,29 @@
     sky.addColorStop(1, '#f8fafc');
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    // moon + warm workshop lights
-    ctx.fillStyle = '#fef9c3';
+    // Pines frame the workshop and light the path to the sleigh.
+    ctx.fillStyle = '#faf4c8';
     ctx.beginPath(); ctx.arc(880, 110, 46, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fbbf24';
-    [[90, 130], [180, 110], [700, 150]].forEach(function (p) {
-      ctx.beginPath(); ctx.arc(p[0], p[1], 8, 0, Math.PI * 2); ctx.fill();
-    });
+    for (var star = 0; star < 56; star++) {
+      ctx.fillStyle = star % 3 ? '#dce8f3a2' : '#fff5ba';
+      ctx.fillRect(star * 197 % canvas.width, 23 + star * 113 % 298, 2 + star % 3, 2 + star % 3);
+    }
+    for (var tree = 0; tree < 13; tree++) {
+      var left = tree * 91 - 24;
+      var tall = 108 + tree * 27 % 100;
+      var ground = 458 + tree % 3 * 9;
+      ctx.fillStyle = tree % 2 ? '#263d58' : '#324a61';
+      for (var level = 0; level < 3; level++) {
+        var y = ground - tall + level * tall * .22;
+        ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(left + 35 + level * 11, y + tall * .54);
+        ctx.lineTo(left - 35 - level * 11, y + tall * .54); ctx.fill();
+      }
+    }
+    ctx.fillStyle = '#9f5557'; ctx.fillRect(115, 315, 228, 151);
+    ctx.fillStyle = '#f2edee';
+    ctx.beginPath(); ctx.moveTo(88, 322); ctx.lineTo(229, 230); ctx.lineTo(372, 322); ctx.fill();
+    ctx.fillStyle = '#ffd791'; ctx.fillRect(139, 353, 53, 51); ctx.fillRect(266, 353, 53, 51);
+    ctx.fillStyle = '#40334d'; ctx.fillRect(212, 364, 34, 103);
     // snow ground
     ctx.fillStyle = '#f1f5f9';
     ctx.beginPath();
@@ -266,18 +310,20 @@
     ctx.lineTo(0, canvas.height);
     ctx.closePath(); ctx.fill();
     // pooled presents (cap enforced — the rest is a number, not nodes)
-    pool.forEach(function (p) {
-      ctx.save();
-      ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
-      ctx.rotate(p.rot);
-      ctx.fillStyle = p.color;
-      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-      ctx.fillStyle = p.ribbon;
-      ctx.fillRect(-4, -p.h / 2, 8, p.h);
-      ctx.fillRect(-p.w / 2, -4, p.w, 8);
-      ctx.strokeStyle = 'rgba(0,0,0,0.25)';
-      ctx.strokeRect(-p.w / 2, -p.h / 2, p.w, p.h);
-      ctx.restore();
+    pool.forEach(function (p) { drawParcel(p, p.x + p.w / 2, p.y + p.h / 2, p.rot, 1); });
+    // Collected parcels arc out of the field into the cargo rail.
+    ctx.strokeStyle = '#a65c52'; ctx.lineWidth = 9;
+    ctx.beginPath(); ctx.moveTo(713, 737); ctx.quadraticCurveTo(839, 775, 995, 735); ctx.stroke();
+    ctx.fillStyle = '#78445d';
+    ctx.beginPath(); ctx.moveTo(724, 654); ctx.lineTo(989, 654); ctx.lineTo(961, 732); ctx.lineTo(750, 732); ctx.fill();
+    ctx.fillStyle = '#ffcb77'; ctx.fillRect(749, 711, 214, 7);
+    deliveries = deliveries.filter(function (item) { return animationTime - item.at < 630; });
+    deliveries.forEach(function (item) {
+      var time = (animationTime - item.at) / 630;
+      var box = item.box;
+      drawParcel(box, box.x + (865 - box.x) * time,
+        box.y + (684 - box.y) * time - Math.sin(time * Math.PI) * 104,
+        box.rot + time * .5, 1 - time * .46);
     });
     // pile count label when the numeric pile exceeds the visible pool
     if (state.pile > pool.length) {
@@ -377,13 +423,10 @@
   setInterval(function () {
     if (!TikLive.isConnected()) return; // disconnect freezes the pile
     // batch-render spawns: at most spawnBatchPerSecond per second, rest stays numeric
-    if (state.pendingPresents > 0) {
-      var batch = Math.min(state.pendingPresents, Math.ceil(SETTINGS.spawnBatchPerSecond / 10));
-      var spawned = spawnVisible(batch);
-      state.pendingPresents -= spawned;
-      if (spawned < batch) state.pendingPresents = Math.max(0, state.pendingPresents - 0); // pool full: remainder stays counted
-      if (pool.length >= SETTINGS.maxVisiblePresents) state.pendingPresents = 0; // pool full: all further presents are numeric only
-    }
+    var visibleTarget = Math.min(state.pile, SETTINGS.maxVisiblePresents);
+    var batch = Math.min(visibleTarget - pool.length, Math.ceil(SETTINGS.spawnBatchPerSecond / 10));
+    if (batch > 0) spawnVisible(batch);
+    state.pendingPresents = Math.max(0, visibleTarget - pool.length);
     // Santa + helpers collect continuously (empty-room trickle: the pile still moves)
     state.collectFrac += collectRate() / 10;
     var whole = Math.floor(state.collectFrac);
@@ -398,7 +441,15 @@
     particles = particles.filter(function (pt) { return pt.life > 0; });
     renderHUD();
   }, 100);
-  (function raf() { drawScene(); requestAnimationFrame(raf); })();
+  var lastFrame = performance.now();
+  (function raf(now) {
+    if (Number.isFinite(now)) {
+      if (TikLive.isConnected()) animationTime += Math.min(50, now - lastFrame);
+      lastFrame = now;
+    }
+    drawScene();
+    requestAnimationFrame(raf);
+  })();
 
   // ------------------------------------------------------------ boot
   // seed a starting pile so the scene is alive before the first gift

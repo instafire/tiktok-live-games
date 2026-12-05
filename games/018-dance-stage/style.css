@@ -56,3 +56,83 @@
 #ds-feed .tl-feed-row { font-size: 26px; }
 #ds-bottom { padding: 16px 30px 34px; }
 #ds-cta { font-size: 28px; font-weight: 800; text-align: center; background: linear-gradient(90deg, #ff2d78, #a855f7, #22d3ee); border-radius: 16px; padding: 14px 10px; color: #fff; }
+
+/* A truss and LED floor reflect the existing gift-triggered spotlight. */
+#ds-stage {
+  background:
+    radial-gradient(ellipse at 19% 1%, #af355ba0, transparent 47%),
+    radial-gradient(ellipse at 82% 4%, #2569a4aa, transparent 47%),
+    linear-gradient(#291b4c, #0b1023);
+}
+#ds-stage::before,
+#ds-stage::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+#ds-stage::before {
+  inset: 0 0 auto;
+  height: 42px;
+  border-bottom: 5px solid #8292bd7d;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 30px, #7380ac7a 31px 38px),
+    repeating-linear-gradient(-45deg, transparent 0 30px, #7380ac7a 31px 38px),
+    #140d27;
+}
+#ds-stage::after {
+  inset: 48% -36% -42%;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 118px, #66e5ff63 119px 123px),
+    repeating-linear-gradient(180deg, transparent 0 100px, #ed6bff63 101px 104px);
+  transform: perspective(410px) rotateX(48deg);
+  transform-origin: center bottom;
+  mask-image: linear-gradient(transparent 30%, #000 76%);
+}
+.ds-spot { opacity: .48; }
+.ds-active .ds-figure { filter: drop-shadow(0 8px 18px #edaaff80); }
+@media (prefers-reduced-motion: reduce) {
+  .ds-spot { animation: none; }
+}
+
+#ds-stage[data-routine] {
+  background:
+    radial-gradient(ellipse at var(--spot-x) 42%, color-mix(in srgb, var(--featured) 46%, transparent), transparent 49%),
+    linear-gradient(#211a47, #0d1027);
+}
+#ds-cue {
+  position: absolute; z-index: 6; left: 8%; right: 8%; top: 60px;
+  border-top: 4px solid #e6d7f759;
+  padding: 10px 0; text-align: center;
+  color: #fff0f8; font-size: 24px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+#ds-cue:empty { display: none; }
+#ds-cue::before {
+  content: ""; position: absolute; left: 0; top: 0; height: 4px;
+  width: var(--set-progress, 0%); background: var(--featured, #b7e3ff);
+}
+.ds-figure { perspective: 440px; }
+.ds-head::after {
+  content: ""; position: absolute; left: 17px; top: 31px; width: 8px; height: 8px; border-radius: 50%;
+  background: #271a29; box-shadow: 28px 0 #271a29;
+}
+.ds-torso { box-shadow: inset 9px 0 0 #fff3, inset -8px 0 0 #1a133856, 0 9px 9px #10152460; }
+.ds-arm { border-bottom: 12px solid color-mix(in srgb, var(--costume) 50%, #f6deec); }
+.ds-leg { transform-origin: center top; }
+.ds-leg::after { content: ""; position: absolute; inset: auto -6px 0; height: 14px; border-radius: 7px; background: var(--costume); }
+.ds-move-bounce .ds-torso { background-image: radial-gradient(circle, #fffcead6 0 1.6px, transparent 3px) !important; background-size: 13px 13px !important; }
+.ds-move-spin .ds-torso { border-top: 10px solid #d6f7f4; border-bottom: 14px solid #293f78; }
+.ds-move-wave .ds-torso { border: 5px solid #b5acff; border-radius: 28px 28px 16px 16px; }
+.ds-move-shuffle .ds-torso { border-left: 7px solid #f5e3b7; border-right: 7px solid #f5e3b7; }
+.ds-move-spin.ds-dancing .ds-figure { animation: ds-turn 1.05s ease-in-out infinite; animation-delay: var(--dance-offset); }
+.ds-move-bounce.ds-dancing .ds-leg { animation: ds-step .55s ease-in-out infinite; }
+.ds-move-shuffle.ds-dancing .ds-torso { animation: ds-lean .6s ease-in-out infinite; }
+@keyframes ds-turn {
+  0% { transform: rotateY(0) translateY(0); }
+  50% { transform: rotateY(180deg) translateY(-16px); }
+  100% { transform: rotateY(360deg) translateY(0); }
+}
+@keyframes ds-step { 45% { transform: rotate(-14deg); } }
+@keyframes ds-lean { 0%,100% { transform: skewX(-5deg); } 50% { transform: skewX(5deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #ds-stage *, #ds-stage.ds-pulse { animation: none !important; transition: none; }
+}

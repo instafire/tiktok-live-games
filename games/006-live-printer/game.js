@@ -25,7 +25,7 @@ var state = {
   spamSeen: {},                 // viewer|text -> timestamp
   joinsThisMinute: 0,
   joinMinuteStart: Date.now(),
-  likeTop: {},                  // liker -> count in current batch
+  likeTop: new Map(),                  // liker -> count in current batch
   likeBatchCount: 0,
   events: 0,
   lastPrintAt: 0,
@@ -47,17 +47,37 @@ var celebrationText = document.getElementById('celebration-text');
 var printerEls = Array.prototype.slice.call(document.querySelectorAll('.printer'));
 var printerIdx = 0;
 var pumpTimer = null;
+var posterTimer = null;
+var celebrationTimer = null;
+var paperMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+var printerAnimations = new Map();
 
-var likeMeter = TikLive.createLikeMeter(500, function (batch) {
-  // aggregate: one slip per likesPerPrint, naming the top liker of the batch
-  state.likeBatchCount += batch;
-  while (state.likeBatchCount >= SETTINGS.likesPerPrint) {
-    state.likeBatchCount -= SETTINGS.likesPerPrint;
-    var top = Object.keys(state.likeTop).sort(function (a, b) { return state.likeTop[b] - state.likeTop[a]; })[0] || 'the chat';
-    enqueue({ kind: 'like', viewer: TikLive.viewerFrom(top), text: SETTINGS.likesPerPrint + ' likes — top tapper: ' + top, cls: 'like' });
-    state.likeTop = {};
+function makeLikeSlip() {
+  var top = null;
+  var high = -1;
+  state.likeTop.forEach(function (entry) {
+    if (entry.count > high) { high = entry.count; top = entry.viewer; }
+  });
+  enqueue({ kind: 'like', kindLabel: 'Likes', viewer: top, cls: 'like',
+    text: SETTINGS.likesPerPrint + ' likes · top tapper: ' + top.name });
+  state.likeTop.clear();
+  state.likeBatchCount = 0;
+}
+
+function addLikes(viewer, count) {
+  var threshold = Math.max(1, SETTINGS.likesPerPrint);
+  // The queue can only retain its latest tally slips.
+  count = Math.min(count, threshold * (SETTINGS.maxQueue + 1));
+  while (count > 0) {
+    var portion = Math.min(count, threshold - state.likeBatchCount);
+    var entry = state.likeTop.get(viewer.name) || { count: 0, viewer: viewer };
+    entry.count += portion;
+    state.likeTop.set(viewer.name, entry);
+    state.likeBatchCount += portion;
+    count -= portion;
+    if (state.likeBatchCount >= threshold) makeLikeSlip();
   }
-});
+}
 
 function enqueue(job) {
   // queue cap: keep the latest N jobs; drop the oldest low-priority (like/join) job first
@@ -91,14 +111,49 @@ function slipHTML(job) {
     '<div class="slip-name">' + TikLive.escapeHtml(job.viewer.name) + '</div>' +
     '<div class="slip-text">' + TikLive.escapeHtml(job.text || '') + '</div>' + stamp + '</div></div>';
 }
+function showSlip(job) {
+  activeSlip.innerHTML = slipHTML(job);
+  activeLabel.textContent = 'Printer ' + job.printerNumber + ' · ' + (job.kindLabel || job.kind) + ' · ' + job.viewer.name;
+  activeSlip.classList.toggle('featured-poster', job.tier === 'large');
+}
+
+function feedPaper(job) {
+  var printer = printerEls[job.printerNumber - 1];
+  var tray = printer.querySelector('.paper-out');
+  var previous = printerAnimations.get(printer);
+  if (previous) previous.cancel();
+  tray.textContent = '#' + job.printNumber + '  ' + (job.kindLabel || job.kind);
+  tray.dataset.paper = job.cls || job.kind;
+  printer.classList.add('busy');
+  var duration = state.queue.length > 3 ? 320 : 575;
+  var frames = paperMotion.matches
+    ? [{ opacity: 1 }, { opacity: 1 }, { opacity: 0 }]
+    : [{ height: '0px', opacity: 1 }, { height: '74px', opacity: 1, offset: .57 }, { height: '82px', opacity: 0 }];
+  var motion = tray.animate(frames, { duration: duration });
+  printerAnimations.set(printer, motion);
+  motion.finished.catch(function () {}).finally(function () {
+    if (printerAnimations.get(printer) !== motion) return;
+    printerAnimations.delete(printer);
+    printer.classList.remove('busy');
+  });
+}
+
 function doPrint(job) {
   state.prints++;
   state.sessionTotal++;
   state.pile++;
   state.lastPrintAt = Date.now();
   state.lastMinutePrints.push(Date.now());
-  activeSlip.innerHTML = slipHTML(job);
-  activeLabel.textContent = '🖨️ Printing: ' + job.kindLabel + ' — ' + job.viewer.name;
+  job.printerNumber = printerIdx++ % printerEls.length + 1;
+  job.printNumber = state.sessionTotal;
+  if (job.tier === 'large') {
+    clearTimeout(posterTimer);
+    showSlip(job);
+    posterTimer = setTimeout(function () {
+      posterTimer = null;
+      if (state.recent.length) showSlip(state.recent[0]);
+    }, 2800);
+  } else if (!posterTimer) showSlip(job);
   // pinboard: newest first, keep 4
   state.recent.unshift(job);
   if (state.recent.length > 4) state.recent.pop();
@@ -109,11 +164,7 @@ function doPrint(job) {
       '<div class="pin-text">' + TikLive.escapeHtml((j.kindLabel || j.kind) + (j.text ? ': ' + j.text : '')) + '</div>';
     pinboardEl.appendChild(pin);
   });
-  // printer animation: light up next printer in rotation
-  var p = printerEls[printerIdx % printerEls.length];
-  printerIdx++;
-  p.classList.add('busy');
-  setTimeout(function () { p.classList.remove('busy'); }, 500);
+  feedPaper(job);
   if (job.kind === 'gift') TikLive.audio.chaChing();
   else if (job.kind === 'follow') TikLive.audio.pop();
   else TikLive.audio.beep(990, 90);
@@ -125,7 +176,8 @@ function doPrint(job) {
     celebrationText.textContent = TikLive.fmtNum(SETTINGS.milestoneInterval) + ' PRINTS! Pile collected 📚';
     celebrationEl.classList.remove('hidden');
     TikLive.audio.fanfare();
-    setTimeout(function () { celebrationEl.classList.add('hidden'); }, 3500);
+    clearTimeout(celebrationTimer);
+    celebrationTimer = setTimeout(function () { celebrationEl.classList.add('hidden'); }, 3500);
   }
   updateHud();
 }
@@ -173,8 +225,7 @@ TikLive.on('follow', function (ev) {
 });
 TikLive.on('like', function (ev) {
   state.events++;
-  state.likeTop[ev.viewer.name] = (state.likeTop[ev.viewer.name] || 0) + (ev.count || 1);
-  likeMeter.add(ev.count || 1);
+  addLikes(ev.viewer, Math.max(0, Math.floor(ev.count || 1)));
 });
 TikLive.on('share', function (ev) {
   state.events++;
@@ -213,6 +264,14 @@ TikLive.registerGame(GAME_ID, {
   reset: function () {
     state.prints = 0; state.sessionTotal = 0; state.pile = 0; state.milestones = 0;
     state.queue = []; state.recent = []; state.events = 0;
+    state.likeTop.clear(); state.likeBatchCount = 0;
+    state.spamSeen = {}; state.lastMinutePrints = [];
+    clearTimeout(pumpTimer); pumpTimer = null;
+    clearTimeout(posterTimer); posterTimer = null;
+    clearTimeout(celebrationTimer);
+    celebrationEl.classList.add('hidden');
+    activeSlip.classList.remove('featured-poster');
+    printerAnimations.forEach(function (animation) { animation.cancel(); });
     pinboardEl.innerHTML = ''; activeSlip.innerHTML = '';
     activeLabel.textContent = '🖨️ Do anything — it gets printed!';
     updateHud();
