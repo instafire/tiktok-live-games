@@ -90,3 +90,46 @@
 #vt-waitlist:empty { display: none; }
 #vt-moment { bottom: 12px; left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 960px; min-height: 0; font-size: 27px; background: rgba(5,46,22,.88); border: 2px solid rgba(134,239,172,.9); border-radius: 999px; padding: 9px 28px; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
 #vt-fx { display: none; }
+
+/* ===== PASS-2: hero UI, tension, combo, attract, recap, declutter ===== */
+.p2-fx { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:7; }
+.p2-hero { position:absolute; top:76px; left:50%; transform:translateX(-50%); z-index:7;
+  text-align:center; pointer-events:none; background:rgba(4,40,30,.9); border:3px solid #4ade80;
+  border-radius:20px; padding:6px 34px 8px; box-shadow:0 10px 34px rgba(0,0,0,.5);
+  min-width:270px; line-height:1.08; }
+.p2-hero-k { font-size:21px; font-weight:900; letter-spacing:3px; color:#4ade80; }
+.p2-hero-v { font-size:54px; font-weight:900; color:#fff; text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 26px #4ade80; font-variant-numeric:tabular-nums; }
+.p2-hero-sub { font-size:22px; font-weight:800; color:rgba(255,255,255,.92); }
+.p2-tension { position:absolute; bottom:118px; left:50%; transform:translateX(-50%); z-index:8;
+  font-size:31px; font-weight:900; color:#fff; background:rgba(217,119,6,.95); border:3px solid #fff;
+  border-radius:999px; padding:9px 30px; white-space:nowrap; box-shadow:0 8px 30px rgba(0,0,0,.55);
+  animation:p2-pulse .62s ease-in-out infinite alternate; pointer-events:none; line-height:1.2; }
+@keyframes p2-pulse { from{transform:translateX(-50%) scale(1)} to{transform:translateX(-50%) scale(1.055)} }
+.p2-combo { position:absolute; top:244px; left:50%; transform:translateX(-50%); z-index:8;
+  font-size:30px; font-weight:900; color:#451a03; background:linear-gradient(180deg,#fde047,#f59e0b);
+  border:3px solid #fff7ed; border-radius:999px; padding:5px 28px; box-shadow:0 8px 28px rgba(245,158,11,.65);
+  pointer-events:none; line-height:1.2; white-space:nowrap; }
+.p2-attract { position:absolute; bottom:118px; left:50%; transform:translateX(-50%); z-index:8;
+  font-size:32px; font-weight:900; color:#fff; background:rgba(0,0,0,.72); border:3px dashed #4ade80;
+  border-radius:20px; padding:13px 34px; text-align:center; max-width:920px; line-height:1.3;
+  animation:p2-bob 1.6s ease-in-out infinite alternate; pointer-events:none; }
+.p2-attract-step { color:#4ade80; }
+@keyframes p2-bob { from{margin-bottom:0} to{margin-bottom:10px} }
+.p2-recap { position:absolute; bottom:196px; left:50%; transform:translateX(-50%); z-index:9;
+  font-size:30px; font-weight:900; color:#fff; background:rgba(4,40,30,.9); border:3px solid #4ade80;
+  border-radius:20px; padding:12px 32px; text-align:center; max-width:940px; line-height:1.32;
+  box-shadow:0 12px 40px rgba(0,0,0,.6); pointer-events:none; }
+.p2-float { position:absolute; z-index:8; transform:translate(-50%,0); font-size:38px; font-weight:900;
+  color:#fff; text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 22px #4ade80; pointer-events:none;
+  white-space:nowrap; line-height:1.2; }
+.p2-float.big { font-size:58px; color:#fde047; }
+.p2-mute { position:absolute; top:16px; right:18px; z-index:30; width:62px; height:62px;
+  border-radius:50%; border:3px solid rgba(255,255,255,.75); background:rgba(0,0,0,.5);
+  font-size:30px; cursor:pointer; line-height:1; }
+.p2-prompt { font-size:30px !important; line-height:1.32 !important; animation:p2-promptglow 1.8s ease-in-out infinite alternate; }
+.p2-prompt small { display:block; font-size:21px; font-weight:700; opacity:.88; margin-top:3px; }
+@keyframes p2-promptglow { from{filter:brightness(1)} to{filter:brightness(1.22)} }
+#vt-feed .tl-feed-row:nth-child(n+4) { display:none; }
+#vt-feed .tl-feed-row { font-size:22px; }
+#vt-progress .tl-bar-value { display:none; }
+

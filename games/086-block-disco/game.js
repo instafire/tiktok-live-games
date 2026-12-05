@@ -645,7 +645,7 @@
     [-1, 1].forEach(function (d) {
       if (excited) { bdX.strokeStyle = '#1f2937'; bdX.lineWidth = 5 * s; bdX.lineCap = 'round'; bdX.beginPath(); bdX.arc(x + d * 17 * s, y - 2 * s, 10 * s, Math.PI * 1.1, Math.PI * 1.9); bdX.stroke(); }
       else if (blink) bdLine(x + d * 17 * s - 8 * s, y - 6 * s, x + d * 17 * s + 8 * s, y - 6 * s, '#1f2937', 5 * s);
-      else { bdCirc(x + d * 17 * s, y - 6 * s, 8.5 * s, '#ffffff'); bdCirc(x + d * 17 * s + Math.sin(t * 2 + seed) * 2 * s, y - 5 * s, 4.6 * s, '#1f2937'); bdCirc(x + d * 19 * s, y - 9 * s, 1.8 * s, '#fff'); }
+      else { var gazeD = Math.sin(t * 2.6 + seed) * 3.4 * s; bdCirc(x + d * 17 * s, y - 6 * s, 8.5 * s, '#ffffff'); bdCirc(x + d * 17 * s + gazeD, y - 5 * s, 4.6 * s, '#1f2937'); bdCirc(x + d * 19 * s + gazeD, y - 9 * s, 1.8 * s, '#fff'); } /* pass2 eyes follow the beat */
       bdEll(x + d * 30 * s, y + 10 * s, 10 * s, 6 * s, 'rgba(244,114,182,.65)');
     });
     bdX.strokeStyle = '#7f1d1d'; bdX.lineCap = 'round';
@@ -1145,3 +1145,229 @@
   requestAnimationFrame(bdLoop);
 
 })();
+
+/* ===== PASS-2 DEEP QUALITY LAYER (presentation only; mechanics untouched) =====
+   Hero count-up, tension callout, combo streak, anticipation->burst juice,
+   gravity particles + 3-layer parallax ambient, floating text, rank-change
+   animation, attract teaching, recap toast, tiered synth SFX + mute. */
+(function () {
+  'use strict';
+  var C = {"scene": "bd-scene", "cta": "bd-cta", "board": "bd-leaderboard", "colors": ["#e879f9", "#22d3ee", "#fde047", "#f472b6", "#a3e635"], "shape": "note", "scale": 494, "combo": "🪩 DANCE STREAK", "prompt": "💬 Type <b>DANCE</b> to join the floor — comments bust a move!<small>🎁 gifts buy seats up to the 👑 THRONE · fill energy for 💥 THE DROP</small>", "teach": ["💬 Type <b>DANCE</b> — your dancer hits the floor", "🪩 Comments make your dancer bust a move", "🎁 Large gift takes the 👑 THRONE — fill energy for THE DROP!"], "giftText": {"small": "⭐ {name} moves up a seat!", "medium": "🛋️ {name} takes a VIP seat!", "large": "👑 {name} CLAIMS THE THRONE!!"}, "socialText": {"share": "🪩 {name} brought friends to the party!", "follow": "✨ {name} joins the floor glowing!"},hero:function(s){return ['⚡ ENERGY TO THE DROP',Math.max(0,s.energyTarget-s.energy),'','🪩 '+s.dancers.length+' dancers · drops so far: '+s.drops+(s.king?' · 👑 '+s.king.name:'')]},tension:function(s){var pct=s.energy/s.energyTarget;if(s.phase!=='drop'&&pct>=0.85)return '💥 THE DROP IS COMING — KEEP CHATTING!';if(s.challengers.length&&s.king)return '👑 THRONE CHALLENGE: '+s.challengers[0].name+' vs '+s.king.name+'!';return null},recap:function(p,s){if(p.drops<s.drops)return '💥 RECAP: THE DROP #'+s.drops+'! '+s.dancers.length+' dancers went wild'+(s.king?' · 👑 '+s.king.name+' holds the throne':'');if(p.king&&s.king&&p.king.name!==s.king.name)return '👑 RECAP: '+s.king.name+' dethroned '+p.king.name+'! Throne changes: '+s.throneChanges;return null}};
+  var stage = document.getElementById('stage');
+  var scene = document.getElementById(C.scene);
+  if (!stage || !scene) return;
+  function el(cls, html) { var d = document.createElement('div'); d.className = cls; if (html) d.innerHTML = html; return d; }
+  var hero = el('p2-hero', '<div class="p2-hero-k"></div><div class="p2-hero-v">0</div><div class="p2-hero-sub"></div>');
+  var tension = el('p2-tension'); tension.style.display = 'none';
+  var combo = el('p2-combo'); combo.style.display = 'none';
+  var attract = el('p2-attract');
+  var recap = el('p2-recap'); recap.style.display = 'none';
+  var mute = document.createElement('button'); mute.className = 'p2-mute'; mute.type = 'button';
+  mute.textContent = TikLive.audio.isMuted() ? '🔇' : '🔊'; mute.title = 'Sound on/off';
+  mute.addEventListener('click', function () {
+    TikLive.audio.setMuted(!TikLive.audio.isMuted());
+    mute.textContent = TikLive.audio.isMuted() ? '🔇' : '🔊';
+    if (!TikLive.audio.isMuted()) TikLive.audio.pop();
+  });
+  var cv = document.createElement('canvas'); cv.className = 'p2-fx';
+  scene.appendChild(cv); scene.appendChild(hero); scene.appendChild(tension);
+  scene.appendChild(combo); scene.appendChild(attract); scene.appendChild(recap);
+  stage.appendChild(mute);
+  var cta = document.getElementById(C.cta);
+  if (cta) { cta.title = cta.textContent; cta.innerHTML = C.prompt; cta.classList.add('p2-prompt'); }
+  var ctx = cv.getContext('2d'), parts = [], motes = [];
+  function sizeFx() { cv.width = scene.clientWidth || 1032; cv.height = scene.clientHeight || 1000; }
+  sizeFx(); window.addEventListener('resize', sizeFx);
+  for (var i = 0; i < 42; i++) motes.push({ x: Math.random(), y: Math.random(), z: i % 3, p: Math.random() * 7 });
+  function burst(x, y, n, power) {
+    for (var j = 0; j < n; j++) {
+      var a = Math.random() * Math.PI * 2, sp = (0.25 + Math.random()) * power;
+      parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - power * 0.55,
+        life: 1, decay: 0.011 + Math.random() * 0.014, s: 5 + Math.random() * 11,
+        c: C.colors[j % C.colors.length], rot: Math.random() * 7, vr: (Math.random() - .5) * .35 });
+    }
+    if (parts.length > 340) parts.splice(0, parts.length - 340);
+  }
+  function shape(p) {
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.7)); ctx.fillStyle = p.c; ctx.strokeStyle = p.c;
+    var s = p.s;
+    if (C.shape === 'star') { ctx.beginPath(); for (var k = 0; k < 8; k++) { var r = k % 2 ? s * .38 : s, a = k * Math.PI / 4; ctx[k ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); }
+    else if (C.shape === 'heart') { ctx.beginPath(); ctx.moveTo(0, s * .9); ctx.bezierCurveTo(-2.2 * s, -s * .6, -s * .6, -1.7 * s, 0, -s * .6); ctx.bezierCurveTo(s * .6, -1.7 * s, 2.2 * s, -s * .6, 0, s * .9); ctx.fill(); }
+    else if (C.shape === 'seed') { ctx.beginPath(); ctx.ellipse(0, 0, s * .55, s, 0, 0, 7); ctx.fill(); }
+    else if (C.shape === 'note') { ctx.font = '900 ' + (s * 2.1) + 'px system-ui'; ctx.textAlign = 'center'; ctx.fillText('♪', 0, s * .7); }
+    else if (C.shape === 'flag') { ctx.beginPath(); ctx.moveTo(-s * .7, -s); ctx.lineTo(s, -s * .45); ctx.lineTo(-s * .7, s * .1); ctx.closePath(); ctx.fill(); ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-s * .7, -s); ctx.lineTo(-s * .7, s); ctx.stroke(); }
+    else if (C.shape === 'feather') { ctx.beginPath(); ctx.ellipse(0, 0, s * .42, s, .5, 0, 7); ctx.fill(); ctx.globalAlpha *= .7; ctx.beginPath(); ctx.ellipse(s * .25, -s * .2, s * .3, s * .8, .5, 0, 7); ctx.fill(); }
+    else if (C.shape === 'balloon') { ctx.beginPath(); ctx.ellipse(0, -s * .3, s * .8, s, 0, 0, 7); ctx.fill(); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, s * .7); ctx.quadraticCurveTo(s * .4, s * 1.1, 0, s * 1.5); ctx.stroke(); }
+    else { ctx.fillRect(-s / 2, -s / 3, s, s * .66); }
+    ctx.restore();
+  }
+  var lastT = performance.now();
+  function fxLoop(nowMs) {
+    var dt = Math.min(50, nowMs - lastT) / 16.7; lastT = nowMs;
+    var W = cv.width, H = cv.height, t = nowMs / 1000;
+    ctx.clearRect(0, 0, W, H);
+    motes.forEach(function (m) {
+      var sp = [0.006, 0.014, 0.028][m.z];
+      m.y -= sp * dt * 0.16; m.x += Math.sin(t * .6 + m.p) * 0.00035 * (m.z + 1);
+      if (m.y < -0.03) { m.y = 1.03; m.x = Math.random(); }
+      ctx.save(); ctx.globalAlpha = [0.16, 0.3, 0.48][m.z];
+      ctx.fillStyle = C.colors[m.z % C.colors.length];
+      ctx.beginPath(); ctx.arc(m.x * W, m.y * H, [3, 5.5, 9][m.z], 0, 7); ctx.fill(); ctx.restore();
+    });
+    for (var j = parts.length - 1; j >= 0; j--) {
+      var p = parts[j];
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 0.34 * dt; p.rot += p.vr * dt; p.life -= p.decay * dt;
+      if (p.life <= 0 || p.y > H + 40) { parts.splice(j, 1); continue; }
+      shape(p);
+    }
+    requestAnimationFrame(fxLoop);
+  }
+  requestAnimationFrame(fxLoop);
+  function floatText(text, big) {
+    var f = el('p2-float' + (big ? ' big' : ''), TikLive.escapeHtml(text));
+    f.style.left = (34 + Math.random() * 32) + '%';
+    f.style.top = (big ? 30 : 40 + Math.random() * 14) + '%';
+    scene.appendChild(f);
+    f.animate([
+      { transform: 'translate(-50%,0) scale(.6)', opacity: 0 },
+      { transform: 'translate(-50%,-34px) scale(1.14)', opacity: 1, offset: .22 },
+      { transform: 'translate(-50%,-150px) scale(1)', opacity: 0 }
+    ], { duration: big ? 1900 : 1400, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = function () { f.remove(); };
+  }
+  function squash(big) {
+    scene.animate(big ? [
+      { transform: 'scale(.982,.968)' }, { transform: 'scale(1.014,1.02)', offset: .45 },
+      { transform: 'scale(.997,.995)', offset: .72 }, { transform: 'scale(1,1)' }
+    ] : [
+      { transform: 'scale(.994,.99)' }, { transform: 'scale(1.006,1.008)', offset: .5 }, { transform: 'scale(1,1)' }
+    ], { duration: big ? 520 : 340, easing: 'ease-out' });
+  }
+  function shake() {
+    scene.animate([
+      { transform: 'translate(0,0)' }, { transform: 'translate(-13px,7px)' },
+      { transform: 'translate(11px,-6px)' }, { transform: 'translate(-7px,-4px)' },
+      { transform: 'translate(5px,3px)' }, { transform: 'translate(0,0)' }
+    ], { duration: 460, easing: 'ease-out' });
+  }
+  function sfx(tier) {
+    var base = C.scale, seq = tier === 'large' ? [0, 2, 4, 7, 9] : tier === 'medium' ? [0, 2, 4] : [0, 2];
+    seq.forEach(function (n, idx) {
+      setTimeout(function () { TikLive.audio.beep(base * Math.pow(2, n / 12), tier === 'large' ? 240 : 150); }, idx * (tier === 'large' ? 95 : 75));
+    });
+    if (tier === 'large') TikLive.audio.thud();
+  }
+  var chain = 0, chainAt = 0, lastEventAt = Date.now(), seenEvent = false;
+  function comboHit(name) {
+    var now = Date.now();
+    chain = (now - chainAt < 2600) ? chain + 1 : 1; chainAt = now;
+    if (chain >= 3) {
+      combo.style.display = 'block';
+      combo.textContent = C.combo + ' ×' + chain;
+      combo.animate([{ transform: 'translateX(-50%) scale(1.22) rotate(-2deg)' },
+        { transform: 'translateX(-50%) scale(1) rotate(0deg)' }], { duration: 280, easing: 'ease-out' });
+      if (chain === 3 || chain === 5 || chain === 8 || chain === 12) {
+        floatText(C.combo + ' ×' + chain + '!', chain >= 8);
+        TikLive.audio.beep(C.scale * (1 + chain * .06), 180);
+      }
+    }
+  }
+  setInterval(function () {
+    if (Date.now() - chainAt > 2600) { chain = 0; combo.style.display = 'none'; }
+  }, 500);
+  var teachIdx = 0;
+  function teachTick() {
+    var idle = Date.now() - lastEventAt;
+    if (!seenEvent || idle > 40000) {
+      attract.style.display = 'block';
+      attract.innerHTML = '<span class="p2-attract-step">' + ((teachIdx % 3) + 1) + '/3</span> ' + C.teach[teachIdx % 3];
+      teachIdx++;
+    } else attract.style.display = 'none';
+  }
+  teachTick(); setInterval(teachTick, 2800);
+  TikLive.on('*', function (ev) {
+    seenEvent = true; lastEventAt = Date.now(); attract.style.display = 'none';
+    var W = cv.width, H = cv.height;
+    if (ev.type === 'gift') {
+      var tier = ev.tier || TikLive.tier(ev.coins);
+      var big = tier === 'large', med = tier === 'medium';
+      comboHit(ev.viewer.name);
+      squash(big || med);
+      setTimeout(function () {
+        burst(W / 2, H * 0.42, big ? 90 : med ? 52 : 26, big ? 13 : med ? 9.5 : 6.5);
+        floatText(C.giftText[tier].replace('{name}', ev.viewer.name), big);
+        if (big) shake();
+      }, big || med ? 150 : 40);
+      sfx(tier);
+    } else if (ev.type === 'comment' || ev.type === 'share' || ev.type === 'follow') {
+      comboHit(ev.viewer.name);
+      burst(W * (0.3 + Math.random() * 0.4), H * 0.55, ev.type === 'comment' ? 7 : 20, 4.6);
+      if (ev.type !== 'comment') { floatText(C.socialText[ev.type].replace('{name}', ev.viewer.name), false); sfx('small'); }
+    } else if (ev.type === 'like') {
+      burst(W * (0.25 + Math.random() * 0.5), H * 0.62, 10, 4);
+    }
+  });
+  var heroVal = null, heroShown = 0, prevState = null, prevRank = [];
+  function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+  setInterval(function () {
+    var s; try { s = window.__tiklive.state(); } catch (e) { return; }
+    if (!s || s.error) return;
+    var h = C.hero(s);
+    if (h) {
+      hero.querySelector('.p2-hero-k').textContent = h[0];
+      hero.querySelector('.p2-hero-sub').textContent = h[3] || '';
+      if (heroVal === null) { heroVal = h[1]; heroShown = h[1]; }
+      if (h[1] !== heroVal) {
+        var from = Math.abs(h[1]-heroShown)>Math.max(80,Math.abs(h[1])*0.6)?h[1]:(Math.abs(h[1]-heroShown)>Math.abs(h[1])*0.25?h[1]-(h[1]-heroShown)*0.35:heroShown), to = h[1], t0 = performance.now();
+        heroVal = h[1];
+        hero.animate([{ transform: 'translateX(-50%) scale(1.13)' },
+          { transform: 'translateX(-50%) scale(1)' }], { duration: 380, easing: 'ease-out' });
+        (function tick(nowMs) {
+          var p = Math.min(1, (nowMs - t0) / 220), e = 1 - Math.pow(1 - p, 3);
+          heroShown = from + (to - from) * e;
+          hero.querySelector('.p2-hero-v').textContent = fmt(heroShown) + (h[2] || '');
+          if (p < 1 && heroVal === to) requestAnimationFrame(tick);
+        })(t0);
+      } else hero.querySelector('.p2-hero-v').textContent = fmt(heroShown) + (h[2] || '');
+    }
+    var ten = C.tension(s);
+    if (ten) { tension.style.display = 'block'; if (tension.textContent !== ten) tension.textContent = ten; }
+    else tension.style.display = 'none';
+    if (prevState) {
+      var rec = C.recap(prevState, s);
+      if (rec) {
+        recap.textContent = rec; recap.style.display = 'block';
+        recap.animate([{ transform: 'translateX(-50%) translateY(26px) scale(.92)', opacity: 0 },
+          { transform: 'translateX(-50%) translateY(0) scale(1)', opacity: 1 }],
+          { duration: 420, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
+        burst(cv.width / 2, cv.height * 0.2, 70, 11);
+        TikLive.audio.fanfare();
+        setTimeout(function () { recap.style.display = 'none'; }, 5200);
+      }
+    }
+    prevState = s;
+    var board = document.getElementById(C.board);
+    if (board) {
+      var rows = board.querySelectorAll('.tl-lb-row'), names = [];
+      rows.forEach(function (r) {
+        var nm = r.querySelector('.tl-lb-name');
+        names.push(nm ? nm.textContent : '');
+      });
+      if (prevRank.length && names.join('|') !== prevRank.join('|')) {
+        rows.forEach(function (r, idx) {
+          var old = prevRank.indexOf(names[idx]);
+          if (old >= 0 && old !== idx) {
+            r.animate([{ transform: 'translateY(' + ((old - idx) * 54) + 'px)', background: 'rgba(253,224,71,.55)' },
+              { transform: 'translateY(0)', background: 'rgba(253,224,71,0)' }],
+              { duration: 650, easing: 'cubic-bezier(.2,.8,.3,1)' });
+          } else if (old < 0) {
+            r.animate([{ transform: 'translateX(46px)', opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }],
+              { duration: 500, easing: 'ease-out' });
+          }
+        });
+      }
+      if (names.length) prevRank = names;
+    }
+  }, 180);
+})();
+
