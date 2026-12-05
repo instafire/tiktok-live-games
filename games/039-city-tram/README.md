@@ -83,6 +83,10 @@ driver, station progress and gift counters change.
 ## Deviation from the prompt
 
 The prompt recommends Unity/Godot for a 3D tram. This build is a
-**canvas-drawn stylised 3D-look tram** (three-quarter side view,
-scrolling parallax buildings, passengers visible in the windows,
-driver in the cab) — no external assets, works fully offline.
+**canvas-drawn stylised tram** — detailed passengers (faces, hair,
+outfits, expressions, waving; photo when provided) in lit windows,
+capped driver in the cab, opening doors, destination blind, layered
+parallax city with per-city landmark + shopfronts, platform foreground
+(waiting riders, bench, pigeons, route-progress dots), particles and
+floaters on board/like/gift/share/arrive — no external assets, works
+fully offline.

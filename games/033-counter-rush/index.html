@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Counter Rush — TikTok LIVE Game</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../engine/tiklive.css">
@@ -11,8 +12,10 @@
 <body>
 <div id="stage">
   <div id="cr-header">
-    <div id="cr-title">🍟🧋 COUNTER RUSH</div>
-    <div id="cr-subtitle">Gifts become orders — the cooks make them live!</div>
+    <div id="cr-title-row">
+      <div id="cr-title">🍟 COUNTER RUSH 🧋</div>
+      <div id="cr-subtitle">Gifts become orders — the cooks make them live!</div>
+    </div>
     <div id="cr-hud">
       <div id="cr-shift"><span id="cr-shift-label">⏱️ SHIFT ENDS IN</span><span id="cr-countdown">1:00</span></div>
       <div class="cr-hud-box"><span class="cr-hud-k">🪙 COINS</span><span id="cr-coins" class="cr-hud-v">0</span></div>
@@ -27,7 +30,7 @@
     <div id="cr-shift-bar"><span id="cr-shift-fill"></span></div>
   </div>
   <div id="cr-canvas-wrap">
-    <canvas id="cr-canvas" width="1080" height="800"></canvas>
+    <canvas id="cr-canvas" width="1080" height="1080"></canvas>
     <div id="cr-result-overlay" class="hidden">
       <div id="cr-result-card">
         <div id="cr-result-emoji">🏁</div>
@@ -36,14 +39,19 @@
       </div>
     </div>
   </div>
+  <div id="cr-status">💬 Comment to join the queue — 🎁 gifts place orders!</div>
   <div id="cr-mid">
-    <div id="cr-status">💬 Comment anything to join the queue — gifts place orders on the rail!</div>
-    <div id="cr-rail-title">🎫 ORDER RAIL <span id="cr-rail-count"></span></div>
-    <div id="cr-rail"></div>
-    <div id="cr-feed"></div>
+    <div class="cr-panel" id="cr-rail-panel">
+      <div id="cr-rail-title">🎫 ORDER RAIL <span id="cr-rail-count"></span></div>
+      <div id="cr-rail"></div>
+    </div>
+    <div class="cr-panel" id="cr-feed-panel">
+      <div class="cr-panel-title">🔔 LATEST AT THE COUNTER</div>
+      <div id="cr-feed"></div>
+    </div>
   </div>
   <div id="cr-bottom">
-    <div id="cr-cta">💬 Comment = join the queue &nbsp;•&nbsp; 🎁 Gift = order (small simple / medium combo / large feast, triple pay) &nbsp;•&nbsp; ❤️ 100 likes = 10 s rush mode, cooks 2× faster &nbsp;•&nbsp; 🔁 Share = NPC customer &nbsp;•&nbsp; ➕ Follow = jump to the front once per shift &nbsp;•&nbsp; 10 waiting unserved = overwhelmed, shift ends early</div>
+    <div id="cr-cta">💬 Comment = join queue &nbsp;•&nbsp; 🎁 Gift = order (feast pays triple!) &nbsp;•&nbsp; ❤️ 100 likes = rush mode, cooks 2× faster<br>🔁 Share = NPC customer &nbsp;•&nbsp; ➕ Follow = jump to front &nbsp;•&nbsp; 10 waiting unserved = shift ends early</div>
   </div>
 </div>
 <script src="../../engine/tiklive.js"></script>

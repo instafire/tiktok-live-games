@@ -320,80 +320,384 @@
       });
     }
   }
-  function drawFan(x, y, color, bob, initial) {
-    ctx.save();
-    ctx.translate(x, y + bob);
-    ctx.fillStyle = color;
-    ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill(); // head
-    ctx.fillStyle = 'rgba(255,255,255,.25)';
-    ctx.beginPath(); ctx.arc(-5, -5, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = color;
-    ctx.beginPath(); ctx.arc(0, 26, 17, Math.PI, 0); ctx.fill(); // shoulders
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 15px system-ui, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(initial, 0, 5);
+  // ---- presentation helpers (art only) ----
+  var SKINS = ['#ffd9b3', '#f2b98a', '#c68642', '#8d5524', '#ffcf9f', '#a0663a'];
+  var HAIRS = ['#2b2118', '#5a3a1a', '#111111', '#8a5a2b', '#d9b36a', '#7a2e1d', '#3a3a4a'];
+  function hashS(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+  function rnd(seed) { var x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function shade(hex, f) {
+    var n = parseInt(hex.slice(1), 16);
+    var r = Math.min(255, Math.max(0, Math.round((n >> 16) * f)));
+    var g = Math.min(255, Math.max(0, Math.round(((n >> 8) & 255) * f)));
+    var b = Math.min(255, Math.max(0, Math.round((n & 255) * f)));
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+
+  // Detailed chanting fan: face, hair, team jersey + scarf, arms pumping.
+  function drawFan(x, y, s, def, name, now, energy, celebrating, capo) {
+    var h = hashS(name), skin = SKINS[h % SKINS.length], hair = HAIRS[(h >> 3) % HAIRS.length];
+    var pump = celebrating ? Math.abs(Math.sin(now / 130 + h)) : Math.abs(Math.sin(now / (620 - Math.min(energy, 90) * 3.4) + h));
+    var bob = -pump * 7 * s;
+    ctx.save(); ctx.translate(x, y + bob); ctx.scale(s, s);
+    // shadow
+    ctx.fillStyle = 'rgba(0,0,0,.35)';
+    ctx.beginPath(); ctx.ellipse(0, 46, 24, 6, 0, 0, Math.PI * 2); ctx.fill();
+    // legs + shoes
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(-15, 24, 11, 20); ctx.fillRect(4, 24, 11, 20);
+    ctx.fillStyle = '#f8fafc';
+    rr(-18, 42, 16, 7, 3); ctx.fill(); rr(2, 42, 16, 7, 3); ctx.fill();
+    ctx.fillStyle = def.color; ctx.fillRect(-18, 46, 16, 3); ctx.fillRect(2, 46, 16, 3);
+    // arms raised, pumping (behind torso at shoulders)
+    var armA = -2.35 + pump * 0.55, armB = -0.8 - pump * 0.55;
+    ctx.strokeStyle = skin; ctx.lineWidth = 9; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-17, -8); ctx.lineTo(-17 + Math.cos(armA) * 30, -8 + Math.sin(armA) * 30); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(17, -8); ctx.lineTo(17 + Math.cos(armB) * 30, -8 + Math.sin(armB) * 30); ctx.stroke();
+    ctx.strokeStyle = shade(def.color, 0.8); ctx.lineWidth = 12;
+    ctx.beginPath(); ctx.moveTo(-17, -8); ctx.lineTo(-17 + Math.cos(armA) * 13, -8 + Math.sin(armA) * 13); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(17, -8); ctx.lineTo(17 + Math.cos(armB) * 13, -8 + Math.sin(armB) * 13); ctx.stroke();
+    // torso jersey
+    var jg = ctx.createLinearGradient(0, -16, 0, 30);
+    jg.addColorStop(0, shade(def.color, 1.18)); jg.addColorStop(1, shade(def.color, 0.72));
+    ctx.fillStyle = jg; rr(-21, -16, 42, 46, 12); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillRect(-21, 2, 42, 8);
+    ctx.fillStyle = def.dark; ctx.font = '900 15px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText((name.charAt(0) || '?').toUpperCase(), 0, 9);
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '900 10px system-ui, sans-serif';
+    ctx.fillText(def.name, 0, 24);
+    // scarf with waving tails
+    var sway = Math.sin(now / 240 + h) * 4;
+    ctx.fillStyle = '#fff'; rr(-16, -22, 32, 10, 5); ctx.fill();
+    ctx.fillStyle = def.color; ctx.fillRect(-16, -19, 32, 4);
+    ctx.strokeStyle = def.color; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(-13, -14); ctx.quadraticCurveTo(-24, 2, -20 + sway, 16); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(13, -14); ctx.quadraticCurveTo(24, 2, 20 - sway, 16); ctx.stroke();
+    // head
+    ctx.fillStyle = skin;
+    ctx.beginPath(); ctx.arc(-19, -38, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(19, -38, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, -40, 20, 0, Math.PI * 2); ctx.fill();
+    // hair styles
+    ctx.fillStyle = hair;
+    var style = h % 4;
+    if (style === 0) { ctx.beginPath(); ctx.arc(0, -46, 20, Math.PI * 1.02, Math.PI * 1.98); ctx.quadraticCurveTo(0, -62, -20, -46); ctx.fill(); }
+    else if (style === 1) { for (var sp = -2; sp <= 2; sp++) { ctx.beginPath(); ctx.moveTo(sp * 8 - 5, -54); ctx.lineTo(sp * 8, -72 - (2 - Math.abs(sp)) * 3); ctx.lineTo(sp * 8 + 5, -54); ctx.fill(); } }
+    else if (style === 2) { ctx.beginPath(); ctx.arc(0, -44, 21, Math.PI, 0); ctx.fill(); ctx.fillRect(-21, -46, 7, 26); ctx.fillRect(14, -46, 7, 26); }
+    else { // team cap
+      ctx.fillStyle = def.color; ctx.beginPath(); ctx.arc(0, -46, 20, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = shade(def.color, 0.7); ctx.beginPath(); ctx.ellipse(0, -46, 27, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = '900 13px system-ui, sans-serif'; ctx.fillText(def.name.charAt(0), 0, -50);
+    }
+    // face: chanting
+    ctx.fillStyle = 'rgba(244,114,182,.5)';
+    ctx.beginPath(); ctx.arc(-12, -32, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(12, -32, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#26221f'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+    if (celebrating || energy > 55) { // happy closed eyes
+      ctx.beginPath(); ctx.arc(-7, -40, 4, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+      ctx.beginPath(); ctx.arc(7, -40, 4, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#26221f';
+      ctx.beginPath(); ctx.arc(-7, -41, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(7, -41, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-11, -48); ctx.lineTo(-3, -46); ctx.moveTo(11, -48); ctx.lineTo(3, -46); ctx.stroke();
+    }
+    var open = 3 + pump * 6;
+    ctx.fillStyle = '#7c2d3e';
+    ctx.beginPath(); ctx.ellipse(0, -29, 6, open, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fda4af';
+    ctx.beginPath(); ctx.ellipse(0, -29 + open * 0.45, 4, open * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+    // capo megaphone
+    if (capo) {
+      ctx.save(); ctx.translate(34, -34 + pump * -4); ctx.rotate(-0.25 + pump * 0.18);
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(38, -20); ctx.lineTo(38, 20); ctx.lineTo(0, 6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = def.color; ctx.fillRect(28, -16, 10, 32);
+      ctx.beginPath(); ctx.ellipse(38, 0, 5, 20, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#334155'; rr(-8, -5, 10, 12, 3); ctx.fill();
+      ctx.restore();
+      // sound arcs
+      ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 4;
+      for (var a2 = 0; a2 < 3; a2++) {
+        var rad = 16 + ((now / 6 + a2 * 26) % 78);
+        ctx.globalAlpha = Math.max(0, 0.9 - rad / 95);
+        ctx.beginPath(); ctx.arc(76, -38, rad, -0.7, 0.7); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
     ctx.restore();
   }
+  function namePill(x, y, text, def) {
+    ctx.font = '800 19px system-ui, sans-serif';
+    var w = ctx.measureText(text).width + 22;
+    ctx.fillStyle = 'rgba(2,6,23,.78)'; rr(x - w / 2, y, w, 27, 13); ctx.fill();
+    ctx.strokeStyle = def.color; ctx.lineWidth = 2; rr(x - w / 2, y, w, 27, 13); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(text, x, y + 20);
+  }
+  function drawFlagPole(x, y, def, now, seed, big) {
+    var s = big ? 1.5 : 1, wave = Math.sin(now / 260 + seed) * 6 * s;
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 4 * s; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 74 * s); ctx.stroke();
+    ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(x, y - 76 * s, 5 * s, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x, y - 74 * s);
+    ctx.quadraticCurveTo(x + 30 * s, y - 80 * s + wave, x + 58 * s, y - 70 * s + wave * 1.4);
+    ctx.quadraticCurveTo(x + 30 * s, y - 58 * s + wave, x, y - 46 * s);
+    ctx.closePath();
+    var fg = ctx.createLinearGradient(x, 0, x + 58 * s, 0);
+    fg.addColorStop(0, shade(def.color, 1.15)); fg.addColorStop(1, shade(def.color, 0.75));
+    ctx.fillStyle = fg; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '900 ' + Math.round(17 * s) + 'px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(def.name.charAt(0), x + 24 * s, y - 54 * s + wave * 0.6);
+  }
+
   function draw(now) {
     var W = canvas.width, H = canvas.height;
-    // Night sky + floodlights.
+    // Night sky, stars, moon, city silhouette.
     var sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#020617'); sky.addColorStop(0.6, '#0f172a'); sky.addColorStop(1, '#1e293b');
+    sky.addColorStop(0, '#020617'); sky.addColorStop(0.45, '#0b1533'); sky.addColorStop(1, '#1e293b');
     ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-    [[80, 60], [1000, 60]].forEach(function (p) {
-      var g = ctx.createRadialGradient(p[0], p[1], 4, p[0], p[1], 260);
-      g.addColorStop(0, 'rgba(255,255,220,.9)'); g.addColorStop(0.25, 'rgba(255,255,200,.28)'); g.addColorStop(1, 'rgba(255,255,200,0)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(p[0] - 34, p[1] - 8, 68, 16);
+    for (var st2 = 0; st2 < 90; st2++) {
+      var sx = rnd(st2) * W, sy = rnd(st2 + 500) * 300;
+      ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(now / 900 + st2));
+      ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(sx, sy, rnd(st2 + 9) * 1.9 + 0.6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    var mg = ctx.createRadialGradient(540, 52, 6, 540, 52, 90);
+    mg.addColorStop(0, 'rgba(254,249,195,.85)'); mg.addColorStop(1, 'rgba(254,249,195,0)');
+    ctx.fillStyle = mg; ctx.fillRect(430, 0, 220, 160);
+    ctx.fillStyle = '#fef9c3'; ctx.beginPath(); ctx.arc(540, 52, 24, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0b1533'; ctx.beginPath(); ctx.arc(552, 44, 20, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0a1128';
+    for (var bld = 0; bld < 14; bld++) {
+      var bw = 60 + rnd(bld + 31) * 50, bh = 40 + rnd(bld + 77) * 70, bx = bld * 80 - 10;
+      ctx.fillRect(bx, 150 - bh, bw, bh);
+      ctx.fillStyle = 'rgba(253,224,71,.75)';
+      for (var wn = 0; wn < 6; wn++) if (rnd(bld * 10 + wn) > 0.45) ctx.fillRect(bx + 8 + rnd(wn + bld) * (bw - 18), 150 - bh + 8 + rnd(wn * 3 + bld) * (bh - 20), 5, 7);
+      ctx.fillStyle = '#0a1128';
+    }
+    // Stadium roof arc + truss.
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 16;
+    ctx.beginPath(); ctx.arc(540, 470, 560, Math.PI * 1.14, Math.PI * 1.86); ctx.stroke();
+    ctx.strokeStyle = 'rgba(148,163,184,.55)'; ctx.lineWidth = 4;
+    for (var tr = 0; tr <= 16; tr++) {
+      var ta = Math.PI * (1.14 + tr * 0.045);
+      ctx.beginPath();
+      ctx.moveTo(540 + Math.cos(ta) * 545, 470 + Math.sin(ta) * 545);
+      ctx.lineTo(540 + Math.cos(ta + 0.045) * 578, 470 + Math.sin(ta + 0.045) * 578);
+      ctx.stroke();
+    }
+    // Floodlight towers + cones.
+    [[86, 118], [994, 118]].forEach(function (p, ti) {
+      var cone = ctx.createLinearGradient(p[0], p[1], 540, 760);
+      cone.addColorStop(0, 'rgba(255,255,210,.30)'); cone.addColorStop(1, 'rgba(255,255,210,0)');
+      ctx.fillStyle = cone;
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]);
+      ctx.lineTo(ti === 0 ? 60 : 520, 800); ctx.lineTo(ti === 0 ? 560 : 1020, 800);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 9;
+      ctx.beginPath(); ctx.moveTo(p[0], p[1] + 16); ctx.lineTo(p[0] + (ti === 0 ? -14 : 14), 300); ctx.stroke();
+      var g = ctx.createRadialGradient(p[0], p[1], 4, p[0], p[1], 190);
+      g.addColorStop(0, 'rgba(255,255,220,.95)'); g.addColorStop(0.3, 'rgba(255,255,200,.30)'); g.addColorStop(1, 'rgba(255,255,200,0)');
+      ctx.fillStyle = g; ctx.fillRect(p[0] - 200, p[1] - 200, 400, 400);
+      ctx.fillStyle = '#1e293b'; rr(p[0] - 52, p[1] - 30, 104, 58, 10); ctx.fill();
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3; rr(p[0] - 52, p[1] - 30, 104, 58, 10); ctx.stroke();
+      for (var ly = 0; ly < 2; ly++) for (var lx = 0; lx < 4; lx++) {
+        ctx.fillStyle = (Math.floor(now / 700) + lx + ly) % 7 === 0 ? '#fef08a' : '#fffbe6';
+        ctx.beginPath(); ctx.arc(p[0] - 36 + lx * 24, p[1] - 14 + ly * 27, 9, 0, Math.PI * 2); ctx.fill();
+      }
     });
-    // Pitch strip at the bottom.
-    ctx.fillStyle = '#166534'; ctx.fillRect(0, H - 90, W, 90);
-    ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(0, H - 90, W, 4);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 26px system-ui, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('⚽ THE PITCH', W / 2, H - 38);
-    // Two stands.
+    // LED ribbon board.
+    ctx.fillStyle = '#020617'; ctx.fillRect(0, 148, W, 40);
+    ctx.fillStyle = '#f59e0b'; ctx.fillRect(0, 148, W, 3); ctx.fillRect(0, 185, W, 3);
+    ctx.font = '900 27px system-ui, sans-serif'; ctx.textAlign = 'left';
+    var ribbon = '  📣 STADIUM CHANT  •  ' + SETTINGS.teamA.name + ' vs ' + SETTINGS.teamB.name + '  •  LIKES = LOUDER  •  FIRST TO ' + SETTINGS.winsToTakeMatch + ' ROUNDS  •';
+    var rw = ctx.measureText(ribbon).width, rx = -((now / 28) % rw);
+    ctx.fillStyle = '#fde68a';
+    for (var rp = 0; rp < 3; rp++) ctx.fillText(ribbon, rx + rp * rw, 179);
+
+    // Two stands with tiered crowd.
     var stands = [
-      { side: 'A', x0: 30, x1: 520, def: SETTINGS.teamA },
-      { side: 'B', x0: 560, x1: 1050, def: SETTINGS.teamB }
+      { side: 'A', x0: 26, x1: 522, def: SETTINGS.teamA },
+      { side: 'B', x0: 558, x1: 1054, def: SETTINGS.teamB }
     ];
-    stands.forEach(function (st) {
+    stands.forEach(function (st, si) {
       var energy = state.energy[st.side];
-      var glow = 0.35 + (energy / 100) * 0.65;
+      var celebrating = (state.phase === 'celebration' || state.phase === 'matchEnd') && state.lastRoundWinner === st.side;
+      var top = 200, bot = 786, wid = st.x1 - st.x0;
+      // stand shell
       ctx.save();
-      ctx.beginPath(); ctx.rect(st.x0, 110, st.x1 - st.x0, 640); ctx.clip();
-      var bg = ctx.createLinearGradient(0, 110, 0, 750);
-      bg.addColorStop(0, st.def.dark); bg.addColorStop(1, '#0f172a');
-      ctx.fillStyle = bg; ctx.fillRect(st.x0, 110, st.x1 - st.x0, 640);
-      // Tier steps.
-      ctx.fillStyle = 'rgba(255,255,255,.08)';
-      for (var r = 0; r < 6; r++) ctx.fillRect(st.x0, 170 + r * 100, st.x1 - st.x0, 8);
-      // Fans.
+      rr(st.x0, top, wid, bot - top, 20); ctx.clip();
+      var bg = ctx.createLinearGradient(0, top, 0, bot);
+      bg.addColorStop(0, shade(st.def.dark, 1.5)); bg.addColorStop(0.55, st.def.dark); bg.addColorStop(1, '#0a1128');
+      ctx.fillStyle = bg; ctx.fillRect(st.x0, top, wid, bot - top);
+      // energy glow wash
+      var eg = ctx.createRadialGradient((st.x0 + st.x1) / 2, 480, 40, (st.x0 + st.x1) / 2, 480, 430);
+      eg.addColorStop(0, st.def.color + '55'); eg.addColorStop(1, st.def.color + '00');
+      ctx.globalAlpha = 0.25 + energy / 130; ctx.fillStyle = eg; ctx.fillRect(st.x0, top, wid, bot - top); ctx.globalAlpha = 1;
+      // tier steps + seat dots
+      for (var tier = 0; tier < 7; tier++) {
+        var ty = top + 92 + tier * 72;
+        ctx.fillStyle = tier % 2 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.16)';
+        ctx.fillRect(st.x0, ty, wid, 72);
+        ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(st.x0, ty, wid, 4);
+      }
+      // ambient crowd filler (heads + shoulders, mexican wave)
+      for (var row = 0; row < 7; row++) {
+        for (var col = 0; col < 13; col++) {
+          var seed = si * 1000 + row * 37 + col * 7;
+          if (rnd(seed) < 0.07) continue;
+          var cx = st.x0 + 26 + col * ((wid - 52) / 12) + (row % 2) * 14;
+          var wavePh = Math.sin(now / (celebrating ? 150 : 520) - col * 0.55 - row * 0.3);
+          var cy = top + 128 + row * 72 - Math.max(0, wavePh) * (4 + energy / 9 + (celebrating ? 12 : 0));
+          var tone = 0.7 + rnd(seed + 3) * 0.85;
+          ctx.fillStyle = rnd(seed + 21) > 0.82 ? '#f1f5f9' : shade(st.def.color, tone);
+          ctx.beginPath(); ctx.arc(cx, cy + 16, 16.5, Math.PI, 0); ctx.fill(); // shoulders
+          ctx.fillStyle = SKINS[Math.floor(rnd(seed + 5) * SKINS.length)];
+          ctx.beginPath(); ctx.arc(cx, cy, 11.5, 0, Math.PI * 2); ctx.fill(); // head
+          ctx.fillStyle = HAIRS[Math.floor(rnd(seed + 8) * HAIRS.length)];
+          ctx.beginPath(); ctx.arc(cx, cy - 3, 10.5, Math.PI * 1.05, Math.PI * 1.95); ctx.fill(); // hair
+          if (rnd(seed + 11) > 0.86) { // raised scarf
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(cx - 15, cy - 16 - Math.max(0, wavePh) * 6);
+            ctx.quadraticCurveTo(cx, cy - 24, cx + 15, cy - 16 - Math.max(0, wavePh) * 6); ctx.stroke();
+          }
+        }
+      }
+      // big team banner across the stand
+      var banY = top + 158;
+      ctx.save(); ctx.translate((st.x0 + st.x1) / 2, banY); ctx.rotate(Math.sin(now / 900 + si * 2) * 0.012);
+      ctx.fillStyle = 'rgba(2,6,23,.55)'; rr(-wid / 2 + 18, -38 + 8, wid - 36, 76, 14); ctx.fill();
+      var bang = ctx.createLinearGradient(-wid / 2, 0, wid / 2, 0);
+      bang.addColorStop(0, shade(st.def.color, 0.75)); bang.addColorStop(0.5, shade(st.def.color, 1.2)); bang.addColorStop(1, shade(st.def.color, 0.75));
+      ctx.fillStyle = bang; rr(-wid / 2 + 18, -38, wid - 36, 76, 14); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillRect(-wid / 2 + 18, -38, wid - 36, 9); ctx.fillRect(-wid / 2 + 18, 29, wid - 36, 9);
+      ctx.fillStyle = '#fff'; ctx.font = '900 46px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
+      ctx.fillText('★ ' + st.def.name + ' ★', 0, 17);
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      ctx.restore();
+      // real fans, detailed, in front rows
       var names = Object.keys(state.fans[st.side]);
       var visible = names.slice(0, SETTINGS.maxVisibleFansPerSide);
-      var cols = 8;
+      var n = visible.length;
+      var cols = n <= 6 ? 3 : n <= 12 ? 4 : n <= 24 ? 6 : 8;
+      var fs = n <= 6 ? 1.28 : n <= 12 ? 1.02 : n <= 24 ? 0.78 : 0.58;
       visible.forEach(function (name, i) {
-        var col = i % cols, row = Math.floor(i / cols);
-        var x = st.x0 + 45 + col * ((st.x1 - st.x0 - 90) / (cols - 1));
-        var y = 165 + row * 78;
-        var celebrating = state.phase === 'celebration' && state.lastRoundWinner === st.side;
-        var bob = celebrating ? -Math.abs(Math.sin(now / 140 + i)) * 22
-          : -Math.abs(Math.sin(now / 500 + i * 0.7)) * (2 + energy / 25);
-        drawFan(x, y, state.fans[st.side][name].color, bob, (name.charAt(0) || '?').toUpperCase());
+        var col2 = i % cols, row2 = Math.floor(i / cols);
+        var rows = Math.ceil(n / cols);
+        var x = st.x0 + wid / 2 + (col2 - (cols - 1) / 2) * (wid - 110) / Math.max(cols - 1, 1) * (cols > 1 ? 1 : 0);
+        if (cols === 1) x = (st.x0 + st.x1) / 2;
+        var y = 706 - (rows - 1 - row2) * 136 * fs;
+        drawFan(x, y, fs, st.def, name, now, energy, celebrating, false);
+        if (fs >= 0.78) namePill(x, y - 104 * fs, name, st.def);
       });
       if (names.length > SETTINGS.maxVisibleFansPerSide) {
         ctx.fillStyle = '#fff'; ctx.font = 'bold 26px system-ui, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('+' + (names.length - SETTINGS.maxVisibleFansPerSide) + ' more fans', (st.x0 + st.x1) / 2, 730);
+        ctx.fillText('+' + (names.length - SETTINGS.maxVisibleFansPerSide) + ' more fans', (st.x0 + st.x1) / 2, 772);
       }
       ctx.restore();
-      // Stand label + energy glow bar.
-      ctx.fillStyle = st.def.color;
-      ctx.fillRect(st.x0, 110, st.x1 - st.x0, 44);
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 28px system-ui, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(st.def.emoji + ' ' + st.def.name + ' STAND — ' + Math.round(energy), (st.x0 + st.x1) / 2, 142);
-      ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(st.x0, 760, st.x1 - st.x0, 14);
-      ctx.fillStyle = st.def.color; ctx.fillRect(st.x0, 760, (st.x1 - st.x0) * glow, 14);
+      // stand frame + header label
+      ctx.strokeStyle = st.def.color; ctx.lineWidth = 4; rr(st.x0, top, wid, bot - top, 20); ctx.stroke();
+      var hg = ctx.createLinearGradient(st.x0, 0, st.x1, 0);
+      hg.addColorStop(0, shade(st.def.color, 0.8)); hg.addColorStop(0.5, shade(st.def.color, 1.25)); hg.addColorStop(1, shade(st.def.color, 0.8));
+      ctx.fillStyle = hg; rr(st.x0, top, wid, 58, 20); ctx.fill(); ctx.fillRect(st.x0, top + 38, wid, 20);
+      ctx.fillStyle = '#fff'; ctx.font = '900 33px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2;
+      ctx.fillText(st.def.emoji + ' ' + st.def.name + ' STAND — ' + Math.round(energy), (st.x0 + st.x1) / 2, top + 41);
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      drawFlagPole(st.x0 + 16, top + 96, st.def, now, si * 3, false);
+      drawFlagPole(st.x1 - 78, top + 96, st.def, now, si * 5 + 2, false);
+      // energy bar under stand
+      ctx.fillStyle = 'rgba(255,255,255,.18)'; rr(st.x0, bot + 8, wid, 16, 8); ctx.fill();
+      var ebg = ctx.createLinearGradient(st.x0, 0, st.x1, 0);
+      ebg.addColorStop(0, shade(st.def.color, 0.7)); ebg.addColorStop(1, shade(st.def.color, 1.3));
+      ctx.fillStyle = ebg;
+      if (energy > 0) { rr(st.x0, bot + 8, Math.max(16, wid * energy / 100), 16, 8); ctx.fill(); }
     });
-    // Flag waves / flares.
+    // Centre VS badge + divider
+    ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(538, 200, 4, 610);
+    var lead = state.energy.A >= state.energy.B ? 'A' : 'B';
+    var leadE = Math.max(state.energy.A, state.energy.B);
+    var vsPulse = 1 + Math.sin(now / 300) * 0.05 + leadE / 900;
+    ctx.save(); ctx.translate(540, 470); ctx.scale(vsPulse, vsPulse);
+    var vsg = ctx.createRadialGradient(-12, -14, 6, 0, 0, 52);
+    vsg.addColorStop(0, '#fef08a'); vsg.addColorStop(0.6, '#f59e0b'); vsg.addColorStop(1, '#b45309');
+    ctx.fillStyle = vsg; ctx.beginPath(); ctx.arc(0, 0, 50, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff7ed'; ctx.lineWidth = 5; ctx.stroke();
+    ctx.fillStyle = '#451a03'; ctx.font = '900 42px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('VS', 0, 15);
+    ctx.restore();
+    // Chant sound waves + music notes from the leading stand
+    if (leadE > 8 && (state.phase === 'duel' || state.phase === 'overtime')) {
+      var ldef = teamDef(lead), cx0 = lead === 'A' ? 274 : 806;
+      ctx.strokeStyle = ldef.color; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      for (var wv2 = 0; wv2 < 3; wv2++) {
+        var rad2 = 90 + ((now / 7 + wv2 * 95) % 285);
+        ctx.globalAlpha = Math.max(0, 0.55 - rad2 / 620) * (0.4 + leadE / 130);
+        ctx.beginPath(); ctx.arc(cx0, 470, rad2, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.font = '34px system-ui, sans-serif'; ctx.textAlign = 'center';
+      for (var nt = 0; nt < 7; nt++) {
+        var nph = ((now / 2600) + nt / 7) % 1;
+        var nx = cx0 + Math.sin(nt * 2.4 + now / 500) * 150;
+        var ny = 640 - nph * 380;
+        ctx.globalAlpha = Math.sin(nph * Math.PI) * 0.95;
+        ctx.fillText(nt % 2 ? '🎵' : '📣', nx, ny);
+      }
+      ctx.globalAlpha = 1;
+    }
+    // Pitch: striped grass, lines, ball, ad boards
+    var pitchY = 820;
+    for (var stripe = 0; stripe < 10; stripe++) {
+      ctx.fillStyle = stripe % 2 ? '#15803d' : '#16a34a';
+      ctx.beginPath();
+      ctx.moveTo(stripe * 108 - 30, H); ctx.lineTo(stripe * 108 + 40, pitchY);
+      ctx.lineTo(stripe * 108 + 148, pitchY); ctx.lineTo(stripe * 108 + 78, H);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(0, pitchY, W, 8);
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(0, pitchY + 26); ctx.lineTo(W, pitchY + 26); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(540, H - 6, 150, 44, 0, Math.PI, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(540, pitchY + 26); ctx.lineTo(540, H); ctx.stroke();
+    // ad boards
+    var ads = [['CHANT!', '#ef4444'], ['LOUDER!', '#2563eb'], ['STADIUM', '#7c3aed'], ['OLE OLE!', '#059669']];
+    ads.forEach(function (ad, ai) {
+      var ax = 36 + ai * 262;
+      ctx.fillStyle = ad[1]; rr(ax, pitchY - 2, 238, 30, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = '900 21px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(ad[0], ax + 119, pitchY + 20);
+    });
+    // bouncing ball
+    var ballX = 540 + Math.sin(now / 1400) * 300, ballY = H - 52 - Math.abs(Math.sin(now / 420)) * 42;
+    ctx.fillStyle = 'rgba(0,0,0,.3)';
+    ctx.beginPath(); ctx.ellipse(ballX, H - 40, 24 - Math.abs(Math.sin(now / 420)) * 7, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ballX, ballY, 21, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath(); ctx.arc(ballX, ballY, 7, 0, Math.PI * 2); ctx.fill();
+    for (var bp = 0; bp < 5; bp++) {
+      var ba = bp * Math.PI * 2 / 5 + now / 500;
+      ctx.beginPath(); ctx.arc(ballX + Math.cos(ba) * 15, ballY + Math.sin(ba) * 15, 4.5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#fff'; ctx.font = '900 25px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 6;
+    ctx.fillText('⚽ THE PITCH', 540, H - 14);
+    ctx.shadowBlur = 0;
+    // Capo mascots on the pitch, megaphones pumping toward their stands.
+    drawFan(168, 892, 1.18, SETTINGS.teamA, 'RED capo', now, Math.max(state.energy.A, 45),
+      (state.phase === 'celebration' || state.phase === 'matchEnd') && state.lastRoundWinner === 'A', true);
+    drawFan(852, 892, 1.18, SETTINGS.teamB, 'BLUE capo', now, Math.max(state.energy.B, 45),
+      (state.phase === 'celebration' || state.phase === 'matchEnd') && state.lastRoundWinner === 'B', true);
+
+    // Flag waves / flares (existing particles, richer rendering)
     state.flags = state.flags.filter(function (f) { return f.life > 0; });
     state.flags.forEach(function (f) {
       f.x += f.vx; f.y += f.vy; f.life -= 0.012;
@@ -401,40 +705,38 @@
       ctx.save();
       ctx.globalAlpha = Math.max(0, f.life);
       if (f.kind === 'flare') {
-        var fg = ctx.createRadialGradient(f.x, f.y, 2, f.x, f.y, 26);
-        fg.addColorStop(0, '#fff'); fg.addColorStop(0.4, def.color); fg.addColorStop(1, 'rgba(255,100,0,0)');
-        ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(f.x, f.y, 26, 0, Math.PI * 2); ctx.fill();
+        var fg = ctx.createRadialGradient(f.x, f.y, 2, f.x, f.y, 52);
+        fg.addColorStop(0, '#fff'); fg.addColorStop(0.35, def.color); fg.addColorStop(1, 'rgba(255,100,0,0)');
+        ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(f.x, f.y, 52, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(226,232,240,.5)';
+        for (var sm = 0; sm < 3; sm++) {
+          ctx.beginPath(); ctx.arc(f.x + Math.sin(now / 300 + sm * 2) * 12, f.y - 34 - sm * 22, 13 + sm * 6, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#fff7ed'; ctx.beginPath(); ctx.arc(f.x, f.y, 7, 0, Math.PI * 2); ctx.fill();
       } else {
-        ctx.fillStyle = def.color;
-        ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x + 26, f.y + 8); ctx.lineTo(f.x, f.y + 18); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(f.x, f.y - 14); ctx.lineTo(f.x, f.y + 18); ctx.stroke();
+        drawFlagPole(f.x, f.y + 40, def, now, f.x, false);
       }
       ctx.restore();
     });
+    // Celebration confetti
+    if (state.phase === 'celebration' || state.phase === 'matchEnd') {
+      var cdef = state.lastRoundWinner === 'B' ? SETTINGS.teamB : SETTINGS.teamA;
+      var cols3 = [cdef.color, '#fbbf24', '#fff', '#38bdf8', '#f472b6'];
+      for (var cf = 0; cf < 90; cf++) {
+        var cph = ((now / 3400) + rnd(cf + 900)) % 1;
+        var cfx = rnd(cf + 40) * W + Math.sin(now / 400 + cf) * 26;
+        var cfy = cph * (H + 40) - 20;
+        ctx.save(); ctx.translate(cfx, cfy); ctx.rotate(now / 300 + cf * 1.7);
+        ctx.fillStyle = cols3[cf % cols3.length];
+        ctx.fillRect(-7, -4, 14, 8);
+        ctx.restore();
+      }
+    }
     // Camera flash on follow.
     if (state.flashes > 0) {
       ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.5, state.flashes * 0.12) + ')';
       ctx.fillRect(0, 0, W, H);
       state.flashes = Math.max(0, state.flashes - 0.06);
-    }
-    // Centre divider + chant volume waves from the leading side.
-    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(538, 110, 4, 664);
-    var lead = state.energy.A >= state.energy.B ? 'A' : 'B';
-    var leadE = Math.max(state.energy.A, state.energy.B);
-    if (leadE > 10 && (state.phase === 'duel' || state.phase === 'overtime')) {
-      ctx.strokeStyle = teamDef(lead).color; ctx.lineWidth = 4;
-      for (var w = 0; w < 3; w++) {
-        var yy = 300 + w * 90 + Math.sin(now / 300 + w) * 10;
-        ctx.globalAlpha = 0.7 - w * 0.2;
-        ctx.beginPath();
-        for (var xx = 0; xx <= W; xx += 20) {
-          var amp = Math.sin(xx / 60 + now / 200 + w) * (6 + leadE / 8);
-          if (xx === 0) ctx.moveTo(xx, yy + amp); else ctx.lineTo(xx, yy + amp);
-        }
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
     }
     requestAnimationFrame(function () { draw(Date.now()); });
   }

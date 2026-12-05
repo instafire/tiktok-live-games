@@ -80,7 +80,12 @@ harness also sees a real round end.
 ## Deviation from the prompt
 
 The prompt calls for a 3D/low-poly stadium (Unity/Godot). This
-build is a **2D canvas night stadium**: floodlights, two colour
-stands with bobbing fan avatars (initial badges in team colours),
-a pitch strip, flag-wave and flare particles, and a DOM tifo
-banner — all CSS/canvas-drawn, no external assets, fully offline.
+build is a **2D canvas night stadium**: starry sky, moon and city
+silhouette, roof truss, floodlight towers with light cones, a
+scrolling LED ribbon, two tiered stands with a mexican-wave crowd,
+detailed chanting fan characters (faces, hair/caps, team jerseys,
+scarves, pumping arms, name pills), big team banners, waving flags,
+capo mascots with megaphones on a striped pitch, chant sound-waves
+and music notes from the leading stand, flare smoke, flag waves,
+celebration confetti and a DOM tifo banner — all canvas-drawn,
+original art, no external assets, fully offline.

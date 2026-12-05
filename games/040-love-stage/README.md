@@ -97,7 +97,10 @@ window.
 ## Deviation from the prompt
 
 The prompt recommends Unity/Godot for 3D studio characters. This
-build is **CSS/canvas-drawn stand-ins**: a neon LOVE STAGE sign,
-spotlight, two armchairs with large photo avatars, and a raked
-audience grid of photo-badge characters — no external assets, works
-fully offline.
+build is a **full canvas studio scene**: neon heart arch with bulbs,
+curtains, spotlights, two tufted armchairs with detailed daters
+(faces, formal outfits, meter-driven expressions — awkward to
+heart-eyes; photo when provided), a host with microphone, candlelit
+table with a filling meter heart, raked audience rows with the real
+front-row viewers clapping/waving, serenade musician, rose showers
+and heart particles — no external assets, works fully offline.

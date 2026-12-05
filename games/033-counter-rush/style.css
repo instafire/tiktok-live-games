@@ -1,45 +1,79 @@
-/* Counter Rush — bright cartoon shop counter */
-#stage { background: linear-gradient(180deg, #2563eb 0%, #fef3c7 45%, #92400e 100%); display: flex; flex-direction: column; }
-#cr-header { padding: 22px 30px 8px; text-align: center; z-index: 2; }
-#cr-title { font-size: 52px; font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 3px 0 rgba(0,0,40,.6), 0 0 30px rgba(251,191,36,.6); }
-#cr-subtitle { font-size: 26px; font-weight: 700; color: #fef9c3; margin-top: 6px; }
-#cr-hud { display: flex; justify-content: center; align-items: stretch; gap: 12px; margin-top: 14px; }
-#cr-shift { background: rgba(0,0,0,.45); border: 3px solid #f59e0b; border-radius: 20px; padding: 8px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 260px; }
-#cr-shift-label { font-size: 22px; font-weight: 800; letter-spacing: 2px; color: #fde68a; }
-#cr-countdown { font-size: 58px; font-weight: 900; color: #fbbf24; line-height: 1; }
-.cr-hud-box { background: rgba(0,0,0,.45); border-radius: 20px; padding: 10px 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 140px; }
-.cr-hud-k { font-size: 22px; font-weight: 800; letter-spacing: 1px; color: #bae6fd; }
-.cr-hud-v { font-size: 42px; font-weight: 900; color: #fff; line-height: 1.1; }
-#cr-theme-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 14px 60px 0; }
-#cr-theme-name { font-size: 30px; font-weight: 900; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
-#cr-rush-wrap { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 800; color: #fff; }
-#cr-rush-bar { width: 260px; height: 24px; background: rgba(0,0,0,.5); border-radius: 12px; overflow: hidden; border: 2px solid rgba(255,255,255,.3); }
-#cr-rush-fill { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #fde047); transition: width .3s linear; }
-#cr-shift-bar { height: 16px; background: rgba(0,0,0,.4); border-radius: 8px; margin: 10px 60px 0; overflow: hidden; }
+/* Counter Rush — cartoon food-shop counter, scene-dominant 1080x1920 */
+#stage {
+  background:
+    radial-gradient(ellipse at 50% -6%, rgba(251,191,36,.55), transparent 52%),
+    linear-gradient(180deg, #1d4ed8 0%, #3b82f6 14%, #f59e0b 58%, #92400e 100%);
+  display: flex; flex-direction: column;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+#cr-header { padding: 18px 26px 4px; text-align: center; z-index: 2; }
+#cr-title { font-size: 54px; font-weight: 900; letter-spacing: 2px; line-height: 1.05; color: #fff;
+  text-shadow: 0 4px 0 rgba(30,27,75,.65), 0 0 34px rgba(251,191,36,.75); }
+#cr-subtitle { font-size: 25px; font-weight: 800; color: #fef9c3; text-shadow: 0 2px 5px rgba(0,0,0,.45); }
+#cr-hud { display: flex; justify-content: center; align-items: stretch; gap: 12px; margin-top: 12px; }
+#cr-shift, .cr-hud-box {
+  background: linear-gradient(180deg, rgba(15,23,64,.82), rgba(15,23,64,.62));
+  border: 2px solid rgba(255,255,255,.28); border-radius: 18px;
+  box-shadow: 0 6px 0 rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35);
+  padding: 7px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+#cr-shift { border-color: #fbbf24; min-width: 248px; box-shadow: 0 6px 0 rgba(0,0,0,.28), 0 0 24px rgba(251,191,36,.45); }
+#cr-shift-label, .cr-hud-k { font-size: 20px; font-weight: 900; letter-spacing: 1.5px; color: #bae6fd; }
+#cr-shift-label { color: #fde68a; }
+#cr-countdown { font-size: 50px; font-weight: 900; color: #fbbf24; line-height: 1; font-variant-numeric: tabular-nums; }
+.cr-hud-box { min-width: 138px; }
+.cr-hud-v { font-size: 42px; font-weight: 900; color: #fff; line-height: 1.05; font-variant-numeric: tabular-nums; }
+#cr-theme-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 12px 24px 0; }
+#cr-theme-name { font-size: 25px; font-weight: 900; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.55); white-space: nowrap; }
+#cr-rush-wrap { display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 900; color: #fff;
+  text-shadow: 0 2px 5px rgba(0,0,0,.5); white-space: nowrap; }
+#cr-rush-bar { width: 168px; height: 24px; background: rgba(0,0,0,.55); border-radius: 12px; overflow: hidden;
+  border: 2px solid rgba(255,255,255,.4); box-shadow: inset 0 2px 5px rgba(0,0,0,.6); }
+#cr-rush-fill { display: block; height: 100%; width: 0%;
+  background: repeating-linear-gradient(115deg, #fde047 0 16px, #f59e0b 16px 32px); transition: width .3s linear; }
+#cr-shift-bar { height: 14px; background: rgba(0,0,0,.45); border-radius: 8px; margin: 9px 34px 0; overflow: hidden;
+  border: 1px solid rgba(255,255,255,.35); }
 #cr-shift-fill { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #16a34a, #4ade80); transition: width .3s linear; }
 
-#cr-canvas-wrap { position: relative; flex: 1; min-height: 0; margin: 6px 24px 0; border-radius: 24px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.6); border: 3px solid rgba(255,255,255,.15); }
+#cr-canvas-wrap { position: relative; height: 996px; flex: none; margin: 10px 24px 0; border-radius: 28px; overflow: hidden;
+  box-shadow: 0 16px 44px rgba(0,0,0,.6), inset 0 0 0 2px rgba(255,255,255,.18); border: 4px solid rgba(69,26,3,.85); background: #fef3c7; }
 #cr-canvas { display: block; width: 100%; height: 100%; }
-#cr-result-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 20; }
+#cr-result-overlay { position: absolute; inset: 0; z-index: 20; display: flex; align-items: flex-start; justify-content: center;
+  padding-top: 14px; background: linear-gradient(180deg, rgba(30,10,0,.42), rgba(30,10,0,.10) 55%, rgba(30,10,0,.28)); }
 #cr-result-overlay.hidden { display: none; }
-#cr-result-card { background: #fffbeb; border: 3px solid #f59e0b; border-radius: 28px; padding: 40px 36px; width: 860px; text-align: center; color: #111; }
-#cr-result-emoji { font-size: 96px; }
-#cr-result-title { font-size: 54px; font-weight: 900; margin-top: 8px; }
-#cr-result-sub { font-size: 29px; margin-top: 12px; color: #92400e; line-height: 1.4; }
+#cr-result-card { background: linear-gradient(180deg, rgba(255,251,235,.92), rgba(254,243,199,.88));
+  border: 4px solid #f59e0b; border-radius: 30px; padding: 10px 30px 14px; width: 700px; text-align: center; color: #451a03;
+  box-shadow: 0 18px 50px rgba(0,0,0,.55), inset 0 2px 0 #fff; }
+#cr-result-emoji { font-size: 34px; line-height: 1.1; }
+#cr-result-title { font-size: 42px; font-weight: 900; letter-spacing: 1px; }
+#cr-result-sub { font-size: 22px; font-weight: 700; margin-top: 10px; color: #92400e; line-height: 1.4; }
 
-#cr-mid { padding: 12px 30px 0; }
-#cr-status { font-size: 28px; font-weight: 800; text-align: center; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.4); margin-bottom: 10px; }
-#cr-rail-title { font-size: 26px; font-weight: 900; color: #fde68a; margin-bottom: 6px; }
-#cr-rail-count { font-size: 22px; color: #fff; font-weight: 700; }
-.cr-ticket { display: flex; align-items: center; gap: 12px; font-size: 26px; background: rgba(0,0,0,.45); border-radius: 12px; padding: 8px 12px; margin-bottom: 6px; }
-.cr-ticket-cooking { border-left: 8px solid #4ade80; }
-.cr-ticket-queued { opacity: .75; border-left: 8px solid #f59e0b; }
-.cr-ticket-body { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.cr-ticket-id { font-weight: 800; }
-.cr-ticket-items { font-size: 23px; color: #fde68a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cr-ticket-coins { font-weight: 800; color: #fbbf24; }
-.cr-ticket-state { font-weight: 700; }
-.cr-rail-empty { font-size: 26px; opacity: .65; padding: 8px; }
-#cr-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.45); margin-top: 8px; }
-#cr-bottom { padding: 12px 30px 28px; }
-#cr-cta { font-size: 26px; font-weight: 800; text-align: center; background: rgba(0,0,0,.4); border-radius: 16px; padding: 14px 10px; color: #fff; line-height: 1.35; }
+#cr-status { margin: 12px 24px 0; font-size: 29px; font-weight: 900; text-align: center; color: #fff;
+  background: linear-gradient(90deg, #b45309, #d97706 50%, #b45309); border: 2px solid rgba(255,255,255,.55);
+  border-radius: 16px; padding: 11px 10px; text-shadow: 0 2px 4px rgba(0,0,0,.4); box-shadow: 0 6px 18px rgba(0,0,0,.4); }
+#cr-mid { display: flex; gap: 16px; padding: 12px 24px 0; height: 306px; flex: none; }
+.cr-panel { flex: 1; min-width: 0; overflow: hidden; border-radius: 20px; padding: 12px 16px;
+  background: linear-gradient(180deg, rgba(69,26,3,.72), rgba(69,26,3,.55));
+  border: 2px solid rgba(255,255,255,.22); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 8px 22px rgba(0,0,0,.35); }
+#cr-rail-title, .cr-panel-title { font-size: 25px; font-weight: 900; letter-spacing: .5px; color: #fde68a; margin-bottom: 8px; }
+#cr-rail-count { font-size: 21px; color: #fff; font-weight: 800; }
+.cr-ticket { display: flex; align-items: center; gap: 10px; font-size: 24px; color: #fff;
+  background: linear-gradient(180deg, rgba(255,251,235,.96), rgba(254,243,199,.92)); color: #451a03;
+  border-radius: 12px; padding: 7px 12px; margin-bottom: 7px; box-shadow: 0 3px 0 rgba(0,0,0,.3); }
+.cr-ticket-cooking { border-left: 9px solid #22c55e; }
+.cr-ticket-waiting { border-left: 9px solid #f59e0b; }
+.cr-ticket-queued { opacity: .8; border-left: 9px solid #94a3b8; }
+.cr-ticket-body { flex: 1; display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.cr-ticket-id { font-weight: 900; }
+.cr-ticket-items { font-size: 21px; font-weight: 700; color: #92400e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-ticket-coins { font-weight: 900; color: #b45309; }
+.cr-ticket-state { font-weight: 900; white-space: nowrap; }
+.cr-rail-empty { font-size: 24px; font-weight: 700; color: rgba(255,255,255,.75); padding: 8px 2px; }
+#cr-feed .tl-feed-row { font-size: 23px; font-weight: 700; color: #fff; background: rgba(0,0,0,.42);
+  border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 7px 12px; margin-top: 7px; }
+#cr-bottom { padding: 12px 24px 20px; }
+#cr-cta { font-size: 24px; font-weight: 800; text-align: center; background: rgba(0,0,0,.45);
+  border: 2px solid rgba(255,255,255,.25); border-radius: 16px; padding: 12px 10px; color: #fff; line-height: 1.4; }
+
+#cr-rail-panel { position: relative; }
+#cr-rail:empty::after, .cr-rail-empty::after { content: "🍟  🐟  🧋  🥙"; display: block; font-size: 54px; text-align: center; margin-top: 34px; opacity: .55; letter-spacing: 12px; }

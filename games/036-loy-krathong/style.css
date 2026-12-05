@@ -1,28 +1,43 @@
-/* Loy Krathong — night river, lantern glow, deep blue water */
-#stage { background: linear-gradient(180deg, #0b1026 0%, #1e1b4b 55%, #0f2a4d 100%); display: flex; flex-direction: column; }
-#lk-header { padding: 20px 30px 8px; text-align: center; z-index: 2; }
-#lk-title { font-size: 52px; font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 3px 0 rgba(0,0,40,.6), 0 0 30px rgba(251,191,36,.55); }
-#lk-subtitle { font-size: 26px; font-weight: 700; color: #fde68a; margin-top: 4px; }
-#lk-hud { display: flex; justify-content: center; align-items: stretch; gap: 14px; margin-top: 12px; }
-#lk-round, #lk-timer, #lk-kcount, #lk-star { background: rgba(0,0,0,.5); border-radius: 18px; padding: 8px 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 190px; }
-#lk-round-label, #lk-timer-label, #lk-kcount-label, #lk-star-label { font-size: 20px; font-weight: 800; letter-spacing: 2px; color: #bae6fd; }
-#lk-round-num, #lk-kcount-num { font-size: 44px; font-weight: 900; color: #fff; line-height: 1.05; }
-#lk-countdown { font-size: 44px; font-weight: 900; color: #fbbf24; line-height: 1.05; }
-#lk-star-name { font-size: 30px; font-weight: 800; color: #fef3c7; line-height: 1.1; }
+/* Loy Krathong — night river fair: deep blue, lantern gold, lotus pink.
+   Canvas keeps its true 1080x1150 aspect (no squash); HUD sits in two columns. */
+#stage { background: radial-gradient(120% 55% at 50% 0%, #232055 0%, #141038 48%, #0b1026 100%); display: flex; flex-direction: column; }
+#lk-header { padding: 12px 30px 4px; text-align: center; z-index: 2; }
+#lk-title { font-size: 50px; font-weight: 900; letter-spacing: 3px; color: #fff; text-shadow: 0 3px 0 rgba(0,0,40,.6), 0 0 34px rgba(251,191,36,.6); line-height: 1.05; }
+#lk-subtitle { font-size: 24px; font-weight: 700; color: #fde68a; margin-top: 2px; }
+#lk-hud { display: flex; justify-content: center; align-items: stretch; gap: 12px; margin-top: 9px; }
+#lk-round, #lk-timer, #lk-kcount, #lk-star { background: linear-gradient(180deg, rgba(30,27,75,.9), rgba(0,0,0,.55)); border: 2px solid rgba(125,211,252,.4); border-radius: 16px; padding: 5px 18px 7px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 190px; box-shadow: 0 4px 14px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.16); }
+#lk-round { min-width: 130px; }
+#lk-star { border-color: rgba(250,204,21,.55); }
+#lk-round-label, #lk-timer-label, #lk-kcount-label, #lk-star-label { font-size: 18px; font-weight: 800; letter-spacing: 2px; color: #bae6fd; white-space: nowrap; }
+#lk-star-label { color: #fde68a; }
+#lk-round-num, #lk-kcount-num { font-size: 38px; font-weight: 900; color: #fff; line-height: 1.05; }
+#lk-countdown { font-size: 38px; font-weight: 900; color: #fbbf24; line-height: 1.05; }
+#lk-star-name { font-size: 28px; font-weight: 800; color: #fef3c7; line-height: 1.12; white-space: nowrap; }
 
-#lk-canvas-wrap { position: relative; flex: 1; min-height: 0; margin: 4px 24px; border-radius: 24px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.6); border: 3px solid rgba(255,255,255,.15); }
+#lk-canvas-wrap { position: relative; margin: 8px auto 0; width: 1008px; height: 1073px; border-radius: 26px; overflow: hidden; border: 3px solid rgba(125,211,252,.45); box-shadow: 0 16px 46px rgba(0,0,0,.65), 0 0 0 6px rgba(0,0,0,.25); flex: none; }
 #lk-canvas { display: block; width: 100%; height: 100%; }
-#lk-star-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 20; }
+#lk-star-overlay { position: absolute; inset: 0; background: rgba(4,6,26,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 20; padding-bottom: 52px; }
 #lk-star-overlay.hidden { display: none; }
-#lk-star-card { background: #fffbeb; border: 3px solid #f59e0b; border-radius: 28px; padding: 44px 40px; width: 840px; text-align: center; color: #111; }
-#lk-star-emoji { font-size: 100px; }
-#lk-star-title { font-size: 56px; font-weight: 900; margin-top: 10px; }
-#lk-star-sub { font-size: 29px; margin-top: 12px; color: #92400e; line-height: 1.4; }
+#lk-star-card { background: linear-gradient(180deg, #fffbeb, #fde68a); border: 4px solid #f59e0b; border-radius: 28px; padding: 26px 40px 30px; width: 840px; text-align: center; color: #111; box-shadow: 0 0 60px rgba(250,204,21,.7); }
+#lk-star-emoji { font-size: 72px; line-height: 1.1; }
+#lk-star-title { font-size: 54px; font-weight: 900; margin-top: 4px; letter-spacing: 2px; }
+#lk-star-sub { font-size: 28px; margin-top: 8px; color: #92400e; line-height: 1.35; font-weight: 700; }
 
-#lk-mid { padding: 10px 30px 0; }
-#lk-status { font-size: 28px; font-weight: 800; text-align: center; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.4); margin-bottom: 10px; }
-#lk-top-title { font-size: 26px; font-weight: 900; color: #fde68a; margin-bottom: 6px; }
-#lk-top .tl-lb-row { font-size: 26px; }
-#lk-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.45); margin-top: 8px; }
-#lk-bottom { padding: 12px 30px 28px; }
-#lk-cta { font-size: 25px; font-weight: 800; text-align: center; background: rgba(0,0,0,.4); border-radius: 16px; padding: 14px 10px; color: #fff; line-height: 1.35; }
+#lk-status { font-size: 26px; font-weight: 800; text-align: center; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.5); margin: 9px 30px 0; flex: none; }
+#lk-mid { flex: 1; min-height: 0; display: flex; gap: 14px; padding: 8px 30px 0; }
+#lk-left { width: 472px; flex: none; }
+#lk-right { flex: 1; min-width: 0; }
+#lk-top-title, #lk-feed-title { font-size: 23px; font-weight: 900; color: #fde68a; letter-spacing: 1px; margin-bottom: 6px; }
+#lk-top .tl-lb-row { font-size: 23px; padding: 5px 12px; border-radius: 11px; background: rgba(255,255,255,.09); }
+#lk-top .tl-leaderboard { gap: 6px; }
+#lk-feed .tl-feed-row { font-size: 22px; background: rgba(0,0,0,.5); padding: 5px 10px; border-radius: 11px; }
+#lk-feed .tl-feed { gap: 6px; }
+
+#lk-bottom { padding: 10px 30px 24px; flex: none; }
+#lk-cta { font-size: 23px; font-weight: 800; text-align: center; background: linear-gradient(90deg, rgba(14,116,144,.6), rgba(190,24,93,.5)); border: 2px solid rgba(125,211,252,.4); border-radius: 16px; padding: 11px 12px; color: #fff; line-height: 1.35; }
+.hidden { display: none !important; }
+
+.lk-legend { margin-top: 12px; background: linear-gradient(180deg, rgba(30,27,75,.75), rgba(0,0,0,.5)); border: 2px solid rgba(250,204,21,.32); border-radius: 16px; padding: 8px 16px 10px; }
+.lk-legend-row { display: flex; justify-content: space-between; gap: 12px; font-size: 23px; font-weight: 800; color: #fff; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.12); white-space: nowrap; }
+.lk-legend-row:last-child { border-bottom: none; }
+.lk-legend-row span:first-child { color: #fde68a; }

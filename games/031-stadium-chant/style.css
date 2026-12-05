@@ -1,16 +1,16 @@
 /* Stadium Chant — night stadium, two stands */
 #stage { background: linear-gradient(180deg, #020617 0%, #0f172a 55%, #1e293b 100%); display: flex; flex-direction: column; }
-#sc-header { padding: 22px 30px 8px; text-align: center; z-index: 2; }
+#sc-header { padding: 16px 30px 6px; text-align: center; z-index: 2; }
 #sc-title { font-size: 52px; font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 3px 0 rgba(0,0,40,.6), 0 0 30px rgba(239,68,68,.55); }
 #sc-subtitle { font-size: 26px; font-weight: 700; color: #fca5a5; margin-top: 6px; }
 #sc-scoreboard { display: flex; justify-content: center; align-items: stretch; gap: 14px; margin-top: 14px; }
-.sc-team-box { background: rgba(0,0,0,.45); border-radius: 20px; padding: 10px 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 250px; }
+.sc-team-box { background: linear-gradient(180deg, rgba(15,23,42,.92), rgba(2,6,23,.92)); box-shadow: 0 8px 24px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.18); border-radius: 20px; padding: 10px 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 250px; }
 #sc-box-a { border: 3px solid #ef4444; }
 #sc-box-b { border: 3px solid #3b82f6; }
 .sc-team-name { font-size: 40px; font-weight: 900; color: #fff; line-height: 1; }
 .sc-team-fans { font-size: 24px; font-weight: 700; color: #bae6fd; margin-top: 4px; }
 .sc-round-wins { font-size: 30px; color: #fbbf24; letter-spacing: 4px; margin-top: 2px; }
-#sc-timer-box { background: rgba(0,0,0,.55); border: 3px solid #f59e0b; border-radius: 20px; padding: 8px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 240px; }
+#sc-timer-box { background: linear-gradient(180deg, rgba(69,26,3,.92), rgba(28,10,2,.92)); box-shadow: 0 0 26px rgba(245,158,11,.35), inset 0 1px 0 rgba(255,255,255,.2); border: 3px solid #f59e0b; border-radius: 20px; padding: 8px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 240px; }
 #sc-phase { font-size: 22px; font-weight: 800; letter-spacing: 2px; color: #fde68a; }
 #sc-timer { font-size: 58px; font-weight: 900; color: #fbbf24; line-height: 1; }
 #sc-round { font-size: 22px; font-weight: 800; color: #fff; }
@@ -23,24 +23,24 @@
 #sc-meter-b-fill { background: linear-gradient(90deg, #1e3a8a, #3b82f6); }
 #sc-vs { font-size: 34px; font-weight: 900; color: #fbbf24; }
 
-#sc-canvas-wrap { position: relative; flex: 1; min-height: 0; margin: 6px 24px 0; border-radius: 24px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.6); border: 3px solid rgba(255,255,255,.15); }
+#sc-canvas-wrap { position: relative; flex: 1; min-height: 0; margin: 6px 20px 0; border-radius: 26px; overflow: hidden; box-shadow: 0 16px 48px rgba(0,0,0,.65), 0 0 0 3px rgba(239,68,68,.25), 0 0 44px rgba(59,130,246,.28); }
 #sc-canvas { display: block; width: 100%; height: 100%; }
 #sc-tifo, #sc-result-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 20; }
 #sc-tifo.hidden, #sc-result-overlay.hidden { display: none; }
-#sc-tifo-card, #sc-result-card { background: #fffbeb; border: 3px solid #ef4444; border-radius: 28px; padding: 40px 36px; width: 860px; text-align: center; color: #111; }
-#sc-tifo-emoji, #sc-result-emoji { font-size: 96px; }
+#sc-tifo-card, #sc-result-card { background: rgba(255,251,235,.96); border: 4px solid #ef4444; border-radius: 30px; padding: 26px 36px; box-shadow: 0 22px 60px rgba(0,0,0,.55); width: 860px; text-align: center; color: #111; }
+#sc-tifo-emoji, #sc-result-emoji { font-size: 64px; line-height: 1.1; }
 #sc-tifo-title, #sc-result-title { font-size: 54px; font-weight: 900; margin-top: 8px; }
 #sc-tifo-sub, #sc-result-sub { font-size: 29px; margin-top: 12px; color: #7f1d1d; line-height: 1.4; }
 
-#sc-mid { padding: 12px 30px 0; }
+#sc-mid { padding: 10px 28px 0; }
 #sc-status { font-size: 28px; font-weight: 800; text-align: center; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.4); margin-bottom: 10px; }
 #sc-loud-title { font-size: 26px; font-weight: 900; color: #fde68a; margin-bottom: 6px; }
-.sc-loud-row { display: flex; align-items: center; gap: 10px; font-size: 26px; background: rgba(0,0,0,.45); border-radius: 12px; padding: 8px 12px; margin-bottom: 6px; }
+.sc-loud-row { display: flex; align-items: center; gap: 10px; font-size: 25px; background: linear-gradient(90deg, rgba(15,23,42,.92), rgba(30,27,75,.85)); border: 1.5px solid rgba(125,211,252,.28); border-radius: 13px; padding: 5px 12px; margin-bottom: 5px; }
 .sc-loud-rank { font-weight: 800; width: 34px; text-align: center; color: #fbbf24; }
 .sc-loud-dot { width: 22px; height: 22px; border-radius: 50%; flex: 0 0 auto; }
 .sc-loud-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sc-loud-val { font-weight: 800; }
 .sc-loud-empty { font-size: 26px; opacity: .65; padding: 8px; }
-#sc-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.45); margin-top: 8px; }
-#sc-bottom { padding: 12px 30px 28px; }
-#sc-cta { font-size: 26px; font-weight: 800; text-align: center; background: rgba(0,0,0,.4); border-radius: 16px; padding: 14px 10px; color: #fff; line-height: 1.35; }
+#sc-feed .tl-feed-row { font-size: 25px; background: rgba(4,12,34,.85); border: 1.5px solid rgba(125,211,252,.2); border-radius: 13px; padding: 5px 12px; margin-top: 6px; }
+#sc-bottom { padding: 10px 28px 24px; }
+#sc-cta { font-size: 25px; border: 2px solid rgba(250,204,21,.35); font-weight: 800; text-align: center; background: rgba(0,0,0,.4); border-radius: 16px; padding: 14px 10px; color: #fff; line-height: 1.35; }

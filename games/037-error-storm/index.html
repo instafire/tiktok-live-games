@@ -14,12 +14,13 @@
     <div id="es-title">💥 ERROR STORM</div>
     <div id="es-subtitle">Send a gift = spawn an error. Can the streamer close them all?</div>
     <div id="es-hud">
-      <div class="es-hud-box"><span class="es-hud-k">⏱ TIME</span><span id="es-timer" class="es-hud-v">0:20</span></div>
+      <div class="es-hud-box es-hud-time"><span class="es-hud-k">⏱ TIME</span><span id="es-timer" class="es-hud-v">0:20</span></div>
       <div class="es-hud-box"><span class="es-hud-k">🪟 OPEN</span><span id="es-open" class="es-hud-v">0</span></div>
       <div class="es-hud-box"><span class="es-hud-k">🌀 ROUND</span><span id="es-round" class="es-hud-v">1</span></div>
       <div class="es-hud-box"><span class="es-hud-k">⭐ SCORE</span><span id="es-score" class="es-hud-v">0</span></div>
       <div class="es-hud-box"><span class="es-hud-k">📥 QUEUED</span><span id="es-queued" class="es-hud-v">0</span></div>
     </div>
+    <div id="es-timerbar"><span id="es-timerbar-fill"></span></div>
     <div id="es-controls">
       <button id="es-start" type="button">▶ START ROUND</button>
       <button id="es-pause" type="button">⏸ PAUSE</button>
@@ -28,11 +29,37 @@
     </div>
   </div>
   <div id="es-desktop">
-    <div class="es-icon">🗂️<span>My Files</span></div>
-    <div class="es-icon es-icon-2">🌐<span>Browser</span></div>
-    <div class="es-icon es-icon-3">🎵<span>Music</span></div>
-    <div class="es-icon es-icon-4">🗑️<span>Recycle Bin</span></div>
+    <canvas id="es-bg"></canvas>
+    <canvas id="es-mascot"></canvas>
+    <div class="es-icon es-icon-1">
+      <svg viewBox="0 0 100 100"><path d="M8 28a6 6 0 0 1 6-6h24l10 12h38a6 6 0 0 1 6 6v6H8z" fill="#f59e0b"/><path d="M4 44h92l-8 38a6 6 0 0 1-6 5H18a6 6 0 0 1-6-5z" fill="#fbbf24" stroke="#b45309" stroke-width="3"/><path d="M14 58h72" stroke="#fde68a" stroke-width="5" stroke-linecap="round"/></svg>
+      <span>My Files</span>
+    </div>
+    <div class="es-icon es-icon-2">
+      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="4"/><ellipse cx="50" cy="50" rx="18" ry="40" fill="none" stroke="#e0f2fe" stroke-width="4"/><path d="M12 36h76M12 64h76" stroke="#e0f2fe" stroke-width="4"/><path d="M28 24c8 8 8 44 0 52M72 24c-8 8-8 44 0 52" fill="none" stroke="#bae6fd" stroke-width="3"/></svg>
+      <span>Browser</span>
+    </div>
+    <div class="es-icon es-icon-3">
+      <svg viewBox="0 0 100 100"><rect x="12" y="12" width="76" height="76" rx="18" fill="#7c3aed" stroke="#ddd6fe" stroke-width="4"/><path d="M62 26v38" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M62 26c10-4 18 0 22 8-8 2-15 0-22-4z" fill="#f472b6"/><circle cx="48" cy="68" r="13" fill="#fff"/><circle cx="48" cy="68" r="6" fill="#7c3aed"/></svg>
+      <span>Music</span>
+    </div>
+    <div class="es-icon es-icon-4">
+      <svg viewBox="0 0 100 100"><path d="M24 30h52l-6 56a6 6 0 0 1-6 5H36a6 6 0 0 1-6-5z" fill="#cbd5e1" stroke="#64748b" stroke-width="4"/><path d="M16 30h68M40 30v-8a5 5 0 0 1 5-5h10a5 5 0 0 1 5 5v8" stroke="#64748b" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M38 44v32M50 44v32M62 44v32" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/><path d="M42 58l16 10M58 58L42 68" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/></svg>
+      <span>Recycle Bin</span>
+    </div>
+    <div id="es-sticky">📌 TODO:<br>close ALL<br>the errors!!<br><b>— Mya 💪</b></div>
+    <div id="es-widget"><div id="es-widget-clock">--:--</div><div id="es-widget-sub">☀️ Error OS · storm watch</div></div>
     <div id="es-windows"></div>
+    <canvas id="es-fx"></canvas>
+    <canvas id="es-facecam"></canvas>
+    <div id="es-taskbar">
+      <span id="es-startbtn">🪟 Start</span>
+      <span class="es-task-chip">💥 Error Storm</span>
+      <span class="es-task-chip es-task-chip-dim">🌐 Browser</span>
+      <span class="es-task-chip es-task-chip-dim">🎵 Music</span>
+      <span id="es-clock">ERROR OS</span>
+      <span>🔊 🔋 📶</span>
+    </div>
     <div id="es-overlay">
       <div id="es-overlay-card">
         <div id="es-overlay-emoji">💥</div>
@@ -44,10 +71,17 @@
   </div>
   <div id="es-bottom">
     <div id="es-latest">💬 No storm yet — send a gift to start one!</div>
-    <div id="es-top-title">🌪️ TOP STORM BRINGERS</div>
-    <div id="es-top"></div>
-    <div id="es-feed"></div>
-    <div id="es-taskbar"><span>🪟 Start</span><span id="es-clock">ERROR OS</span><span>🔊 🔋 📶</span></div>
+    <div id="es-cols">
+      <div id="es-col-top">
+        <div id="es-top-title">🌪️ TOP STORM BRINGERS</div>
+        <div id="es-top"></div>
+      </div>
+      <div id="es-col-feed">
+        <div id="es-feed-title">📡 STORM FEED</div>
+        <div id="es-feed"></div>
+      </div>
+    </div>
+    <div id="es-cta">🎁 Gift = errors (large = BOSS!) &nbsp;•&nbsp; ❤️ 50 likes = +1 &nbsp;•&nbsp; 🔁 Share = +2 &nbsp;•&nbsp; ➕ Follow = +1</div>
   </div>
 </div>
 <script src="../../engine/tiklive.js"></script>

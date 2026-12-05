@@ -103,10 +103,18 @@ sees a real day end and a Kingpin crowned.
 ## Deviation from the prompt
 
 The prompt calls for a cartoon 3D beach city (Unity/Godot). This
-build is a **2D canvas South Beach map**: ocean and sand strip,
-pastel art-deco bank / police station / store / taxi rank / jail,
-palm trees, and citizens as coloured badges with role rings and
-progress rings — all CSS/canvas-drawn, no external assets, fully
-offline. Viewer photos are shown as circular badges on leaderboard
-rows and in the feed (initial-in-coloured-circle fallback on the
-map itself, where a photo cannot be rendered at that size).
+build is a **2D canvas South Beach map**: smiling sun tracking the
+day, clouds, gulls, ocean waves with a sailboat, sand with
+umbrellas/towels/beach ball and pastel deco hotels, boardwalk,
+streets with crosswalks and lamps, detailed art-deco bank (columns,
+coin pediment, open vault + alarm during a heist) / police station
+(badge, patrol car with sirens) / store (striped awning) / taxi rank
+(two taxis) / jail (bars in front of prisoners, watchtower
+spotlight), swaying palms, benches and flower beds. Citizens are
+detailed characters — faces, hair/hats, role outfits (cop uniform,
+robber mask + loot bag, taxi checker shirt, chef apron, tourist
+camera + suitcase), walk swing, channeling/jail expressions, name
+and cash pills, progress rings, getaway car and crew figures —
+depth-sorted on the map. All canvas-drawn, original art, no
+external assets, fully offline. Viewer photos are shown as circular
+badges on leaderboard rows and in the feed.
