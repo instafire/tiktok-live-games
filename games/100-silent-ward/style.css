@@ -91,3 +91,28 @@
 #sw-cta { font-size: 23px; font-weight: 800; text-align: center; background: rgba(0,0,0,.5); border-radius: 16px; padding: 12px; color: #fff; line-height: 1.4; }
 #sw-streamer { display: flex; gap: 14px; margin-top: 9px; }
 #sw-streamer button { flex: 1; font-size: 23px; font-weight: 900; padding: 10px; border-radius: 14px; border: 3px solid rgba(255,255,255,.45); background: rgba(31,41,55,.9); color: #fff; cursor: pointer; }
+
+/* --- canvas scene (graphics redo) --- */
+#sw-scene { flex: 0 0 auto; padding: 0; line-height: 0; background: #18181b; }
+#sw-scene::before { display: none; }
+#sw-canvas { width: 1032px; height: 892px; display: block; }
+#sw-legacy { display: none; }
+#sw-banner { line-height: 1.25; font-size: 34px; padding: 11px 10px; box-shadow: 0 8px 28px rgba(0,0,0,.5); }
+#sw-status { line-height: 1.3; bottom: 62px; }
+#sw-moment { bottom: 10px; left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 960px; min-height: 0; font-size: 26px; line-height: 1.3; background: rgba(3,7,18,.9); border: 2px solid rgba(248,113,113,.8); border-radius: 999px; padding: 8px 26px; box-shadow: 0 6px 24px rgba(0,0,0,.5); }
+#sw-vignette { display: none; }
+#sw-fx { display: none; }
+#sw-ceremony { background: rgba(3,7,18,.16); padding: 0; line-height: 1.3; }
+#sw-ceremony-card { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); background: rgba(3,7,18,.93); border: 3px solid #6b7280; border-radius: 24px; padding: 6px 30px 14px; box-shadow: 0 0 60px rgba(0,0,0,.7); width: 920px; text-align: center; }
+#sw-ceremony-emoji { font-size: 27px; line-height: 1.1; }
+#sw-ceremony-title { font-size: 34px; }
+#sw-ceremony-face { margin: 6px 0 0; }
+#sw-ceremony-face .tl-avatar, #sw-ceremony-face .tl-avatar-fallback { width: 50px !important; height: 50px !important; font-size: 26px !important; border-width: 5px; }
+#sw-ceremony-sub { font-size: 20px; margin-top: 4px; }
+#sw-ceremony-stand { margin-top: 8px; justify-content: center; flex-wrap: nowrap; }
+.sw-stand { flex-direction: row; gap: 7px; padding: 5px 11px; align-items: center; }
+.sw-stand.first { padding-bottom: 7px; }
+.sw-stand-medal { font-size: 28px; }
+.sw-stand .tl-avatar, .sw-stand .tl-avatar-fallback { width: 38px !important; height: 38px !important; font-size: 20px !important; }
+.sw-stand-name { font-size: 22px; max-width: none; }
+.sw-stand-val { font-size: 18px; white-space: nowrap; }

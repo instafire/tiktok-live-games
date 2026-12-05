@@ -121,8 +121,13 @@ the next match loading.
 ## Deviation from the prompt
 
 The prompt suggests a stylised 3D stadium in Unity with a broadcast
-tracking camera. This build is a **CSS/emoji stand-in** native to
-9:16: a striped vertical pitch with boxes, centre circle, goals at
-each end, supporter rails carrying joiners' photos, and the
-gift-sender's photo riding the player token on each run at goal —
+tracking camera. This build is a **canvas stand-in** in the same
+spirit and native to 9:16: a floodlit night stadium with tiered
+crowd stands (team-colour halves, crowd wave, camera flashes), a big
+screen, waving national flags and ad boards, a striped perspective
+pitch with full markings and netted goals, two detailed 10-player
+teams in kit with faces, hair, numbers and run/cheer/sad poses, a
+referee, named supporters with scarves on the rail and a glowing
+cup — gift runs sprint the sender's named player at goal with the
+ball, goalkeepers dive, goals burst confetti and saves deflect —
 no external assets, fully offline.

@@ -129,8 +129,12 @@ screenshot shows the next wall underway.
 
 The prompt suggests Unity 3D first-person with destructible blocks,
 debris physics and hands/sledgehammer in frame. This build is a
-**CSS/emoji stand-in** native to 9:16: the brick wall fills the
-frame as a block grid with crack states and breaker tags, fist /
-sledgehammer / wrecking-ball impacts punch in with shake and zoom,
-and the rubble → vacuum → drain → credits chain runs on the floor
-strip — no external assets, fully offline.
+**canvas stand-in** in the same spirit and native to 9:16: a dusk
+demolition site with a detailed brick wall (sub-brick courses,
+spiderweb cracks, HP pips, treasure glowing inside broken blocks,
+breaker name tags), a swinging wrecking-ball crane, scaffolding,
+floodlights and string lights, a named demolition crew in hard hats
+and hi-vis vests who idle, swing and cheer, a character vacuum whose
+hose sucks rubble into the drain for coin bursts, and fist /
+sledgehammer / wrecking-ball impact animations with debris, dust,
+hearts and confetti — no external assets, fully offline.

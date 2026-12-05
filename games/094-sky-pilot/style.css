@@ -67,3 +67,13 @@
 #sp-feed .tl-feed-row { font-size: 22px; background: rgba(0,0,0,.4); margin-top: 7px; }
 #sp-bottom { padding: 10px 30px 24px; }
 #sp-cta { font-size: 23px; font-weight: 800; text-align: center; background: rgba(0,0,0,.45); border-radius: 16px; padding: 13px 12px; color: #fff; line-height: 1.4; }
+
+/* --- canvas scene (graphics redo) --- */
+#sp-scene { flex: 0 0 auto; line-height: 0; background: #7dd3fc; }
+#sp-canvas { width: 1032px; height: 960px; display: block; }
+#sp-sky, #sp-cabin { display: none; }
+#sp-banner { position: absolute; top: 0; left: 0; right: 0; line-height: 1.25; font-size: 34px; padding: 11px 10px; box-shadow: 0 8px 28px rgba(0,0,0,.45); }
+#sp-toast { top: 76px; line-height: 1.3; }
+#sp-moment { bottom: 10px; left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 960px; min-height: 0; font-size: 23px; line-height: 1.25; color: #fff; background: rgba(8,47,73,.88); border: 2px solid rgba(125,211,252,.85); border-radius: 999px; padding: 7px 22px; box-shadow: 0 6px 24px rgba(0,0,0,.45); text-shadow: none; }
+#sp-ceremony { background: radial-gradient(ellipse at 50% 42%, rgba(8,47,73,.14), rgba(8,47,73,.62) 78%); line-height: 1.3; }
+.sp-stand { background: rgba(8,47,73,.78); }

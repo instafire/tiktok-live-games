@@ -568,4 +568,540 @@
     }
   });
   render();
+
+  // ------------------------------------------------------------ canvas art
+  // Presentation only: reads state each frame, never mutates game state.
+  var skC = $('sp-canvas'), sk = skC.getContext('2d');
+  var SW = 1032, SH = 960, skT0 = Date.now();
+  var skParts = [], skFloats = [], skRings = [], skImgs = {};
+  var skPrev = null, skShake = 0, skMood = 'idle', skMoodUntil = 0, skLastPax = '';
+  var SK_SKIN = ['#f2c79b', '#e0a878', '#c68642', '#8d5524', '#ffdbac', '#a0663a'];
+  var SK_HAIR = ['#1f2937', '#78350f', '#b45309', '#111827', '#6d28d9', '#0e7490', '#be123c', '#e7e5e4'];
+  var SK_OUTFIT = ['#2563eb', '#dc2626', '#059669', '#d97706', '#db2777', '#7c3aed', '#0891b2', '#65a30d', '#ea580c', '#0f766e'];
+  var skClouds = [], skBirds = [], skStars = [];
+  for (var sci = 0; sci < 12; sci++) skClouds.push({ x: (sci * 197) % 1180 - 80, y: 92 + (sci * 71) % 420, s: 0.55 + (sci % 4) * 0.32, v: 7 + (sci % 3) * 6, front: sci % 3 === 0 });
+  for (var sbi = 0; sbi < 6; sbi++) skBirds.push({ x: sbi * 185, y: 150 + sbi * 38, v: 34 + sbi * 7, ph: sbi * 1.9 });
+  for (var ssi = 0; ssi < 70; ssi++) skStars.push({ x: (ssi * 173) % SW, y: 70 + (ssi * 89) % 380, r: 1.2 + (ssi % 3), ph: ssi * 0.7 });
+  function skHash(s) { var h = 0; s = String(s); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+  function skRR(x, y, w, h, r) { sk.beginPath(); sk.moveTo(x + r, y); sk.arcTo(x + w, y, x + w, y + h, r); sk.arcTo(x + w, y + h, x, y + h, r); sk.arcTo(x, y + h, x, y, r); sk.arcTo(x, y, x + w, y, r); sk.closePath(); }
+  function skCirc(x, y, r, c) { sk.fillStyle = c; sk.beginPath(); sk.arc(x, y, r, 0, 7); sk.fill(); }
+  function skEll(x, y, rx, ry, c, rot) { sk.fillStyle = c; sk.beginPath(); sk.ellipse(x, y, rx, ry, rot || 0, 0, 7); sk.fill(); }
+  function skLine(x1, y1, x2, y2, c, w) { sk.strokeStyle = c; sk.lineWidth = w; sk.lineCap = 'round'; sk.beginPath(); sk.moveTo(x1, y1); sk.lineTo(x2, y2); sk.stroke(); }
+  function skPoly(pts, c) { sk.fillStyle = c; sk.beginPath(); sk.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) sk.lineTo(pts[i][0], pts[i][1]); sk.closePath(); sk.fill(); }
+  function skShade(hex, f) {
+    var n = parseInt(String(hex).replace('#', ''), 16); if (isNaN(n)) return hex;
+    function cl(v) { return Math.min(255, Math.max(0, Math.round(v * f))); }
+    return 'rgb(' + cl((n >> 16) & 255) + ',' + cl((n >> 8) & 255) + ',' + cl(n & 255) + ')';
+  }
+  function skText(txt, x, y, size, color, align) {
+    sk.font = '900 ' + size + 'px system-ui, sans-serif';
+    sk.textAlign = align || 'center'; sk.textBaseline = 'middle';
+    sk.lineWidth = Math.max(3, size / 7); sk.strokeStyle = 'rgba(4,32,52,.85)';
+    sk.strokeText(txt, x, y); sk.fillStyle = color; sk.fillText(txt, x, y);
+  }
+  function skSpawn(x, y, n, colors, spread, up, size, grav, shape) {
+    for (var i = 0; i < n; i++) skParts.push({ x: x, y: y, vx: (Math.random() - 0.5) * spread, vy: -Math.random() * up - 10,
+      life: 1, decay: 0.008 + Math.random() * 0.015, c: colors[i % colors.length],
+      s: size * (0.5 + Math.random()), g: grav, rot: Math.random() * 7, vr: (Math.random() - 0.5) * 0.35, shape: shape || (Math.random() < 0.45 ? 'rect' : 'dot') });
+    if (skParts.length > 620) skParts.splice(0, skParts.length - 620);
+  }
+  function skDrawParts() {
+    for (var i = skParts.length - 1; i >= 0; i--) { var p = skParts[i];
+      p.x += p.vx / 60; p.y += p.vy / 60; p.vy += p.g / 60; p.rot += p.vr; p.life -= p.decay;
+      if (p.life <= 0) { skParts.splice(i, 1); continue; }
+      sk.save(); sk.globalAlpha = Math.min(1, p.life * 1.7); sk.translate(p.x, p.y); sk.rotate(p.rot); sk.fillStyle = p.c;
+      if (p.shape === 'rect') sk.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      else if (p.shape === 'heart') { sk.beginPath(); sk.moveTo(0, p.s * 0.42); sk.bezierCurveTo(-p.s * 0.75, -p.s * 0.1, -p.s * 0.32, -p.s * 0.72, 0, -p.s * 0.3); sk.bezierCurveTo(p.s * 0.32, -p.s * 0.72, p.s * 0.75, -p.s * 0.1, 0, p.s * 0.42); sk.fill(); }
+      else if (p.shape === 'smoke') { sk.globalAlpha *= 0.3; sk.beginPath(); sk.arc(0, 0, p.s * (1.7 - p.life), 0, 7); sk.fill(); }
+      else { sk.beginPath(); sk.arc(0, 0, p.s / 2, 0, 7); sk.fill(); }
+      sk.restore(); }
+    sk.globalAlpha = 1;
+    for (var j = skRings.length - 1; j >= 0; j--) { var r = skRings[j]; r.r += 5.2; r.life -= 0.035;
+      if (r.life <= 0) { skRings.splice(j, 1); continue; }
+      sk.save(); sk.globalAlpha = r.life * 0.9; sk.strokeStyle = r.c; sk.lineWidth = 6;
+      sk.beginPath(); sk.ellipse(r.x, r.y, r.r, r.r * 0.34, 0, 0, 7); sk.stroke(); sk.restore(); }
+    sk.globalAlpha = 1;
+  }
+  function skFloat(x, y, text, color, size) { skFloats.push({ x: x, y: y, text: text, color: color, size: size || 38, life: 1 }); if (skFloats.length > 4) skFloats.splice(0, skFloats.length - 4); }
+  function skDrawFloats() {
+    for (var i = skFloats.length - 1; i >= 0; i--) { var f = skFloats[i];
+      f.y -= 1.6; f.life -= 0.03;
+      if (f.life <= 0) { skFloats.splice(i, 1); continue; }
+      sk.save(); sk.globalAlpha = Math.min(1, f.life * 1.9); skText(f.text, f.x, f.y, f.size, f.color); sk.restore(); }
+    sk.globalAlpha = 1;
+  }
+  function skPhoto(url) {
+    if (!url) return null;
+    if (!skImgs[url]) { var im = new Image(); im.src = url; skImgs[url] = im; }
+    var i2 = skImgs[url];
+    return (i2.complete && i2.naturalWidth) ? i2 : null;
+  }
+  function skBadge(viewer, x, y, r, ring) {
+    var img = viewer ? skPhoto(viewer.photoUrl) : null;
+    skCirc(x, y, r + 3.5, ring || '#fde047');
+    if (img) { sk.save(); sk.beginPath(); sk.arc(x, y, r, 0, 7); sk.clip(); sk.drawImage(img, x - r, y - r, r * 2, r * 2); sk.restore(); }
+    else { skCirc(x, y, r, viewer ? TikLive.colorFor(viewer.name) : '#475569'); skText(viewer ? String(viewer.name).charAt(0).toUpperCase() : '?', x, y + 1, r * 1.15, '#fff'); }
+  }
+  // Head with hair/face. mood: happy|wow|sad|calm ; hat: none|captain|attendant
+  function skHead(x, y, r, seed, mood, t, hat) {
+    var h = skHash(seed), skin = SK_SKIN[h % SK_SKIN.length], hair = SK_HAIR[(h >> 3) % SK_HAIR.length];
+    skCirc(x - r * 0.95, y + r * 0.08, r * 0.28, skin); skCirc(x + r * 0.95, y + r * 0.08, r * 0.28, skin);
+    var hg = sk.createRadialGradient(x - r * 0.35, y - r * 0.45, r * 0.2, x, y, r * 1.15);
+    hg.addColorStop(0, skShade(skin, 1.12)); hg.addColorStop(1, skShade(skin, 0.88));
+    sk.fillStyle = hg; sk.beginPath(); sk.arc(x, y, r, 0, 7); sk.fill();
+    var style = h % 5; sk.fillStyle = hair;
+    if (style === 0) { sk.beginPath(); sk.arc(x, y - r * 0.2, r, Math.PI * 1.02, Math.PI * 1.98); sk.quadraticCurveTo(x, y - r * 1.18, x - r, y - r * 0.2); sk.fill(); }
+    else if (style === 1) { skCirc(x, y - r * 1.08, r * 0.45, hair); sk.beginPath(); sk.arc(x, y - r * 0.28, r, Math.PI, Math.PI * 2); sk.fill(); }
+    else if (style === 2) { for (var mi = -2; mi <= 2; mi++) skPoly([[x + mi * r * 0.38 - r * 0.24, y - r * 0.82], [x + mi * r * 0.38, y - r * 1.65], [x + mi * r * 0.38 + r * 0.24, y - r * 0.82]], hair); }
+    else if (style === 3) { skRR(x - r * 1.14, y - r * 0.9, r * 0.45, r * 2, r * 0.22); sk.fill(); skRR(x + r * 0.69, y - r * 0.9, r * 0.45, r * 2, r * 0.22); sk.fill(); sk.beginPath(); sk.arc(x, y - r * 0.28, r, Math.PI, Math.PI * 2); sk.fill(); }
+    else { sk.beginPath(); sk.arc(x, y - r * 0.34, r * 0.97, Math.PI * 1.08, Math.PI * 1.92); sk.fill(); }
+    if (hat === 'captain') {
+      sk.fillStyle = '#1e3a5f'; sk.beginPath(); sk.arc(x, y - r * 0.42, r * 1.02, Math.PI, Math.PI * 2); sk.fill();
+      sk.fillStyle = '#0f172a'; skRR(x - r * 1.05, y - r * 0.52, r * 2.1, r * 0.3, r * 0.14); sk.fill();
+      sk.fillStyle = '#fde047'; sk.fillRect(x - r * 1.05, y - r * 0.3, r * 2.1, r * 0.12);
+      skCirc(x, y - r * 0.78, r * 0.24, '#fde047'); skText('✈', x, y - r * 0.77, r * 0.42, '#1e3a5f');
+      // headset
+      sk.strokeStyle = '#0f172a'; sk.lineWidth = r * 0.16;
+      sk.beginPath(); sk.arc(x, y - r * 0.1, r * 1.08, Math.PI * 1.05, Math.PI * 1.95); sk.stroke();
+      skCirc(x - r * 1.05, y + r * 0.1, r * 0.3, '#0f172a'); skCirc(x + r * 1.05, y + r * 0.1, r * 0.3, '#0f172a');
+      skLine(x + r * 1.05, y + r * 0.25, x + r * 0.55, y + r * 0.72, '#0f172a', r * 0.13);
+      skCirc(x + r * 0.5, y + r * 0.74, r * 0.16, '#0f172a');
+    } else if (hat === 'attendant') {
+      sk.fillStyle = '#be123c'; skRR(x - r * 0.95, y - r * 1.02, r * 1.9, r * 0.42, r * 0.2); sk.fill();
+      skCirc(x + r * 0.72, y - r * 0.82, r * 0.2, '#fde047');
+    }
+    var blink = (t * 0.9 + (h % 13) * 0.37) % 3.4 < 0.12;
+    [-0.38, 0.38].forEach(function (dx) {
+      if (blink || (mood === 'happy' && hat !== 'captain')) skLine(x + dx * r - r * 0.2, y + r * 0.06, x + dx * r + r * 0.2, y + r * 0.06, '#1f2937', Math.max(2, r * 0.11));
+      else { skEll(x + dx * r, y + r * 0.03, r * 0.19, r * 0.24, '#fff'); skCirc(x + dx * r, y + r * 0.07, r * 0.12, '#1f2937'); skCirc(x + dx * r + r * 0.05, y, r * 0.05, '#fff'); }
+    });
+    if (mood === 'wow' || mood === 'sad') {
+      skLine(x - r * 0.58, y - r * 0.18, x - r * 0.18, y - r * 0.34, '#1f2937', Math.max(2, r * 0.11));
+      skLine(x + r * 0.58, y - r * 0.18, x + r * 0.18, y - r * 0.34, '#1f2937', Math.max(2, r * 0.11));
+    }
+    skEll(x - r * 0.65, y + r * 0.42, r * 0.22, r * 0.14, 'rgba(244,114,182,.55)');
+    skEll(x + r * 0.65, y + r * 0.42, r * 0.22, r * 0.14, 'rgba(244,114,182,.55)');
+    sk.strokeStyle = '#7c2d12'; sk.lineWidth = Math.max(2, r * 0.12); sk.lineCap = 'round'; sk.beginPath();
+    if (mood === 'wow') { sk.fillStyle = '#7c2d12'; sk.beginPath(); sk.ellipse(x, y + r * 0.52, r * 0.2, r * 0.28, 0, 0, 7); sk.fill(); }
+    else if (mood === 'sad') { sk.arc(x, y + r * 0.82, r * 0.3, Math.PI * 1.15, Math.PI * 1.85); sk.stroke(); }
+    else { sk.arc(x, y + r * 0.3, r * 0.38, Math.PI * 0.12, Math.PI * 0.88); sk.stroke(); }
+  }
+  // Seated passenger torso+arms inside a seat. pose: idle|cheer|scared|clap
+  function skSeated(x, y, s, seed, mood, pose, t) {
+    var h = skHash(seed), outfit = SK_OUTFIT[h % SK_OUTFIT.length], skin = SK_SKIN[h % SK_SKIN.length];
+    var bob = Math.sin(t * 3 + (h % 10)) * 2 * s;
+    var bounce = pose === 'cheer' ? Math.abs(Math.sin(t * 7 + (h % 7))) * 7 * s : 0;
+    y = y + bob - bounce;
+    function arm(sx, sy, ex, ey) { skLine(sx, sy, ex, ey, outfit, 11 * s); skCirc(ex, ey, 7 * s, skin); }
+    if (pose === 'cheer' || pose === 'scared') {
+      var wv = Math.sin(t * 8 + (h % 9)) * 6 * s;
+      arm(x - 20 * s, y + 16 * s, x - 38 * s, y - 22 * s + wv); arm(x + 20 * s, y + 16 * s, x + 38 * s, y - 22 * s - wv);
+    } else if (pose === 'clap') {
+      var cl = Math.abs(Math.sin(t * 9 + (h % 9))) * 9 * s;
+      arm(x - 20 * s, y + 16 * s, x - 6 * s - cl, y - 6 * s); arm(x + 20 * s, y + 16 * s, x + 6 * s + cl, y - 6 * s);
+    } else { arm(x - 20 * s, y + 16 * s, x - 32 * s, y + 40 * s); arm(x + 20 * s, y + 16 * s, x + 32 * s, y + 40 * s); }
+    var tg = sk.createLinearGradient(x, y + 8 * s, x, y + 52 * s);
+    tg.addColorStop(0, skShade(outfit, 1.25)); tg.addColorStop(1, skShade(outfit, 0.72));
+    sk.fillStyle = tg; skRR(x - 23 * s, y + 8 * s, 46 * s, 46 * s, 13 * s); sk.fill();
+    sk.fillStyle = 'rgba(255,255,255,.9)'; sk.fillRect(x - 23 * s, y + 30 * s, 46 * s, 6 * s);
+    skCirc(x, y + 20 * s, 6.5 * s, 'rgba(255,255,255,.92)');
+    // seatbelt
+    skLine(x - 20 * s, y + 14 * s, x + 16 * s, y + 48 * s, 'rgba(15,23,42,.65)', 5 * s);
+    skHead(x, y - 16 * s, 24 * s, seed, mood, t);
+  }
+  function skCloud(x, y, s, alpha) {
+    sk.save(); sk.globalAlpha = alpha;
+    skEll(x, y, 62 * s, 30 * s, '#fff'); skEll(x - 44 * s, y + 10 * s, 42 * s, 23 * s, '#f0f9ff');
+    skEll(x + 46 * s, y + 9 * s, 46 * s, 24 * s, '#fff'); skEll(x + 4 * s, y - 22 * s, 40 * s, 27 * s, '#fff');
+    skEll(x, y + 18 * s, 58 * s, 16 * s, 'rgba(186,230,253,.8)');
+    sk.restore();
+  }
+  function skPlanePos(t) {
+    var sub = subPhase();
+    if (state.phase === 'boarding') return { x: 520, y: 537, rot: 0, gear: true, sub: sub };
+    if (state.phase === 'ceremony') return { x: 560, y: 537, rot: state.result && !state.result.landed ? 0.1 : 0, gear: true, sub: sub };
+    var p = Math.min(1, state.progress);
+    var x = 250 + p * 540;
+    var y = 537 - Math.pow(Math.sin(p * Math.PI), 0.7) * 237 + Math.sin(t * 2.4) * 5;
+    var rot = sub === 'takeoff' ? -0.16 : sub === 'descent' ? 0.1 : Math.sin(t * 1.8) * 0.02;
+    if (Date.now() < state.turbulenceUntil) rot += Math.sin(t * 26) * 0.045;
+    return { x: x, y: y, rot: rot, gear: p < 0.1 || p > 0.86, sub: sub };
+  }
+  function skDrawPlane(t) {
+    var pos = skPlanePos(t), boosted = Date.now() < state.thrustBoostUntil;
+    var damaged = state.hull < 72, critical = state.hull <= 32;
+    // contrails
+    if (state.phase === 'flying') {
+      for (var ct = 0; ct < 3; ct++) {
+        sk.save(); sk.globalAlpha = 0.32 - ct * 0.09;
+        skEll(pos.x - 330 - ct * 66, pos.y + 26 + ct * 7, 78, 13 - ct * 3, '#fff'); sk.restore();
+      }
+      if (Math.random() < 0.6) skSpawn(pos.x - 300, pos.y + 30, 1, ['#ffffff'], 20, 4, 17, -14, 'smoke');
+    }
+    sk.save(); sk.translate(pos.x, pos.y); sk.rotate(pos.rot);
+    skEll(6, 118, 270, 24, 'rgba(4,32,52,.28)');
+    // tail fin + rear wing
+    var tailG = sk.createLinearGradient(-300, -150, -190, 0);
+    tailG.addColorStop(0, '#0284c7'); tailG.addColorStop(1, '#075985');
+    sk.fillStyle = tailG;
+    sk.beginPath(); sk.moveTo(-252, -38); sk.quadraticCurveTo(-300, -148, -262, -152);
+    sk.quadraticCurveTo(-206, -150, -176, -46); sk.closePath(); sk.fill();
+    skText('✈', -238, -104, 52, '#fde047');
+    skPoly([[-268, 26], [-330, 78], [-292, 84], [-228, 44]], '#0369a1');
+    // fuselage
+    var fg = sk.createLinearGradient(0, -72, 0, 72);
+    fg.addColorStop(0, '#ffffff'); fg.addColorStop(0.42, '#e0f2fe'); fg.addColorStop(0.78, '#bae6fd'); fg.addColorStop(1, '#7dd3fc');
+    sk.fillStyle = fg;
+    sk.beginPath();
+    sk.moveTo(-292, -34);
+    sk.quadraticCurveTo(-300, 8, -262, 34);
+    sk.lineTo(150, 52);
+    sk.quadraticCurveTo(292, 46, 322, 2);
+    sk.quadraticCurveTo(330, -34, 252, -52);
+    sk.lineTo(-190, -58);
+    sk.quadraticCurveTo(-268, -56, -292, -34);
+    sk.closePath(); sk.fill();
+    sk.strokeStyle = 'rgba(3,105,161,.55)'; sk.lineWidth = 3.5; sk.stroke();
+    // belly stripe + cheatline
+    sk.save(); sk.beginPath();
+    sk.moveTo(-292, -34); sk.quadraticCurveTo(-300, 8, -262, 34); sk.lineTo(150, 52);
+    sk.quadraticCurveTo(292, 46, 322, 2); sk.quadraticCurveTo(330, -34, 252, -52);
+    sk.lineTo(-190, -58); sk.quadraticCurveTo(-268, -56, -292, -34); sk.closePath(); sk.clip();
+    var stripe = sk.createLinearGradient(-300, 0, 330, 0);
+    stripe.addColorStop(0, '#0369a1'); stripe.addColorStop(0.6, '#0ea5e9'); stripe.addColorStop(1, '#f59e0b');
+    sk.fillStyle = stripe; sk.fillRect(-310, 26, 650, 17);
+    sk.fillStyle = 'rgba(255,255,255,.65)'; sk.fillRect(-310, -56, 650, 15);
+    if (damaged) { // scorch + dents scale with missing hull
+      var scorch = Math.min(1, (100 - state.hull) / 70);
+      sk.save(); sk.globalAlpha = 0.25 + scorch * 0.5;
+      skEll(-60, 6, 88, 34, '#292524'); skEll(120, 22, 60, 24, '#44403c'); skEll(-190, -8, 52, 22, '#292524');
+      sk.restore();
+      sk.strokeStyle = 'rgba(41,37,36,.8)'; sk.lineWidth = 3;
+      sk.beginPath(); sk.moveTo(58, -30); sk.lineTo(84, -6); sk.lineTo(70, 14); sk.lineTo(98, 34); sk.stroke();
+      if (critical) { sk.beginPath(); sk.moveTo(-150, -36); sk.lineTo(-122, -8); sk.lineTo(-140, 18); sk.stroke(); }
+    }
+    sk.restore();
+    // airline name
+    sk.font = '900 30px system-ui, sans-serif'; sk.textAlign = 'left'; sk.textBaseline = 'middle';
+    sk.fillStyle = '#075985'; sk.fillText('SKY PILOT AIR', -168, -34);
+    // cockpit + pilot
+    sk.fillStyle = '#0c2d48';
+    sk.beginPath(); sk.moveTo(218, -48); sk.quadraticCurveTo(292, -40, 314, -8); sk.lineTo(238, -6);
+    sk.quadraticCurveTo(220, -26, 218, -48); sk.closePath(); sk.fill();
+    sk.save(); sk.beginPath(); sk.arc(262, -22, 25, 0, 7); sk.clip();
+    sk.fillStyle = '#164e63'; sk.fillRect(232, -52, 62, 62);
+    skHead(262, -18, 21, 'captain-sky', critical ? 'wow' : 'happy', t, 'captain');
+    sk.restore();
+    sk.strokeStyle = 'rgba(255,255,255,.85)'; sk.lineWidth = 3;
+    sk.beginPath(); sk.arc(262, -22, 25, 0, 7); sk.stroke();
+    skLine(238, -44, 240, -8, 'rgba(255,255,255,.5)', 4);
+    // passenger windows with faces
+    for (var wi = 0; wi < 9; wi++) {
+      var wx = -196 + wi * 46, wy = -8;
+      sk.fillStyle = '#0c2d48'; skRR(wx - 17, wy - 20, 34, 40, 15); sk.fill();
+      var pax = state.passengers[wi];
+      if (pax) {
+        sk.save(); skRR(wx - 15, wy - 18, 30, 36, 13); sk.clip();
+        sk.fillStyle = '#fef3c7'; sk.fillRect(wx - 15, wy - 18, 30, 36);
+        var mood = Date.now() < skMoodUntil && skMood === 'scared' ? 'wow' : 'happy';
+        skHead(wx, wy + 2, 14.5, pax.name, mood, t + wi);
+        sk.restore();
+      } else {
+        sk.fillStyle = 'rgba(186,230,253,.85)'; skRR(wx - 13, wy - 16, 26, 32, 12); sk.fill();
+        skLine(wx - 8, wy + 10, wx + 9, wy - 12, 'rgba(255,255,255,.9)', 5);
+      }
+      sk.strokeStyle = 'rgba(255,255,255,.9)'; sk.lineWidth = 2.5; skRR(wx - 17, wy - 20, 34, 40, 15); sk.stroke();
+    }
+    // doors
+    [-232, 196].forEach(function (dx) {
+      sk.strokeStyle = 'rgba(3,105,161,.7)'; sk.lineWidth = 3; skRR(dx - 17, -34, 34, 74, 14); sk.stroke();
+      skCirc(dx + 9, 2, 3.5, '#075985');
+    });
+    // wing + engine
+    var wingG = sk.createLinearGradient(0, 20, 0, 150);
+    wingG.addColorStop(0, '#0ea5e9'); wingG.addColorStop(1, '#075985');
+    sk.fillStyle = wingG;
+    sk.beginPath(); sk.moveTo(-24, 30); sk.lineTo(96, 34); sk.quadraticCurveTo(58, 118, -6, 146);
+    sk.quadraticCurveTo(-52, 96, -24, 30); sk.closePath(); sk.fill();
+    sk.strokeStyle = 'rgba(255,255,255,.65)'; sk.lineWidth = 3; sk.stroke();
+    skPoly([[-6, 146], [22, 112], [44, 128], [16, 152]], '#f59e0b'); // winglet tip
+    skPoly([[-30, 44], [16, 48], [8, 78], [-38, 74]], '#075985'); // engine strut
+    // engine nacelle
+    var eg = sk.createLinearGradient(0, 62, 0, 122);
+    eg.addColorStop(0, '#f8fafc'); eg.addColorStop(0.55, '#cbd5e1'); eg.addColorStop(1, '#64748b');
+    sk.fillStyle = eg; skRR(-66, 64, 118, 56, 27); sk.fill();
+    sk.strokeStyle = 'rgba(3,105,161,.6)'; sk.lineWidth = 3; skRR(-66, 64, 118, 56, 27); sk.stroke();
+    skEll(48, 92, 15, 25, '#0f172a'); skEll(48, 92, 8, 15, '#334155');
+    for (var fan = 0; fan < 6; fan++) {
+      var fa = t * (state.phase === 'flying' ? 22 : 3) + fan * Math.PI / 3;
+      skLine(48, 92, 48 + Math.cos(fa) * 7, 92 + Math.sin(fa) * 14, '#e2e8f0', 3);
+    }
+    sk.fillStyle = '#0284c7'; sk.fillRect(-66, 84, 104, 10);
+    if (boosted && state.phase === 'flying') {
+      var fl2 = 46 + Math.sin(t * 30) * 14;
+      skPoly([[-66, 76], [-66 - fl2, 92], [-66, 108]], '#f97316');
+      skPoly([[-66, 84], [-66 - fl2 * 0.62, 92], [-66, 100]], '#fde047');
+    }
+    // landing gear
+    if (pos.gear) {
+      [[196, 52], [-30, 108], [-96, 44]].forEach(function (g) {
+        skLine(g[0], g[1], g[0], g[1] + 44, '#475569', 9);
+        skCirc(g[0], g[1] + 52, 17, '#1f2937'); skCirc(g[0], g[1] + 52, 8, '#cbd5e1');
+      });
+    }
+    // nav lights
+    if (Math.sin(t * 4.4) > 0.2) { skCirc(-292, -40, 7, '#ef4444'); skCirc(322, 0, 6, '#22c55e'); }
+    sk.restore();
+    // smoke / sparks / repair sparkles in world space
+    if ((damaged || Date.now() < state.turbulenceUntil) && state.phase === 'flying' && Math.random() < 0.45) {
+      skSpawn(pos.x - 40, pos.y + 66, 1, ['#57534e', '#78716c', '#292524'], 50, 26, 19, -46, 'smoke');
+      if (critical && Math.random() < 0.5) skSpawn(pos.x - 20, pos.y + 60, 3, ['#fde047', '#fb923c'], 240, 120, 9, 200);
+    }
+    if (Date.now() < skMoodUntil && skMood === 'repair' && Math.random() < 0.8) {
+      skSpawn(pos.x + (Math.random() - 0.5) * 420, pos.y + (Math.random() - 0.5) * 90, 2, ['#86efac', '#fde047', '#fff'], 60, 70, 14, -30);
+    }
+    return pos;
+  }
+  function skAirport(x, code, t, flip) {
+    // terminal + control tower
+    sk.fillStyle = 'rgba(4,32,52,.30)'; skEll(x + 90, 612, 150, 16, 'rgba(4,32,52,.30)');
+    var tg = sk.createLinearGradient(0, 470, 0, 610);
+    tg.addColorStop(0, '#e2e8f0'); tg.addColorStop(1, '#94a3b8');
+    sk.fillStyle = tg; skRR(x, 512, 196, 98, 12); sk.fill();
+    sk.fillStyle = '#0369a1'; skRR(x - 8, 496, 212, 26, 12); sk.fill();
+    for (var wnd = 0; wnd < 5; wnd++) { sk.fillStyle = '#164e63'; skRR(x + 14 + wnd * 37, 536, 27, 34, 6); sk.fill(); sk.fillStyle = 'rgba(186,230,253,.9)'; sk.fillRect(x + 17 + wnd * 37, 539, 21, 12); }
+    sk.fillStyle = '#0c2d48'; skRR(x + 78, 572, 42, 38, 6); sk.fill();
+    skText(code, x + 98, 482, 34, '#fff');
+    // tower
+    var tx = x + (flip ? -52 : 218);
+    sk.fillStyle = '#cbd5e1'; skPoly([[tx - 15, 610], [tx - 9, 492], [tx + 9, 492], [tx + 15, 610]], '#cbd5e1');
+    sk.fillStyle = '#164e63'; skRR(tx - 32, 452, 64, 44, 10); sk.fill();
+    sk.fillStyle = 'rgba(186,230,253,.95)'; skRR(tx - 26, 459, 52, 22, 7); sk.fill();
+    skHead(tx, 472, 10, 'tower-' + code, 'calm', t);
+    sk.fillStyle = '#0369a1'; skRR(tx - 36, 442, 72, 14, 7); sk.fill();
+    skLine(tx, 442, tx, 412, '#334155', 4);
+    if (Math.sin(t * 3.6) > 0) skCirc(tx, 408, 6, '#ef4444');
+    // windsock
+    var wx2 = x + (flip ? 226 : -34);
+    skLine(wx2, 610, wx2, 548, '#475569', 5);
+    var sway = Math.sin(t * 3.2) * 6;
+    skPoly([[wx2, 548], [wx2 + (flip ? -44 : 44), 556 + sway], [wx2, 568]], '#f97316');
+    skPoly([[wx2 + (flip ? -15 : 15), 551], [wx2 + (flip ? -30 : 30), 554 + sway * 0.7], [wx2 + (flip ? -15 : 15), 564]], '#fff');
+  }
+  function skDetect(pos) {
+    var snap = { hull: Math.round(state.hull), pax: state.passengers.length, phase: state.phase,
+      shares: state.totalShares, boost: state.thrustBoostUntil, likes: state.totalLikes,
+      standby: state.standby.length };
+    if (!skPrev) { skPrev = snap; return; }
+    var dh = snap.hull - skPrev.hull;
+    if (dh < 0) {
+      skMood = 'scared'; skMoodUntil = Date.now() + 2200; skShake = Math.max(skShake, 11);
+      skSpawn(pos.x, pos.y + 40, 30, ['#fde047', '#fb923c', '#ef4444', '#fff'], 460, 320, 15, 300);
+      skSpawn(pos.x - 40, pos.y + 66, 8, ['#57534e', '#78716c'], 140, 80, 20, -50, 'smoke');
+      skFloat(pos.x, pos.y - 150, '💥 ' + dh + '% HULL!', '#fca5a5', 46);
+    } else if (dh > 0) {
+      skMood = 'repair'; skMoodUntil = Date.now() + 2400;
+      skSpawn(pos.x, pos.y, 34, ['#86efac', '#fde047', '#fff', '#7dd3fc'], 520, 340, 15, 200);
+      skRings.push({ x: pos.x, y: pos.y + 60, r: 40, life: 1, c: '#4ade80' });
+      skFloat(pos.x, pos.y - 150, '🔧 +' + dh + '% HULL!', '#86efac', 46);
+    }
+    if (snap.pax > skPrev.pax) {
+      var newest = state.passengers[state.passengers.length - 1];
+      if (newest && newest.name !== skLastPax && !newest.bot) {
+        skLastPax = newest.name;
+        if (state.phase === 'boarding') skFloat(SW / 2, 588, '💺 ' + String(newest.name).slice(0, 16) + ' BOARDS!', '#fde047', 36);
+        skSpawn(SW / 2, 680, 20, ['#fde047', '#7dd3fc', '#fff'], 420, 240, 14, 220);
+      }
+    }
+    if (snap.boost !== skPrev.boost && snap.boost > Date.now()) {
+      skFloat(pos.x - 120, pos.y - 130, '🔥 +THRUST!', '#fdba74', 42);
+      skSpawn(pos.x - 320, pos.y + 80, 24, ['#f97316', '#fde047', '#fff'], 200, 160, 15, 60);
+    }
+    if (snap.shares > skPrev.shares) {
+      skMood = 'clap'; skMoodUntil = Date.now() + 2600;
+      skFloat(SW / 2, 640, '👏 CABIN APPLAUSE!', '#fff', 42);
+      skSpawn(SW / 2, 700, 30, ['#f472b6', '#fde047', '#7dd3fc', '#86efac'], 560, 320, 15, 220);
+    }
+    if (snap.phase !== skPrev.phase) {
+      if (snap.phase === 'flying') { skFloat(SW / 2, 212, '🛫 TAKEOFF!', '#fde047', 56); skMood = 'cheer'; skMoodUntil = Date.now() + 2600; }
+      if (snap.phase === 'ceremony') {
+        var landed = state.result && state.result.landed;
+        skMood = landed ? 'cheer' : 'scared'; skMoodUntil = Date.now() + 4200;
+        if (landed) for (var cf = 0; cf < 3; cf++) skSpawn(180 + cf * 336, 220, 42, ['#fde047', '#38bdf8', '#f87171', '#86efac', '#f472b6', '#fff'], 460, 380, 16, 230);
+        else skShake = Math.max(skShake, 14);
+      }
+      if (snap.phase === 'boarding') skFloat(SW / 2, 300, '🪑 NOW BOARDING!', '#fff', 52);
+    }
+    skPrev = snap;
+  }
+  function skCabin(t) {
+    // cabin wall
+    var cg = sk.createLinearGradient(0, 620, 0, SH);
+    cg.addColorStop(0, '#1e3a5f'); cg.addColorStop(1, '#0b1e3a');
+    sk.fillStyle = cg; sk.fillRect(0, 620, SW, SH - 620);
+    sk.fillStyle = '#38bdf8'; sk.fillRect(0, 620, SW, 5);
+    // overhead bins + reading lights
+    for (var bin = 0; bin < 6; bin++) {
+      sk.fillStyle = 'rgba(226,232,240,.16)'; skRR(28 + bin * 166, 628, 150, 26, 12); sk.fill();
+      sk.strokeStyle = 'rgba(125,211,252,.5)'; sk.lineWidth = 2; skRR(28 + bin * 166, 628, 150, 26, 12); sk.stroke();
+      skCirc(103 + bin * 166, 641, 5, Math.sin(t * 2 + bin) > -0.4 ? '#fde047' : '#78716c');
+    }
+    skText('💺 CABIN', 96, 672, 30, '#bae6fd', 'left');
+    if (state.standby.length) skText('🧍 standby: ' + state.standby.map(function (p) { return p.name; }).join(', ').slice(0, 42), 300, 672, 23, '#fde68a', 'left');
+    // flight attendant with cart, right of title row
+    skSeated(952, 644, 0.68, 'attendant-sky', 'happy', 'clap', t);
+    sk.fillStyle = '#be123c'; skRR(934, 634, 44, 11, 6); sk.fill();
+    sk.fillStyle = '#94a3b8'; skRR(886, 656, 42, 30, 7); sk.fill();
+    skCirc(896, 692, 6, '#1f2937'); skCirc(918, 692, 6, '#1f2937');
+    skText('🥤', 907, 670, 22, '#fff');
+    var moodActive = Date.now() < skMoodUntil;
+    var pose = moodActive ? (skMood === 'scared' ? 'scared' : skMood === 'clap' ? 'clap' : 'cheer') : 'idle';
+    var mood = moodActive && skMood === 'scared' ? 'wow' : 'happy';
+    // 8 x 3 seats
+    for (var i = 0; i < SETTINGS.capacity; i++) {
+      var col = i % 8, row = Math.floor(i / 8);
+      var sx = 30 + col * 123, sy = 690 + row * 66;
+      var p = state.passengers[i];
+      // seat shell
+      var sg2 = sk.createLinearGradient(sx, sy, sx, sy + 78);
+      sg2.addColorStop(0, p ? '#155e86' : 'rgba(51,74,110,.85)'); sg2.addColorStop(1, p ? '#0c3a5c' : 'rgba(30,48,80,.85)');
+      sk.fillStyle = sg2; skRR(sx, sy, 112, 62, 14); sk.fill();
+      sk.strokeStyle = p ? '#38bdf8' : 'rgba(125,211,252,.4)'; sk.lineWidth = p ? 3.5 : 2.5;
+      skRR(sx, sy, 112, 62, 14); sk.stroke();
+      sk.fillStyle = p ? '#0ea5e9' : 'rgba(125,211,252,.25)';
+      skRR(sx + 8, sy + 5, 96, 13, 7); sk.fill(); // headrest
+      if (p) {
+        skSeated(sx + 56, sy + 25, 0.57, p.name, mood, pose, t + i * 0.55);
+        skBadge(p, sx + 92, sy + 16, 13, '#fde047');
+        sk.font = '800 18px system-ui, sans-serif'; sk.textAlign = 'center'; sk.textBaseline = 'middle';
+        var nm = String(p.name); if (sk.measureText(nm).width > 104) nm = nm.slice(0, 11) + '…';
+        sk.fillStyle = 'rgba(4,32,52,.85)'; skRR(sx + 6, sy + 44, 100, 17, 8); sk.fill();
+        sk.fillStyle = '#fff'; sk.fillText(nm, sx + 56, sy + 53);
+      } else {
+        skText('💺', sx + 56, sy + 27, 27, 'rgba(255,255,255,.75)');
+        skText('BOARD', sx + 56, sy + 50, 18, 'rgba(186,230,253,.75)');
+      }
+    }
+  }
+  function skDraw(t) {
+    var pos0 = skPlanePos(t);
+    skDetect(pos0);
+    sk.save();
+    if (skShake > 0.3) { sk.translate((Math.random() - 0.5) * skShake, (Math.random() - 0.5) * skShake); skShake *= 0.88; }
+    var sub = subPhase();
+    var sunset = sub === 'descent' || state.phase === 'ceremony';
+    var dawn = state.phase === 'boarding';
+    var sky = sk.createLinearGradient(0, 0, 0, 620);
+    if (sunset) { sky.addColorStop(0, '#312e81'); sky.addColorStop(0.45, '#9a3412'); sky.addColorStop(0.78, '#f59e0b'); sky.addColorStop(1, '#fde68a'); }
+    else if (dawn) { sky.addColorStop(0, '#155e86'); sky.addColorStop(0.5, '#38bdf8'); sky.addColorStop(0.85, '#bae6fd'); sky.addColorStop(1, '#fef3c7'); }
+    else { sky.addColorStop(0, '#0284c7'); sky.addColorStop(0.5, '#38bdf8'); sky.addColorStop(0.85, '#bae6fd'); sky.addColorStop(1, '#e0f2fe'); }
+    sk.fillStyle = sky; sk.fillRect(-20, -20, SW + 40, 642);
+    if (sunset) skStars.forEach(function (s) { sk.save(); sk.globalAlpha = 0.3 + 0.45 * Math.abs(Math.sin(t * 1.6 + s.ph)); skCirc(s.x, s.y, s.r, '#fff'); sk.restore(); });
+    // sun
+    var sunX = sunset ? 820 : 948, sunY = sunset ? 470 : 112;
+    skCirc(sunX, sunY, 86, 'rgba(253,224,71,.30)'); skCirc(sunX, sunY, 58, 'rgba(253,224,71,.45)');
+    var sung = sk.createRadialGradient(sunX - 14, sunY - 16, 8, sunX, sunY, 46);
+    sung.addColorStop(0, '#fff7cc'); sung.addColorStop(1, '#f59e0b');
+    sk.fillStyle = sung; sk.beginPath(); sk.arc(sunX, sunY, 44, 0, 7); sk.fill();
+    skCirc(sunX - 14, sunY - 6, 4.5, '#92400e'); skCirc(sunX + 14, sunY - 6, 4.5, '#92400e');
+    sk.strokeStyle = '#92400e'; sk.lineWidth = 4; sk.lineCap = 'round';
+    sk.beginPath(); sk.arc(sunX, sunY + 6, 17, Math.PI * 0.15, Math.PI * 0.85); sk.stroke();
+    // back clouds + balloon + birds
+    skClouds.forEach(function (c) { if (!c.front) skCloud(((c.x + t * c.v) % 1240) - 110, c.y, c.s, 0.7); });
+    var bx = 112 + Math.sin(t * 0.24) * 34, by = 262 + Math.sin(t * 0.8) * 13;
+    skEll(bx, by, 42, 50, '#e11d48'); skEll(bx, by, 24, 50, '#f8fafc'); skEll(bx, by, 10, 50, '#2563eb');
+    skLine(bx - 18, by + 42, bx - 13, by + 68, '#78350f', 3); skLine(bx + 18, by + 42, bx + 13, by + 68, '#78350f', 3);
+    sk.fillStyle = '#92400e'; skRR(bx - 17, by + 66, 34, 26, 5); sk.fill();
+    skHead(bx, by + 58, 11, 'balloon-pilot', 'happy', t);
+    skBirds.forEach(function (b) {
+      var bxx = ((b.x + t * b.v) % 1180) - 70, flap = Math.sin(t * 9 + b.ph) * 7;
+      sk.strokeStyle = 'rgba(12,45,72,.8)'; sk.lineWidth = 3.5; sk.lineCap = 'round';
+      sk.beginPath(); sk.moveTo(bxx - 15, b.y + flap); sk.quadraticCurveTo(bxx, b.y - 7, bxx + 2, b.y);
+      sk.quadraticCurveTo(bxx + 6, b.y - 7, bxx + 19, b.y + flap); sk.stroke();
+    });
+    // route arc + pins
+    var r = route(), fromCode = r.from.split(' ')[0], toCode = r.to.split(' ')[0];
+    sk.strokeStyle = 'rgba(255,255,255,.85)'; sk.lineWidth = 4; sk.setLineDash([3, 13]); sk.lineCap = 'round';
+    sk.beginPath(); sk.moveTo(126, 190); sk.quadraticCurveTo(SW / 2, 84, SW - 126, 190); sk.stroke(); sk.setLineDash([]);
+    var pp = Math.min(1, state.progress);
+    var arcX = (1 - pp) * (1 - pp) * 126 + 2 * (1 - pp) * pp * (SW / 2) + pp * pp * (SW - 126);
+    var arcY = (1 - pp) * (1 - pp) * 190 + 2 * (1 - pp) * pp * 84 + pp * pp * 190;
+    [[126, fromCode, '#0369a1'], [SW - 126, toCode, '#b45309']].forEach(function (pin) {
+      skCirc(pin[0], 190, 27, pin[2]); skCirc(pin[0], 190, 21, '#fff');
+      skText(pin[1], pin[0], 191, 19, pin[2]);
+      skPoly([[pin[0] - 11, 210], [pin[0] + 11, 210], [pin[0], 234]], pin[2]);
+    });
+    sk.save(); sk.translate(arcX, arcY); sk.rotate(0.5 - pp);
+    skText('✈️', 0, 0, 40, '#fff'); sk.restore();
+    skText(r.from + '  →  ' + r.to, SW / 2, 128, 27, '#fff');
+    // distant mountains + city
+    skPoly([[-20, 620], [90, 452], [190, 560], [300, 428], [420, 580], [540, 470], [660, 590], [790, 442], [910, 566], [1052, 470], [1052, 620]], sunset ? 'rgba(76,29,60,.55)' : 'rgba(3,105,161,.38)');
+    skPoly([[300, 428], [272, 468], [300, 458], [328, 470]], 'rgba(255,255,255,.85)');
+    skPoly([[790, 442], [764, 480], [790, 470], [816, 482]], 'rgba(255,255,255,.85)');
+    for (var bld = 0; bld < 18; bld++) {
+      var bw = 34 + (bld * 37) % 30, bh = 44 + (bld * 53) % 86, bxx2 = bld * 60 - 8;
+      sk.fillStyle = sunset ? 'rgba(49,24,60,.75)' : 'rgba(12,74,110,.55)';
+      sk.fillRect(bxx2, 620 - bh, bw, bh);
+      sk.fillStyle = sunset ? 'rgba(253,224,71,.9)' : 'rgba(224,242,254,.75)';
+      for (var win = 0; win < 4; win++) if ((bld + win) % 2 === 0) sk.fillRect(bxx2 + 6 + (win % 2) * 16, 620 - bh + 10 + Math.floor(win / 2) * 22, 8, 11);
+    }
+    // ground + runway
+    var gr = sk.createLinearGradient(0, 600, 0, 620);
+    gr.addColorStop(0, '#65a30d'); gr.addColorStop(1, '#3f6212');
+    sk.fillStyle = gr; sk.fillRect(-20, 598, SW + 40, 24);
+    skAirport(36, fromCode, t, false);
+    skAirport(SW - 232, toCode, t, true);
+    // trees
+    for (var tr = 0; tr < 7; tr++) {
+      var trx = 300 + tr * 68 + (tr % 2) * 18;
+      if (trx > 430 && trx < 640) continue;
+      skLine(trx, 612, trx, 584, '#78350f', 7);
+      skCirc(trx, 568, 24, '#15803d'); skCirc(trx - 17, 582, 17, '#16a34a'); skCirc(trx + 17, 582, 17, '#166534');
+      skCirc(trx - 8, 560, 4, '#ef4444'); skCirc(trx + 10, 574, 4, '#ef4444');
+    }
+    // runway strip
+    sk.fillStyle = '#3f3f46'; sk.fillRect(-20, 606, SW + 40, 16);
+    for (var dash = 0; dash < 14; dash++) { sk.fillStyle = '#f8fafc'; sk.fillRect(24 + dash * 76, 612, 42, 5); }
+    for (var rl = 0; rl < 12; rl++) skCirc(44 + rl * 88, 604, 4.5, Math.sin(t * 5 + rl) > 0 ? '#fde047' : '#a16207');
+    // boarding extras: jet bridge, luggage cart, queue
+    if (state.phase === 'boarding') {
+      sk.fillStyle = '#cbd5e1'; skRR(196, 430, 150, 42, 10); sk.fill();
+      sk.strokeStyle = 'rgba(3,105,161,.6)'; sk.lineWidth = 3; skRR(196, 430, 150, 42, 10); sk.stroke();
+      for (var jb = 0; jb < 4; jb++) { sk.fillStyle = '#164e63'; skRR(212 + jb * 34, 442, 22, 18, 5); sk.fill(); }
+      skLine(300, 472, 300, 606, '#475569', 10); skCirc(300, 612, 13, '#1f2937');
+      // luggage cart
+      sk.fillStyle = '#0369a1'; skRR(700, 556, 104, 40, 9); sk.fill();
+      skCirc(722, 604, 13, '#1f2937'); skCirc(784, 604, 13, '#1f2937');
+      [['#e11d48', 712], ['#f59e0b', 742], ['#2563eb', 770]].forEach(function (bag, bi2) {
+        sk.fillStyle = bag[0]; skRR(bag[1], 522 - (bi2 % 2) * 8, 30, 38, 7); sk.fill();
+        sk.strokeStyle = 'rgba(255,255,255,.8)'; sk.lineWidth = 3; skRR(bag[1] + 8, 512 - (bi2 % 2) * 8, 14, 12, 5); sk.stroke();
+      });
+      skSeated(856, 548, 0.72, 'ground-crew', 'happy', 'wave', t);
+      sk.fillStyle = '#f97316'; skRR(832, 548, 48, 12, 6); sk.fill();
+      // cones
+      [380, 660, 920].forEach(function (cx2) {
+        skPoly([[cx2 - 15, 610], [cx2, 572], [cx2 + 15, 610]], '#f97316');
+        sk.fillStyle = '#fff'; sk.fillRect(cx2 - 9, 592, 18, 8);
+      });
+    }
+    var pos = skDrawPlane(t);
+    // front clouds sweep past
+    skClouds.forEach(function (c) { if (c.front) skCloud(((c.x + t * c.v * 2.2) % 1320) - 150, c.y + 215, c.s * 1.05, 0.36); });
+    // hull warning vignette
+    if (state.hull <= 32 && state.phase === 'flying') {
+      sk.save(); sk.globalAlpha = 0.16 + 0.1 * Math.sin(t * 6);
+      var vg2 = sk.createRadialGradient(SW / 2, 320, 260, SW / 2, 320, 720);
+      vg2.addColorStop(0, 'rgba(220,38,38,0)'); vg2.addColorStop(1, 'rgba(220,38,38,1)');
+      sk.fillStyle = vg2; sk.fillRect(0, 0, SW, 620); sk.restore();
+      skText('🚨 HULL CRITICAL — REPAIR!', SW / 2, 222, 40, '#fecaca');
+    }
+    if (state.phase === 'ceremony' && state.result && state.result.landed && Math.random() < 0.3) {
+      skSpawn(Math.random() * SW, 130, 3, ['#fde047', '#38bdf8', '#f87171', '#86efac', '#f472b6'], 160, 60, 15, 210);
+    }
+    skCabin(t);
+    skDrawParts(); skDrawFloats();
+    sk.restore();
+  }
+  function skLoop() { skDraw((Date.now() - skT0) / 1000); requestAnimationFrame(skLoop); }
+  requestAnimationFrame(skLoop);
 })();

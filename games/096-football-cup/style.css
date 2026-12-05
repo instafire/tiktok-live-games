@@ -82,3 +82,45 @@
 #fc-feed .tl-feed-row { font-size: 22px; background: rgba(0,0,0,.4); margin-top: 7px; }
 #fc-bottom { padding: 10px 30px 24px; }
 #fc-cta { font-size: 23px; font-weight: 800; text-align: center; background: rgba(0,0,0,.45); border-radius: 16px; padding: 13px 12px; color: #fff; line-height: 1.4; }
+
+/* --- canvas scene (graphics redo) --- */
+#stage { background: linear-gradient(180deg, #02120a 0%, #052e16 34%, #14532d 68%, #02120a 100%); }
+.fc-team, #fc-clockbox { box-shadow: 0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18); }
+#fc-scene { flex: 0 0 auto; padding: 0; line-height: 0; background: #14532d; }
+#fc-canvas { width: 1032px; height: 960px; display: block; }
+#fc-legacy { display: none; }
+#fc-banner { position: absolute; top: 0; left: 0; right: 0; line-height: 1.25; font-size: 35px; padding: 11px 10px; box-shadow: 0 8px 28px rgba(0,0,0,.45); }
+#fc-goalflash { top: 300px; line-height: 1.2; }
+#fc-moment { position: absolute; bottom: 12px; left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 960px; min-height: 0; font-size: 27px; line-height: 1.3; background: rgba(4,32,18,.9); border: 2px solid rgba(74,222,128,.85); border-radius: 999px; padding: 9px 28px; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+#fc-ceremony { background: rgba(5,46,22,.16); padding: 0; line-height: 1.3; }
+#fc-ceremony-card { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); background: rgba(4,32,18,.93); border: 3px solid #4ade80; border-radius: 24px; padding: 6px 30px 14px; box-shadow: 0 0 60px rgba(74,222,128,.5); width: 920px; text-align: center; }
+#fc-ceremony-emoji { font-size: 27px; line-height: 1.1; }
+#fc-ceremony-title { font-size: 34px; }
+#fc-ceremony-face { margin: 6px 0 0; }
+#fc-ceremony-face .tl-avatar, #fc-ceremony-face .tl-avatar-fallback { width: 50px !important; height: 50px !important; font-size: 26px !important; border-width: 5px; }
+#fc-ceremony-sub { font-size: 20px; margin-top: 4px; }
+#fc-ceremony-stand { margin-top: 8px; justify-content: center; flex-wrap: nowrap; }
+.fc-stand { flex-direction: row; gap: 7px; padding: 5px 11px; align-items: center; }
+.fc-stand.first { padding-bottom: 7px; }
+.fc-stand .fc-stand-medal { font-size: 23px; line-height: 1.1; }
+.fc-stand .tl-avatar, .fc-stand .tl-avatar-fallback { width: 34px !important; height: 34px !important; font-size: 17px !important; }
+.fc-stand .fc-stand-name { font-size: 22px; max-width: 150px; }
+.fc-stand .fc-stand-kg { font-size: 17px; white-space: nowrap; }
+#fc-fx { display: none; }
+/* fit 1080x1920: compress header so scene + boards + CTA all land */
+#fc-header { padding-top: 8px; }
+#fc-title { font-size: 48px; }
+#fc-subtitle { font-size: 24px; }
+#fc-scoreboard { margin-top: 6px; }
+.fc-team { padding: 4px 10px; }
+.fc-flag { font-size: 32px; }
+.fc-name { font-size: 25px; }
+.fc-score { font-size: 50px; }
+.fc-fans { font-size: 19px; }
+#fc-clock { font-size: 42px; }
+#fc-phase { font-size: 20px; }
+#fc-match { font-size: 18px; }
+#fc-momentum { margin-top: 0; }
+#fc-momentum .tl-bar-label { font-size: 19px; }
+#fc-momentum .tl-bar-track { height: 15px; }
+#fc-momentum .tl-bar-value { font-size: 18px; margin-top: 0; }

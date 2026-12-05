@@ -461,4 +461,459 @@
     }
   });
   startRound();
+
+  // ------------------------------------------------------------ canvas art
+  // Presentation only: reads state each frame, never mutates game state.
+  var hxC = $('h-canvas'), hx = hxC.getContext('2d');
+  var HW = 1032, HH = 1100, hxT0 = Date.now();
+  var hxParts = [], hxFloats = [], hxRings = [], hxImgs = {};
+  var hxDisp = { left: 0, right: 0 }, hxPrev = null, hxShake = 0;
+  var hxReact = { left: { mood: 'idle', until: 0 }, right: { mood: 'idle', until: 0 } };
+  var HX_SKIN = ['#f2c79b', '#e0a878', '#c68642', '#8d5524', '#ffdbac', '#a0663a'];
+  var HX_HAIR = ['#1f2937', '#78350f', '#b45309', '#111827', '#6d28d9', '#0e7490', '#be123c', '#e7e5e4'];
+  var HX_TEAM = {
+    left:  { main: '#2563eb', lite: '#60a5fa', pale: '#bfdbfe', dark: '#172554', glow: '#38bdf8', name: 'LEFT' },
+    right: { main: '#dc2626', lite: '#f87171', pale: '#fecaca', dark: '#450a0a', glow: '#fb923c', name: 'RIGHT' }
+  };
+  var hxStars = [], hxCrowd = [];
+  for (var hsi = 0; hsi < 90; hsi++) hxStars.push({ x: (hsi * 173) % HW, y: 70 + (hsi * 97) % 760, r: 1.3 + (hsi % 3), ph: hsi * 0.7 });
+  for (var hci = 0; hci < 64; hci++) hxCrowd.push({ x: 18 + (hci % 32) * 32, row: Math.floor(hci / 32), ph: hci * 1.37, c: ['#334155', '#475569', '#1e3a5f', '#5b2333', '#3b2f4f'][hci % 5] });
+  function hxHash(s) { var h = 0; s = String(s); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+  function hxRR(x, y, w, h, r) { hx.beginPath(); hx.moveTo(x + r, y); hx.arcTo(x + w, y, x + w, y + h, r); hx.arcTo(x + w, y + h, x, y + h, r); hx.arcTo(x, y + h, x, y, r); hx.arcTo(x, y, x + w, y, r); hx.closePath(); }
+  function hxCirc(x, y, r, c) { hx.fillStyle = c; hx.beginPath(); hx.arc(x, y, r, 0, 7); hx.fill(); }
+  function hxEll(x, y, rx, ry, c, rot) { hx.fillStyle = c; hx.beginPath(); hx.ellipse(x, y, rx, ry, rot || 0, 0, 7); hx.fill(); }
+  function hxLine(x1, y1, x2, y2, c, w) { hx.strokeStyle = c; hx.lineWidth = w; hx.lineCap = 'round'; hx.beginPath(); hx.moveTo(x1, y1); hx.lineTo(x2, y2); hx.stroke(); }
+  function hxPoly(pts, c) { hx.fillStyle = c; hx.beginPath(); hx.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) hx.lineTo(pts[i][0], pts[i][1]); hx.closePath(); hx.fill(); }
+  function hxShade(hex, f) {
+    var n = parseInt(String(hex).replace('#', ''), 16); if (isNaN(n)) return hex;
+    function cl(v) { return Math.min(255, Math.max(0, Math.round(v * f))); }
+    return 'rgb(' + cl((n >> 16) & 255) + ',' + cl((n >> 8) & 255) + ',' + cl(n & 255) + ')';
+  }
+  function hxText(txt, x, y, size, color, align, weight) {
+    hx.font = (weight || 900) + ' ' + size + 'px system-ui, sans-serif';
+    hx.textAlign = align || 'center'; hx.textBaseline = 'middle';
+    hx.lineWidth = Math.max(3, size / 7); hx.strokeStyle = 'rgba(5,10,28,.85)';
+    hx.strokeText(txt, x, y); hx.fillStyle = color; hx.fillText(txt, x, y);
+  }
+  function hxSpawn(x, y, n, colors, spread, up, size, grav, shape) {
+    for (var i = 0; i < n; i++) hxParts.push({ x: x, y: y, vx: (Math.random() - 0.5) * spread, vy: -Math.random() * up - 10,
+      life: 1, decay: 0.008 + Math.random() * 0.015, c: colors[i % colors.length],
+      s: size * (0.5 + Math.random()), g: grav, rot: Math.random() * 7, vr: (Math.random() - 0.5) * 0.35, shape: shape || (Math.random() < 0.45 ? 'rect' : 'dot') });
+    if (hxParts.length > 620) hxParts.splice(0, hxParts.length - 620);
+  }
+  function hxDrawParts() {
+    for (var i = hxParts.length - 1; i >= 0; i--) { var p = hxParts[i];
+      p.x += p.vx / 60; p.y += p.vy / 60; p.vy += p.g / 60; p.rot += p.vr; p.life -= p.decay;
+      if (p.life <= 0) { hxParts.splice(i, 1); continue; }
+      hx.save(); hx.globalAlpha = Math.min(1, p.life * 1.7); hx.translate(p.x, p.y); hx.rotate(p.rot); hx.fillStyle = p.c;
+      if (p.shape === 'rect') hx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      else if (p.shape === 'heart') { hx.beginPath(); hx.moveTo(0, p.s * 0.42); hx.bezierCurveTo(-p.s * 0.75, -p.s * 0.1, -p.s * 0.32, -p.s * 0.72, 0, -p.s * 0.3); hx.bezierCurveTo(p.s * 0.32, -p.s * 0.72, p.s * 0.75, -p.s * 0.1, 0, p.s * 0.42); hx.fill(); }
+      else if (p.shape === 'smoke') { hx.globalAlpha *= 0.4; hx.beginPath(); hx.arc(0, 0, p.s * (1.6 - p.life), 0, 7); hx.fill(); }
+      else { hx.beginPath(); hx.arc(0, 0, p.s / 2, 0, 7); hx.fill(); }
+      hx.restore(); }
+    hx.globalAlpha = 1;
+    for (var j = hxRings.length - 1; j >= 0; j--) { var r = hxRings[j]; r.r += 5.2; r.life -= 0.035;
+      if (r.life <= 0) { hxRings.splice(j, 1); continue; }
+      hx.save(); hx.globalAlpha = r.life * 0.9; hx.strokeStyle = r.c; hx.lineWidth = 6;
+      hx.beginPath(); hx.ellipse(r.x, r.y, r.r, r.r * 0.34, 0, 0, 7); hx.stroke(); hx.restore(); }
+    hx.globalAlpha = 1;
+  }
+  function hxFloat(x, y, text, color, size) { hxFloats.push({ x: x, y: y, text: text, color: color, size: size || 38, life: 1 }); if (hxFloats.length > 2) hxFloats.splice(0, hxFloats.length - 2); }
+  function hxDrawFloats() {
+    for (var i = hxFloats.length - 1; i >= 0; i--) { var f = hxFloats[i];
+      f.y -= 1.6; f.life -= 0.032;
+      if (f.life <= 0) { hxFloats.splice(i, 1); continue; }
+      hx.save(); hx.globalAlpha = Math.min(1, f.life * 1.9); hxText(f.text, f.x, f.y, f.size, f.color); hx.restore(); }
+    hx.globalAlpha = 1;
+  }
+  function hxPhoto(url) {
+    if (!url) return null;
+    if (!hxImgs[url]) { var im = new Image(); im.src = url; hxImgs[url] = im; }
+    var i2 = hxImgs[url];
+    return (i2.complete && i2.naturalWidth) ? i2 : null;
+  }
+  function hxBadge(viewer, x, y, r, ring) {
+    var img = viewer ? hxPhoto(viewer.photoUrl) : null;
+    hxCirc(x, y, r + 4, ring || '#fde047');
+    if (img) { hx.save(); hx.beginPath(); hx.arc(x, y, r, 0, 7); hx.clip(); hx.drawImage(img, x - r, y - r, r * 2, r * 2); hx.restore(); }
+    else {
+      hxCirc(x, y, r, viewer ? TikLive.colorFor(viewer.name) : '#475569');
+      hxText(viewer ? String(viewer.name).charAt(0).toUpperCase() : '?', x, y + 1, r * 1.15, '#fff');
+    }
+  }
+  function hxNamePill(name, x, y, color) {
+    hx.font = '800 23px system-ui, sans-serif';
+    var w = Math.min(230, hx.measureText(name).width + 34);
+    hx.fillStyle = 'rgba(5,10,28,.85)'; hxRR(x - w / 2, y - 18, w, 36, 18); hx.fill();
+    hx.strokeStyle = color; hx.lineWidth = 2.5; hxRR(x - w / 2, y - 18, w, 36, 18); hx.stroke();
+    hxText(name, x, y + 1, 23, '#fff');
+  }
+  // Detailed chibi character. pose: wave|cheer|sad|point|idle ; mood: happy|wow|sad|determined
+  function hxChar(x, y, s, seed, outfit, accent, pose, mood, t) {
+    var h = hxHash(seed), skin = HX_SKIN[h % HX_SKIN.length], hair = HX_HAIR[(h >> 3) % HX_HAIR.length];
+    var bob = Math.sin(t * 3.2 + (h % 10)) * 3 * s;
+    var jump = pose === 'cheer' ? Math.abs(Math.sin(t * 7 + (h % 7))) * 14 * s : 0;
+    y = y + bob - jump;
+    hxEll(x, y + 4 * s, 30 * s, 8 * s, 'rgba(0,0,0,.35)');
+    // legs + sneakers
+    var step = pose === 'cheer' ? Math.sin(t * 7 + (h % 7)) * 8 * s : Math.sin(t * 3.2 + (h % 10)) * 3 * s;
+    hxLine(x - 11 * s, y - 34 * s, x - 14 * s - step, y - 8 * s, hxShade(outfit, 0.55), 13 * s);
+    hxLine(x + 11 * s, y - 34 * s, x + 14 * s + step, y - 8 * s, hxShade(outfit, 0.55), 13 * s);
+    hxEll(x - 16 * s - step, y - 5 * s, 13 * s, 7 * s, '#f8fafc'); hxEll(x + 16 * s + step, y - 5 * s, 13 * s, 7 * s, '#f8fafc');
+    hxEll(x - 16 * s - step, y - 8 * s, 13 * s, 5 * s, accent); hxEll(x + 16 * s + step, y - 8 * s, 13 * s, 5 * s, accent);
+    // arms (behind torso for down arms)
+    var wave = Math.sin(t * 6 + (h % 9)) * 0.45;
+    function arm(sx, sy, ex, ey) { hxLine(sx, sy, ex, ey, outfit, 13 * s); hxCirc(ex, ey, 8.5 * s, skin); }
+    if (pose === 'cheer') { arm(x - 24 * s, y - 76 * s, x - 44 * s, y - 118 * s + wave * 12 * s); arm(x + 24 * s, y - 76 * s, x + 44 * s, y - 118 * s - wave * 12 * s); }
+    else if (pose === 'wave') { arm(x - 24 * s, y - 74 * s, x - 40 * s, y - 44 * s); arm(x + 24 * s, y - 76 * s, x + 46 * s, y - 112 * s + wave * 14 * s); }
+    else if (pose === 'point') { arm(x - 24 * s, y - 74 * s, x - 40 * s, y - 46 * s); arm(x + 24 * s, y - 76 * s, x + 52 * s, y - 82 * s); }
+    else if (pose === 'sad') { arm(x - 24 * s, y - 74 * s, x - 34 * s, y - 38 * s); arm(x + 24 * s, y - 74 * s, x + 34 * s, y - 38 * s); }
+    else { arm(x - 24 * s, y - 74 * s, x - 40 * s, y - 46 * s + bob); arm(x + 24 * s, y - 74 * s, x + 40 * s, y - 46 * s - bob); }
+    // torso: jersey with stripe, belt, number-ish badge
+    var tg = hx.createLinearGradient(x, y - 92 * s, x, y - 30 * s);
+    tg.addColorStop(0, hxShade(outfit, 1.25)); tg.addColorStop(1, hxShade(outfit, 0.72));
+    hx.fillStyle = tg; hxRR(x - 27 * s, y - 92 * s, 54 * s, 62 * s, 16 * s); hx.fill();
+    hx.fillStyle = accent; hx.fillRect(x - 27 * s, y - 66 * s, 54 * s, 10 * s);
+    hx.fillStyle = 'rgba(255,255,255,.92)'; hxRR(x - 27 * s, y - 40 * s, 54 * s, 8 * s, 4 * s); hx.fill();
+    hxCirc(x, y - 80 * s, 10 * s, '#fff'); hxText('★', x, y - 79 * s, 15 * s, outfit);
+    // head
+    var hy = y - 118 * s;
+    hxCirc(x - 27 * s, hy + 2 * s, 8 * s, skin); hxCirc(x + 27 * s, hy + 2 * s, 8 * s, skin);
+    var hg = hx.createRadialGradient(x - 10 * s, hy - 14 * s, 6 * s, x, hy, 34 * s);
+    hg.addColorStop(0, hxShade(skin, 1.12)); hg.addColorStop(1, hxShade(skin, 0.88));
+    hx.fillStyle = hg; hx.beginPath(); hx.arc(x, hy, 29 * s, 0, 7); hx.fill();
+    // hair styles by seed
+    var style = h % 5;
+    hx.fillStyle = hair;
+    if (style === 0) { hx.beginPath(); hx.arc(x, hy - 6 * s, 29 * s, Math.PI * 1.02, Math.PI * 1.98); hx.quadraticCurveTo(x, hy - 34 * s, x - 29 * s, hy - 6 * s); hx.fill(); }
+    else if (style === 1) { hxCirc(x, hy - 32 * s, 13 * s, hair); hx.beginPath(); hx.arc(x, hy - 8 * s, 29 * s, Math.PI, Math.PI * 2); hx.fill(); }
+    else if (style === 2) { for (var mi = -2; mi <= 2; mi++) hxPoly([[x + mi * 11 * s - 7 * s, hy - 24 * s], [x + mi * 11 * s, hy - 48 * s], [x + mi * 11 * s + 7 * s, hy - 24 * s]], hair); }
+    else if (style === 3) { hxRR(x - 33 * s, hy - 26 * s, 13 * s, 58 * s, 6 * s); hx.fill(); hxRR(x + 20 * s, hy - 26 * s, 13 * s, 58 * s, 6 * s); hx.fill(); hx.beginPath(); hx.arc(x, hy - 8 * s, 29 * s, Math.PI, Math.PI * 2); hx.fill(); }
+    else { hx.beginPath(); hx.arc(x, hy - 10 * s, 28 * s, Math.PI * 1.08, Math.PI * 1.92); hx.fill(); }
+    // team headband
+    hx.fillStyle = accent; hxRR(x - 29 * s, hy - 24 * s, 58 * s, 11 * s, 5 * s); hx.fill();
+    hxCirc(x, hy - 18 * s, 6 * s, '#fff');
+    // face
+    var blink = (t * 0.9 + (h % 13) * 0.37) % 3.4 < 0.12;
+    var look = mood === 'sad' ? 3 * s : 0;
+    [-11, 11].forEach(function (dx) {
+      if (blink || mood === 'happy' && pose === 'cheer') hxLine(x + dx * s - 6 * s, hy + 2 * s, x + dx * s + 6 * s, hy + 2 * s, '#1f2937', 3.4 * s);
+      else { hxEll(x + dx * s, hy + 1 * s, 5.6 * s, 7 * s, '#fff'); hxCirc(x + dx * s, hy + 2 * s + look * 0.4, 3.6 * s, '#1f2937'); hxCirc(x + dx * s + 1.4 * s, hy, 1.4 * s, '#fff'); }
+    });
+    if (mood === 'determined') { hxLine(x - 17 * s, hy - 9 * s, x - 5 * s, hy - 5 * s, '#1f2937', 3.6 * s); hxLine(x + 17 * s, hy - 9 * s, x + 5 * s, hy - 5 * s, '#1f2937', 3.6 * s); }
+    else if (mood === 'sad') { hxLine(x - 17 * s, hy - 5 * s, x - 5 * s, hy - 10 * s, '#1f2937', 3.2 * s); hxLine(x + 17 * s, hy - 5 * s, x + 5 * s, hy - 10 * s, '#1f2937', 3.2 * s); }
+    else { hxLine(x - 16 * s, hy - 8 * s, x - 6 * s, hy - 10 * s, 'rgba(31,41,55,.75)', 3 * s); hxLine(x + 16 * s, hy - 8 * s, x + 6 * s, hy - 10 * s, 'rgba(31,41,55,.75)', 3 * s); }
+    hxEll(x - 19 * s, hy + 12 * s, 6.5 * s, 4 * s, 'rgba(244,114,182,.55)');
+    hxEll(x + 19 * s, hy + 12 * s, 6.5 * s, 4 * s, 'rgba(244,114,182,.55)');
+    hx.strokeStyle = '#7c2d12'; hx.lineWidth = 3.4 * s; hx.lineCap = 'round'; hx.beginPath();
+    if (mood === 'wow') { hx.fillStyle = '#7c2d12'; hx.beginPath(); hx.ellipse(x, hy + 15 * s, 6 * s, 8 * s, 0, 0, 7); hx.fill(); }
+    else if (mood === 'sad') { hx.arc(x, hy + 24 * s, 9 * s, Math.PI * 1.15, Math.PI * 1.85); hx.stroke(); }
+    else if (mood === 'determined') { hx.moveTo(x - 8 * s, hy + 16 * s); hx.lineTo(x + 8 * s, hy + 14 * s); hx.stroke(); }
+    else { hx.arc(x, hy + 9 * s, 11 * s, Math.PI * 0.12, Math.PI * 0.88); hx.stroke(); }
+  }
+  function hxFlag(x, y, side, t, flip) {
+    var T = HX_TEAM[side], w = Math.sin(t * 5 + x) * 6;
+    hxLine(x, y, x, y - 96, '#e2e8f0', 6);
+    hxCirc(x, y - 100, 7, '#fde047');
+    hxPoly([[x, y - 96], [x + flip * (64 + w), y - 82], [x, y - 62]], T.main);
+    hxText(side === 'left' ? 'L' : 'R', x + flip * 22, y - 79, 26, '#fff');
+  }
+  function hxTower(side, cx, t) {
+    var T = HX_TEAM[side], floors = SETTINGS.floorsPerTower;
+    var topY = 318, baseY = 902, stepY = (baseY - topY) / floors;
+    var prog = hxDisp[side];
+    // glow column + helix ribbons behind discs
+    var cg = hx.createLinearGradient(cx - 190, 0, cx + 190, 0);
+    cg.addColorStop(0, 'rgba(0,0,0,0)'); cg.addColorStop(0.5, side === 'left' ? 'rgba(56,189,248,.20)' : 'rgba(248,113,113,.20)'); cg.addColorStop(1, 'rgba(0,0,0,0)');
+    hx.fillStyle = cg; hx.fillRect(cx - 195, 190, 390, 760);
+    // twisted double-helix strands
+    for (var strand = 0; strand < 2; strand++) {
+      hx.strokeStyle = strand ? T.lite : '#e2e8f0'; hx.globalAlpha = strand ? 0.85 : 0.55; hx.lineWidth = strand ? 9 : 6; hx.lineCap = 'round';
+      hx.beginPath();
+      for (var yy = 0; yy <= 40; yy++) {
+        var fy = 232 + yy * (baseY - 196) / 40;
+        var fx = cx + Math.sin(yy * 0.62 + strand * Math.PI + t * 0.7) * 44;
+        if (yy === 0) hx.moveTo(fx, fy); else hx.lineTo(fx, fy);
+      }
+      hx.stroke(); hx.globalAlpha = 1;
+    }
+    // centre pole
+    var pg = hx.createLinearGradient(cx - 15, 0, cx + 15, 0);
+    pg.addColorStop(0, '#64748b'); pg.addColorStop(0.45, '#f1f5f9'); pg.addColorStop(1, '#475569');
+    hx.fillStyle = pg; hxRR(cx - 14, 226, 28, baseY - 196, 13); hx.fill();
+    for (var band = 0; band < 12; band++) { hx.fillStyle = band % 2 ? T.main : 'rgba(255,255,255,.85)'; hx.fillRect(cx - 14, 246 + band * 56, 28, 9); }
+    hxCirc(cx, 222, 19, '#fde047'); hxCirc(cx - 6, 215, 6, '#fff7cc');
+    // discs
+    for (var i = floors - 1; i >= 0; i--) {
+      var dy = topY + i * stepY, passed = i < Math.floor(prog), isNext = i === Math.floor(prog) && prog < floors;
+      var rx = 158 - (i % 2) * 8, gapDir = i % 2 === 0 ? 1 : -1;
+      hxEll(cx, dy + 15, rx, 30, 'rgba(0,0,0,.38)');
+      var dg = hx.createLinearGradient(cx - rx, dy - 30, cx + rx, dy + 30);
+      if (passed) { dg.addColorStop(0, hxShade(T.main, 0.42)); dg.addColorStop(0.5, hxShade(T.lite, 0.55)); dg.addColorStop(1, hxShade(T.main, 0.38)); }
+      else { dg.addColorStop(0, hxShade(T.main, 0.72)); dg.addColorStop(0.45, T.lite); dg.addColorStop(0.62, T.pale); dg.addColorStop(1, hxShade(T.main, 0.8)); }
+      hx.fillStyle = dg; hx.beginPath(); hx.ellipse(cx, dy, rx, 31, 0, 0, 7); hx.fill();
+      hx.strokeStyle = isNext ? '#fde047' : 'rgba(255,255,255,.75)'; hx.lineWidth = isNext ? 5 : 3;
+      hx.beginPath(); hx.ellipse(cx, dy, rx, 31, 0, 0, 7); hx.stroke();
+      // spiral groove + rim studs
+      hx.strokeStyle = passed ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.5)'; hx.lineWidth = 4;
+      hx.beginPath(); hx.ellipse(cx, dy, rx * 0.66, 19, 0, Math.PI * 0.15, Math.PI * 1.35); hx.stroke();
+      for (var st = 0; st < 8; st++) {
+        var a = st / 8 * Math.PI * 2 + i * 0.4;
+        hxCirc(cx + Math.cos(a) * rx * 0.88, dy + Math.sin(a) * 26, 4.5, passed ? '#94a3b8' : '#fff');
+      }
+      // gap notch (where the ball falls through)
+      hx.fillStyle = 'rgba(5,10,28,.94)';
+      hx.beginPath(); hx.ellipse(cx + gapDir * rx * 0.8, dy, 36, 21, 0, 0, 7); hx.fill();
+      hx.strokeStyle = '#fde047'; hx.lineWidth = 4; hx.setLineDash([8, 7]);
+      hx.beginPath(); hx.ellipse(cx + gapDir * rx * 0.8, dy, 36, 21, 0, 0, 7); hx.stroke(); hx.setLineDash([]);
+      hxText('⬇', cx + gapDir * rx * 0.8, dy, 24, '#fde047');
+      if (passed) hxText('✓', cx - gapDir * rx * 0.72, dy, 30, '#86efac');
+      hxText(String(i + 1), cx - gapDir * (rx + 2), dy, 24, 'rgba(255,255,255,.85)');
+    }
+    // front helix ribbon winding over the discs
+    hx.strokeStyle = T.lite; hx.globalAlpha = 0.4; hx.lineWidth = 10; hx.lineCap = 'round';
+    hx.beginPath();
+    for (var fy2 = 0; fy2 <= 44; fy2++) {
+      var yy2 = 250 + fy2 * (baseY - 226) / 44;
+      var fx2 = cx + Math.sin(fy2 * 0.62 + t * 0.7) * 118;
+      if (fy2 === 0) hx.moveTo(fx2, yy2); else hx.lineTo(fx2, yy2);
+    }
+    hx.stroke(); hx.globalAlpha = 1;
+    // base podium + finish
+    var winnerGlow = state.phase !== 'duel' && state.roundWinner === side;
+    hxEll(cx, baseY + 44, 196, 34, 'rgba(0,0,0,.45)');
+    var bg2 = hx.createLinearGradient(0, baseY + 6, 0, baseY + 58);
+    bg2.addColorStop(0, winnerGlow ? '#fde68a' : '#4ade80'); bg2.addColorStop(1, winnerGlow ? '#d97706' : '#15803d');
+    hx.fillStyle = bg2; hxRR(cx - 178, baseY + 4, 356, 54, 18); hx.fill();
+    hx.strokeStyle = '#fff'; hx.lineWidth = 4; hxRR(cx - 178, baseY + 4, 356, 54, 18); hx.stroke();
+    for (var ck = 0; ck < 10; ck++) { hx.fillStyle = ck % 2 ? '#0f172a' : '#fff'; hx.fillRect(cx - 160 + ck * 32, baseY + 10, 32, 12); }
+    hxText('🏁 BASE · ' + Math.min(floors, Math.floor(state.progress[side])) + '/' + floors, cx, baseY + 40, 30, '#052e16');
+    hxFlag(cx - 168, baseY + 8, side, t, -1); hxFlag(cx + 168, baseY + 8, side, t + 2, 1);
+    // ball mascot
+    var ballY = topY - 58 + (prog / floors) * (baseY - topY + 30);
+    var moving = Math.abs(state.progress[side] - prog) > 0.03;
+    var bounce = moving ? Math.abs(Math.sin(t * 10)) * 16 : Math.abs(Math.sin(t * 3.4 + (side === 'left' ? 0 : 2))) * 9;
+    var react = hxReact[side], dizzy = Date.now() < react.until && react.mood === 'dizzy';
+    var by = ballY - bounce, squash = moving ? 1 + Math.sin(t * 10) * 0.07 : 1 + Math.sin(t * 3.4) * 0.03;
+    hxEll(cx, ballY + 46, 52 - bounce * 0.5, 12, 'rgba(0,0,0,.4)');
+    if (moving && Math.random() < 0.55) hxSpawn(cx + (Math.random() - 0.5) * 50, by + 34, 1, [T.lite, '#fde047', '#fff'], 30, 8, 13, -30);
+    hx.save(); hx.translate(cx, by); hx.scale(2 - squash > 0 ? 1 / Math.sqrt(squash) : 1, squash);
+    if (dizzy) hx.rotate(Math.sin(t * 22) * 0.16);
+    // little legs + sneakers
+    hxLine(-18, 38, -24, 56, hxShade(T.main, 0.6), 12); hxLine(18, 38, 24, 56, hxShade(T.main, 0.6), 12);
+    hxEll(-27, 59, 15, 8, '#fff'); hxEll(27, 59, 15, 8, '#fff');
+    hxEll(-27, 55, 15, 6, T.main); hxEll(27, 55, 15, 6, T.main);
+    // arms + gloves
+    var armUp = state.phase === 'ceremony' && state.roundWinner === side || moving;
+    hxLine(-42, 4, armUp ? -68 : -62, armUp ? -38 : 22, hxShade(T.main, 0.75), 13);
+    hxLine(42, 4, armUp ? 68 : 62, armUp ? -38 : 22, hxShade(T.main, 0.75), 13);
+    hxCirc(armUp ? -70 : -64, armUp ? -40 : 24, 13, '#fff'); hxCirc(armUp ? 70 : 64, armUp ? -40 : 24, 13, '#fff');
+    // glossy sphere body with spiral stripes
+    var sg = hx.createRadialGradient(-18, -22, 8, 0, 0, 58);
+    sg.addColorStop(0, T.pale); sg.addColorStop(0.34, T.lite); sg.addColorStop(0.72, T.main); sg.addColorStop(1, hxShade(T.main, 0.62));
+    hx.fillStyle = sg; hx.beginPath(); hx.arc(0, 0, 52, 0, 7); hx.fill();
+    hx.save(); hx.beginPath(); hx.arc(0, 0, 52, 0, 7); hx.clip();
+    hx.strokeStyle = 'rgba(255,255,255,.42)'; hx.lineWidth = 7;
+    for (var sw = -2; sw <= 2; sw++) { hx.beginPath(); hx.ellipse(0, sw * 24 + Math.sin(t * 2 + sw) * 3, 56, 15, -0.35, 0, 7); hx.stroke(); }
+    hx.restore();
+    hx.strokeStyle = 'rgba(255,255,255,.9)'; hx.lineWidth = 3.5; hx.beginPath(); hx.arc(0, 0, 52, 0, 7); hx.stroke();
+    // headband + knot
+    hx.fillStyle = '#fde047'; hxRR(-50, -40, 100, 17, 8); hx.fill();
+    hxPoly([[46, -34], [74, -48 + Math.sin(t * 6) * 5], [58, -20]], '#f59e0b');
+    hxCirc(0, -31, 8, '#fff'); hxText('★', 0, -30, 13, T.main);
+    // face
+    if (dizzy) {
+      [-18, 18].forEach(function (dx) {
+        hx.strokeStyle = '#1f2937'; hx.lineWidth = 4; hx.beginPath();
+        for (var sp = 0; sp < 22; sp++) { var aa = sp * 0.55, rr2 = sp * 0.42; var px = dx + Math.cos(aa) * rr2, py = -2 + Math.sin(aa) * rr2; if (sp === 0) hx.moveTo(px, py); else hx.lineTo(px, py); }
+        hx.stroke();
+      });
+      hxEll(0, 24, 9, 11, '#7c2d12');
+      hxText('✦', -44, -52, 26, '#fde047'); hxText('✦', 44, -58, 22, '#fde047'); hxText('✦', 6, -68, 20, '#fff');
+    } else {
+      var blink2 = (t * 0.8 + (side === 'left' ? 0 : 1.7)) % 3.6 < 0.12;
+      [-18, 18].forEach(function (dx) {
+        if (blink2) hxLine(dx - 8, -2, dx + 8, -2, '#1f2937', 4.5);
+        else { hxEll(dx, -3, 9, 12, '#fff'); hxCirc(dx, 0, 5.6, '#1f2937'); hxCirc(dx + 2, -3, 2, '#fff'); }
+      });
+      hxLine(-27, -18, -10, -13, '#1f2937', 5); hxLine(27, -18, 10, -13, '#1f2937', 5);
+      hxEll(-32, 15, 9, 6, 'rgba(244,114,182,.65)'); hxEll(32, 15, 9, 6, 'rgba(244,114,182,.65)');
+      hx.strokeStyle = '#7c2d12'; hx.lineWidth = 5; hx.lineCap = 'round'; hx.beginPath();
+      if (moving || armUp) { hx.fillStyle = '#7c2d12'; hx.beginPath(); hx.ellipse(0, 20, 11, 13, 0, 0, 7); hx.fill(); hxEll(0, 27, 7, 5, '#f472b6'); }
+      else { hx.arc(0, 12, 15, Math.PI * 0.15, Math.PI * 0.85); hx.stroke(); }
+    }
+    hx.restore();
+    // last actor badge riding the ball
+    var actor = state.lastActor[side];
+    if (actor) {
+      hxBadge(actor, cx + 86, by - 52, 27, '#fde047');
+      hxNamePill(String(actor.name).slice(0, 14), cx + 86, by - 96, T.glow);
+    }
+    return { x: cx, y: by };
+  }
+  function hxSidePlate(side, cx, t) {
+    var T = HX_TEAM[side], fans = sideCount(side);
+    hx.fillStyle = 'rgba(5,10,28,.82)'; hxRR(cx - 172, 80, 344, 126, 22); hx.fill();
+    hx.strokeStyle = T.glow; hx.lineWidth = 3.5; hxRR(cx - 172, 80, 344, 126, 22); hx.stroke();
+    hxCirc(cx - 128, 116, 22, T.main); hxCirc(cx - 135, 109, 7, 'rgba(255,255,255,.8)');
+    hxText(T.name + ' TOWER', cx + 14, 114, 37, '#fff');
+    hxText('👥 ' + fans + ' fans · ⬇ ' + Math.min(SETTINGS.floorsPerTower, state.progress[side]) + '/' + SETTINGS.floorsPerTower + ' · 🏆 ' + state.scores[side], cx, 150, 25, T.pale);
+    // hearts meter
+    var frac = (state.likeBank[side] % SETTINGS.likesPerFloor) / SETTINGS.likesPerFloor;
+    hx.fillStyle = 'rgba(255,255,255,.18)'; hxRR(cx - 150, 172, 218, 20, 10); hx.fill();
+    var hg2 = hx.createLinearGradient(cx - 150, 0, cx + 150, 0);
+    hg2.addColorStop(0, '#ec4899'); hg2.addColorStop(1, '#f472b6');
+    hx.fillStyle = hg2; if (frac > 0.01) { hxRR(cx - 150, 172, 218 * frac, 20, 10); hx.fill(); }
+    hxText('❤️' + state.likeBank[side] + '/' + SETTINGS.likesPerFloor, cx + 112, 183, 23, '#fbcfe8');
+  }
+  function hxSupporters(side, t) {
+    var T = HX_TEAM[side];
+    var names = Object.keys(state.sides).filter(function (n) { return state.sides[n] === side; }).slice(-5);
+    var baseX = side === 'left' ? 58 : HW - 58, dir = side === 'left' ? 1 : -1;
+    // bleacher steps
+    for (var stp = 0; stp < 3; stp++) {
+      hx.fillStyle = stp % 2 ? 'rgba(30,41,59,.9)' : 'rgba(51,65,85,.9)';
+      hxRR(side === 'left' ? 8 : HW - 8 - 330, 1018 - stp * 26, 330, 26, 8); hx.fill();
+    }
+    var react = hxReact[side], celebrating = Date.now() < react.until && react.mood === 'cheer';
+    var sad = Date.now() < react.until && react.mood === 'sad';
+    for (var i = 0; i < 5; i++) {
+      var x = baseX + dir * i * 66, y = 1032 - (i % 3) * 24;
+      var nm = names[i];
+      var pose = celebrating ? 'cheer' : sad ? 'sad' : (i % 2 ? 'wave' : 'cheer');
+      hxChar(x, y, 0.56, nm || (side + '-fan-' + i), nm ? T.main : hxShade(T.main, 0.8), '#fde047', pose, sad ? 'sad' : 'happy', t + i * 0.7);
+      if (nm) hxBadge(state.viewers[nm] || { name: nm }, x + dir * 24, y - 96, 15, T.glow);
+    }
+    // captain with megaphone at inner edge
+    var capX = side === 'left' ? 404 : HW - 404;
+    var capPose = celebrating ? 'cheer' : sad ? 'sad' : 'point';
+    hxChar(capX, 1056, 0.78, side + '-captain', T.main, '#fde047', capPose, sad ? 'sad' : 'determined', t);
+    // megaphone
+    var mx = capX + dir * 46, my = 1056 - 98;
+    hxPoly([[mx, my - 8], [mx + dir * 36, my - 24], [mx + dir * 36, my + 24], [mx, my + 8]], '#f8fafc');
+    hxEll(mx + dir * 36, my, 8, 24, T.main);
+    hxLine(mx - dir * 4, my + 8, mx - dir * 4, my + 30, '#334155', 8);
+    if (!sad && Math.sin(t * 2.4 + (side === 'left' ? 0 : 3)) > 0.55) {
+      hx.strokeStyle = 'rgba(255,255,255,.75)'; hx.lineWidth = 4;
+      for (var wa = 1; wa <= 2; wa++) { hx.beginPath(); hx.arc(mx + dir * 52, my, wa * 17, dir > 0 ? -0.7 : Math.PI - 0.7, dir > 0 ? 0.7 : Math.PI + 0.7); hx.stroke(); }
+    }
+  }
+  function hxDetect(t) {
+    var snap = { pl: state.progress.left, pr: state.progress.right, sl: state.stolen.left, sr: state.stolen.right,
+      phase: state.phase, winner: state.roundWinner, likes: state.likeTotals.left + state.likeTotals.right,
+      fans: Object.keys(state.sides).length, shares: state.totalShares, follows: state.totalFollows,
+      scores: state.scores.left + state.scores.right };
+    if (!hxPrev) { hxPrev = snap; return; }
+    var pos = { left: 262, right: HW - 262 };
+    SIDES.forEach(function (side) {
+      var d = (side === 'left' ? snap.pl - hxPrev.pl : snap.pr - hxPrev.pr);
+      var ballY = 260 + (state.progress[side] / SETTINGS.floorsPerTower) * 640;
+      if (d > 0) {
+        hxReact[side] = { mood: 'cheer', until: Date.now() + 1800 };
+        hxSpawn(pos[side], ballY, 18, [HX_TEAM[side].lite, '#fde047', '#fff', '#86efac'], 340, 230, 16, 260);
+        hxRings.push({ x: pos[side], y: ballY + 44, r: 30, life: 1, c: HX_TEAM[side].glow });
+        if (state.phase === 'duel') hxFloat(pos[side], ballY - 96, '⬇ +' + d + (d === 1 ? ' FLOOR!' : ' FLOORS!'), '#fde047', 38);
+      } else if (d < 0) {
+        hxReact[side] = { mood: 'dizzy', until: Date.now() + 2000 };
+        hxReact[other(side)] = { mood: 'cheer', until: Date.now() + 1800 };
+        hxShake = Math.max(hxShake, d <= -3 ? 13 : 7);
+        hxSpawn(pos[side], ballY, 30, ['#94a3b8', '#cbd5e1', HX_TEAM[side].lite], 300, 150, 22, -60, 'smoke');
+        hxSpawn(pos[side], ballY, 18, ['#fde047', '#fb923c', '#fff'], 420, 300, 15, 320);
+        hxFloat(pos[side], ballY - 100, d <= -3 ? '💥 RESET!' : '🥷 STOLEN!', '#fca5a5', 46);
+      }
+    });
+    if (snap.likes > hxPrev.likes) {
+      var side2 = state.likeTotals.left >= state.likeTotals.right ? 'left' : 'right';
+      hxSpawn(pos[side2], 250, 12, ['#f472b6', '#ec4899', '#fbcfe8'], 260, 120, 20, -90, 'heart');
+    }
+    if (snap.fans > hxPrev.fans) hxSpawn(HW / 2, 280, 18, ['#fde047', '#38bdf8', '#f87171', '#fff'], 380, 220, 14, 220);
+    if (snap.shares > hxPrev.shares) { hxSpawn(HW / 2, 420, 34, ['#fde047', '#38bdf8', '#f87171', '#86efac'], 520, 320, 16, 240); hxFloat(HW / 2, 360, '🔁 SHARE BURST!', '#fff', 42); }
+    if (snap.phase !== hxPrev.phase) {
+      if (snap.phase === 'duel') { hxFloat(HW / 2, 430, '⚔️ GO!', '#fde047', 84); hxSpawn(HW / 2, 430, 40, ['#fde047', '#fff', '#38bdf8', '#f87171'], 620, 360, 16, 260); }
+      if ((snap.phase === 'recap' || snap.phase === 'ceremony') && snap.winner) {
+        hxReact[snap.winner] = { mood: 'cheer', until: Date.now() + 4200 };
+        hxReact[other(snap.winner)] = { mood: 'sad', until: Date.now() + 3200 };
+        for (var cf = 0; cf < 3; cf++) hxSpawn(180 + cf * 336, 240, 46, ['#fde047', '#38bdf8', '#f87171', '#86efac', '#f472b6', '#fff'], 460, 380, 17, 230);
+      }
+    }
+    hxPrev = snap;
+  }
+  function hxDraw(t) {
+    hxDetect(t);
+    SIDES.forEach(function (side) {
+      var target = state.progress[side];
+      hxDisp[side] += (target - hxDisp[side]) * 0.075;
+      if (Math.abs(target - hxDisp[side]) < 0.01) hxDisp[side] = target;
+    });
+    hx.save();
+    if (hxShake > 0.3) { hx.translate((Math.random() - 0.5) * hxShake, (Math.random() - 0.5) * hxShake); hxShake *= 0.88; }
+    // arena backdrop: split blue/red stadium
+    var bgL = hx.createLinearGradient(0, 0, 0, HH); bgL.addColorStop(0, '#172554'); bgL.addColorStop(0.55, '#1e3a8a'); bgL.addColorStop(1, '#0b1533');
+    hx.fillStyle = bgL; hx.fillRect(-20, -20, HW / 2 + 20, HH + 40);
+    var bgR = hx.createLinearGradient(0, 0, 0, HH); bgR.addColorStop(0, '#450a0a'); bgR.addColorStop(0.55, '#7f1d1d'); bgR.addColorStop(1, '#2a0606');
+    hx.fillStyle = bgR; hx.fillRect(HW / 2, -20, HW / 2 + 20, HH + 40);
+    // crowd silhouettes + glow dots
+    hxCrowd.forEach(function (c) {
+      var bob = Math.sin(t * 4 + c.ph) * 3;
+      hxCirc(c.x, 96 + c.row * 30 + bob, 11, c.c);
+      hxEll(c.x, 116 + c.row * 30 + bob, 15, 10, c.c);
+    });
+    hxStars.forEach(function (s) {
+      hx.save(); hx.globalAlpha = 0.35 + 0.4 * Math.abs(Math.sin(t * 1.6 + s.ph));
+      hxCirc(s.x, s.y, s.r, '#fff'); hx.restore();
+    });
+    // spotlight cones
+    [[150, '#38bdf8', 262], [HW - 150, '#fb923c', HW - 262], [HW / 2, '#fde68a', HW / 2]].forEach(function (sp, idx) {
+      var sway = Math.sin(t * 0.9 + idx * 2.1) * 60;
+      var grd = hx.createLinearGradient(sp[0], 60, sp[2] + sway, 940);
+      grd.addColorStop(0, 'rgba(255,255,255,.20)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+      hx.fillStyle = grd;
+      hxPoly([[sp[0] - 26, 58], [sp[0] + 26, 58], [sp[2] + sway + 190, 950], [sp[2] + sway - 190, 950]], grd);
+      hxEll(sp[0], 58, 34, 14, '#1e293b'); hxCirc(sp[0], 58, 10, sp[1]);
+    });
+    // centre lightning seam
+    hx.strokeStyle = 'rgba(253,224,71,.85)'; hx.lineWidth = 5; hx.lineJoin = 'round';
+    hx.beginPath(); hx.moveTo(HW / 2, 70);
+    for (var seg = 0; seg < 12; seg++) hx.lineTo(HW / 2 + (seg % 2 ? 17 : -17), 70 + (seg + 1) * 78);
+    hx.stroke();
+    hx.strokeStyle = 'rgba(253,224,71,.22)'; hx.lineWidth = 15; hx.stroke();
+    // arena floor
+    var fl = hx.createLinearGradient(0, 950, 0, HH); fl.addColorStop(0, '#1e293b'); fl.addColorStop(1, '#020617');
+    hx.fillStyle = fl; hx.fillRect(-20, 962, HW + 40, HH - 942);
+    hx.fillStyle = 'rgba(255,255,255,.14)'; hx.fillRect(-20, 962, HW + 40, 5);
+    for (var tl = 0; tl < 16; tl++) { hx.fillStyle = tl % 2 ? 'rgba(56,189,248,.35)' : 'rgba(248,113,113,.35)'; hx.fillRect(tl * 66, 1078, 40, 8); }
+    hxSidePlate('left', 262, t); hxSidePlate('right', HW - 262, t);
+    var lp = hxTower('left', 262, t), rp = hxTower('right', HW - 262, t);
+    // VS badge centre, tracking the leading ball height a little
+    var vsY = 560 + Math.sin(t * 2.2) * 10, vsR = 62 + Math.sin(t * 3.4) * 4;
+    hxCirc(HW / 2, vsY, vsR + 12, 'rgba(245,158,11,.30)');
+    var vg = hx.createRadialGradient(HW / 2 - 18, vsY - 22, 8, HW / 2, vsY, vsR);
+    vg.addColorStop(0, '#fef3c7'); vg.addColorStop(0.55, '#f59e0b'); vg.addColorStop(1, '#b45309');
+    hx.fillStyle = vg; hx.beginPath(); hx.arc(HW / 2, vsY, vsR, 0, 7); hx.fill();
+    hx.strokeStyle = '#fff7cc'; hx.lineWidth = 5; hx.beginPath(); hx.arc(HW / 2, vsY, vsR, 0, 7); hx.stroke();
+    hxText('VS', HW / 2, vsY - 8, 58, '#451a03');
+    hxText(state.scores.left + ' – ' + state.scores.right, HW / 2, vsY + 34, 30, '#451a03');
+    // round pips
+    for (var pip = 0; pip < SETTINGS.roundsToWin; pip++) {
+      hxCirc(HW / 2 - 30 - pip * 34, vsY - vsR - 34, 13, pip < state.scores.left ? '#38bdf8' : 'rgba(255,255,255,.25)');
+      hxCirc(HW / 2 + 30 + pip * 34, vsY - vsR - 34, 13, pip < state.scores.right ? '#f87171' : 'rgba(255,255,255,.25)');
+    }
+    hx.fillStyle = 'rgba(5,10,28,.82)'; hxRR(HW / 2 - 84, 92, 168, 92, 20); hx.fill(); hx.strokeStyle = '#f59e0b'; hx.lineWidth = 3; hxRR(HW / 2 - 84, 92, 168, 92, 20); hx.stroke();
+    hxText('ROUND', HW / 2, 116, 24, '#fde68a'); hxText(String(state.round), HW / 2, 152, 44, '#fff');
+    // countdown / ceremony ambient
+    if (state.phase === 'countdown') {
+      var remain = Math.max(0, state.phaseEndsAt - Date.now());
+      hxText('🌀', HW / 2, 400, 90, '#fff');
+      hxText('GET READY…', HW / 2, 478, 48, '#fde047');
+      hxSpawn(Math.random() * HW, 220, 1, ['#38bdf8', '#f87171', '#fde047'], 60, 30, 12, 90);
+    }
+    if (state.phase === 'ceremony' && Math.random() < 0.28) {
+      hxSpawn(Math.random() * HW, 130, 3, ['#fde047', '#38bdf8', '#f87171', '#86efac', '#f472b6'], 160, 60, 16, 210);
+    }
+    hxSupporters('left', t); hxSupporters('right', t);
+    hxDrawParts(); hxDrawFloats();
+    hx.restore();
+  }
+  function hxLoop() { hxDraw((Date.now() - hxT0) / 1000); requestAnimationFrame(hxLoop); }
+  requestAnimationFrame(hxLoop);
 })();

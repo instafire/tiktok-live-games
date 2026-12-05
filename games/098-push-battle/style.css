@@ -87,3 +87,26 @@
 #pb-feed .tl-feed-row { font-size: 22px; background: rgba(0,0,0,.4); margin-top: 7px; }
 #pb-bottom { padding: 10px 30px 24px; }
 #pb-cta { font-size: 23px; font-weight: 800; text-align: center; background: rgba(0,0,0,.45); border-radius: 16px; padding: 13px 12px; color: #fff; line-height: 1.4; }
+
+/* --- canvas scene (graphics redo) --- */
+#pb-scene { flex: 0 0 auto; padding: 0; line-height: 0; background: #312e81; }
+#pb-canvas { width: 1032px; height: 960px; display: block; }
+#pb-legacy { display: none; }
+#pb-banner { line-height: 1.25; font-size: 33px; white-space: nowrap; padding: 11px 10px; box-shadow: 0 8px 28px rgba(0,0,0,.45); }
+#pb-callout { top: 74px; line-height: 1.3; }
+#pb-moment { bottom: 12px; left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 972px; min-height: 0; font-size: 27px; line-height: 1.3; background: rgba(67,20,7,.9); border: 2px solid rgba(249,115,22,.85); border-radius: 999px; padding: 9px 28px; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+#pb-ceremony { background: rgba(67,20,7,.14); padding: 0; line-height: 1.3; }
+#pb-ceremony-card { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); background: rgba(67,20,7,.92); border: 3px solid #f97316; border-radius: 24px; padding: 6px 30px 14px; box-shadow: 0 0 60px rgba(249,115,22,.55); width: 920px; text-align: center; }
+#pb-ceremony-emoji { font-size: 27px; line-height: 1.1; }
+#pb-ceremony-title { font-size: 34px; }
+#pb-ceremony-face { margin: 6px 0 0; }
+#pb-ceremony-face .tl-avatar, #pb-ceremony-face .tl-avatar-fallback { width: 50px !important; height: 50px !important; font-size: 26px !important; border-width: 5px; }
+#pb-ceremony-sub { font-size: 20px; margin-top: 4px; }
+#pb-ceremony-stand { margin-top: 8px; justify-content: center; flex-wrap: nowrap; }
+.pb-stand { flex-direction: row; gap: 7px; padding: 5px 11px; align-items: center; }
+.pb-stand.first { padding-bottom: 7px; }
+.pb-stand .pb-stand-medal { font-size: 23px; line-height: 1.1; }
+.pb-stand .tl-avatar, .pb-stand .tl-avatar-fallback { width: 34px !important; height: 34px !important; font-size: 17px !important; }
+.pb-stand .pb-stand-name { font-size: 22px; max-width: 150px; }
+.pb-stand .pb-stand-kg { font-size: 17px; white-space: nowrap; }
+#pb-fx { display: none; }
