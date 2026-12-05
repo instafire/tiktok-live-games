@@ -44,3 +44,51 @@
 .pw-legend-row span:last-child { color: #fff; text-align: right; }
 #pw-bottom { padding: 10px 30px 18px; margin-top: auto; }
 #pw-cta { font-size: 25px; font-weight: 800; text-align: center; background: rgba(0,0,0,.52); border: 2px solid rgba(251,191,36,.45); border-radius: 16px; padding: 11px 14px; color: #fff; line-height: 1.35; }
+
+/* ===== PASS-2 JUICE (presentation only) ===== */
+.p2-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+.p2-hero{line-height:1.25;position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:12;text-align:center;
+ background:rgba(10,8,20,.72);border:2px solid #fe90b8;border-radius:20px;padding:4px 30px 7px;
+ pointer-events:none;box-shadow:0 8px 28px rgba(0,0,0,.45);max-width:92%}
+.p2-hero-num{font-size:52px;font-weight:900;line-height:1.02;color:#fff;letter-spacing:1px;
+ text-shadow:0 0 18px #fe90b8,0 3px 0 rgba(0,0,0,.4);white-space:nowrap}
+.p2-hero-lab{line-height:1.3;font-size:21px;font-weight:900;letter-spacing:2px;color:#fe90b8;white-space:nowrap}
+.p2-tension{line-height:1.3;position:absolute;top:118px;left:50%;transform:translateX(-50%);z-index:12;
+ background:rgba(120,40,0,.85);border:2px solid #fbbf24;color:#fff;font-size:27px;font-weight:900;
+ border-radius:999px;padding:6px 26px;pointer-events:none;white-space:nowrap;max-width:96%;
+ overflow:hidden;text-overflow:ellipsis;animation:p2pulse 1s ease-in-out infinite}
+.p2-tension.hidden,.p2-combo.hidden,.p2-recap.hidden,.p2-attract.hidden{display:none}
+.p2-prompt{line-height:1.3;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:12;
+ background:linear-gradient(90deg,#fe90b8,#8aeeff);color:#14101f;font-size:29px;font-weight:900;
+ border-radius:999px;padding:10px 34px;pointer-events:none;white-space:nowrap;max-width:97%;
+ overflow:hidden;text-overflow:ellipsis;box-shadow:0 10px 30px rgba(0,0,0,.5);
+ animation:p2prompt 1.6s ease-in-out infinite}
+.p2-combo{line-height:1.3;position:absolute;top:196px;right:16px;z-index:12;background:rgba(160,30,0,.88);
+ border:3px solid #fbbf24;color:#fff;font-size:34px;font-weight:900;border-radius:18px;
+ padding:6px 20px;pointer-events:none;box-shadow:0 0 26px rgba(251,146,60,.7)}
+.p2-recap{line-height:1.3;position:absolute;top:248px;left:50%;transform:translateX(-50%);z-index:13;width:88%;
+ background:rgba(16,12,28,.92);border:3px solid #fe90b8;border-radius:24px;color:#fff;
+ font-size:34px;font-weight:900;text-align:center;line-height:1.3;padding:18px 26px;
+ pointer-events:none;box-shadow:0 0 50px #fe90b8}
+.p2-attract{line-height:1.3;position:absolute;bottom:86px;left:50%;transform:translateX(-50%);z-index:11;width:86%;
+ background:rgba(12,10,24,.82);border:2px dashed #8aeeff;border-radius:22px;padding:14px 26px;
+ pointer-events:none;text-align:left}
+.p2-attract-title{font-size:24px;font-weight:900;letter-spacing:2px;color:#8aeeff;text-align:center;margin-bottom:6px}
+.p2-step{font-size:28px;font-weight:800;color:rgba(255,255,255,.45);line-height:1.45;transition:all .3s}
+.p2-step.on{color:#fff;transform:scale(1.04);text-shadow:0 0 14px #fe90b8}
+.p2-mute{position:absolute;top:12px;right:14px;z-index:14;width:58px;height:58px;border-radius:50%;
+ border:2px solid #fe90b8;background:rgba(10,8,20,.72);font-size:27px;cursor:pointer;line-height:1}
+@keyframes p2pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.05)}}
+@keyframes p2prompt{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.035)}}
+.p2-pop{animation:p2pop .45s cubic-bezier(.2,2.2,.4,1)}
+@keyframes p2pop{0%{transform:translateX(-50%) scale(.82)}60%{transform:translateX(-50%) scale(1.09)}100%{transform:translateX(-50%) scale(1)}}
+.p2-combo.p2-pop{animation:p2pop2 .4s cubic-bezier(.2,2.2,.4,1)}
+@keyframes p2pop2{0%{transform:scale(.7) rotate(-4deg)}60%{transform:scale(1.15) rotate(2deg)}100%{transform:scale(1)}}
+#pw-leaderboard .tl-lb-row{transition:all .45s ease}
+.p2-rankflash{animation:p2rank .8s ease}
+@keyframes p2rank{0%{filter:brightness(2.1)}100%{filter:brightness(1)}}
+#pw-feed{-webkit-mask-image:linear-gradient(180deg,#000 78%,transparent);mask-image:linear-gradient(180deg,#000 78%,transparent)}
+#pw-cta{animation:p2cta 2.2s ease-in-out infinite}
+@keyframes p2cta{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
+#pw-canvas{will-change:transform}
+@media (prefers-reduced-motion: reduce){.p2-prompt,.p2-tension,#pw-cta{animation:none}}
