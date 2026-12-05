@@ -11,9 +11,6 @@
 <body>
 <div id="stage">
   <div id="sh-room">
-    <div id="sh-window"><div class="sh-snow">❄️</div><div class="sh-snow s2">❄️</div><div class="sh-snow s3">❄️</div><div id="sh-window-label">❄️ SNOW OUTSIDE ❄️</div></div>
-    <div id="sh-tree">🎄</div>
-    <div id="sh-fireplace"><div id="sh-fire">🔥</div><div id="sh-fire-label">FIREPLACE</div></div>
     <div id="sh-title">🎅 SANTA'S HOUSE</div>
     <div id="sh-subtitle">Line up, sit on Santa's lap, tell your Christmas wish</div>
     <div id="sh-hud">
@@ -22,21 +19,22 @@
       <span id="sh-goal"></span>
     </div>
   </div>
+  <div id="sh-scene">
+    <canvas id="sh-canvas" width="1032" height="900"></canvas>
+    <!-- DOM state hooks; the room itself is drawn on canvas -->
+    <div id="sh-window"><div id="sh-window-label">❄️ SNOW OUTSIDE ❄️</div></div>
+    <div id="sh-tree">🎄</div>
+    <div id="sh-fireplace"><div id="sh-fire">🔥</div><div id="sh-fire-label">FIREPLACE</div></div>
+    <div id="sh-santa"><div id="sh-santa-body">🎅</div><div id="sh-chair">🪑</div><div id="sh-child">🧒</div></div>
+  </div>
   <div id="sh-main">
     <div id="sh-santa-area">
-      <div id="sh-santa">
-        <div id="sh-santa-body">🎅</div>
-        <div id="sh-chair">🪑</div>
-        <div id="sh-child">🧒</div>
-      </div>
       <div id="sh-current">
         <div id="sh-current-label">ON SANTA'S LAP NOW</div>
         <div id="sh-current-who">Nobody yet — comment to join the line!</div>
         <div id="sh-current-wish"></div>
         <div id="sh-current-present"></div>
       </div>
-      <button id="sh-answer-btn" type="button">🎅 SANTA ANSWERS</button>
-      <button id="sh-next-btn" type="button">🎁 GIVE PRESENT &amp; NEXT CHILD</button>
     </div>
     <div id="sh-side">
       <div id="sh-queue-title">📋 THE LINE</div>
@@ -47,6 +45,10 @@
       <div id="sh-nice-list"></div>
     </div>
   </div>
+  <div id="sh-buttons">
+    <button id="sh-answer-btn" type="button">🎅 SANTA ANSWERS</button>
+    <button id="sh-next-btn" type="button">🎁 GIVE PRESENT &amp; NEXT CHILD</button>
+  </div>
   <div id="sh-mid">
     <div id="sh-status">Santa is by the fire, waiting for the first child…</div>
     <div id="sh-feed"></div>
@@ -55,6 +57,7 @@
     <div id="sh-cta">💬 Comment = join the line (your comment is your wish) &nbsp;•&nbsp; 🎁 Gift (100+ coins) = skip to the front &nbsp;•&nbsp; 🎁 Gift (500+ coins) = reindeer sleigh ride &nbsp;•&nbsp; ❤️ Like = join the Nice List &nbsp;•&nbsp; ➕ Follow = join with a new-follower badge</div>
   </div>
   <div id="sh-sleigh" class="hidden">
+    <canvas id="sh-sleigh-canvas" width="1080" height="1920"></canvas>
     <div id="sh-sleigh-scene">
       <div id="sh-sleigh-sky">🌙 ⭐ ✨</div>
       <div id="sh-sleigh-emoji">🦌🦌🛷🎅</div>

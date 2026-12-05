@@ -1,81 +1,49 @@
-/* Pop Clinic — extreme close-up of a patient's back, clinical but stream-safe */
-#stage { background: linear-gradient(180deg, #0f2a2e 0%, #123a3f 40%, #0b2226 100%); display: flex; flex-direction: column; }
-#pc-top { padding: 26px 30px 6px; text-align: center; z-index: 2; }
-#pc-title { font-size: 58px; font-weight: 900; letter-spacing: 2px; color: #a5f3fc; text-shadow: 0 3px 0 rgba(0,60,70,.5), 0 0 34px rgba(80,200,220,.5); }
-#pc-sub { font-size: 27px; font-weight: 700; color: #cffafe; margin-top: 8px; }
-#pc-hud { display: flex; justify-content: center; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
-#pc-hud span { font-size: 28px; font-weight: 800; background: rgba(0,0,0,.45); border-radius: 999px; padding: 6px 18px; color: #fff; }
+/* Pop Clinic — canvas clinic scene, DOM HUD over it, 1080x1920 */
+#stage { background: #9fd8cb; display: flex; flex-direction: column; }
+#pc-canvas { position: absolute; inset: 0; width: 1080px; height: 1920px; z-index: 0; pointer-events: none; }
+#pc-top, #pc-skin, #pc-active, #pc-feed, #pc-bottom { position: relative; z-index: 2; }
+#pc-top { padding: 18px 30px 0; text-align: center; }
+#pc-title { font-size: 64px; font-weight: 900; letter-spacing: 2px; color: #0f5a52; text-shadow: 0 3px 0 #eafff8, 0 6px 22px rgba(120,230,210,.8); }
+#pc-sub { display: inline-block; font-size: 28px; font-weight: 800; color: #14524b; margin-top: 8px; background: rgba(255,255,255,.85); border-radius: 999px; padding: 5px 22px; box-shadow: 0 4px 14px rgba(20,90,80,.15); }
+#pc-hud { display: flex; justify-content: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+#pc-hud span { font-size: 28px; font-weight: 800; background: rgba(255,255,255,.92); border: 3px solid rgba(42,122,114,.3); border-radius: 999px; padding: 5px 18px; color: #134e4a; box-shadow: 0 4px 14px rgba(20,90,80,.16); }
 
-#pc-skin {
-  position: relative; width: 1020px; height: 680px; margin: 14px auto 0; border-radius: 60px; flex: 0 0 auto;
-  background:
-    radial-gradient(circle at 22% 18%, rgba(120,60,30,.35) 0 6px, transparent 7px),
-    radial-gradient(circle at 68% 30%, rgba(120,60,30,.3) 0 5px, transparent 6px),
-    radial-gradient(circle at 40% 55%, rgba(120,60,30,.28) 0 7px, transparent 8px),
-    radial-gradient(circle at 82% 68%, rgba(120,60,30,.32) 0 5px, transparent 6px),
-    radial-gradient(circle at 15% 80%, rgba(120,60,30,.25) 0 6px, transparent 7px),
-    radial-gradient(circle at 55% 88%, rgba(120,60,30,.3) 0 5px, transparent 6px),
-    radial-gradient(circle at 50% 40%, rgba(255,255,255,.06) 0 220px, transparent 260px),
-    linear-gradient(160deg, #f2c69b 0%, #e8b083 35%, #dfa173 60%, #e5ac80 100%);
-  box-shadow: 0 24px 60px rgba(0,0,0,.6), inset 0 0 80px rgba(120,60,20,.35);
-  overflow: hidden;
-}
-#pc-empty { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); font-size: 32px; font-weight: 800; color: rgba(90,40,10,.75); text-align: center; width: 80%; }
+/* Skin DOM = tap targets only; canvas draws skin, spots, tools. */
+#pc-skin { position: relative; width: 1020px; height: 680px; margin: 12px auto 46px; border-radius: 64px; flex: 0 0 auto; background: transparent; box-shadow: none; overflow: visible; transform: scaleY(1.09); transform-origin: top center; }
+#pc-empty { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); font-size: 34px; font-weight: 900; color: rgba(110,55,20,.8); background: rgba(255,248,235,.75); border-radius: 999px; padding: 10px 30px; text-align: center; }
 #pc-spots, #pc-splats { position: absolute; inset: 0; }
 #pc-splats { pointer-events: none; z-index: 5; }
+.pc-spot { position: absolute; cursor: pointer; z-index: 2; background: transparent; }
+.pc-spot > * { display: none; }
+.pc-spot.active::after, .pc-spot.priority::before { display: none; }
+.pc-splat { display: none; }
+#pc-tool-el { display: none; }
 
-.pc-spot { position: absolute; cursor: pointer; z-index: 2; }
-.pc-spot .pc-dot { position: absolute; right: -6px; bottom: -6px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; }
-.pc-spot.active { z-index: 3; filter: drop-shadow(0 0 14px rgba(255,255,255,.9)); }
-.pc-spot.active::after { content: ''; position: absolute; inset: -12px; border: 4px dashed #fff; border-radius: 50%; animation: pc-spin 8s linear infinite; }
-@keyframes pc-spin { to { transform: rotate(360deg); } }
-.pc-spot.priority::before { content: '⭐'; position: absolute; left: 50%; top: -42px; transform: translateX(-50%); font-size: 34px; z-index: 4; }
-.pc-bump { position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a7a 0%, #e5484d 45%, #b91c1c 100%); box-shadow: 0 4px 12px rgba(0,0,0,.35), inset 0 -6px 10px rgba(120,0,0,.4); }
-.pc-bump.small { inset: 22%; }
-.pc-whitehead { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 34%; height: 34%; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fffbeb 0%, #fef3c7 55%, #fde68a 100%); box-shadow: 0 0 10px rgba(255,240,180,.8); }
-.pc-hair { position: absolute; left: 50%; top: 50%; width: 78%; height: 46%; transform: translate(-50%, -50%) rotate(-24deg); border: 5px solid #3f2d20; border-color: #3f2d20 transparent transparent transparent; border-radius: 50%; }
-.pc-splinter { position: absolute; left: 50%; top: 50%; width: 86%; height: 12px; transform: translate(-50%, -50%) rotate(32deg); background: linear-gradient(90deg, #92400e, #b45309, #78350f); border-radius: 6px; box-shadow: 0 3px 8px rgba(0,0,0,.4); }
-.pc-tick-body { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 52%; height: 44%; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #57534e 0%, #292524 60%, #1c1917 100%); box-shadow: 0 4px 10px rgba(0,0,0,.5); }
-.pc-leg { position: absolute; left: 50%; top: 50%; width: 4px; height: 34%; background: #292524; transform-origin: top center; border-radius: 2px; }
-
-.pc-splat { position: absolute; width: 140px; height: 140px; border-radius: 50%; display: flex; align-items: center; justify-content: center; animation: pc-splat-pop .9s ease forwards; z-index: 6; pointer-events: none; }
-.pc-splat.soft { background: radial-gradient(circle, rgba(255,240,170,.95) 0%, rgba(253,224,71,.75) 45%, rgba(253,224,71,0) 75%); }
-.pc-splat.real { background: radial-gradient(circle, rgba(190,220,120,.95) 0%, rgba(132,204,22,.7) 40%, rgba(132,204,22,.35) 65%, rgba(132,204,22,0) 80%); width: 220px; height: 220px; }
-@keyframes pc-splat-pop { 0% { transform: scale(.4); opacity: 1; } 40% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
-.pc-pop-text { font-size: 44px; font-weight: 900; color: #7c2d12; text-shadow: 0 2px 0 #fff, 0 0 18px rgba(255,255,255,.9); }
-
-#pc-tool-el { position: absolute; z-index: 4; width: 60px; height: 120px; pointer-events: none; transition: left .3s ease, top .3s ease; }
-#pc-tool-el.hidden { display: none; }
-.pc-tool-prong { position: absolute; top: 0; width: 8px; height: 84px; background: linear-gradient(180deg, #e2e8f0, #94a3b8); border-radius: 4px; }
-.pc-tool-prong.p1 { left: 14px; transform: rotate(8deg); }
-.pc-tool-prong.p2 { right: 14px; transform: rotate(-8deg); }
-#pc-tool-el.tweezers .pc-tool-prong.p1 { transform: rotate(3deg); }
-#pc-tool-el.tweezers .pc-tool-prong.p2 { transform: rotate(-3deg); }
-.pc-tool-label { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); font-size: 40px; }
-
-#pc-active { padding: 18px 40px 0; }
-#pc-active-card { background: rgba(0,0,0,.4); border-radius: 18px; padding: 16px 20px; }
-#pc-active-who { display: flex; align-items: center; gap: 14px; font-size: 34px; font-weight: 900; color: #fff; }
-#pc-active-type { font-size: 27px; font-weight: 700; color: #cffafe; margin-top: 8px; }
-#pc-pressure-bar { margin-top: 10px; }
-#pc-pressure-bar .tl-bar-label { color: #cffafe; }
+#pc-active { padding: 2px 34px 0; }
+#pc-active-card { background: rgba(255,255,255,.95); border: 3px solid rgba(255,209,102,.55); border-radius: 24px; padding: 12px 24px 4px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+#pc-active-who { display: flex; align-items: center; gap: 14px; font-size: 35px; font-weight: 900; color: #134e4a; }
+#pc-active-type { font-size: 27px; font-weight: 700; color: #2a7a72; margin-top: 6px; min-height: 34px; }
+#pc-pressure-bar { margin-top: 6px; }
+#pc-pressure-bar .tl-bar-label { color: #14524b; font-size: 26px; }
+#pc-pressure-bar .tl-bar-track { height: 30px; background: rgba(20,90,80,.15); }
+#pc-pressure-bar .tl-bar-value { color: #14524b; font-size: 27px; }
 #pc-pressure-bar .tl-bar-fill { background: linear-gradient(90deg, #22d3ee, #f59e0b, #ef4444); }
-#pc-squeeze-btn { display: block; width: 100%; margin: 14px 0 0; font-size: 34px; font-weight: 900; padding: 18px; border-radius: 18px; border: none; cursor: pointer; background: linear-gradient(90deg, #0891b2, #06b6d4); color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+#pc-squeeze-btn { display: block; width: 100%; margin: 10px 0 0; font-size: 37px; font-weight: 900; letter-spacing: 1px; padding: 13px; border-radius: 20px; border: 3px solid rgba(255,255,255,.55); cursor: pointer; background: linear-gradient(90deg, #ef476f, #f78c6b); color: #fff; box-shadow: 0 10px 28px rgba(0,0,0,.4); text-shadow: 0 2px 6px rgba(120,20,40,.45); }
 #pc-squeeze-btn:disabled { opacity: .45; cursor: default; }
-#pc-tools { display: flex; gap: 12px; margin-top: 12px; }
-#pc-tools button { flex: 1; font-size: 28px; font-weight: 800; padding: 12px; border-radius: 14px; border: 2px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); color: #fff; cursor: pointer; }
-#pc-tools button.active { background: #0891b2; border-color: #a5f3fc; }
+#pc-tools { display: flex; gap: 12px; margin-top: 8px; }
+#pc-tools button { flex: 1; font-size: 29px; font-weight: 800; padding: 10px; border-radius: 16px; border: 3px solid rgba(255,255,255,.35); background: rgba(255,255,255,.14); color: #eafff8; cursor: pointer; }
+#pc-tools button.active { background: #0e9594; border-color: #ffd166; box-shadow: 0 0 20px rgba(20,220,200,.45); }
 
-#pc-feed { padding: 14px 30px 0; }
-#pc-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.45); }
-#pc-bottom { padding: 14px 30px 30px; margin-top: auto; }
-#pc-queue { font-size: 27px; font-weight: 800; text-align: center; color: #cffafe; margin-bottom: 10px; }
-#pc-cta { font-size: 26px; font-weight: 800; text-align: center; background: rgba(0,0,0,.4); border-radius: 16px; padding: 14px 12px; color: #fff; line-height: 1.45; }
-#pc-reset-btn { display: block; margin: 12px auto 0; font-size: 26px; font-weight: 800; padding: 10px 28px; border-radius: 999px; border: 2px solid rgba(255,255,255,.4); background: rgba(255,255,255,.1); color: #fff; cursor: pointer; }
+#pc-feed { padding: 11px 34px 0; }
+#pc-feed .tl-feed-row { font-size: 25px; background: rgba(255,255,255,.92); color: #173f3a; font-weight: 700; border-radius: 14px; padding: 5px 14px; }
+#pc-bottom { padding: 8px 34px 14px; margin-top: auto; }
+#pc-queue { font-size: 28px; font-weight: 900; text-align: center; color: #a5f3e8; margin-bottom: 7px; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+#pc-cta { font-size: 26px; font-weight: 800; text-align: center; background: rgba(255,255,255,.94); border-radius: 18px; padding: 11px 16px; color: #14524b; line-height: 1.35; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+#pc-reset-btn { display: block; margin: 9px auto 0; font-size: 26px; font-weight: 800; padding: 10px 28px; border-radius: 999px; border: 3px solid rgba(255,255,255,.45); background: rgba(255,255,255,.14); color: #eafff8; cursor: pointer; }
 
-#pc-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 60; }
+#pc-overlay { position: absolute; inset: 0; background: rgba(8,50,46,.5); display: flex; align-items: center; justify-content: center; z-index: 60; }
 #pc-overlay.hidden { display: none; }
-#pc-overlay-card { background: #ecfeff; border: 3px solid #0891b2; border-radius: 28px; padding: 48px 40px; width: 860px; text-align: center; color: #111; }
-#pc-overlay-emoji { font-size: 110px; }
-#pc-overlay-title { font-size: 56px; font-weight: 900; margin-top: 12px; }
-#pc-overlay-sub { font-size: 30px; margin-top: 14px; color: #155e75; line-height: 1.35; }
+#pc-overlay-card { background: #ecfeff; border: 5px solid #0e9594; border-radius: 34px; padding: 52px 44px; width: 880px; text-align: center; color: #111; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+#pc-overlay-emoji { font-size: 120px; }
+#pc-overlay-title { font-size: 62px; font-weight: 900; margin-top: 12px; color: #0f5a52; }
+#pc-overlay-sub { font-size: 31px; margin-top: 14px; color: #155e57; line-height: 1.35; }

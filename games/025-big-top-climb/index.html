@@ -11,8 +11,6 @@
 <body>
 <div id="stage">
   <div id="bt-tent">
-    <div id="bt-stripes"></div>
-    <div id="bt-spotlights"><span class="bt-spot s1"></span><span class="bt-spot s2"></span><span class="bt-spot s3"></span></div>
     <div id="bt-title">🎪 BIG TOP CLIMB</div>
     <div id="bt-subtitle">Jump drum to drum — reach the exit before the music stops</div>
     <div id="bt-hud">
@@ -21,29 +19,22 @@
       <span id="bt-music">🎵 MUSIC PLAYING</span>
       <span id="bt-run">Run 1</span>
     </div>
+  </div>
+  <div id="bt-course">
+    <canvas id="bt-canvas" width="1032" height="1040"></canvas>
     <div id="bt-clown-bar" class="hidden">
       <div id="bt-clown-label">🤡 THE HUSH CLOWN IS COMING — <span id="bt-stopper"></span> stopped the music!</div>
       <div id="bt-clown-track"><span id="bt-clown-fill"></span></div>
       <div id="bt-clown-hint">Gift, like or comment “music” to restart the band!</div>
     </div>
-  </div>
-  <div id="bt-course">
+    <!-- DOM state hooks; the scene itself is drawn on canvas -->
     <div id="bt-exit">🚪 EXIT</div>
     <div id="bt-clown" class="hidden">🤡</div>
     <div id="bt-drums-row"></div>
-    <div id="bt-player">
-      <div id="bt-hands"><span class="bt-hand">🤚</span><span class="bt-hand">🤚</span></div>
-      <div id="bt-player-body">🧑‍🎤</div>
-    </div>
-    <div id="bt-status">The band is playing. Jump!</div>
+    <div id="bt-player"><div id="bt-hands"><span class="bt-hand">🤚</span><span class="bt-hand">🤚</span></div><div id="bt-player-body">🧑‍🎤</div></div>
   </div>
-  <div id="bt-band">
-    <div class="bt-musician">🎺</div>
-    <div class="bt-musician">🥁</div>
-    <div class="bt-musician">🎷</div>
-    <div class="bt-musician">🪗</div>
-    <div id="bt-band-label">🎶 THE BRASS BAND</div>
-  </div>
+  <div id="bt-status">The band is playing. Jump!</div>
+  <div id="bt-band"><div id="bt-band-label">🎶 THE BRASS BAND</div></div>
   <div id="bt-mid">
     <div id="bt-meter-label">🎵 MUSIC METER — likes &amp; “music” comments restart the band</div>
     <div id="bt-meter-track"><span id="bt-meter-fill"></span></div>

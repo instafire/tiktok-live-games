@@ -1,7 +1,7 @@
 /* Car Wash — bright wash bay */
 #stage { background: linear-gradient(180deg, #0e7490 0%, #155e75 40%, #1e3a4c 100%); display: flex; flex-direction: column; }
-#cw-header { padding: 22px 30px 12px; text-align: center; z-index: 2; }
-#cw-title { font-size: 56px; font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 3px 0 rgba(0,60,90,.5), 0 0 30px rgba(34,211,238,.6); }
+#cw-header { padding: 16px 30px 10px; text-align: center; z-index: 2; }
+#cw-title { font-size: 52px; font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 3px 0 rgba(0,60,90,.5), 0 0 30px rgba(34,211,238,.6); }
 #cw-subtitle { font-size: 26px; font-weight: 700; color: #cffafe; margin-top: 6px; }
 #cw-hud { display: flex; justify-content: center; align-items: stretch; gap: 16px; margin-top: 14px; }
 #cw-clean-dial { background: rgba(0,0,0,.4); border: 3px solid #22d3ee; border-radius: 20px; padding: 8px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 220px; }
@@ -14,7 +14,7 @@
 #cw-dirt-fill { display: block; height: 100%; width: 55%; background: linear-gradient(90deg, #a16207, #92400e); transition: width .3s ease; }
 #cw-round-line { font-size: 25px; font-weight: 700; color: #e0f2fe; margin-top: 8px; }
 
-#cw-canvas-wrap { position: relative; flex: 1; min-height: 0; margin: 0 24px; border-radius: 24px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.5); border: 3px solid rgba(255,255,255,.25); }
+#cw-canvas-wrap { position: relative; flex: 1; min-height: 0; margin: 0 24px; border-radius: 24px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.5); border: 3px solid rgba(103,232,249,.45); }
 #cw-canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
 #cw-pressure { position: absolute; left: 18px; bottom: 16px; background: rgba(0,0,0,.55); border-radius: 999px; padding: 8px 18px; font-size: 25px; font-weight: 800; color: #7dd3fc; }
 #cw-pressure-fill { display: inline-block; }
@@ -30,8 +30,8 @@
 #cw-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.45); }
 #cw-buttons { display: flex; gap: 14px; margin: 12px 0 4px; }
 #cw-buttons button { flex: 1; font-size: 30px; font-weight: 800; padding: 16px; border-radius: 16px; border: none; cursor: pointer; color: #fff; }
-#cw-wash-btn { background: linear-gradient(90deg, #0284c7, #22d3ee); }
+#cw-wash-btn { background: linear-gradient(90deg, #0284c7, #22d3ee); box-shadow: 0 6px 20px rgba(34,211,238,.35); }
 #cw-wash-btn.spraying { background: linear-gradient(90deg, #0369a1, #0ea5e9); box-shadow: 0 0 24px rgba(34,211,238,.9); }
 #cw-reset-btn { background: linear-gradient(90deg, #b45309, #d97706); flex: 0 0 300px; }
 #cw-bottom { padding: 12px 30px 28px; }
-#cw-cta { font-size: 26px; font-weight: 800; text-align: center; background: rgba(0,0,0,.4); border-radius: 16px; padding: 14px 10px; color: #fff; line-height: 1.35; }
+#cw-cta { font-size: 25px; border: 2px solid rgba(103,232,249,.25); font-weight: 800; text-align: center; background: rgba(0,0,0,.4); border-radius: 16px; padding: 14px 10px; color: #fff; line-height: 1.35; }
