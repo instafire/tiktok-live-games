@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TikTok LIVE Games — 120 browser-source games</title>
+<meta name="description" content="120 standalone TikTok LIVE games, 1080x1920, built for OBS / TikTok LIVE Studio browser sources. Each game runs on simulated events with a ?sim=1 dev panel.">
+<style>
+  :root{--bg:#0e0e14;--panel:#171722;--panel2:#1f1f2e;--text:#f2f2f7;--muted:#a7a7ba;--accent:#fe2c55;--accent2:#25f4ee;--border:#2a2a3d}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  header{padding:2.5rem 1rem 1.5rem;text-align:center;background:radial-gradient(60rem 20rem at 50% -10rem,#2b1230,var(--bg))}
+  h1{margin:0;font-size:clamp(1.8rem,6vw,3rem);letter-spacing:.02em}
+  h1 .pink{color:var(--accent)} h1 .cyan{color:var(--accent2)}
+  .intro{max-width:44rem;margin:.8rem auto 0;color:var(--muted);line-height:1.55}
+  .intro code{background:var(--panel2);padding:.1em .4em;border-radius:.3em;color:var(--text)}
+  .search{max-width:32rem;margin:1.4rem auto 0;padding:0 1rem}
+  .search input{width:100%;padding:.8rem 1rem;border-radius:.8rem;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:1rem;outline:none}
+  .search input:focus{border-color:var(--accent2)}
+  .count{text-align:center;color:var(--muted);margin:.7rem 0 0;font-size:.9rem}
+  main{max-width:72rem;margin:0 auto;padding:1.5rem 1rem 3rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13.5rem,1fr));gap:.9rem}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:1rem;padding:1rem;display:flex;flex-direction:column;gap:.5rem}
+  .card:hover{border-color:var(--accent)}
+  .num{font-size:.8rem;font-weight:700;color:var(--accent2);letter-spacing:.15em}
+  .card h2{margin:0;font-size:1.05rem;line-height:1.3;flex:1}
+  .links{display:flex;gap:.5rem}
+  .links a{flex:1;text-align:center;text-decoration:none;padding:.5rem .4rem;border-radius:.6rem;font-weight:600;font-size:.9rem;background:var(--accent);color:#fff}
+  .links a.sim{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+  .links a:hover{filter:brightness(1.15)}
+  .hidden{display:none}
+  footer{text-align:center;color:var(--muted);padding:0 1rem 2.5rem;font-size:.9rem;line-height:1.6}
+  footer a{color:var(--accent2)}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="pink">TikTok</span> <span class="cyan">LIVE</span> Games</h1>
+  <p class="intro">120 standalone TikTok LIVE games, each a 1080×1920 page built to run as an OBS / TikTok LIVE Studio browser source. No backend and no live TikTok connection out of the box — games run on simulated events. Open any game with <code>?sim=1</code> for the simulator panel: inject comments, likes, gifts, follows and shares by hand.</p>
+  <div class="search"><input id="q" type="search" placeholder="Search 120 games…" aria-label="Search games"></div>
+  <p class="count" id="count">Showing 120 of 120 games</p>
+</header>
+<main>
+  <div class="grid" id="grid">
+      <article class="card" data-name="001 team clash">
+        <div class="num">001</div>
+        <h2>Team Clash</h2>
+        <div class="links"><a href="games/001-team-clash/">Play</a><a class="sim" href="games/001-team-clash/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="002 vault vacuum">
+        <div class="num">002</div>
+        <h2>Vault Vacuum</h2>
+        <div class="links"><a href="games/002-vault-vacuum/">Play</a><a class="sim" href="games/002-vault-vacuum/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="003 phone flip parkour">
+        <div class="num">003</div>
+        <h2>Phone Flip Parkour</h2>
+        <div class="links"><a href="games/003-phone-flip-parkour/">Play</a><a class="sim" href="games/003-phone-flip-parkour/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="004 ball vacuum">
+        <div class="num">004</div>
+        <h2>Ball Vacuum</h2>
+        <div class="links"><a href="games/004-ball-vacuum/">Play</a><a class="sim" href="games/004-ball-vacuum/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="005 hill rush">
+        <div class="num">005</div>
+        <h2>Hill Rush</h2>
+        <div class="links"><a href="games/005-hill-rush/">Play</a><a class="sim" href="games/005-hill-rush/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="006 live printer">
+        <div class="num">006</div>
+        <h2>Live Printer</h2>
+        <div class="links"><a href="games/006-live-printer/">Play</a><a class="sim" href="games/006-live-printer/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="007 gold magnet">
+        <div class="num">007</div>
+        <h2>Gold Magnet</h2>
+        <div class="links"><a href="games/007-gold-magnet/">Play</a><a class="sim" href="games/007-gold-magnet/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="008 flag wars">
+        <div class="num">008</div>
+        <h2>Flag Wars</h2>
+        <div class="links"><a href="games/008-flag-wars/">Play</a><a class="sim" href="games/008-flag-wars/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="009 wild grass trimmer">
+        <div class="num">009</div>
+        <h2>Wild Grass Trimmer</h2>
+        <div class="links"><a href="games/009-wild-grass-trimmer/">Play</a><a class="sim" href="games/009-wild-grass-trimmer/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="010 animal run">
+        <div class="num">010</div>
+        <h2>Animal Run</h2>
+        <div class="links"><a href="games/010-animal-run/">Play</a><a class="sim" href="games/010-animal-run/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="011 robot cleaner">
+        <div class="num">011</div>
+        <h2>Robot Cleaner</h2>
+        <div class="links"><a href="games/011-robot-cleaner/">Play</a><a class="sim" href="games/011-robot-cleaner/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="012 ocean pump">
+        <div class="num">012</div>
+        <h2>Ocean Pump</h2>
+        <div class="links"><a href="games/012-ocean-pump/">Play</a><a class="sim" href="games/012-ocean-pump/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="013 quiet run">
+        <div class="num">013</div>
+        <h2>Quiet Run</h2>
+        <div class="links"><a href="games/013-quiet-run/">Play</a><a class="sim" href="games/013-quiet-run/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="014 airport rush">
+        <div class="num">014</div>
+        <h2>Airport Rush</h2>
+        <div class="links"><a href="games/014-airport-rush/">Play</a><a class="sim" href="games/014-airport-rush/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="015 diamond cave">
+        <div class="num">015</div>
+        <h2>Diamond Cave</h2>
+        <div class="links"><a href="games/015-diamond-cave/">Play</a><a class="sim" href="games/015-diamond-cave/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="016 present pile">
+        <div class="num">016</div>
+        <h2>Present Pile</h2>
+        <div class="links"><a href="games/016-present-pile/">Play</a><a class="sim" href="games/016-present-pile/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="017 deep sea monster fishing">
+        <div class="num">017</div>
+        <h2>Deep Sea Monster Fishing</h2>
+        <div class="links"><a href="games/017-deep-sea-monster-fishing/">Play</a><a class="sim" href="games/017-deep-sea-monster-fishing/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="018 dance stage">
+        <div class="num">018</div>
+        <h2>Dance Stage</h2>
+        <div class="links"><a href="games/018-dance-stage/">Play</a><a class="sim" href="games/018-dance-stage/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="019 rooftop evac">
+        <div class="num">019</div>
+        <h2>Rooftop Evac</h2>
+        <div class="links"><a href="games/019-rooftop-evac/">Play</a><a class="sim" href="games/019-rooftop-evac/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="020 message in a bottle">
+        <div class="num">020</div>
+        <h2>Message In A Bottle</h2>
+        <div class="links"><a href="games/020-message-in-a-bottle/">Play</a><a class="sim" href="games/020-message-in-a-bottle/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="021 butter slide">
+        <div class="num">021</div>
+        <h2>Butter Slide</h2>
+        <div class="links"><a href="games/021-butter-slide/">Play</a><a class="sim" href="games/021-butter-slide/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="022 pop clinic">
+        <div class="num">022</div>
+        <h2>Pop Clinic</h2>
+        <div class="links"><a href="games/022-pop-clinic/">Play</a><a class="sim" href="games/022-pop-clinic/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="023 paint me">
+        <div class="num">023</div>
+        <h2>Paint Me</h2>
+        <div class="links"><a href="games/023-paint-me/">Play</a><a class="sim" href="games/023-paint-me/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="024 cliff hauler">
+        <div class="num">024</div>
+        <h2>Cliff Hauler</h2>
+        <div class="links"><a href="games/024-cliff-hauler/">Play</a><a class="sim" href="games/024-cliff-hauler/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="025 big top climb">
+        <div class="num">025</div>
+        <h2>Big Top Climb</h2>
+        <div class="links"><a href="games/025-big-top-climb/">Play</a><a class="sim" href="games/025-big-top-climb/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="026 santas house">
+        <div class="num">026</div>
+        <h2>Santas House</h2>
+        <div class="links"><a href="games/026-santas-house/">Play</a><a class="sim" href="games/026-santas-house/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="027 christmas snow rush">
+        <div class="num">027</div>
+        <h2>Christmas Snow Rush</h2>
+        <div class="links"><a href="games/027-christmas-snow-rush/">Play</a><a class="sim" href="games/027-christmas-snow-rush/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="028 car wash">
+        <div class="num">028</div>
+        <h2>Car Wash</h2>
+        <div class="links"><a href="games/028-car-wash/">Play</a><a class="sim" href="games/028-car-wash/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="029 sky rope">
+        <div class="num">029</div>
+        <h2>Sky Rope</h2>
+        <div class="links"><a href="games/029-sky-rope/">Play</a><a class="sim" href="games/029-sky-rope/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="030 pixel war europe">
+        <div class="num">030</div>
+        <h2>Pixel War Europe</h2>
+        <div class="links"><a href="games/030-pixel-war-europe/">Play</a><a class="sim" href="games/030-pixel-war-europe/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="031 stadium chant">
+        <div class="num">031</div>
+        <h2>Stadium Chant</h2>
+        <div class="links"><a href="games/031-stadium-chant/">Play</a><a class="sim" href="games/031-stadium-chant/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="032 sunbreak bay">
+        <div class="num">032</div>
+        <h2>Sunbreak Bay</h2>
+        <div class="links"><a href="games/032-sunbreak-bay/">Play</a><a class="sim" href="games/032-sunbreak-bay/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="033 counter rush">
+        <div class="num">033</div>
+        <h2>Counter Rush</h2>
+        <div class="links"><a href="games/033-counter-rush/">Play</a><a class="sim" href="games/033-counter-rush/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="034 ludo war">
+        <div class="num">034</div>
+        <h2>Ludo War</h2>
+        <div class="links"><a href="games/034-ludo-war/">Play</a><a class="sim" href="games/034-ludo-war/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="035 block jury">
+        <div class="num">035</div>
+        <h2>Block Jury</h2>
+        <div class="links"><a href="games/035-block-jury/">Play</a><a class="sim" href="games/035-block-jury/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="036 loy krathong">
+        <div class="num">036</div>
+        <h2>Loy Krathong</h2>
+        <div class="links"><a href="games/036-loy-krathong/">Play</a><a class="sim" href="games/036-loy-krathong/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="037 error storm">
+        <div class="num">037</div>
+        <h2>Error Storm</h2>
+        <div class="links"><a href="games/037-error-storm/">Play</a><a class="sim" href="games/037-error-storm/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="038 missile war">
+        <div class="num">038</div>
+        <h2>Missile War</h2>
+        <div class="links"><a href="games/038-missile-war/">Play</a><a class="sim" href="games/038-missile-war/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="039 city tram">
+        <div class="num">039</div>
+        <h2>City Tram</h2>
+        <div class="links"><a href="games/039-city-tram/">Play</a><a class="sim" href="games/039-city-tram/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="040 love stage">
+        <div class="num">040</div>
+        <h2>Love Stage</h2>
+        <div class="links"><a href="games/040-love-stage/">Play</a><a class="sim" href="games/040-love-stage/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="041 hill clash">
+        <div class="num">041</div>
+        <h2>Hill Clash</h2>
+        <div class="links"><a href="games/041-hill-clash/">Play</a><a class="sim" href="games/041-hill-clash/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="042 balloon battle">
+        <div class="num">042</div>
+        <h2>Balloon Battle</h2>
+        <div class="links"><a href="games/042-balloon-battle/">Play</a><a class="sim" href="games/042-balloon-battle/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="043 word galaxy">
+        <div class="num">043</div>
+        <h2>Word Galaxy</h2>
+        <div class="links"><a href="games/043-word-galaxy/">Play</a><a class="sim" href="games/043-word-galaxy/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="044 brick box">
+        <div class="num">044</div>
+        <h2>Brick Box</h2>
+        <div class="links"><a href="games/044-brick-box/">Play</a><a class="sim" href="games/044-brick-box/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="045 chest cove">
+        <div class="num">045</div>
+        <h2>Chest Cove</h2>
+        <div class="links"><a href="games/045-chest-cove/">Play</a><a class="sim" href="games/045-chest-cove/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="046 midnight manor">
+        <div class="num">046</div>
+        <h2>Midnight Manor</h2>
+        <div class="links"><a href="games/046-midnight-manor/">Play</a><a class="sim" href="games/046-midnight-manor/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="047 great sieges">
+        <div class="num">047</div>
+        <h2>Great Sieges</h2>
+        <div class="links"><a href="games/047-great-sieges/">Play</a><a class="sim" href="games/047-great-sieges/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="048 sky hop saga">
+        <div class="num">048</div>
+        <h2>Sky Hop Saga</h2>
+        <div class="links"><a href="games/048-sky-hop-saga/">Play</a><a class="sim" href="games/048-sky-hop-saga/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="049 ramwong fair">
+        <div class="num">049</div>
+        <h2>Ramwong Fair</h2>
+        <div class="links"><a href="games/049-ramwong-fair/">Play</a><a class="sim" href="games/049-ramwong-fair/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="050 crown kingdom">
+        <div class="num">050</div>
+        <h2>Crown Kingdom</h2>
+        <div class="links"><a href="games/050-crown-kingdom/">Play</a><a class="sim" href="games/050-crown-kingdom/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="051 escort caravan">
+        <div class="num">051</div>
+        <h2>Escort Caravan</h2>
+        <div class="links"><a href="games/051-escort-caravan/">Play</a><a class="sim" href="games/051-escort-caravan/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="052 frontline">
+        <div class="num">052</div>
+        <h2>Frontline</h2>
+        <div class="links"><a href="games/052-frontline/">Play</a><a class="sim" href="games/052-frontline/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="053 noche latina">
+        <div class="num">053</div>
+        <h2>Noche Latina</h2>
+        <div class="links"><a href="games/053-noche-latina/">Play</a><a class="sim" href="games/053-noche-latina/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="054 paint wall">
+        <div class="num">054</div>
+        <h2>Paint Wall</h2>
+        <div class="links"><a href="games/054-paint-wall/">Play</a><a class="sim" href="games/054-paint-wall/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="055 wedding convoy">
+        <div class="num">055</div>
+        <h2>Wedding Convoy</h2>
+        <div class="links"><a href="games/055-wedding-convoy/">Play</a><a class="sim" href="games/055-wedding-convoy/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="056 last farewell">
+        <div class="num">056</div>
+        <h2>Last Farewell</h2>
+        <div class="links"><a href="games/056-last-farewell/">Play</a><a class="sim" href="games/056-last-farewell/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="057 live concert">
+        <div class="num">057</div>
+        <h2>Live Concert</h2>
+        <div class="links"><a href="games/057-live-concert/">Play</a><a class="sim" href="games/057-live-concert/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="058 popup cafe">
+        <div class="num">058</div>
+        <h2>Popup Cafe</h2>
+        <div class="links"><a href="games/058-popup-cafe/">Play</a><a class="sim" href="games/058-popup-cafe/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="059 sira gecesi">
+        <div class="num">059</div>
+        <h2>Sira Gecesi</h2>
+        <div class="links"><a href="games/059-sira-gecesi/">Play</a><a class="sim" href="games/059-sira-gecesi/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="060 pagoda builders">
+        <div class="num">060</div>
+        <h2>Pagoda Builders</h2>
+        <div class="links"><a href="games/060-pagoda-builders/">Play</a><a class="sim" href="games/060-pagoda-builders/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="061 country rumble">
+        <div class="num">061</div>
+        <h2>Country Rumble</h2>
+        <div class="links"><a href="games/061-country-rumble/">Play</a><a class="sim" href="games/061-country-rumble/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="062 flag stampede">
+        <div class="num">062</div>
+        <h2>Flag Stampede</h2>
+        <div class="links"><a href="games/062-flag-stampede/">Play</a><a class="sim" href="games/062-flag-stampede/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="063 doomsday express">
+        <div class="num">063</div>
+        <h2>Doomsday Express</h2>
+        <div class="links"><a href="games/063-doomsday-express/">Play</a><a class="sim" href="games/063-doomsday-express/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="064 bead charms">
+        <div class="num">064</div>
+        <h2>Bead Charms</h2>
+        <div class="links"><a href="games/064-bead-charms/">Play</a><a class="sim" href="games/064-bead-charms/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="065 snake duel">
+        <div class="num">065</div>
+        <h2>Snake Duel</h2>
+        <div class="links"><a href="games/065-snake-duel/">Play</a><a class="sim" href="games/065-snake-duel/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="066 horon">
+        <div class="num">066</div>
+        <h2>Horon</h2>
+        <div class="links"><a href="games/066-horon/">Play</a><a class="sim" href="games/066-horon/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="067 spray wall">
+        <div class="num">067</div>
+        <h2>Spray Wall</h2>
+        <div class="links"><a href="games/067-spray-wall/">Play</a><a class="sim" href="games/067-spray-wall/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="068 dish panic">
+        <div class="num">068</div>
+        <h2>Dish Panic</h2>
+        <div class="links"><a href="games/068-dish-panic/">Play</a><a class="sim" href="games/068-dish-panic/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="069 dune derby">
+        <div class="num">069</div>
+        <h2>Dune Derby</h2>
+        <div class="links"><a href="games/069-dune-derby/">Play</a><a class="sim" href="games/069-dune-derby/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="070 fishing pond">
+        <div class="num">070</div>
+        <h2>Fishing Pond</h2>
+        <div class="links"><a href="games/070-fishing-pond/">Play</a><a class="sim" href="games/070-fishing-pond/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="071 slime lab">
+        <div class="num">071</div>
+        <h2>Slime Lab</h2>
+        <div class="links"><a href="games/071-slime-lab/">Play</a><a class="sim" href="games/071-slime-lab/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="072 border control">
+        <div class="num">072</div>
+        <h2>Border Control</h2>
+        <div class="links"><a href="games/072-border-control/">Play</a><a class="sim" href="games/072-border-control/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="073 toxic water">
+        <div class="num">073</div>
+        <h2>Toxic Water</h2>
+        <div class="links"><a href="games/073-toxic-water/">Play</a><a class="sim" href="games/073-toxic-water/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="074 slow radio">
+        <div class="num">074</div>
+        <h2>Slow Radio</h2>
+        <div class="links"><a href="games/074-slow-radio/">Play</a><a class="sim" href="games/074-slow-radio/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="075 micro manager">
+        <div class="num">075</div>
+        <h2>Micro Manager</h2>
+        <div class="links"><a href="games/075-micro-manager/">Play</a><a class="sim" href="games/075-micro-manager/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="076 temple blessing">
+        <div class="num">076</div>
+        <h2>Temple Blessing</h2>
+        <div class="links"><a href="games/076-temple-blessing/">Play</a><a class="sim" href="games/076-temple-blessing/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="077 mars legion">
+        <div class="num">077</div>
+        <h2>Mars Legion</h2>
+        <div class="links"><a href="games/077-mars-legion/">Play</a><a class="sim" href="games/077-mars-legion/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="078 zombie lawn">
+        <div class="num">078</div>
+        <h2>Zombie Lawn</h2>
+        <div class="links"><a href="games/078-zombie-lawn/">Play</a><a class="sim" href="games/078-zombie-lawn/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="079 throne thief">
+        <div class="num">079</div>
+        <h2>Throne Thief</h2>
+        <div class="links"><a href="games/079-throne-thief/">Play</a><a class="sim" href="games/079-throne-thief/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="080 stick brawl">
+        <div class="num">080</div>
+        <h2>Stick Brawl</h2>
+        <div class="links"><a href="games/080-stick-brawl/">Play</a><a class="sim" href="games/080-stick-brawl/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="081 moon sweep">
+        <div class="num">081</div>
+        <h2>Moon Sweep</h2>
+        <div class="links"><a href="games/081-moon-sweep/">Play</a><a class="sim" href="games/081-moon-sweep/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="082 punch battle">
+        <div class="num">082</div>
+        <h2>Punch Battle</h2>
+        <div class="links"><a href="games/082-punch-battle/">Play</a><a class="sim" href="games/082-punch-battle/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="083 talking host">
+        <div class="num">083</div>
+        <h2>Talking Host</h2>
+        <div class="links"><a href="games/083-talking-host/">Play</a><a class="sim" href="games/083-talking-host/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="084 tower battle">
+        <div class="num">084</div>
+        <h2>Tower Battle</h2>
+        <div class="links"><a href="games/084-tower-battle/">Play</a><a class="sim" href="games/084-tower-battle/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="085 melon burst">
+        <div class="num">085</div>
+        <h2>Melon Burst</h2>
+        <div class="links"><a href="games/085-melon-burst/">Play</a><a class="sim" href="games/085-melon-burst/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="086 block disco">
+        <div class="num">086</div>
+        <h2>Block Disco</h2>
+        <div class="links"><a href="games/086-block-disco/">Play</a><a class="sim" href="games/086-block-disco/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="087 sand breaker">
+        <div class="num">087</div>
+        <h2>Sand Breaker</h2>
+        <div class="links"><a href="games/087-sand-breaker/">Play</a><a class="sim" href="games/087-sand-breaker/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="088 viewer town">
+        <div class="num">088</div>
+        <h2>Viewer Town</h2>
+        <div class="links"><a href="games/088-viewer-town/">Play</a><a class="sim" href="games/088-viewer-town/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="089 world conquest">
+        <div class="num">089</div>
+        <h2>World Conquest</h2>
+        <div class="links"><a href="games/089-world-conquest/">Play</a><a class="sim" href="games/089-world-conquest/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="090 sky tower">
+        <div class="num">090</div>
+        <h2>Sky Tower</h2>
+        <div class="links"><a href="games/090-sky-tower/">Play</a><a class="sim" href="games/090-sky-tower/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="091 ai quiz show">
+        <div class="num">091</div>
+        <h2>AI Quiz Show</h2>
+        <div class="links"><a href="games/091-ai-quiz-show/">Play</a><a class="sim" href="games/091-ai-quiz-show/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="092 roof skater">
+        <div class="num">092</div>
+        <h2>Roof Skater</h2>
+        <div class="links"><a href="games/092-roof-skater/">Play</a><a class="sim" href="games/092-roof-skater/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="093 helix duel">
+        <div class="num">093</div>
+        <h2>Helix Duel</h2>
+        <div class="links"><a href="games/093-helix-duel/">Play</a><a class="sim" href="games/093-helix-duel/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="094 sky pilot">
+        <div class="num">094</div>
+        <h2>Sky Pilot</h2>
+        <div class="links"><a href="games/094-sky-pilot/">Play</a><a class="sim" href="games/094-sky-pilot/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="095 wall breaker">
+        <div class="num">095</div>
+        <h2>Wall Breaker</h2>
+        <div class="links"><a href="games/095-wall-breaker/">Play</a><a class="sim" href="games/095-wall-breaker/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="096 football cup">
+        <div class="num">096</div>
+        <h2>Football Cup</h2>
+        <div class="links"><a href="games/096-football-cup/">Play</a><a class="sim" href="games/096-football-cup/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="097 needle in a haystack">
+        <div class="num">097</div>
+        <h2>Needle In A Haystack</h2>
+        <div class="links"><a href="games/097-needle-in-a-haystack/">Play</a><a class="sim" href="games/097-needle-in-a-haystack/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="098 push battle">
+        <div class="num">098</div>
+        <h2>Push Battle</h2>
+        <div class="links"><a href="games/098-push-battle/">Play</a><a class="sim" href="games/098-push-battle/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="099 penalty">
+        <div class="num">099</div>
+        <h2>Penalty</h2>
+        <div class="links"><a href="games/099-penalty/">Play</a><a class="sim" href="games/099-penalty/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="100 silent ward">
+        <div class="num">100</div>
+        <h2>Silent Ward</h2>
+        <div class="links"><a href="games/100-silent-ward/">Play</a><a class="sim" href="games/100-silent-ward/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="101 grand prix">
+        <div class="num">101</div>
+        <h2>Grand Prix</h2>
+        <div class="links"><a href="games/101-grand-prix/">Play</a><a class="sim" href="games/101-grand-prix/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="102 crowd race">
+        <div class="num">102</div>
+        <h2>Crowd Race</h2>
+        <div class="links"><a href="games/102-crowd-race/">Play</a><a class="sim" href="games/102-crowd-race/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="103 circle clash">
+        <div class="num">103</div>
+        <h2>Circle Clash</h2>
+        <div class="links"><a href="games/103-circle-clash/">Play</a><a class="sim" href="games/103-circle-clash/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="104 dead run">
+        <div class="num">104</div>
+        <h2>Dead Run</h2>
+        <div class="links"><a href="games/104-dead-run/">Play</a><a class="sim" href="games/104-dead-run/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="105 dog chef">
+        <div class="num">105</div>
+        <h2>Dog Chef</h2>
+        <div class="links"><a href="games/105-dog-chef/">Play</a><a class="sim" href="games/105-dog-chef/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="106 singing cat">
+        <div class="num">106</div>
+        <h2>Singing Cat</h2>
+        <div class="links"><a href="games/106-singing-cat/">Play</a><a class="sim" href="games/106-singing-cat/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="107 ai girl">
+        <div class="num">107</div>
+        <h2>AI Girl</h2>
+        <div class="links"><a href="games/107-ai-girl/">Play</a><a class="sim" href="games/107-ai-girl/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="108 run for country">
+        <div class="num">108</div>
+        <h2>Run For Country</h2>
+        <div class="links"><a href="games/108-run-for-country/">Play</a><a class="sim" href="games/108-run-for-country/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="109 sky squeegee">
+        <div class="num">109</div>
+        <h2>Sky Squeegee</h2>
+        <div class="links"><a href="games/109-sky-squeegee/">Play</a><a class="sim" href="games/109-sky-squeegee/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="110 castle road">
+        <div class="num">110</div>
+        <h2>Castle Road</h2>
+        <div class="links"><a href="games/110-castle-road/">Play</a><a class="sim" href="games/110-castle-road/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="111 aquarium">
+        <div class="num">111</div>
+        <h2>Aquarium</h2>
+        <div class="links"><a href="games/111-aquarium/">Play</a><a class="sim" href="games/111-aquarium/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="112 midnight delivery">
+        <div class="num">112</div>
+        <h2>Midnight Delivery</h2>
+        <div class="links"><a href="games/112-midnight-delivery/">Play</a><a class="sim" href="games/112-midnight-delivery/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="113 mystic tarot">
+        <div class="num">113</div>
+        <h2>Mystic Tarot</h2>
+        <div class="links"><a href="games/113-mystic-tarot/">Play</a><a class="sim" href="games/113-mystic-tarot/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="114 blade arena">
+        <div class="num">114</div>
+        <h2>Blade Arena</h2>
+        <div class="links"><a href="games/114-blade-arena/">Play</a><a class="sim" href="games/114-blade-arena/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="115 territory plus">
+        <div class="num">115</div>
+        <h2>Territory Plus</h2>
+        <div class="links"><a href="games/115-territory-plus/">Play</a><a class="sim" href="games/115-territory-plus/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="116 territory war">
+        <div class="num">116</div>
+        <h2>Territory War</h2>
+        <div class="links"><a href="games/116-territory-war/">Play</a><a class="sim" href="games/116-territory-war/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="117 egg smash">
+        <div class="num">117</div>
+        <h2>Egg Smash</h2>
+        <div class="links"><a href="games/117-egg-smash/">Play</a><a class="sim" href="games/117-egg-smash/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="118 chicken cross">
+        <div class="num">118</div>
+        <h2>Chicken Cross</h2>
+        <div class="links"><a href="games/118-chicken-cross/">Play</a><a class="sim" href="games/118-chicken-cross/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="119 myas ice cream cart">
+        <div class="num">119</div>
+        <h2>Myas Ice Cream Cart</h2>
+        <div class="links"><a href="games/119-myas-ice-cream-cart/">Play</a><a class="sim" href="games/119-myas-ice-cream-cart/?sim=1">Simulator</a></div>
+      </article>
+      <article class="card" data-name="120 myas driving school">
+        <div class="num">120</div>
+        <h2>Myas Driving School</h2>
+        <div class="links"><a href="games/120-myas-driving-school/">Play</a><a class="sim" href="games/120-myas-driving-school/?sim=1">Simulator</a></div>
+      </article>
+  </div>
+</main>
+<footer>
+  Source: <a href="https://github.com/instafire/tiktok-live-games">github.com/instafire/tiktok-live-games</a> · MIT licensed.<br>
+  Wiring a real TikTok LIVE connector: see <a href="docs/CONNECTOR.md">docs/CONNECTOR.md</a> in the repo.
+</footer>
+<script>
+  const q=document.getElementById('q'),cards=[...document.querySelectorAll('.card')],count=document.getElementById('count');
+  q.addEventListener('input',()=>{
+    const needle=q.value.trim().toLowerCase();let shown=0;
+    for(const c of cards){const hit=!needle||c.dataset.name.includes(needle);c.classList.toggle('hidden',!hit);if(hit)shown++;}
+    count.textContent='Showing '+shown+' of 120 games';
+  });
+</script>
+</body>
+</html>
