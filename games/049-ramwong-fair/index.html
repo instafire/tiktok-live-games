@@ -12,6 +12,7 @@
 <div id="stage">
   <div id="rf-header">
     <div id="rf-title">🎡 RAMWONG FAIR 💃</div>
+    <div id="rf-subtitle">A Thai temple-fair dance floor — comment to dance, request the songs!</div>
     <div id="rf-hud">
       <div class="rf-hud-box"><span class="rf-hud-k">🎉 ENERGY</span><span id="rf-energy-num" class="rf-hud-v">20%</span></div>
       <div class="rf-hud-box"><span class="rf-hud-k">💃 DANCERS</span><span id="rf-dancers" class="rf-hud-v">0</span></div>
@@ -22,33 +23,47 @@
     <div id="rf-song-line">🎵 <span id="rf-song-now">—</span> &nbsp;•&nbsp; ⏭️ Next: <span id="rf-song-next">—</span></div>
   </div>
   <div id="rf-fair">
-    <div id="rf-lights">🏮✨🏮✨🏮✨🏮✨🏮✨🏮</div>
-    <div id="rf-temple">🛕</div>
     <div id="rf-stage-wrap">
-      <div id="rf-band">🥁 🎷 🎸 🪕</div>
-      <div id="rf-stage-label">— THE STAGE —</div>
-      <div id="rf-stage-dancers"></div>
-      <div id="rf-fx"></div>
-    </div>
-    <div id="rf-floor-label">— THE DANCE FLOOR —</div>
-    <div id="rf-floor-dancers"></div>
-    <div id="rf-celebration" class="hidden">
-      <div id="rf-celebration-emoji">🎆</div>
-      <div id="rf-celebration-title">CELEBRATION!</div>
-      <div id="rf-celebration-sub"></div>
+      <canvas id="rf-canvas" width="1032" height="1008"></canvas>
+      <div id="rf-legacy" aria-hidden="true">
+        <div id="rf-lights">🏮✨🏮</div><div id="rf-temple">🛕</div>
+        <div id="rf-band">🥁 🎷 🎸 🪕</div>
+        <div id="rf-stage-label">— THE STAGE —</div>
+        <div id="rf-stage-dancers"></div>
+        <div id="rf-floor-label">— THE DANCE FLOOR —</div>
+        <div id="rf-floor-dancers"></div>
+        <div id="rf-fx"></div>
+      </div>
+      <div id="rf-celebration" class="hidden">
+        <div id="rf-celebration-card">
+          <div id="rf-celebration-emoji">🎆</div>
+          <div id="rf-celebration-title">CELEBRATION!</div>
+          <div id="rf-celebration-sub"></div>
+        </div>
+      </div>
     </div>
   </div>
   <div id="rf-mid">
-    <div id="rf-req-title">🎵 SONG REQUESTS — comment a title or <b>song &lt;title&gt;</b></div>
-    <div id="rf-requests">No requests yet — request a song!</div>
-    <div id="rf-list-title">💃 DANCER LIST</div>
-    <div id="rf-dancer-list">No dancers yet — comment to join the floor!</div>
-    <div id="rf-gifters-title">🏆 TOP GIFTERS</div>
-    <div id="rf-gifters"></div>
-    <div id="rf-feed"></div>
+    <div id="rf-left">
+      <div id="rf-req-title">🎵 SONG REQUESTS</div>
+      <div id="rf-requests">No requests yet — request a song!</div>
+      <div id="rf-list-title">💃 DANCER LIST</div>
+      <div id="rf-dancer-list">No dancers yet — comment to join the floor!</div>
+      <div id="rf-gifters-title">🏆 TOP GIFTERS</div>
+      <div id="rf-gifters"></div>
+    </div>
+    <div id="rf-right">
+      <div id="rf-feed-title">🎡 FAIR FEED</div>
+      <div id="rf-feed"></div>
+      <div class="rf-legend">
+        <div class="rf-legend-row"><span>🎁 Small</span><span>spotlight + confetti</span></div>
+        <div class="rf-legend-row"><span>🎁 Medium</span><span>lights / costume change</span></div>
+        <div class="rf-legend-row"><span>🎁 Large</span><span>fireworks +25% energy</span></div>
+      </div>
+    </div>
   </div>
   <div id="rf-bottom">
-    <div id="rf-cta">💬 Any comment = join the dance floor &nbsp;•&nbsp; 🎵 Comment a song title to request it &nbsp;•&nbsp; ❤️ 25 likes = +1% energy &nbsp;•&nbsp; 🎁 Small = spotlight + confetti, medium = lights/costume, large = fireworks +25% &nbsp;•&nbsp; 🔁 Share +5% &nbsp;•&nbsp; ➕ Follow = flower garland 🌸</div>
+    <div id="rf-cta">💬 Any comment = join the dance floor &nbsp;•&nbsp; 🎵 Comment a song title or <b>song &lt;title&gt;</b> &nbsp;•&nbsp; ❤️ 25 likes = +1% energy &nbsp;•&nbsp; 🔁 Share +5% &nbsp;•&nbsp; ➕ Follow = flower garland 🌸</div>
   </div>
 </div>
 <script src="../../engine/tiklive.js"></script>

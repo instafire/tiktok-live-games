@@ -95,7 +95,9 @@ counter advancing.
 ## Deviation from the prompt
 
 The prompt recommends Unity/Godot for 3D dancers. This build is
-**CSS-drawn stand-ins**: a temple-roofline fairground with string
-lights, a wooden stage with a band, and bobbing photo-badge
-dancers with name tags, garlands and spotlight outlines — no
-external assets, works fully offline.
+**original canvas art**: a dusk temple fair (rotating ferris wheel,
+tiered temple, string lights, market stalls) with a curtained stage,
+live band, and detailed ramwong dancers (sabai sash, patterned sinh,
+curved arms, blinking faces, garlands, spotlight cone, confetti /
+firework / music-note particles) — no external assets, works fully
+offline. Viewer photos, when present, draw as the dancer's face.

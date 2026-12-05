@@ -106,7 +106,10 @@ pick). The hero climbs several islands during the sequence.
 ## Deviation from the prompt
 
 The prompt recommends Unity/Godot for a 2.5D anime scene. This
-build is **CSS-drawn stand-ins**: a pastel sky, a vertical track
-of numbered grassy islands, a chibi hero emoji with scarf, and a
-sky-whale emoji for the big lift — no external assets, works fully
-offline.
+build is a **hand-drawn canvas scene** (original art, no external
+assets, works fully offline): a camera that follows the hero up
+detailed floating islands (trees, palms, mushroom houses,
+waterfalls, crystals, numbered badges, crowned top island), a big
+anime hero with scarf/headband and happy/dizzy/scared expressions,
+Sabotage imp and Rescue angel mascots with roster minis and meter
+tubes, plus animated airship, sky-whale and storm-cloud events.

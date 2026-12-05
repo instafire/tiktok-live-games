@@ -110,7 +110,16 @@ lamps lit, the door open, and the escape result.
 ## Deviation from the prompt
 
 The prompt recommends Unity/Godot for a stylised-realistic 3D
-manor. This build is a **CSS/emoji stand-in**: a candlelit hall in
-dark blues and amber, moonlit windows with ghost faces, glowing
-lamp icons, an escape door, and the Warden looming over the
-survivor chips — no external assets, works fully offline.
+manor. This build is a **full canvas scene** (original art, no
+external assets, works fully offline): a gothic hall with stone
+walls, arched moon windows (ghost faces of joining viewers appear
+in them), banners, cobwebs, checkered floor and rug, mist and bats.
+The Great Lamps hang as chained lanterns whose candle flames and
+glow grow with progress; the escape door is chained and padlocked
+until it swings open onto dawn light rays. Survivors are detailed
+characters (varied hair/outfits/scarves, scared/happy/excited
+expressions, candle holders for followers, speed lines when
+boosted, cheer speech bubbles, caught survivors as framed ghosts),
+and the Night Warden looms at right — high collar, cape, cravat,
+medallion, claw hands, lantern, red eyes and fangs — lunging on
+catches and recoiling in shock when the survivors escape.

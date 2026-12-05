@@ -12,6 +12,7 @@
 <div id="stage">
   <div id="ck-header">
     <div id="ck-title">👑 CROWN KINGDOM 🏰</div>
+    <div id="ck-subtitle">The whole chat builds the village — rise from Peasant to Royal Court!</div>
     <div id="ck-hud">
       <div class="ck-hud-box"><span class="ck-hud-k">🏘️ VILLAGE</span><span id="ck-stage" class="ck-hud-v">Hamlet</span></div>
       <div class="ck-hud-box"><span class="ck-hud-k">👥 VILLAGERS</span><span id="ck-villagers" class="ck-hud-v">0</span></div>
@@ -22,39 +23,54 @@
     <div id="ck-growth-label">Village growth: 0 / 500 to Village</div>
   </div>
   <div id="ck-village">
-    <div id="ck-thrones">
-      <div class="ck-throne" id="ck-throne-king">
-        <div class="ck-throne-emoji">👑🪑</div>
-        <div class="ck-throne-avatar"></div>
-        <div class="ck-throne-name">King — awaiting crowning</div>
+    <canvas id="ck-canvas" width="1032" height="1008"></canvas>
+    <div id="ck-legacy" aria-hidden="true">
+      <div id="ck-thrones">
+        <div class="ck-throne" id="ck-throne-king">
+          <div class="ck-throne-emoji">👑🪑</div>
+          <div class="ck-throne-avatar"></div>
+          <div class="ck-throne-name">King — awaiting crowning</div>
+        </div>
+        <div id="ck-castle">🏰</div>
+        <div class="ck-throne" id="ck-throne-queen">
+          <div class="ck-throne-emoji">👸🪑</div>
+          <div class="ck-throne-avatar"></div>
+          <div class="ck-throne-name">Queen — awaiting crowning</div>
+        </div>
       </div>
-      <div id="ck-castle">🏰</div>
-      <div class="ck-throne" id="ck-throne-queen">
-        <div class="ck-throne-emoji">👸🪑</div>
-        <div class="ck-throne-avatar"></div>
-        <div class="ck-throne-name">Queen — awaiting crowning</div>
-      </div>
+      <div id="ck-square-label">— THE MARKET SQUARE —</div>
+      <div id="ck-square"></div>
+      <div id="ck-fx"></div>
     </div>
-    <div id="ck-square-label">— THE MARKET SQUARE —</div>
-    <div id="ck-square"></div>
     <div id="ck-crowning" class="hidden">
-      <div id="ck-crowning-emoji">👑</div>
-      <div id="ck-crowning-title">CROWNING CEREMONY!</div>
-      <div id="ck-crowning-sub"></div>
+      <div id="ck-crowning-card">
+        <div id="ck-crowning-emoji">👑</div>
+        <div id="ck-crowning-title">CROWNING CEREMONY!</div>
+        <div id="ck-crowning-sub"></div>
+      </div>
     </div>
-    <div id="ck-fx"></div>
   </div>
   <div id="ck-mid">
-    <div id="ck-ladder-title">🏆 RANK LADDER — Peasant → Villager → Guard → Knight → Noble → Royal Court</div>
-    <div id="ck-ladder"></div>
-    <div id="ck-lb-title">👑 TOP RANKS</div>
-    <div id="ck-leaderboard"></div>
-    <div id="ck-roster-title">🏘️ VILLAGE ROSTER</div>
-    <div id="ck-roster">No villagers yet — comment to move in!</div>
-    <div id="ck-feed"></div>
+    <div id="ck-left">
+      <div id="ck-ladder-title">🏆 RANK LADDER</div>
+      <div id="ck-ladder"></div>
+      <div id="ck-lb-title">👑 TOP RANKS</div>
+      <div id="ck-leaderboard"></div>
+    </div>
+    <div id="ck-right">
+      <div id="ck-roster-title">🏘️ VILLAGE ROSTER</div>
+      <div id="ck-roster">No villagers yet — comment to move in!</div>
+      <div id="ck-feed-title">🏰 KINGDOM FEED</div>
+      <div id="ck-feed"></div>
+      <div class="ck-legend">
+        <div class="ck-legend-row"><span>🎁 Gifts</span><span>1 pt/coin + building piece</span></div>
+        <div class="ck-legend-row"><span>🔁 Share</span><span>+10 pts + house upgrade</span></div>
+        <div class="ck-legend-row"><span>➕ Follow</span><span>starts at +20 pts</span></div>
+      </div>
+    </div>
   </div>
   <div id="ck-bottom">
-    <div id="ck-cta">💬 Any comment = move in as a Peasant (+1 pt) &nbsp;•&nbsp; ❤️ 10 likes = +1 pt &nbsp;•&nbsp; 🎁 Gifts = 1 pt per coin + a building piece &nbsp;•&nbsp; 🔁 Share +10 pts + house upgrade &nbsp;•&nbsp; ➕ Follow starts at +20 pts &nbsp;•&nbsp; 👑 Top two are crowned King &amp; Queen</div>
+    <div id="ck-cta">💬 Any comment = move in as a Peasant (+1 pt) &nbsp;•&nbsp; ❤️ 10 likes = +1 pt &nbsp;•&nbsp; 👑 Top two are crowned King &amp; Queen every reign!</div>
   </div>
 </div>
 <script src="../../engine/tiklive.js"></script>

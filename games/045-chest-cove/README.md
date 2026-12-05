@@ -108,6 +108,16 @@ crowned.
 ## Deviation from the prompt
 
 The prompt recommends Unity/Godot for a 3D cove. This build is a
-**CSS/emoji stand-in**: turquoise sea, sand beach, gold-framed
-chests with owner photos falling in, and an explorer hero who
-walks between them — no external assets, works fully offline.
+**full canvas scene** (original art, no external assets, works
+fully offline): a layered island cove — smiling sun, clouds, gulls,
+distant island, sailboat, animated turquoise sea with foam shoreline,
+rocky cove arms, palm trees, signpost, shells and a crab — with
+detailed wooden/gold chests (planks, curved lids, bands, locks,
+owner avatar badges, name plates, vote hearts) that drop in with a
+bounce, and a detailed explorer hero (pith helmet, backpack, strap,
+magnifying glass, walk cycle, searching/excited/sad expressions) who
+walks to each chest. Opening shakes the lid, then the chest bursts
+open with coin glow; empty/golden/token reveals have distinct
+particles and floating text, removal gifts sweep in as a wave, and
+the celebration crowns the Token Finder beside the hero under the
+floating Golden Token with confetti rain.

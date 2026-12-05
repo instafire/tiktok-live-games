@@ -105,6 +105,11 @@ points.
 ## Deviation from the prompt
 
 The prompt recommends Unity/Godot for a 3D village. This build is
-**CSS-drawn stand-ins**: a castle and two thrones at the top, a
-market square of photo-badge villagers with house and rank icons,
-and a growth bar — no external assets, works fully offline.
+**original canvas art**: a castle with towers, flags and banners,
+two ornate thrones with crowned King/Queen, and a cobbled market
+square of detailed villagers whose outfit/accessory shows their
+rank (straw hat → guard shield → knight armour → noble cape →
+royal crown) beside a house plot that grows with share upgrades.
+Gift building pieces appear as fence posts, market stalls and a
+growing tower wing — no external assets, works fully offline.
+Viewer photos, when present, draw as the villager's face.

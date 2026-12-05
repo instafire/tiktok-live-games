@@ -1,44 +1,32 @@
-/* Great Sieges — warm earthy siege camp, stone wall across the top */
-#stage { background: linear-gradient(180deg, #78350f 0%, #92400e 30%, #b45309 55%, #451a03 100%); display: flex; flex-direction: column; }
-#gs-header { padding: 20px 30px 10px; text-align: center; z-index: 2; }
-#gs-title { font-size: 56px; font-weight: 900; letter-spacing: 3px; color: #fef3c7; text-shadow: 0 0 18px #f59e0b, 0 3px 0 rgba(0,0,0,.5); }
-#gs-hud { display: flex; justify-content: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
-.gs-hud-box { background: rgba(0,0,0,.45); border-radius: 18px; padding: 8px 18px; display: flex; flex-direction: column; align-items: center; min-width: 150px; }
-.gs-hud-k { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #fde68a; }
-.gs-hud-v { font-size: 34px; font-weight: 900; color: #fff; line-height: 1.1; }
-#gs-wall-label { font-size: 28px; font-weight: 900; color: #fff; margin-top: 12px; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
-#gs-wall-bar { height: 34px; background: rgba(0,0,0,.45); border-radius: 17px; margin: 8px 40px 0; overflow: hidden; border: 2px solid rgba(255,255,255,.6); }
-#gs-wall-fill { display: block; height: 100%; width: 100%; background: linear-gradient(90deg,#22c55e,#4ade80); transition: width .3s linear; }
-#gs-status { font-size: 26px; font-weight: 800; text-align: center; color: #fff; margin-top: 10px; text-shadow: 0 2px 6px rgba(0,0,0,.4); }
-#gs-scene { position: relative; margin: 10px 24px 0; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 35%, #a16207 36%, #78350f 100%); border: 3px solid rgba(255,255,255,.5); box-shadow: 0 12px 40px rgba(0,0,0,.4); padding: 12px 16px; min-height: 640px; }
-#gs-sky { font-size: 40px; opacity: .8; }
-#gs-wall { display: flex; align-items: flex-end; justify-content: center; margin-top: 30px; position: relative; }
-.gs-tower { font-size: 120px; line-height: 1; }
-#gs-wall-body { background: repeating-linear-gradient(0deg, #78716c 0 34px, #57534e 34px 38px); border: 4px solid #44403c; border-radius: 8px 8px 0 0; width: 520px; height: 150px; display: flex; align-items: center; justify-content: center; position: relative; }
-#gs-wall-face { font-size: 44px; letter-spacing: 2px; }
-#gs-cracks { position: absolute; right: 10px; top: 8px; font-size: 40px; }
-#gs-gate { position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); font-size: 56px; }
-#gs-breach { position: absolute; top: -30px; left: 50%; transform: translateX(-50%); font-size: 44px; font-weight: 900; color: #fbbf24; background: rgba(0,0,0,.6); border-radius: 14px; padding: 6px 18px; white-space: nowrap; z-index: 6; }
-#gs-breach.hidden, #gs-result.hidden { display: none; }
-#gs-machines { display: flex; justify-content: center; gap: 60px; font-size: 64px; margin-top: 26px; }
-#gs-ram { display: inline-block; }
-#gs-ram.gs-ram-hit { animation: gs-ram-slam .4s ease; }
-@keyframes gs-ram-slam { 0% { transform: translateX(0); } 40% { transform: translateX(26px); } 100% { transform: translateX(0); } }
-#gs-army { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; min-height: 120px; align-items: flex-start; }
-.gs-soldier { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; background: rgba(0,0,0,.35); border-radius: 14px; padding: 6px 8px; }
-.gs-soldier-name { font-size: 20px; font-weight: 800; color: #fff; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gs-officer { background: rgba(251,191,36,.4); border: 2px solid #fbbf24; }
-.gs-army-more, .gs-army-empty { font-size: 26px; font-weight: 800; color: #fff; align-self: center; }
-#gs-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
-.gs-float { position: absolute; bottom: 120px; animation: gs-float-up 1.8s ease-out forwards; }
-@keyframes gs-float-up { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-320px); opacity: 0; } }
-#gs-result { position: absolute; inset: 0; background: rgba(0,0,0,.55); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; text-align: center; }
-#gs-result-emoji { font-size: 110px; }
-#gs-result-title { font-size: 60px; font-weight: 900; color: #fff; }
-#gs-result-sub { font-size: 28px; color: #fde68a; margin-top: 10px; padding: 0 40px; line-height: 1.4; }
-#gs-mid { padding: 12px 30px 0; }
-#gs-lb-title { font-size: 25px; font-weight: 900; color: #fff; margin: 8px 0 6px; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
-#gs-lb .tl-lb-row { font-size: 26px; }
-#gs-feed .tl-feed-row { font-size: 26px; background: rgba(0,0,0,.4); margin-top: 8px; }
-#gs-bottom { padding: 12px 30px 28px; }
-#gs-cta { font-size: 25px; font-weight: 800; text-align: center; background: rgba(0,0,0,.45); border-radius: 16px; padding: 14px 10px; color: #fff; line-height: 1.35; }
+/* Great Sieges — sunset siege, full canvas scene, compact HUD */
+#stage { background: linear-gradient(180deg,#3b1608 0%,#7c2d12 34%,#9a3412 58%,#431407 100%); display:flex; flex-direction:column; }
+#gs-header { padding:14px 30px 6px; text-align:center; z-index:2; }
+#gs-title { font-size:54px; font-weight:900; letter-spacing:3px; color:#fef3c7; text-shadow:0 0 22px #f59e0b,0 3px 0 rgba(0,0,0,.55); }
+#gs-hud { display:flex; justify-content:center; gap:10px; margin-top:8px; flex-wrap:wrap; }
+.gs-hud-box { background:rgba(0,0,0,.48); border:2px solid rgba(253,230,138,.35); border-radius:16px; padding:5px 16px; display:flex; flex-direction:column; align-items:center; min-width:150px; }
+.gs-hud-k { font-size:19px; font-weight:800; letter-spacing:1px; color:#fde68a; }
+.gs-hud-v { font-size:32px; font-weight:900; color:#fff; line-height:1.08; }
+#gs-wall-label { font-size:27px; font-weight:900; color:#fff; margin-top:8px; text-shadow:0 2px 6px rgba(0,0,0,.5); }
+#gs-wall-bar { height:30px; background:rgba(0,0,0,.5); border-radius:15px; margin:6px 40px 0; overflow:hidden; border:2px solid rgba(255,255,255,.65); }
+#gs-wall-fill { display:block; height:100%; width:100%; background:linear-gradient(90deg,#22c55e,#4ade80); transition:width .3s linear; }
+#gs-status { font-size:25px; font-weight:800; text-align:center; color:#fff; margin-top:8px; text-shadow:0 2px 6px rgba(0,0,0,.45); }
+#gs-scene { position:relative; flex:1; min-height:0; margin:8px 20px 0; border-radius:26px; overflow:hidden; background:#312e5f; border:4px solid rgba(253,230,138,.55); box-shadow:0 16px 44px rgba(0,0,0,.5); }
+#gs-canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+#gs-sky,#gs-wall,#gs-machines,#gs-army { display:none; }
+#gs-fx { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:5; }
+.gs-float { position:absolute; bottom:140px; animation:gs-float-up 1.8s ease-out forwards; }
+@keyframes gs-float-up { from{transform:translateY(0);opacity:1} to{transform:translateY(-340px);opacity:0} }
+#gs-breach { position:absolute; top:16px; left:50%; transform:translateX(-50%); font-size:40px; font-weight:900; color:#fbbf24; background:rgba(0,0,0,.62); border:3px solid #fbbf24; border-radius:16px; padding:4px 22px; white-space:nowrap; z-index:6; }
+#gs-breach.hidden,#gs-result.hidden { display:none; }
+#gs-result { position:absolute; left:50%; bottom:44px; transform:translateX(-50%); width:88%; background:rgba(43,16,4,.66); border:3px solid rgba(251,191,36,.8); border-radius:24px; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:10; text-align:center; padding:8px 30px 12px; box-shadow:0 14px 40px rgba(0,0,0,.55); }
+#gs-result-emoji { font-size:44px; line-height:1; }
+#gs-result-title { font-size:46px; text-shadow:0 3px 10px rgba(0,0,0,.8); font-weight:900; color:#fff; letter-spacing:1px; }
+#gs-result-sub { font-size:24px; text-shadow:0 2px 8px rgba(0,0,0,.85); font-weight:700; color:#fde68a; margin-top:5px; line-height:1.32; }
+#gs-mid { padding:8px 30px 0; }
+#gs-lb-title { font-size:24px; font-weight:900; color:#fff; margin:4px 0 5px; text-shadow:0 2px 4px rgba(0,0,0,.4); }
+#gs-lb .tl-lb-row { font-size:24px; padding:5px 12px; background:rgba(255,255,255,.14); }
+#gs-lb .tl-leaderboard { gap:5px; }
+#gs-feed .tl-feed { gap:5px; margin-top:7px; }
+#gs-feed .tl-feed-row { font-size:23px; background:rgba(0,0,0,.42); padding:5px 10px; }
+#gs-bottom { padding:10px 30px 22px; }
+#gs-cta { font-size:24px; font-weight:800; text-align:center; background:rgba(0,0,0,.48); border:2px solid rgba(253,230,138,.3); border-radius:16px; padding:11px 10px; color:#fff; line-height:1.32; }
