@@ -268,7 +268,7 @@
   function drawBust(name, cx, cy, r, now, mood, wave, photoUrl) {
     var h = hashOf(name), skin = SKINS[h % SKINS.length], hair = HAIRS[(h >> 3) % HAIRS.length];
     var outfit = TikLive.colorFor(name), style = h % 6;
-    var bob = Math.sin(now / 620 + (h % 7)) * r * 0.045;
+    var bob = Math.sin(now / 620 + (h % 7)) * r * (0.045 + (window.__p2look ? window.__p2look.excite * 0.05 : 0)); // pass-2 tram bounce on gifts
     cy += bob;
     // torso / outfit
     ctx.fillStyle = outfit;
@@ -344,8 +344,9 @@
     } else {
       [-1, 1].forEach(function (sd) {
         ell(cx + sd * ex, ey, r * 0.17, r * 0.21, '#fff');
-        circ(cx + sd * ex + r * 0.03, ey + r * 0.03, r * 0.1, '#33241a');
-        circ(cx + sd * ex + r * 0.07, ey - r * 0.04, r * 0.035, '#fff');
+        var p2lx = window.__p2look ? window.__p2look.x * r * 0.06 : 0; // pass-2 passengers watch the street roll by
+        circ(cx + sd * ex + r * 0.03 + p2lx, ey + r * 0.03, r * 0.1, '#33241a');
+        circ(cx + sd * ex + r * 0.07 + p2lx, ey - r * 0.04, r * 0.035, '#fff');
       });
     }
     if (style === 5 || h % 5 === 2) { // glasses
@@ -912,3 +913,375 @@
     }
   });
 })();
+
+/* ===== PASS-2 DIRECTOR (presentation only: reads state, never scores) =====
+   Juice layer: anticipation telegraphs, gravity particles, floating score
+   text, combo chain, shake/squash, count-up hero, rank-change + tension
+   callouts, rotating action prompt, attract teaching, end recap, tiered
+   synth SFX with mute, 3-layer parallax ambient, character look-at feed. */
+(function () {
+  'use strict';
+  var CFG = {
+  wrap: '#ct-canvas-wrap', cta: '#ct-cta', accent: '#0284c7', accent2: '#f59e0b',
+  shape: 'streak', colors: ['#fbbf24','#7dd3fc','#ffffff','#fda4af','#a7f3d0'],
+  grav: 0.05, drift: -2.2, rise: -0.15, heroLabel: '⛽ GAS IN TANK', prefix: '', suffix: ' / 100',
+  combo: '🚋 LIKE ENGINE', scale: [523,587,659,698,784,880,1047,1175], leaderVerb: 'is driving the tram',
+  labels: { like: 'GAS', share: '🔁 +10 GAS', follow: '➕ BOARDED +10 GAS',
+    giftSmall: '⛽ +25 GAS', giftMedium: '🎫 EXPRESS PASS!', giftLarge: '✨ GOLDEN TRAM +100 GAS' },
+  prompts: ['💬 Comment RIDE to board the tram!', '❤️ Likes are the gas — keep tapping!',
+    '🎁 Gift = fuel · express pass · GOLDEN tram', '🔁 Share +10 gas · ➕ Follow boards you'],
+  attract: ['💬 Comment RIDE to board with your photo', '❤️ Likes are gas — the tank burns as we roll',
+    '🎁 A big gift turns the tram GOLDEN', '🏁 Top liker each leg gets to drive'],
+  focal: function (ev) { return ev.type === 'gift' ? [0.5, 0.5] : [0.5, 0.62]; },
+  commentLabel: function (ev) { return (ev.text || '').toUpperCase().indexOf('RIDE') !== -1 ? '🚋 BOARDED!' : null; },
+  hero: function (s) { return { v: s.gas, danger: s.gas <= 18 && s.phase === 'travelling',
+    sub: s.phase === 'stalled' ? '🛑 STALLED — tap likes for gas!' :
+      'Next: ' + s.nextStation + ' · ' + s.legProgress + '% there · ' + s.passengers + ' aboard' }; },
+  leader: function (s) { return s.driver ? '@' + s.driver : null; },
+  tension: function (s) {
+    if (s.phase === 'stalled') return '🛑 Tram stalled — likes = gas, tap!';
+    if (s.gas <= 18 && s.phase === 'travelling') return '⛽ Running on fumes — ' + s.gas + ' gas left!';
+    if (s.legProgress >= 90 && s.phase === 'travelling') return '🔔 Arriving at ' + s.nextStation + '!';
+    if (s.golden) return '✨ GOLDEN TRAM rolling!';
+    return null; },
+  ended: function (p, s) { return p.phase !== 'celebrating' && s.phase === 'celebrating'; },
+  recap: function (s) { return { title: '🏁 ROUTE ' + s.route + ' COMPLETE!',
+    lines: ['🎟️ Stamps earned: ' + s.totalStamps, '🚋 Passengers aboard: ' + s.passengers,
+      '🏆 Routes completed: ' + s.routesCompleted + (s.driver ? ' · driver @' + s.driver : '')] }; }
+};
+  var wrap = document.querySelector(CFG.wrap);
+  var stage = document.getElementById('stage');
+  if (!wrap || !stage || !window.TikLive) return;
+  stage.style.setProperty('--p2a', CFG.accent);
+  stage.style.setProperty('--p2b', CFG.accent2);
+
+  // ---- hero ribbon (single readable-in-1s element, count-up number) ----
+  var hero = document.createElement('div'); hero.className = 'p2-hero';
+  hero.innerHTML = '<div class="p2-hero-label"></div><div class="p2-hero-num">0</div>' +
+    '<div class="p2-hero-sub"></div><button class="p2-mute" type="button" title="Sound on/off"></button>';
+  wrap.parentNode.insertBefore(hero, wrap);
+  var heroLabel = hero.children[0], heroNum = hero.children[1], heroSub = hero.children[2], muteBtn = hero.children[3];
+  heroLabel.textContent = CFG.heroLabel;
+  function syncMute() { muteBtn.textContent = TikLive.audio.isMuted() ? '🔇' : '🔊'; }
+  muteBtn.addEventListener('click', function () { TikLive.audio.setMuted(!TikLive.audio.isMuted()); syncMute(); });
+  syncMute();
+
+  // ---- overlays inside the scene ----
+  var fx = document.createElement('canvas'); fx.className = 'p2-fx'; wrap.appendChild(fx);
+  var fctx = fx.getContext('2d');
+  var callout = document.createElement('div'); callout.className = 'p2-callout'; wrap.appendChild(callout);
+  var attract = document.createElement('div'); attract.className = 'p2-attract'; attract.style.display = 'none'; wrap.appendChild(attract);
+  var recap = document.createElement('div'); recap.className = 'p2-recap'; recap.style.display = 'none'; wrap.appendChild(recap);
+  var cta = document.querySelector(CFG.cta);
+
+  var W = 1000, H = 900;
+  function sizeFx() {
+    var w = wrap.clientWidth || 1000, h = wrap.clientHeight || 900;
+    // half-resolution fx canvas (CSS stretches it): 4x cheaper compositing
+    var hw = Math.round(w / 2), hh = Math.round(h / 2);
+    if (fx.width !== hw || fx.height !== hh) { fx.width = hw; fx.height = hh; }
+    W = w; H = h;
+  }
+  sizeFx();
+
+  // ---- character look-at / excitement feed (read by draw patches) ----
+  var look = { x: 0, y: 0, tx: 0, excite: 0 };
+  window.__p2look = look;
+
+  // ---- particles / floaters / telegraphs ----
+  var parts = [], floats = [], rings = [], pending = [];
+  var ambient = [];
+  for (var i = 0; i < 30; i++) ambient.push({
+    x: Math.random(), y: Math.random(), layer: i % 3,
+    ph: Math.random() * 6.28, sp: 0.4 + Math.random() * 0.9,
+    c: CFG.colors[i % CFG.colors.length]
+  });
+  function burst(x, y, n, power) {
+    for (var i = 0; i < n && parts.length < 240; i++) {
+      var a = Math.random() * Math.PI * 2, v = (0.25 + Math.random() * 0.95) * power;
+      parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - power * 0.55,
+        rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.35,
+        size: 5 + Math.random() * 11, life: 1, decay: 0.008 + Math.random() * 0.012,
+        c: CFG.colors[(Math.random() * CFG.colors.length) | 0] });
+    }
+  }
+  var floatSeq = 0;
+  function floater(text, x, y, big) {
+    // stagger by a monotonic counter so a gift flood stacks readably
+    var slot = floatSeq++ % 4;
+    floats.push({ text: text, x: x + (slot - 1.5) * 44, y: y - slot * 56, life: 1, big: !!big });
+    if (floats.length > 5) floats.shift();
+  }
+  function drawShape(c, shape, s, rot) {
+    c.save(); c.rotate(rot); c.beginPath();
+    if (shape === 'coin') { c.ellipse(0, 0, s * (0.35 + 0.65 * Math.abs(Math.cos(rot * 2))), s, 0, 0, 6.29); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(-s * 0.14, -s * 0.6, s * 0.28, s * 1.2); }
+    else if (shape === 'heart') { c.moveTo(0, s * 0.9); c.bezierCurveTo(-s * 1.5, -s * 0.2, -s * 0.7, -s * 1.3, 0, -s * 0.55);
+      c.bezierCurveTo(s * 0.7, -s * 1.3, s * 1.5, -s * 0.2, 0, s * 0.9); c.fill(); }
+    else if (shape === 'star') { for (var k = 0; k < 10; k++) { var ang = k * Math.PI / 5 - 1.57, rad = k % 2 ? s * 0.45 : s;
+      if (k === 0) c.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad); else c.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad); } c.closePath(); c.fill(); }
+    else if (shape === 'diamond') { c.moveTo(0, -s * 1.4); c.lineTo(s, 0); c.lineTo(0, s * 1.4); c.lineTo(-s, 0); c.closePath(); c.fill(); }
+    else if (shape === 'petal') { c.ellipse(0, 0, s * 0.55, s * 1.15, 0, 0, 6.29); c.fill(); }
+    else if (shape === 'pixel') { c.fillRect(-s * 0.7, -s * 0.7, s * 1.4, s * 1.4);
+      c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(-s * 0.7, -s * 0.7, s * 0.55, s * 0.4); }
+    else if (shape === 'ember') { c.arc(0, 0, s * 0.62, 0, 6.29); c.fill();
+      c.globalAlpha *= 0.45; c.beginPath(); c.arc(0, 0, s * 1.25, 0, 6.29); c.fill(); }
+    else if (shape === 'streak') { c.ellipse(0, 0, s * 2.6, s * 0.34, 0, 0, 6.29); c.fill(); }
+    else { c.fillRect(-s, -s * 0.55, s * 2, s * 1.1); } // confetti
+    c.restore();
+  }
+
+  var lastT = performance.now();
+  function frame(t) {
+    requestAnimationFrame(frame);
+    if (t - lastT < 32) return; // pass-2 fx at 30fps: juice without cooking the CPU
+    var dt = Math.min(80, t - lastT); lastT = t;
+    var step = dt / 16.7;
+    sizeFx();
+    // look-at: ease toward target, wander when idle, excitement decays
+    look.x += ((look.tx + Math.sin(t / 2600) * 0.25) - look.x) * 0.06 * step;
+    look.y = Math.sin(t / 1900) * 0.4;
+    look.excite = Math.max(0, look.excite - dt / 2600);
+    // hero count-up tween
+    heroShown += (heroTarget - heroShown) * Math.min(1, 0.14 * step);
+    if (Math.abs(heroTarget - heroShown) < 0.6) heroShown = heroTarget;
+    heroNum.textContent = CFG.prefix + Math.round(heroShown).toLocaleString('en-US') + CFG.suffix;
+    // pending telegraphed bursts (anticipation -> release)
+    for (var p = pending.length - 1; p >= 0; p--) {
+      if (t >= pending[p].at) { var b = pending.splice(p, 1)[0]; release(b); }
+    }
+    fctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
+    fctx.clearRect(0, 0, W, H);
+    // parallax ambient: 3 depth layers, foreground big+soft, back tiny
+    for (var i = 0; i < ambient.length; i++) {
+      var m = ambient[i], depth = [0.35, 0.8, 1.7][m.layer];
+      m.x += (CFG.drift * depth * m.sp * dt) / 90000;
+      m.y += (CFG.rise * depth * m.sp * dt) / 70000;
+      if (m.x > 1.06) m.x = -0.06; if (m.x < -0.06) m.x = 1.06;
+      if (m.y > 1.06) m.y = -0.06; if (m.y < -0.06) m.y = 1.06;
+      var sway = Math.sin(t / 1400 + m.ph) * 9 * depth;
+      fctx.save();
+      fctx.translate(m.x * W + sway, m.y * H);
+      fctx.globalAlpha = [0.16, 0.26, 0.10][m.layer];
+      fctx.fillStyle = m.c;
+      drawShape(fctx, CFG.shape, [4, 7, 17][m.layer], t / 1600 + m.ph);
+      fctx.restore();
+    }
+    // telegraph rings shrink onto the focal point
+    for (var r = rings.length - 1; r >= 0; r--) {
+      var ring = rings[r], k = (t - ring.t0) / ring.dur;
+      if (k >= 1) { rings.splice(r, 1); continue; }
+      fctx.save();
+      fctx.globalAlpha = 0.25 + k * 0.75;
+      fctx.strokeStyle = CFG.accent; fctx.lineWidth = 3 + k * 7;
+      fctx.beginPath(); fctx.arc(ring.x, ring.y, 190 * (1 - k) + 26, 0, 6.29); fctx.stroke();
+      fctx.restore();
+    }
+    // gravity particles
+    for (var j = parts.length - 1; j >= 0; j--) {
+      var pt = parts[j];
+      pt.vy += CFG.grav * step; pt.vx *= 0.985; pt.vy *= 0.995;
+      pt.x += pt.vx * step; pt.y += pt.vy * step; pt.rot += pt.vr * step;
+      pt.life -= pt.decay * step;
+      if (pt.life <= 0 || pt.y > H + 40) { parts.splice(j, 1); continue; }
+      fctx.save(); fctx.translate(pt.x, pt.y);
+      fctx.globalAlpha = Math.min(1, pt.life * 1.6);
+      fctx.fillStyle = pt.c;
+      drawShape(fctx, CFG.shape, pt.size, pt.rot);
+      fctx.restore();
+    }
+    // floating score text: pop-in scale, rise, fade
+    for (var f = floats.length - 1; f >= 0; f--) {
+      var fl = floats[f];
+      fl.life -= dt / 1700; fl.y -= dt * 0.055;
+      if (fl.life <= 0) { floats.splice(f, 1); continue; }
+      var age = 1 - fl.life, pop = age < 0.16 ? 0.6 + (age / 0.16) * 0.55 : 1.15 - Math.min(0.15, (age - 0.16) * 0.4);
+      fctx.save();
+      fctx.translate(fl.x, fl.y); fctx.scale(pop, pop);
+      fctx.globalAlpha = Math.min(1, fl.life * 2.2);
+      fctx.font = '900 ' + (fl.big ? 48 : 34) + 'px system-ui, sans-serif';
+      fctx.textAlign = 'center';
+      fctx.lineWidth = 9; fctx.strokeStyle = 'rgba(0,0,0,.72)';
+      fctx.strokeText(fl.text, 0, 0);
+      fctx.fillStyle = fl.big ? CFG.accent2 : '#fff';
+      fctx.fillText(fl.text, 0, 0);
+      fctx.restore();
+    }
+    // soft vignette for stage depth (cached gradient, rebuilt on resize)
+    if (!frame._vg || frame._vw !== W || frame._vh !== H) {
+      frame._vg = fctx.createRadialGradient(W / 2, H * 0.42, H * 0.32, W / 2, H * 0.5, H * 0.85);
+      frame._vg.addColorStop(0, 'rgba(0,0,0,0)'); frame._vg.addColorStop(1, 'rgba(0,0,0,.30)');
+      frame._vw = W; frame._vh = H;
+    }
+    fctx.fillStyle = frame._vg; fctx.fillRect(0, 0, W, H);
+  }
+
+  function shake(big) {
+    wrap.classList.remove('p2-shake', 'p2-shake-lg');
+    void wrap.offsetWidth;
+    wrap.classList.add(big ? 'p2-shake-lg' : 'p2-shake');
+  }
+  function heroPop() {
+    hero.classList.remove('p2-pop'); void hero.offsetWidth; hero.classList.add('p2-pop');
+  }
+  var calloutUntil = 0;
+  function showCallout(text, ms) {
+    callout.textContent = text;
+    callout.classList.remove('p2-show'); void callout.offsetWidth;
+    callout.classList.add('p2-show');
+    calloutUntil = Date.now() + (ms || 2600);
+  }
+  setInterval(function () {
+    if (calloutUntil && Date.now() > calloutUntil) { callout.classList.remove('p2-show'); calloutUntil = 0; }
+  }, 300);
+
+  function release(b) {
+    burst(b.x, b.y, b.n, b.power);
+    if (b.text) floater(b.text, b.x, b.y - 30, b.big);
+    if (b.big) shake(true); else if (b.n >= 22) shake(false);
+    heroPop();
+    look.excite = Math.min(1, look.excite + (b.big ? 0.9 : 0.4));
+  }
+  function telegraph(x, y, n, power, text, big, delayMs) {
+    if (delayMs > 0) {
+      rings.push({ x: x, y: y, t0: performance.now(), dur: delayMs });
+      hero.classList.add('p2-anticipate');
+      setTimeout(function () { hero.classList.remove('p2-anticipate'); }, delayMs);
+      pending.push({ at: performance.now() + delayMs, x: x, y: y, n: n, power: power, text: text, big: big });
+    } else release({ x: x, y: y, n: n, power: power, text: text, big: big });
+  }
+
+  // ---- tiered synth SFX (engine audio respects the mute button) ----
+  function notes(idxs, gap) {
+    idxs.forEach(function (ix, i) {
+      setTimeout(function () { TikLive.audio.beep(CFG.scale[ix % CFG.scale.length], 150); }, i * (gap || 95));
+    });
+  }
+
+  // ---- combo chain ----
+  var combo = 0, comboAt = 0, lastEventAt = Date.now(), likeBank = 0, likeAt = 0;
+  function chain() {
+    var now = Date.now();
+    combo = (now - comboAt < 4500) ? combo + 1 : 1;
+    comboAt = now;
+    if ([3, 5, 8, 12, 18].indexOf(combo) !== -1) {
+      showCallout(CFG.combo + ' x' + combo + '!', 2200);
+      notes([Math.min(combo, 7)], 0);
+      burst(W / 2, H * 0.3, 26, 7);
+    }
+  }
+
+  TikLive.on('*', function (ev) {
+    lastEventAt = Date.now();
+    attract.style.display = 'none';
+    var f = CFG.focal(ev) || [0.5, 0.42];
+    var x = f[0] * W, y = f[1] * H;
+    look.tx = (f[0] - 0.5) * 2;
+    var name = (ev.viewer && ev.viewer.name) || '';
+    if (ev.type === 'gift') {
+      chain();
+      if (ev.tier === 'large') {
+        telegraph(x, y, 90, 13, CFG.labels.giftLarge + '  @' + name, true, 420);
+        showCallout(CFG.labels.giftLarge + ' — @' + name + '!', 3000);
+        notes([0, 2, 4, 6], 105);
+      } else if (ev.tier === 'medium') {
+        telegraph(x, y, 44, 9.5, CFG.labels.giftMedium + '  @' + name, false, 190);
+        notes([2, 4], 95);
+      } else {
+        telegraph(x, y, 20, 7, CFG.labels.giftSmall + '  @' + name, false, 0);
+        notes([4], 0);
+      }
+    } else if (ev.type === 'like') {
+      likeBank += (ev.count || 1);
+      if (Date.now() - likeAt > 800) {
+        likeAt = Date.now();
+        floater('❤️ +' + likeBank + ' ' + CFG.labels.like, x, y, false);
+        burst(x, y, Math.min(16, 4 + likeBank), 5);
+        likeBank = 0;
+      }
+      look.excite = Math.min(1, look.excite + 0.15);
+    } else if (ev.type === 'share') {
+      chain(); floater(CFG.labels.share + '  @' + name, x, y, false);
+      burst(x, y, 22, 7.5); notes([3, 5], 90);
+    } else if (ev.type === 'follow') {
+      chain(); floater(CFG.labels.follow + '  @' + name, x, y, false);
+      burst(x, y, 26, 8); notes([5, 6], 90);
+    } else if (ev.type === 'comment') {
+      var lab = CFG.commentLabel(ev);
+      if (lab) { chain(); floater(lab + '  @' + name, x, y, false); burst(x, y, 12, 5.5); }
+    } else if (ev.type === 'join') {
+      floater('👋 @' + name, x, y, false);
+    }
+  });
+
+  // ---- state polling: hero, leader/rank, tension, end recap, attract ----
+  var heroTarget = 0, heroShown = 0, prevState = null, prevLeader = null;
+  var leaderCooldownUntil = 0, tensionCooldownUntil = 0, lastTension = '', recapUntil = 0;
+  function poll() {
+    var s = null;
+    try { s = window.__tiklive.state(); } catch (e) { s = null; }
+    if (!s) return;
+    var hz = CFG.hero(s);
+    heroTarget = hz.v;
+    heroSub.textContent = hz.sub;
+    hero.classList.toggle('p2-danger', !!hz.danger);
+    var leader = CFG.leader(s);
+    if (leader && prevLeader && leader !== prevLeader && Date.now() > leaderCooldownUntil) {
+      leaderCooldownUntil = Date.now() + 9000;
+      showCallout('👑 ' + leader + ' ' + CFG.leaderVerb + '!', 2800);
+      burst(W / 2, H * 0.24, 40, 9);
+      notes([4, 6], 100);
+    }
+    if (leader) prevLeader = leader;
+    var tension = CFG.tension(s);
+    if (tension && tension !== lastTension && Date.now() > tensionCooldownUntil && Date.now() > recapUntil) {
+      lastTension = tension;
+      tensionCooldownUntil = Date.now() + 11000;
+      showCallout(tension, 3000);
+    }
+    if (!tension) lastTension = '';
+    if (prevState && CFG.ended(prevState, s) && Date.now() > recapUntil) {
+      var rc = CFG.recap(s);
+      recap.innerHTML = '<div class="p2-recap-card"><div class="p2-recap-title"></div>' +
+        rc.lines.map(function () { return '<div class="p2-recap-line"></div>'; }).join('') + '</div>';
+      recap.querySelector('.p2-recap-title').textContent = rc.title;
+      var lineEls = recap.querySelectorAll('.p2-recap-line');
+      rc.lines.forEach(function (ln, i) { lineEls[i].textContent = ln; });
+      recap.style.display = 'flex';
+      recapUntil = Date.now() + 6500;
+      setTimeout(function () { recap.style.display = 'none'; }, 6500);
+      burst(W * 0.25, H * 0.3, 60, 11); burst(W * 0.75, H * 0.3, 60, 11); burst(W / 2, H * 0.2, 70, 12);
+      shake(false); heroPop();
+      TikLive.audio.fanfare();
+    }
+    prevState = s;
+    // attract teaching after 20s idle
+    if (Date.now() - lastEventAt > 20000 && Date.now() > recapUntil) {
+      var idx = Math.floor(Date.now() / 3600) % CFG.attract.length;
+      attract.innerHTML = '<div class="p2-attract-card"><div class="p2-attract-k">HOW TO PLAY</div>' +
+        '<div class="p2-attract-step"></div><div class="p2-attract-dots">' +
+        CFG.attract.map(function (_, i) { return '<span class="' + (i === idx ? 'on' : '') + '"></span>'; }).join('') +
+        '</div></div>';
+      attract.querySelector('.p2-attract-step').textContent = CFG.attract[idx];
+      attract.style.display = 'flex';
+    } else if (Date.now() - lastEventAt <= 20000) {
+      attract.style.display = 'none';
+    }
+  }
+  setInterval(poll, 300);
+  poll();
+  requestAnimationFrame(frame);
+
+  // ---- persistent action prompt: rotate short teaching lines in the CTA ----
+  if (cta) {
+    var promptIdx = 0;
+    function setPrompt() {
+      cta.textContent = CFG.prompts[promptIdx % CFG.prompts.length];
+      cta.classList.remove('p2-prompt-in'); void cta.offsetWidth; cta.classList.add('p2-prompt-in');
+      promptIdx++;
+    }
+    setPrompt();
+    setInterval(setPrompt, 6000);
+  }
+})();
+
