@@ -71,3 +71,29 @@
 #cr-tower { left: auto; right: 14px; width: 292px; }
 #cr-countdown { position: absolute; left: 50%; top: 300px; transform: translateX(-50%); z-index: 10; font-size: 220px; font-weight: 900; color: #fff; text-shadow: 0 0 50px #f59e0b, 0 6px 0 rgba(0,0,0,.6); }
 #cr-countdown.hidden { display: none; }
+
+/* --- canvas scene (graphics redo) --- */
+#cr-scene { background: #431407; }
+#cr-banner { box-shadow: 0 8px 28px rgba(0,0,0,.5); }
+#cr-tower { box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+#cr-status { }
+#cr-moment { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 960px; min-height: 0; bottom: 10px; background: rgba(3,7,18,.9); border: 2px solid rgba(56,189,248,.85); border-radius: 999px; padding: 8px 26px; box-shadow: 0 6px 24px rgba(0,0,0,.5); }
+#cr-ceremony { background: rgba(3,7,18,.14); padding: 0; pointer-events: none; }
+#cr-ceremony-card { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); background: rgba(3,7,18,.93); border: 3px solid #38bdf8; border-radius: 24px; padding: 6px 30px 14px; box-shadow: 0 0 60px rgba(0,0,0,.7); width: 920px; text-align: center; }
+#cr-ceremony-emoji { font-size: 27px; line-height: 1.1; }
+#cr-ceremony-title { font-size: 36px; }
+#cr-ceremony-face { margin: 6px 0 0; }
+#cr-ceremony-face .tl-avatar, #cr-ceremony-face .tl-avatar-fallback { width: 50px !important; height: 50px !important; font-size: 26px !important; border-width: 5px; }
+#cr-ceremony-sub { font-size: 20px; margin-top: 4px; line-height: 1.35; }
+#cr-ceremony-stand { margin-top: 8px; justify-content: center; flex-wrap: nowrap; }
+.cr-stand { flex-direction: row; gap: 7px; padding: 5px 11px; align-items: center; }
+.cr-stand.first { padding-bottom: 7px; }
+.cr-stand-medal { font-size: 28px; }
+.cr-stand .tl-avatar, .cr-stand .tl-avatar-fallback { width: 38px !important; height: 38px !important; font-size: 20px !important; }
+.cr-stand-name { font-size: 22px; max-width: none; }
+.cr-stand-val { font-size: 18px; white-space: nowrap; }
+.cr-hud-box { background: linear-gradient(180deg, rgba(30,41,59,.92), rgba(3,7,18,.92)); border-color: rgba(56,189,248,.45); box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+#cr-last { border-color: rgba(56,189,248,.6); }
+#cr-ceremony-emoji { display: none; }
+#cr-ceremony-title { font-size: 34px; }
+#cr-ceremony-face .tl-avatar, #cr-ceremony-face .tl-avatar-fallback { width: 44px !important; height: 44px !important; font-size: 23px !important; }

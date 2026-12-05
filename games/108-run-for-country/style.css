@@ -45,3 +45,40 @@
 .rc-mini-fill{height:100%}
 #rc-bottom{padding:12px 34px 30px}
 #rc-cta{background:rgba(0,0,0,.42);border:2px solid rgba(134,239,172,.5);border-radius:18px;padding:16px 22px;font-size:29px;font-weight:700;text-align:center;line-height:1.4}
+
+/* ---- graphics redo: canvas stadium scene ---- */
+#rc-header{padding:18px 34px 4px}
+#rc-title{font-size:62px}
+#rc-subtitle{font-size:29px;margin:2px 0 10px}
+.rc-hud-box{background:linear-gradient(180deg,rgba(20,83,45,.88),rgba(8,47,73,.92));border-color:rgba(134,239,172,.75);box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+#rc-scene{margin:6px 26px;border-color:rgba(134,239,172,.8);box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 0 4px rgba(34,197,94,.18);background:#082f49}
+#rc-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+#rc-track{display:none}
+#rc-banner{top:0;left:0;right:0;width:100%;max-width:none;box-sizing:border-box;transform:none;border-radius:0;border:none;border-bottom:3px solid #86efac;background:linear-gradient(90deg,#14532d,#16a34a 55%,#0369a1);padding:15px 24px;font-size:34px;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+#rc-status{left:44px;right:44px;bottom:18px;background:linear-gradient(180deg,rgba(5,46,22,.92),rgba(8,47,73,.94));border-color:#4ade80;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+#rc-ceremony{background:radial-gradient(ellipse at 50% 40%,rgba(22,163,74,.52),rgba(5,46,22,.86) 80%);justify-content:flex-start;padding-top:84px;gap:8px}
+#rc-ceremony-emoji{font-size:80px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
+#rc-ceremony-title{font-size:80px;text-shadow:0 4px 0 #b45309,0 10px 30px rgba(0,0,0,.6)}
+#rc-ceremony-flag{font-size:138px;filter:drop-shadow(0 12px 26px rgba(0,0,0,.55));animation:rcflag 1.1s ease-in-out infinite alternate}
+@keyframes rcflag{from{transform:rotate(-3deg) scale(1)}to{transform:rotate(3deg) scale(1.06)}}
+#rc-ceremony-sub{background:rgba(5,46,22,.8);border:2px solid rgba(253,230,138,.6);border-radius:20px;padding:12px 32px}
+#rc-ceremony-stand{background:rgba(5,46,22,.85);border:2px solid rgba(134,239,172,.55)}
+#rc-mid{padding:8px 34px 2px}
+.rc-col{background:rgba(0,0,0,.28);border:2px solid rgba(134,239,172,.35);border-radius:18px;padding:12px 14px}
+#rc-bottom{padding:10px 34px 24px}
+#rc-cta{background:linear-gradient(90deg,rgba(20,83,45,.8),rgba(3,105,161,.8));border-color:rgba(134,239,172,.7)}
+
+#rc-ceremony{background:radial-gradient(ellipse at 50% 38%,rgba(22,163,74,.34),rgba(5,46,22,.72) 82%);padding-top:80px}
+#rc-ceremony-emoji{font-size:66px}
+#rc-ceremony-title{font-size:74px}
+#rc-ceremony-flag{font-size:112px;line-height:1.05}
+#rc-ceremony-sub{font-size:36px;padding:10px 30px}
+#rc-ceremony-stand{font-size:31px;padding:12px 28px;line-height:1.45}
+.rc-mini-bar{width:62px}
+.rc-board-row{font-size:25px;gap:7px}
+#rc-ceremony{padding-top:76px;gap:6px}
+#rc-ceremony-emoji{font-size:56px}
+#rc-ceremony-title{font-size:70px}
+#rc-ceremony-flag{font-size:96px}
+#rc-ceremony-sub{font-size:34px}
+#rc-ceremony-stand{font-size:30px;line-height:1.4}

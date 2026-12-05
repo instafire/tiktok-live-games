@@ -121,8 +121,13 @@ screenshot.
 
 The prompt suggests a stylised 3D circuit in Unity/Godot with a
 broadcast chase camera. This build is a **canvas stand-in** native
-to 9:16: top-down circuit with kerbs, grandstand crowd, tyre
-stacks and a chequered start line; bright cars carry the driver's
-photo/initial on the cockpit with name tags, flame trails on
-nitro/rocket and an opening DRS wing; timing tower overlays live
-gaps — no external assets, fully offline.
+to 9:16: layered top-down circuit (mow-striped grass, animated
+grandstand crowd, pit building, trees, marshal, tyre stacks,
+chequered start line and gantry); detailed F1 cars with halo,
+helmet/visor or driver photo, multi-element wings, an opening DRS
+flap, flame/slipstream trails and boost particles; timing tower
+overlays live gaps. The podium ceremony keeps the scene dominant
+under a compact card: top-3 drivers in race suits with faces,
+caps and medals on the steps, winner lifting the trophy,
+champagne spray, confetti and parked cars — no external assets,
+fully offline.

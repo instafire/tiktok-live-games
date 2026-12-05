@@ -69,3 +69,28 @@
 #cc-title { text-shadow: 0 0 18px #2dd4bf, 0 3px 0 rgba(0,0,0,.6); }
 #cc-subtitle { color: #99f6e4; }
 #cc-tower { left: auto; right: 14px; width: 292px; }
+
+/* Graphics redo: polished UI + ceremony as a top card so the arena
+   celebration stays visible underneath. */
+#stage { background: radial-gradient(120% 60% at 50% 0%, #3730a3 0%, #134e4a 52%, #1e1b4b 100%); }
+#cc-title { color:#fff; text-shadow: 0 0 20px rgba(45,212,191,.85), 0 3px 0 rgba(0,0,0,.6); }
+.cc-hud-box { background: linear-gradient(180deg, rgba(30,27,75,.92), rgba(4,47,46,.92)); border-color: rgba(153,246,228,.5); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 6px 16px rgba(0,0,0,.45); }
+#cc-scene { border: 4px solid rgba(153,246,228,.65); box-shadow: 0 16px 48px rgba(0,0,0,.65), inset 0 0 0 3px rgba(253,230,138,.25); }
+#cc-banner { background: linear-gradient(90deg, rgba(30,27,75,.96), rgba(15,118,110,.96), rgba(30,27,75,.96)); border-bottom: 3px solid rgba(253,230,138,.7); }
+#cc-banner.ceremony { background: linear-gradient(90deg, rgba(120,53,15,.97), rgba(217,119,6,.97), rgba(120,53,15,.97)); }
+#cc-tower { background: linear-gradient(180deg, rgba(30,27,75,.9), rgba(4,47,46,.9)); border-color: rgba(253,230,138,.55); box-shadow: 0 10px 28px rgba(0,0,0,.5); }
+#cc-status { background: rgba(3,7,18,.72); border: 2px solid rgba(153,246,228,.4); }
+#cc-ceremony { inset: 74px 26px auto 26px; justify-content: flex-start; background: linear-gradient(180deg, rgba(49,46,129,.93), rgba(19,78,74,.93)); border: 4px solid #fbbf24; border-radius: 26px; box-shadow: 0 22px 60px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.35); padding: 10px 36px 14px; }
+#cc-ceremony-emoji { display: none; }
+#cc-ceremony-title { font-size: 54px; }
+#cc-ceremony-face { margin: 6px 0 2px; }
+#cc-ceremony-sub { font-size: 25px; margin-top: 4px; line-height: 1.35; }
+#cc-ceremony-stand { margin-top: 10px; align-items: stretch; }
+.cc-stand { padding: 6px 18px; background: rgba(3,7,18,.62); gap: 1px; }
+.cc-stand-medal { font-size: 26px; line-height: 1.05; }
+.cc-stand.first { padding-bottom: 10px; background: rgba(120,53,15,.72); }
+.cc-stand-name { font-size: 24px; max-width: none; }
+.cc-stand-val { white-space: nowrap; }
+.cc-stand-val { font-size: 20px; }
+#cc-last { background: linear-gradient(90deg, rgba(30,27,75,.85), rgba(15,118,110,.85)); border-color: rgba(253,230,138,.6); }
+#cc-streamer button { background: linear-gradient(180deg, #0f766e, #134e4a); border-color: rgba(153,246,228,.6); box-shadow: 0 6px 16px rgba(0,0,0,.45); }

@@ -63,3 +63,31 @@
 #gp-cta { font-size: 23px; font-weight: 800; text-align: center; background: rgba(0,0,0,.5); border-radius: 16px; padding: 12px; color: #fff; line-height: 1.4; }
 #gp-streamer { display: flex; gap: 14px; margin-top: 9px; }
 #gp-streamer button { flex: 1; font-size: 23px; font-weight: 900; padding: 10px; border-radius: 14px; border: 3px solid rgba(255,255,255,.45); background: rgba(31,41,55,.9); color: #fff; cursor: pointer; }
+
+/* --- canvas scene (graphics redo) --- */
+#gp-scene { background: #14532d; }
+#gp-banner { box-shadow: 0 8px 28px rgba(0,0,0,.5); }
+#gp-tower { box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+#gp-status { }
+#gp-moment { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 960px; min-height: 0; bottom: 10px; background: rgba(3,7,18,.9); border: 2px solid rgba(251,191,36,.85); border-radius: 999px; padding: 8px 26px; box-shadow: 0 6px 24px rgba(0,0,0,.5); }
+#gp-ceremony { background: rgba(3,7,18,.14); padding: 0; pointer-events: none; }
+#gp-ceremony-card { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); background: rgba(3,7,18,.93); border: 3px solid #f59e0b; border-radius: 24px; padding: 6px 30px 14px; box-shadow: 0 0 60px rgba(0,0,0,.7); width: 920px; text-align: center; }
+#gp-ceremony-emoji { font-size: 27px; line-height: 1.1; }
+#gp-ceremony-title { font-size: 36px; }
+#gp-ceremony-face { margin: 6px 0 0; }
+#gp-ceremony-face .tl-avatar, #gp-ceremony-face .tl-avatar-fallback { width: 50px !important; height: 50px !important; font-size: 26px !important; border-width: 5px; }
+#gp-ceremony-sub { font-size: 20px; margin-top: 4px; line-height: 1.35; }
+#gp-ceremony-stand { margin-top: 8px; justify-content: center; flex-wrap: nowrap; }
+.gp-stand { flex-direction: row; gap: 7px; padding: 5px 11px; align-items: center; }
+.gp-stand.first { padding-bottom: 7px; }
+.gp-stand-medal { font-size: 28px; }
+.gp-stand .tl-avatar, .gp-stand .tl-avatar-fallback { width: 38px !important; height: 38px !important; font-size: 20px !important; }
+.gp-stand-name { font-size: 22px; max-width: none; }
+.gp-stand-val { font-size: 18px; white-space: nowrap; }
+.gp-hud-box { background: linear-gradient(180deg, rgba(30,41,59,.92), rgba(3,7,18,.92)); border-color: rgba(251,191,36,.45); box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+#gp-last { border-color: rgba(251,191,36,.6); }
+#gp-lights { top: 74px; left: 56%; gap: 11px; padding: 11px 17px; border-radius: 18px; }
+#gp-lights span { width: 40px; height: 40px; }
+#gp-ceremony-emoji { display: none; }
+#gp-ceremony-title { font-size: 34px; }
+#gp-ceremony-face .tl-avatar, #gp-ceremony-face .tl-avatar-fallback { width: 44px !important; height: 44px !important; font-size: 23px !important; }

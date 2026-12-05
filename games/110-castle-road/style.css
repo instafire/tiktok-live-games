@@ -50,3 +50,20 @@
 #cr-cta { text-align: center; font-size: 25px; font-weight: 700; color: #4c1d95; background: rgba(254,243,199,.94); border-radius: 14px; padding: 9px 16px; }
 #cr-streamer { display: flex; justify-content: center; gap: 12px; margin-top: 10px; }
 #cr-streamer button { font-size: 25px; font-weight: 900; font-family: inherit; color: #fff; background: rgba(76,29,149,.92); border: 3px solid rgba(255,255,255,.45); border-radius: 14px; padding: 9px 26px; cursor: pointer; }
+
+/* Graphics redo: storybook UI, ceremony lets the castle show through */
+#stage { background: radial-gradient(120% 58% at 50% 0%, #8b5cf6 0%, #4c1d95 46%, #7c2d12 100%); }
+#cr-title { text-shadow: 0 3px 0 rgba(49,24,80,.6), 0 0 30px rgba(253,224,71,.75); }
+.cr-hud-box { background: linear-gradient(180deg, rgba(76,29,149,.92), rgba(46,16,101,.92)); box-shadow: inset 0 2px 0 rgba(255,255,255,.25), 0 6px 16px rgba(0,0,0,.3); }
+#cr-scene { border: 4px solid rgba(254,243,199,.8); box-shadow: 0 18px 50px rgba(49,24,80,.55), inset 0 0 0 3px rgba(76,29,149,.3); }
+#cr-banner { background: linear-gradient(90deg, rgba(76,29,149,.94), rgba(190,24,93,.9), rgba(76,29,149,.94)); box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+#cr-status { background: linear-gradient(180deg, rgba(109,40,217,.92), rgba(76,29,149,.92)); box-shadow: 0 8px 22px rgba(0,0,0,.4); }
+#cr-ceremony { background: radial-gradient(ellipse at 50% 34%, rgba(254,243,199,.5), rgba(124,58,237,.46) 80%); backdrop-filter: blur(1.5px); justify-content: flex-start; padding-top: 120px; }
+#cr-ceremony-emoji { font-size: 96px; filter: drop-shadow(0 8px 14px rgba(0,0,0,.35)); }
+#cr-ceremony-title { text-shadow: 0 4px 0 rgba(76,29,149,.75), 0 0 34px rgba(253,224,71,.85); }
+#cr-ceremony-sub { text-shadow: 0 2px 0 rgba(76,29,149,.8); }
+#cr-scene:has(#cr-ceremony:not(.hidden)) #cr-status, #cr-scene:has(#cr-ceremony:not(.hidden)) #cr-moment { opacity: 0; }
+.cr-col { background: linear-gradient(180deg, rgba(76,29,149,.85), rgba(46,16,101,.88)); box-shadow: inset 0 2px 0 rgba(255,255,255,.18); }
+#cr-streamer button { background: linear-gradient(180deg, #6d28d9, #4c1d95); box-shadow: 0 6px 14px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.25); }
+.cr-seat-name { box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+#cr-land { font-size: 27px; }

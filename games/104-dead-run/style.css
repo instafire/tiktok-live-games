@@ -72,3 +72,29 @@
 #dr-cta { font-size: 23px; font-weight: 800; text-align: center; background: rgba(0,0,0,.5); border-radius: 16px; padding: 12px; color: #fff; line-height: 1.4; }
 #dr-streamer { display: flex; gap: 14px; margin-top: 9px; }
 #dr-streamer button { flex: 1; font-size: 23px; font-weight: 900; padding: 10px; border-radius: 14px; border: 3px solid rgba(255,255,255,.45); background: rgba(124,45,18,.9); color: #fff; cursor: pointer; }
+
+/* Graphics redo: canvas ruined-city scene + ceremony as a top card so
+   the survivor/zombies stay visible underneath. */
+#dr-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#dr-skyline, #dr-safe, #dr-hero, #dr-entities, #dr-road { display: none; }
+#stage { background: radial-gradient(120% 55% at 50% 0%, #4c1d95 0%, #7c2d12 46%, #0c0a09 100%); }
+#dr-title { color: #fff7ed; text-shadow: 0 0 22px rgba(249,115,22,.9), 0 3px 0 rgba(0,0,0,.65); }
+.dr-hud-box { background: linear-gradient(180deg, rgba(69,10,10,.92), rgba(28,25,23,.94)); border-color: rgba(253,186,116,.5); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 6px 16px rgba(0,0,0,.45); }
+#dr-scene { border: 4px solid rgba(253,186,116,.6); box-shadow: 0 16px 48px rgba(0,0,0,.65), inset 0 0 0 3px rgba(74,222,128,.22); background: #1e1b4b; }
+#dr-banner { background: linear-gradient(90deg, rgba(69,10,10,.96), rgba(154,52,18,.96), rgba(69,10,10,.96)); border-bottom: 3px solid rgba(253,186,116,.7); }
+#dr-banner.win { background: linear-gradient(90deg, rgba(20,83,45,.97), rgba(22,163,74,.97), rgba(20,83,45,.97)); }
+#dr-status { background: rgba(12,10,9,.74); border: 2px solid rgba(253,186,116,.42); }
+#dr-ceremony { inset: 74px 26px auto 26px; justify-content: flex-start; background: linear-gradient(180deg, rgba(20,83,45,.93), rgba(28,25,23,.94)); border: 4px solid #4ade80; border-radius: 26px; box-shadow: 0 22px 60px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.3); padding: 10px 36px 14px; }
+#dr-ceremony.dead { background: linear-gradient(180deg, rgba(69,10,10,.94), rgba(28,25,23,.94)); border-color: #ef4444; }
+#dr-ceremony-emoji { display: none; }
+#dr-ceremony-title { font-size: 52px; }
+#dr-ceremony-face { margin: 6px 0 2px; }
+#dr-ceremony-sub { font-size: 24px; margin-top: 4px; line-height: 1.35; }
+#dr-ceremony-stand { margin-top: 10px; align-items: stretch; }
+.dr-stand { padding: 7px 18px; background: rgba(12,10,9,.62); flex-direction: row; gap: 9px; align-items: center; }
+.dr-stand-medal { font-size: 30px; line-height: 1.05; }
+.dr-stand-name { font-size: 24px; max-width: none; }
+.dr-stand-val { font-size: 20px; }
+#dr-last { background: linear-gradient(90deg, rgba(69,10,10,.86), rgba(124,45,18,.86)); border-color: rgba(253,186,116,.55); }
+#dr-streamer button { background: linear-gradient(180deg, #c2410c, #7c2d12); border-color: rgba(253,186,116,.65); box-shadow: 0 6px 16px rgba(0,0,0,.45); }
+#dr-ceremony-face { display: none; }

@@ -76,3 +76,47 @@
 #sc-cta { font-size: 23px; font-weight: 800; text-align: center; background: rgba(0,0,0,.45); border-radius: 16px; padding: 12px; color: #fff; line-height: 1.4; }
 #sc-streamer { display: flex; gap: 14px; margin-top: 9px; }
 #sc-streamer button { flex: 1; font-size: 23px; font-weight: 900; padding: 10px; border-radius: 14px; border: 3px solid rgba(255,255,255,.45); background: rgba(131,24,67,.9); color: #fff; cursor: pointer; }
+
+/* --- canvas scene (graphics redo) --- */
+#sc-scene { flex: 0 0 auto; padding: 0; line-height: 0; background: #2e1065; }
+#sc-canvas { width: 1032px; height: 985px; display: block; }
+#sc-lights, #sc-curtain-left, #sc-curtain-right, #sc-spotlight, #sc-cat-wrap, #sc-stage-floor, #sc-fx { display: none; }
+#sc-banner { line-height: 1.25; font-size: 31px; white-space: nowrap; padding: 11px 10px; background: linear-gradient(90deg, #831843, #db2777, #831843); box-shadow: 0 8px 28px rgba(0,0,0,.5); }
+#sc-song-title { top: 72px; left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 900px; line-height: 1.3; font-size: 32px; padding: 8px 28px; border-radius: 999px; background: rgba(46,16,101,.88); box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+#sc-lyrics { top: auto; bottom: 196px; left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 920px; line-height: 1.3; font-size: 34px; background: rgba(46,16,101,.82); border: 2px solid rgba(253,230,138,.65); border-radius: 999px; padding: 7px 28px; }
+#sc-gifter { top: auto; bottom: 130px; line-height: 1.3; font-size: 29px; background: rgba(46,16,101,.85); border: 2px solid rgba(251,191,36,.7); border-radius: 999px; padding: 5px 22px 5px 8px; }
+#sc-gifter .tl-avatar, #sc-gifter .tl-avatar-fallback { width: 48px !important; height: 48px !important; font-size: 24px !important; }
+#sc-status { line-height: 1.3; bottom: 62px; background: rgba(30,6,56,.78); }
+#sc-moment { white-space: nowrap; font-size: 22px; bottom: 8px; left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 960px; min-height: 0; font-size: 25px; line-height: 1.3; background: rgba(46,16,101,.9); border: 2px solid rgba(232,121,249,.75); border-radius: 999px; padding: 7px 24px; box-shadow: 0 6px 22px rgba(0,0,0,.45); }
+#sc-ceremony { background: rgba(30,6,56,.22); padding: 0; line-height: 1.3; justify-content: flex-start; }
+#sc-ceremony-card { position: absolute; top: 68px; left: 50%; transform: translateX(-50%); background: rgba(46,16,101,.92); border: 3px solid #e879f9; border-radius: 26px; padding: 8px 32px 16px; box-shadow: 0 0 60px rgba(0,0,0,.6); width: 920px; text-align: center; }
+#sc-ceremony-emoji { font-size: 22px; line-height: 1.15; }
+#sc-ceremony-title { font-size: 36px; }
+#sc-ceremony-face { margin: 6px 0 0; }
+#sc-ceremony-face .tl-avatar, #sc-ceremony-face .tl-avatar-fallback { width: 50px !important; height: 50px !important; font-size: 25px !important; border-width: 6px; }
+#sc-ceremony-sub { font-size: 21px; margin-top: 3px; line-height: 1.32; }
+#sc-ceremony-stand { margin-top: 10px; justify-content: center; }
+.sc-stand { flex-direction: row; gap: 8px; padding: 6px 14px; align-items: center; }
+.sc-stand.first { padding-bottom: 6px; }
+.sc-stand-medal { font-size: 30px; }
+.sc-stand .tl-avatar, .sc-stand .tl-avatar-fallback { width: 42px !important; height: 42px !important; font-size: 22px !important; }
+.sc-stand-name { font-size: 24px; max-width: none; }
+.sc-stand-val { font-size: 20px; white-space: nowrap; }
+
+/* fit: friends strip makes this game taller — trim chrome, scene stays dominant */
+#sc-canvas { height: 938px; }
+#sc-header { padding-top: 10px; }
+#sc-title { font-size: 50px; }
+#sc-subtitle { font-size: 24px; }
+.sc-hud-box { padding: 5px 12px; }
+.sc-hud-v { font-size: 30px; }
+#sc-goal-bar .tl-bar-track { height: 18px; }
+#sc-mid { padding-top: 9px; }
+#sc-last { font-size: 26px; min-height: 58px; padding: 9px 16px; }
+.sc-cols { margin-top: 7px; }
+.sc-col-title { font-size: 23px; margin-bottom: 4px; }
+#sc-friends-title { margin-top: 6px; font-size: 21px; }
+#sc-friends { min-height: 46px; margin-top: 4px; }
+#sc-bottom { padding: 8px 30px 14px; }
+#sc-cta { font-size: 21px; padding: 9px; }
+#sc-streamer button { font-size: 21px; padding: 8px; }

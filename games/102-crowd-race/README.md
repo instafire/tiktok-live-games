@@ -121,8 +121,14 @@ screenshot.
 
 The prompt's web/canvas recommendation is followed: a bright
 cartoon stadium track runs vertically up the frame toward a
-chequered finish banner, runners carry name tags and avatar heads,
-jetpacks/karts/rockets render as emoji rigs with flame trails,
-and a positions rail tracks P1–P10 — CSS/canvas only, no external
-assets, fully offline. The camera shows the whole 100 m instead of
-panning, so every runner stays visible at phone size.
+chequered finish gantry, with floodlights, animated grandstand
+crowds, officials and a positions rail tracking P1–P10. Runners
+are detailed canvas athletes (faces, hair/headbands, kit singlets
+with bib numbers, run-cycle arms/legs, idle stretching, boost
+sweat and speed trails); jetpacks, karts and rockets are drawn
+rigs with flame trails. The podium ceremony keeps the scene
+dominant under a compact card: top-3 athletes with medals on the
+steps, winner lifting the trophy, confetti and clapping
+teammates — CSS/canvas only, no external assets, fully offline.
+The camera shows the whole 100 m instead of panning, so every
+runner stays visible at phone size.

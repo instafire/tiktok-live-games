@@ -21,10 +21,12 @@ fully offline** and deliberately ships none of that (same pattern as
 - **Voice** is WebAudio synth blips via `TikLive.audio` — one tone
   per word, pitch varying with the word. Cartoon "talking" sound,
   not speech; no TTS requirement.
-- **Lip-sync** is an SVG mouth toggling per word, timed to
+- **Lip-sync** is a canvas mouth toggling per word, timed to
   word-by-word on-screen captions.
-- **Character** is a CSS/SVG-drawn girl (6 looks: hair/outfit/accent/
-  hat/skin) in a pink/purple studio set — not 3D or photo-real.
+- **Character** is a canvas-drawn girl (6 looks: hair/outfit/accent/
+  drawn hat/skin, mood faces/poses, idle bob/blink/wave) in a
+  pink/purple studio set (heart arch, marquee bulbs, disco ball,
+  spotlights, speakers, audience) — not 3D or photo-real.
   Gifts drive her outfit/mood/look: small gift = sparkle accessory +
   happy mood, medium = outfit/look cycle, large/VIP = full new look
   + crown + heart burst.

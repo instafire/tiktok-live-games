@@ -6,15 +6,18 @@ First country to fill its cube wins the round; a results ceremony
 shows the top 3 countries and top gifters, then the game auto-resets
 to a new lobby.
 
-## ⚠️ Visual deviation — 2.5D CSS, not 3D
+## ⚠️ Visual deviation — 2.5D canvas, not 3D
 
 The prompt recommends Unity/Godot for a bright 3D track with flag
-cubes. This build is a **2.5D CSS stand-in**: stacked dirt lanes,
-emoji runners carrying the gifter's name, and a flag cube at the
-finish end of each lane that fills as runners arrive. All mechanics
-(join parsing, gift→runners, boosts, lobby/race/ceremony loop) are
-implemented for real; only the rendering is flattened. Art is
-CSS/emoji only, fully offline, engine synth audio only.
+cubes. This build is a **2.5D canvas stand-in**: a stadium (crowd,
+floodlights, bunting, ad boards), stacked dirt lanes with detailed
+canvas athletes (kit/headband/country code, run cycle, name pill)
+carrying the gifter's name, and a 3D-style flag cube at the finish
+end of each lane that fills as runners arrive, plus a ceremony
+podium. All mechanics (join parsing, gift→runners, boosts,
+lobby/race/ceremony loop) are implemented for real; only the
+rendering is flattened. Art is original canvas drawing only, fully
+offline, engine synth audio only.
 
 ## How to play (viewers)
 
@@ -116,7 +119,7 @@ ceremony with top-3 standings.
 
 ## Judgment calls
 
-- **2.5D CSS track** instead of 3D — see deviation box.
+- **2.5D canvas track** instead of 3D — see deviation box.
 - **Medium gift = 2 runners**: the prompt only specifies 1 runner
   per gift and 3 above a threshold; the middle tier gets 2 so every
   tier visibly differs (`giftRunners` setting).
