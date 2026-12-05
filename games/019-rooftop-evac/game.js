@@ -147,6 +147,93 @@
   document.getElementById('re-climb').appendChild(climbBar.root);
   document.getElementById('re-feed').appendChild(feed.root);
 
+  /* ---- pass-2 presentation juice (no mechanics/scoring changes) ---- */
+  var reJuice = { floaters: [], bursts: [], shakeUntil: 0, shakeMag: 0,
+    mood: '', moodUntil: 0, anticipateUntil: 0, lookX: 700, lastEventAt: Date.now(), spawnAt: {} };
+  window.__reJuice = reJuice;
+  var reCombo = 0, reBestCombo = 0, reLastHelpAt = 0;
+  var reHealthShown = state.health, reClimbShown = 0, rePrevFloor = state.floor;
+  var rePrevBuilding = state.building, rePrevKills = 0, rePrevVoteCounts = [0, 0, 0], rePrevVoteLeader = -1;
+  var reTensionKey = '', reCtaCache = '';
+  var reCalloutEl = document.getElementById('re2-callout');
+  var reComboEl = document.getElementById('re2-combo');
+  var reCtaEl = document.getElementById('re-cta');
+  var reMuteEl = document.getElementById('re2-mute');
+  function reSyncMute() { if (reMuteEl) reMuteEl.textContent = TikLive.audio.isMuted() ? '🔇' : '🔊'; }
+  if (reMuteEl) reMuteEl.addEventListener('click', function () { TikLive.audio.setMuted(!TikLive.audio.isMuted()); reSyncMute(); });
+  reSyncMute();
+  function reFloater(x, y, text, color, size) { reJuice.floaters.push({ x: x, y: y, text: text, color: color || '#fff', size: size || 42 }); }
+  function reBurst(x, y, colors, n) { reJuice.bursts.push({ x: x, y: y, colors: colors, n: n || 24 }); }
+  function reShake(mag, ms) { reJuice.shakeMag = Math.max(reJuice.shakeMag, mag); reJuice.shakeUntil = Math.max(reJuice.shakeUntil, Date.now() + ms); }
+  var reCalloutTimer = null;
+  function reCallout(text, bad) {
+    if (!reCalloutEl) return;
+    reCalloutEl.textContent = text;
+    reCalloutEl.className = 'show' + (bad ? ' bad' : '');
+    clearTimeout(reCalloutTimer);
+    reCalloutTimer = setTimeout(function () { reCalloutEl.className = ''; }, 2600);
+  }
+  function reComboBump(x, y) {
+    var now = Date.now();
+    reCombo = now - reLastHelpAt < 9000 ? reCombo + 1 : 1;
+    reLastHelpAt = now;
+    reBestCombo = Math.max(reBestCombo, reCombo);
+    if (reCombo >= 3) {
+      reComboEl.textContent = '🧗 CLIMB STREAK x' + reCombo;
+      reComboEl.className = 'show';
+      // combo badge carries the streak; no duplicate floater
+      TikLive.audio.beep(600 + reCombo * 65, 90);
+      clearTimeout(reComboEl._t);
+      reComboEl._t = setTimeout(function () { reComboEl.className = ''; }, 2600);
+    }
+  }
+  function reComboBreak(x, y) {
+    if (reCombo >= 3) reFloater(x || 516, y || 360, '💥 streak broken', '#fca5a5', 40);
+    reCombo = 0;
+  }
+  function reNote(x, mood) {
+    reJuice.lastEventAt = Date.now();
+    if (x != null) reJuice.lookX = x;
+    if (mood) { reJuice.mood = mood; reJuice.moodUntil = Date.now() + 2400; }
+  }
+  function rePop(el) { if (!el) return; el.classList.add('re2-pop'); setTimeout(function () { el.classList.remove('re2-pop'); }, 220); }
+  function reNextJobs() {
+    return 'next small = ' + (state.smallGiftCount % 2 === 0 ? '🩹 health pack' : '🧟 zombie') +
+      ' • next medium = ' + (state.mediumGiftCount % 2 === 0 ? '🛡️ barricade' : '🧟 tougher zombie') +
+      ' • large = 🧟 elite zombie';
+  }
+  function reTick(now) {
+    var cta;
+    if (state.phase === 'campaignWon') cta = '🏆 Campaign complete — ' + state.kills + ' zombies beaten, best streak x' + Math.max(1, reBestCombo);
+    else if (state.phase === 'roof') cta = '🚁 Escaped! Next tower coming — ❤️ likes will speed the climb';
+    else if (state.phase === 'dead') cta = '💀 Restarting this building — follow = +15 HP when back in';
+    else if (state.vote) cta = '🗳️ VOTE NOW: comment 1, 2 or 3 — ' + Math.max(0, Math.ceil((state.vote.endsAt - now) / 1000)) + 's left!';
+    else if (state.health <= state.maxHealth * .3) cta = '🩹 LOW HP! ' + reNextJobs() + ' • follow = +15 HP';
+    else if (state.floor >= SETTINGS.floorsPerBuilding - 1) cta = '🚁 ROOF IS CLOSE! ❤️ Likes = climb boost • share = +climb';
+    else cta = '🧗 Floor ' + state.floor + '/' + SETTINGS.floorsPerBuilding + ' • ' + reNextJobs() + ' • ❤️ likes = faster';
+    if (cta !== reCtaCache) { reCtaCache = cta; reCtaEl.textContent = cta; }
+    reCtaEl.classList.toggle('re2-attract', state.phase === 'climbing' && !state.vote && now - reJuice.lastEventAt > 6000);
+    var key = '', msg = '', bad = false;
+    if (state.phase === 'climbing' || state.phase === 'voting') {
+      var nearest = null;
+      state.zombies.forEach(function (z) { if (!nearest || z.x < nearest.x) nearest = z; });
+      if (state.health <= state.maxHealth * .25) { key = 'lowhp'; msg = '🩹 CRITICAL HP — HELP OR HE FALLS!'; bad = true; }
+      else if (state.vote) {
+        var counts = [0, 0, 0];
+        Object.keys(state.vote.votes).forEach(function (n) { counts[state.vote.votes[n].choice]++; });
+        var sorted = counts.slice().sort(function (a, b) { return b - a; });
+        var left = Math.ceil((state.vote.endsAt - now) / 1000);
+        if (left <= 5) { key = 'voteend'; msg = '🗳️ VOTE ENDS IN ' + left + 's!'; bad = true; }
+        else if (sorted[0] >= 2 && sorted[0] - sorted[1] <= 1) { key = 'voteclose' + counts.join('-'); msg = '🗳️ VOTE TOO CLOSE — ONE COMMENT DECIDES!'; }
+      }
+      else if (state.floor >= SETTINGS.floorsPerBuilding - 1) { key = 'roof'; msg = '🚁 ONE FLOOR FROM THE HELICOPTER!'; }
+      else if (state.zombies.length >= 6) { key = 'horde' + state.zombies.length; msg = '🧟 HORDE x' + state.zombies.length + ' — HOLD THE STAIRS!'; bad = true; }
+      else if (nearest && nearest.x <= 260 && state.barricades === 0) { key = 'close' + nearest.id; msg = '🧟 ' + SETTINGS.zombieTypes[nearest.typeIdx].name.toUpperCase() + ' IS ON HIM!'; bad = true; }
+    }
+    if (key && key !== reTensionKey) reCallout(msg, bad);
+    reTensionKey = key;
+  }
+
   var buildingEl = document.getElementById('re-building');
   var floorEl = document.getElementById('re-floor');
   var killsEl = document.getElementById('re-kills');
@@ -164,14 +251,22 @@
 
   // ------------------------------------------------------------ helpers
   function renderBars() {
-    healthBar.set(Math.round(state.health), state.maxHealth);
+    var reHd = state.health - reHealthShown;
+    reHealthShown += reHd * .35;
+    if (Math.abs(reHd) < .8) reHealthShown = state.health;
+    healthBar.set(Math.round(reHealthShown), state.maxHealth);
     healthBar.setLabel('❤️ RESCUER HEALTH' + (state.barricades > 0 ? '  🛡️ barricade x' + state.barricades : ''));
-    climbBar.set(Math.round(state.climbProgress * 100), 100);
+    if (state.climbProgress < reClimbShown - .5) reClimbShown = state.climbProgress;
+    reClimbShown += (state.climbProgress - reClimbShown) * .3;
+    climbBar.set(Math.round(reClimbShown * 100), 100);
     climbBar.setLabel('🧗 CLIMB — floor ' + state.floor + ' of ' + SETTINGS.floorsPerBuilding +
       (Date.now() < state.likeBoostUntil ? '  ❤️ likes boost x' + (1 + state.likeBoost).toFixed(1) : ''));
     buildingEl.textContent = 'BUILDING ' + state.building + '/' + SETTINGS.buildingsPerCampaign;
     floorEl.textContent = 'FLOOR ' + Math.min(state.floor, SETTINGS.floorsPerBuilding) + '/' + SETTINGS.floorsPerBuilding;
     killsEl.textContent = '☠️ ' + state.kills + ' kills';
+    if (state.floor !== rePrevFloor) { rePrevFloor = state.floor; rePop(floorEl); }
+    if (state.building !== rePrevBuilding) { rePrevBuilding = state.building; rePop(buildingEl); }
+    if (state.kills !== rePrevKills) { rePrevKills = state.kills; rePop(killsEl); }
     var route = Math.min(100, (state.floor - 1 + state.climbProgress) / SETTINGS.floorsPerBuilding * 100);
     elevatorEl.style.setProperty('--ascent', route + '%');
     elevatorEl.dataset.floor = 'F' + Math.min(SETTINGS.floorsPerBuilding, state.floor);
@@ -212,6 +307,7 @@
     var counts = [0, 0, 0];
     Object.keys(state.vote.votes).forEach(function (n) { counts[state.vote.votes[n].choice]++; });
     var total = counts.reduce(function (a, b) { return a + b; }, 0);
+    var reLeader = counts.indexOf(Math.max.apply(null, counts));
     cardsEl.innerHTML = '';
     state.vote.cards.forEach(function (card, i) {
       var el = TikLive.el('div', 're-card');
@@ -220,8 +316,11 @@
         '<div class="re-card-name">' + TikLive.escapeHtml(card.name) + '</div>' +
         '<div class="re-card-desc">' + TikLive.escapeHtml(card.family) + ' • ' + TikLive.escapeHtml(card.desc) + '</div>' +
         '<div class="re-card-votes">🗳️ ' + counts[i] + ' votes</div>';
+      if (counts[i] > rePrevVoteCounts[i] || (i === reLeader && reLeader !== rePrevVoteLeader && counts[i] > 0)) el.classList.add('re2-rankup');
       cardsEl.appendChild(el);
     });
+    rePrevVoteCounts = counts.slice();
+    if (total > 0) rePrevVoteLeader = reLeader;
   }
   function save() {
     store.save({
@@ -247,6 +346,10 @@
     });
     state.zombiesSpawned++;
     state.lastZombieSender = spec.viewer ? spec.viewer.name : 'The Horde';
+    reNote(900, spec.typeIdx >= 10 ? 'worried' : '');
+    reFloater(800, 360, t.emoji + ' ' + t.name + '!', spec.typeIdx >= 10 ? '#f0abfc' : '#fca5a5', spec.typeIdx >= 10 ? 50 : 42);
+    reBurst(900, 520, ['#a3e635', '#f97316', '#ffffff'], spec.typeIdx >= 10 ? 34 : 20);
+    if (spec.typeIdx >= 10) { reShake(8, 520); reCallout('👑 ELITE ZOMBIE: ' + t.name.toUpperCase() + '!', true); }
     renderZombies();
   }
   function pickZombieType(rangeStart, rangeEnd) {
@@ -261,11 +364,14 @@
     var dmg = Math.max(1, SETTINGS.zombieDamage - state.armour);
     if (state.barricades > 0) {
       state.barricades--;
+      reNote(z.x, 'excited'); reFloater(400, 430, '🛡️ BLOCKED!', '#7dd3fc', 46);
+      reBurst(400, 560, ['#7dd3fc', '#e0f2fe', '#a8905e'], 22); reShake(4, 300); reComboBump(400, 500);
       feed.push({ viewer: z.viewer || { name: z.name, photoUrl: '' }, text: '🛡️ barricade blocked ' + SETTINGS.zombieTypes[z.typeIdx].name + '!' });
       renderBars();
       return;
     }
     state.health -= dmg;
+    reNote(z.x, 'worried'); reFloater(250, 330, '💥 HIT!', '#fca5a5', 46); reShake(6, 380); reComboBreak(300, 300);
     if (!damageMotion.matches) rescuerEl.animate([{ filter: 'sepia(1) saturate(3)' }, { filter: 'none' }], { duration: 240 });
     feed.push({ viewer: z.viewer || { name: z.name, photoUrl: '' }, text: SETTINGS.zombieTypes[z.typeIdx].emoji + ' ' + SETTINGS.zombieTypes[z.typeIdx].name + ' hit the rescuer -' + dmg + ' HP!' });
     TikLive.audio.thud();
@@ -286,7 +392,9 @@
     document.getElementById('re-overlay-title').textContent = 'OVERRUN!';
     document.getElementById('re-overlay-sub').textContent = 'The rescuer fell on floor ' + state.floor +
       ' of building ' + state.building + '. Restarting this building — the campaign goes on.';
+    document.getElementById('re-overlay-sub').textContent += ' Best climb streak x' + Math.max(1, reBestCombo) + ', ' + state.kills + ' kills so far.';
     overlayEl.classList.remove('hidden');
+    reCallout('💀 OVERRUN ON FLOOR ' + state.floor + '!', true); reShake(10, 650); reComboBreak(516, 300);
     TikLive.audio.sad();
     save();
   }
@@ -302,6 +410,8 @@
     state.lastFireAt = Date.now();
     state.lastBaselineAt = Date.now();
     overlayEl.classList.add('hidden');
+    reHealthShown = state.health; reClimbShown = 0; reTensionKey = '';
+    reCallout('🧗 BUILDING ' + state.building + ' — CLIMB AGAIN!');
     statusEl.textContent = 'Back at the ground floor — climb again! 🧗';
     renderBars();
     renderZombies();
@@ -318,7 +428,11 @@
     document.getElementById('re-overlay-sub').textContent = state.building >= SETTINGS.buildingsPerCampaign
       ? 'That was the last building — campaign complete!'
       : 'Helicopter away! Next building in a moment…';
+    document.getElementById('re-overlay-sub').textContent += ' ' + state.kills + ' kills • best streak x' + Math.max(1, reBestCombo) + '.';
     overlayEl.classList.remove('hidden');
+    reCallout('🚁 ROOF REACHED — ESCAPED!'); reFloater(516, 260, '🚁 ESCAPED!', '#fde047', 58);
+    reBurst(516, 360, ['#ffd166', '#f97316', '#2fbf71', '#7dd3fc'], 48); reShake(6, 450);
+    reJuice.mood = 'excited'; reJuice.moodUntil = Date.now() + 3500;
     TikLive.audio.fanfare();
     save();
   }
@@ -332,7 +446,9 @@
       document.getElementById('re-overlay-title').textContent = 'CAMPAIGN WON!';
       document.getElementById('re-overlay-sub').textContent = state.kills + ' zombies beaten, ' + state.deaths +
         ' deaths, ' + state.upgradesApplied.length + ' upgrades chosen by chat.';
+      document.getElementById('re-overlay-sub').textContent += ' Best climb streak x' + Math.max(1, reBestCombo) + '.';
       overlayEl.classList.remove('hidden');
+      reCallout('🏆 CAMPAIGN COMPLETE!'); reBurst(516, 320, ['#ffd166', '#f97316', '#2fbf71', '#7dd3fc'], 60); reShake(7, 500);
       save();
       return;
     }
@@ -347,6 +463,8 @@
     state.lastVoteFloor = 0;
     state.lastFireAt = Date.now();
     state.lastBaselineAt = Date.now();
+    reHealthShown = state.health; reClimbShown = 0; reTensionKey = ''; reCombo = 0;
+    reCallout('🏢 BUILDING ' + state.building + '/' + SETTINGS.buildingsPerCampaign + ' — CLIMB!');
     statusEl.textContent = 'Building ' + state.building + ' — a new burning tower. Climb! 🧗';
     renderBars();
     renderZombies();
@@ -365,6 +483,9 @@
     state.lastVoteFloor = state.floor;
     state.phase = 'voting';
     renderVote();
+    rePrevVoteCounts = [0, 0, 0]; rePrevVoteLeader = -1;
+    reCallout('🗳️ UPGRADE VOTE — COMMENT 1, 2 OR 3!');
+    reFloater(516, 240, '⬆️ CHOOSE AN UPGRADE!', '#fde047', 50);
     feed.push({ viewer: { name: 'Rescuer', photoUrl: '' }, text: '⬆️ UPGRADE VOTE! Comment 1, 2 or 3!' });
     TikLive.audio.beep(880, 150);
   }
@@ -380,6 +501,10 @@
       if (state.zombies.length) { state.zombies.sort(function (a, b) { return a.health - b.health; }); state.zombies.shift(); state.kills++; }
     }
     state.upgradesApplied.push(card.name);
+    reNote(300, 'excited'); reCallout('⬆️ ' + card.name.toUpperCase() + ' APPLIED!');
+    reFloater(300, 300, '⬆️ ' + card.desc, '#86efac', 48);
+    reBurst(300, 460, ['#86efac', '#fde047', '#ffffff'], 34); reComboBump(300, 430);
+    TikLive.audio.chaChing();
     feed.push({ viewer: { name: 'Rescuer', photoUrl: '' }, text: '⬆️ Upgrade applied: ' + card.name + ' (' + card.desc + ')' });
     renderBars();
     renderZombies();
@@ -414,6 +539,8 @@
     var before = state.health;
     state.health = Math.min(state.maxHealth, state.health + SETTINGS.healthPackAmount);
     state.lastHelper = viewer.name;
+    reNote(250, 'excited'); reFloater(250, 330, '🩹 +' + Math.round(state.health - before) + ' HP', '#86efac', 50);
+    reBurst(250, 470, ['#86efac', '#f9a8d4', '#ffffff'], 28); reComboBump(250, 430);
     feed.push({ viewer: viewer, text: '🩹 Health pack! +' + Math.round(state.health - before) + ' HP' });
     TikLive.audio.pop();
     renderBars();
@@ -421,6 +548,8 @@
   function doBarricade(viewer) {
     state.barricades += SETTINGS.barricadeBlocks;
     state.lastHelper = viewer.name;
+    reNote(400, 'excited'); reFloater(400, 390, '🛡️ BARRICADE x' + state.barricades, '#7dd3fc', 48);
+    reBurst(400, 560, ['#7dd3fc', '#e0f2fe', '#a8905e'], 30); reShake(4, 320); reComboBump(400, 500);
     feed.push({ viewer: viewer, text: '🛡️ Barricade! Blocks the next ' + SETTINGS.barricadeBlocks + ' zombie hits' });
     TikLive.audio.pop();
     renderBars();
@@ -428,6 +557,14 @@
   TikLive.on('gift', function (ev) {
     state.totalGifts++;
     var tier = ev.tier || TikLive.tier(ev.coins);
+    var reJob = tier === 'small' ? (state.smallGiftCount % 2 === 0 ? '🩹 health pack' : '🧟 zombie')
+      : tier === 'medium' ? (state.mediumGiftCount % 2 === 0 ? '🛡️ barricade' : '🧟 tougher zombie')
+      : '👑 elite zombie';
+    reNote(tier === 'large' ? 900 : 350, reJob.indexOf('zombie') !== -1 ? 'worried' : 'excited');
+    reJuice.anticipateUntil = Date.now() + 650;
+    reFloater(516, 210, reJob + ' incoming…', '#fef3c7', tier === 'large' ? 52 : 44);
+    TikLive.audio.beep(tier === 'large' ? 220 : tier === 'medium' ? 520 : 660, 110);
+    if (reJob.indexOf('zombie') !== -1) reComboBreak(650, 300);
     if (tier === 'small') {
       state.smallGiftCount++;
       if (state.smallGiftCount % 2 === 1) {
@@ -460,18 +597,24 @@
       var choice = parseInt(t, 10) - 1;
       if (!state.vote.votes[ev.viewer.name]) {
         state.vote.votes[ev.viewer.name] = { choice: choice, at: Date.now() };
+        reNote(516, ''); reFloater(516, 250, '🗳️ ' + ev.viewer.name + ' → ' + t, '#fde047', 44); reComboBump(516, 360);
         feed.push({ viewer: ev.viewer, text: '🗳️ voted ' + t + ' — ' + state.vote.cards[choice].name });
         renderVote();
       }
       return; // a vote is not a shout-out
     }
+    reNote(516, ''); reFloater(516, 300, '📣 ' + ev.viewer.name + '!', '#fdba74', 42);
     feed.push({ viewer: ev.viewer, text: ev.text });
   });
   TikLive.on('like', function (ev) {
+    reNote(300, '');
+    if ((ev.count || 1) >= 20) { reFloater(300, 360, '❤️ CLIMB BOOST!', '#f9a8d4', 48); reBurst(300, 500, ['#f9a8d4', '#fdba74', '#ffffff'], 22); reComboBump(300, 460); }
     likeMeter.add(ev.count || 1);
   });
   TikLive.on('follow', function (ev) {
     state.health = Math.min(state.maxHealth, state.health + SETTINGS.followHealthBoost);
+    reNote(250, 'excited'); reFloater(250, 330, '❤️ +' + SETTINGS.followHealthBoost + ' HP', '#86efac', 48);
+    reBurst(250, 470, ['#f9a8d4', '#86efac', '#ffffff'], 26); reComboBump(250, 430);
     feed.push({ viewer: ev.viewer, text: 'followed — rescuer +' + SETTINGS.followHealthBoost + ' HP! ❤️' });
     TikLive.audio.beep(990, 150);
     renderBars();
@@ -479,11 +622,14 @@
   });
   TikLive.on('share', function (ev) {
     state.climbProgress = Math.min(1, state.climbProgress + 0.05);
+    reNote(300, 'excited'); reFloater(300, 330, '🧗 SHARED — CLIMB!', '#fde047', 48);
+    reBurst(300, 470, ['#fde047', '#fdba74', '#ffffff'], 26); reComboBump(300, 430);
     feed.push({ viewer: ev.viewer, text: 'shared — the rescuer climbs faster! 🧗' });
     renderBars();
   });
   TikLive.on('join', function (ev) {
     state.viewersJoined++;
+    reNote(516, ''); reFloater(516, 300, '👋 ' + ev.viewer.name + ' joined!', '#fed7aa', 42);
     feed.push({ viewer: ev.viewer, text: 'joined the escape! Vote 1/2/3 on upgrades, gift to help — or send zombies 🧟' });
   });
 
@@ -491,6 +637,7 @@
   setInterval(function () {
     if (!TikLive.isConnected()) return; // disconnect pauses the run; health/floor intact
     var now = Date.now();
+    reTick(now);
     if (state.phase === 'dead' && now >= state.phaseUntil) { restartBuilding(); return; }
     if (state.phase === 'roof' && now >= state.phaseUntil) {
       if (SETTINGS.autoStartNextBuilding) nextBuilding();
@@ -501,6 +648,7 @@
     if (state.vote) {
       var left = Math.max(0, Math.ceil((state.vote.endsAt - now) / 1000));
       voteTimerEl.textContent = left + 's left';
+      voteTimerEl.classList.toggle('re2-pop', left <= 5);
       if (now >= state.vote.endsAt) resolveVote();
     }
     // zombie spawn queue, capped per second so gifts can't insta-swamp
@@ -518,6 +666,7 @@
     if (now - state.lastFireAt >= SETTINGS.fireTickMs && (state.phase === 'climbing' || state.phase === 'voting')) {
       state.lastFireAt = now;
       state.health -= SETTINGS.fireDamagePerTick;
+      if (state.health <= state.maxHealth * .35) reFloater(250, 360, '🔥 fire -' + SETTINGS.fireDamagePerTick, '#fdba74', 38);
       renderBars();
       if (state.health <= 0) { die(); return; }
     }
@@ -529,6 +678,9 @@
         state.climbProgress = 0;
         state.floor++;
         if (state.floor > SETTINGS.floorsPerBuilding) { reachRoof(); return; }
+        reNote(300, 'excited'); reFloater(300, 280, '🧗 FLOOR ' + state.floor + '!', '#fde047', 54);
+        reBurst(300, 460, ['#fde047', '#fdba74', '#ffffff'], 26); reComboBump(300, 420);
+        TikLive.audio.beep(520 + state.floor * 35, 100);
         if (SETTINGS.voteFloors.indexOf(state.floor) !== -1 && state.floor !== state.lastVoteFloor && !state.vote) {
           startVoteRound();
         }
@@ -554,6 +706,12 @@
         if (nearest.health <= 0) {
           state.zombies = state.zombies.filter(function (z) { return z !== nearest; });
           state.kills++;
+          reNote(nearest.x, 'excited');
+          reFloater(Math.min(900, nearest.x), 330, '💥 ' + SETTINGS.zombieTypes[nearest.typeIdx].name + ' DOWN!', '#fde047', 46);
+          reBurst(Math.min(900, nearest.x), 520, ['#a3e635', '#fde047', '#ffffff'], nearest.typeIdx >= 10 ? 42 : 26);
+          if (nearest.typeIdx >= 10) { reShake(7, 450); reCallout('👑 ELITE DOWN — ' + SETTINGS.zombieTypes[nearest.typeIdx].name.toUpperCase() + '!'); }
+          reComboBump(Math.min(900, nearest.x), 460);
+          TikLive.audio.pop();
           feed.push({ viewer: nearest.viewer || { name: nearest.name, photoUrl: '' }, text: '💥 ' + SETTINGS.zombieTypes[nearest.typeIdx].name + ' down!' });
           renderBars();
         }
@@ -635,6 +793,9 @@
       state.lastVoteFloor = 0;
       heliEl.classList.add('hidden');
       overlayEl.classList.add('hidden');
+      reCombo = 0; reBestCombo = 0; reHealthShown = state.health; reClimbShown = 0;
+      rePrevVoteCounts = [0, 0, 0]; rePrevVoteLeader = -1; reTensionKey = ''; reCtaCache = '';
+      reJuice.floaters = []; reJuice.bursts = []; reJuice.spawnAt = {};
       store.clear();
       renderBars();
       renderZombies();
@@ -656,6 +817,8 @@
   var ctx = canvas.getContext('2d');
   var TAU = Math.PI * 2;
   var W = 1032, H = 820;
+  var J = window.__reJuice || { floaters: [], bursts: [], shakeUntil: 0, shakeMag: 0, mood: '', moodUntil: 0, anticipateUntil: 0, lookX: 700, lastEventAt: Date.now(), spawnAt: {} };
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function resize() {
     var w = scene.clientWidth, h = scene.clientHeight;
     if (w > 50 && h > 50 && (canvas.width !== w || canvas.height !== h)) {
@@ -714,6 +877,7 @@
   }
   function floater(x, y, s, color, size) {
     floats.push({ x: x, y: y, s: s, color: color, size: size || 34, life: 0 });
+    if (floats.length > 4) floats.splice(0, floats.length - 4);
   }
   function drawParts(dt) {
     for (var i = parts.length - 1; i >= 0; i--) {
@@ -842,21 +1006,21 @@
     ctx.fillStyle = sky; ctx.fillRect(0, 0, W, groundY + 2);
     // stars
     for (var i = 0; i < 70; i++) {
-      var sx = seeded(i * 3 + 1) * W, sy = seeded(i * 3 + 2) * H * 0.34;
+      var sx = seeded(i * 3 + 1) * W + ((J.lookX - 516) / 516) * -14, sy = seeded(i * 3 + 2) * H * 0.34;
       ctx.globalAlpha = 0.35 + 0.6 * Math.abs(Math.sin(t * 1.4 + i));
       circ(sx, sy, seeded(i) * 2 + 0.8, '#fff7e0');
     }
     ctx.globalAlpha = 1;
     // moon + glow
-    var mx = W * 0.78, my = H * 0.13;
+    var mx = W * 0.78 + ((J.lookX - 516) / 516) * -22, my = H * 0.13;
     var mg = ctx.createRadialGradient(mx, my, 10, mx, my, 150);
     mg.addColorStop(0, 'rgba(255,240,200,.5)'); mg.addColorStop(1, 'rgba(255,240,200,0)');
     ctx.fillStyle = mg; ctx.fillRect(mx - 150, my - 150, 300, 300);
     circ(mx, my, 44, '#fdf3d0'); circ(mx - 14, my - 8, 9, '#ead9a8');
     circ(mx + 12, my + 14, 7, '#ead9a8'); circ(mx + 18, my - 16, 5, '#ead9a8');
     // distant skyline, two depths, lit windows
-    skyline(H * 0.52, '#2a1e42', 0.55, 11, t);
-    skyline(H * 0.60, '#1d1430', 0.8, 23, t);
+    ctx.save(); ctx.translate(((J.lookX - 516) / 516) * -12, 0); skyline(H * 0.52, '#2a1e42', 0.55, 11, t); ctx.restore();
+    ctx.save(); ctx.translate(((J.lookX - 516) / 516) * 16, 0); skyline(H * 0.60, '#1d1430', 0.8, 23, t); ctx.restore();
     // burning neighbour tower (right, behind window)
     var bx = W * 0.815, bw = 104, btop = H * 0.24;
     ctx.fillStyle = '#241631'; ctx.fillRect(bx, btop, bw, groundY - btop);
@@ -1134,12 +1298,18 @@
   // ---- rescuer (firefighter hero)
   function drawRescuer(x, groundY, t, s, fx) {
     var boost = s.boost, hurt = fx.hurt > 0, happy = fx.heal > 0;
+    var mood = Date.now() < J.moodUntil ? J.mood : (s.health <= s.maxHealth * .3 ? 'worried' : (Date.now() - J.lastEventAt > 25000 ? 'sleepy' : 'happy'));
+    if (mood === 'excited') happy = true;
     var bob = Math.abs(Math.sin(t * (boost ? 11 : 6.5))) * (boost ? 9 : 6);
     var y = groundY - bob;
     var step = Math.sin(t * (boost ? 11 : 6.5));
     var nearZombie = fx.nearestX < 720;
     ctx.save();
     if (hurt) ctx.translate((Math.random() - 0.5) * 7, 0);
+    var squash = 1 + Math.sin(t * (boost ? 11 : 6.5)) * .018;
+    if (Date.now() < J.anticipateUntil) squash *= .9;
+    if (mood === 'sleepy') squash *= .97;
+    ctx.translate(x, groundY); ctx.scale(2 - squash > 1.04 ? 1.04 : 2 - squash, squash); ctx.translate(-x, -groundY);
     ell(x, groundY + 8, 74, 15, 'rgba(0,0,0,.42)');
     // headlamp beam
     var beam = ctx.createLinearGradient(x + 30, y - 238, x + 430, y - 150);
@@ -1214,17 +1384,26 @@
       line(hx2 + 24, hy2 - 2, hx2 + 36, hy2 - 2, '#2c1a10', 4); }
     else {
       ell(hx2 + 9, hy2 - 2, 8, 10, '#fff'); ell(hx2 + 30, hy2 - 2, 7, 9, '#fff');
-      circ(hx2 + 13, hy2 - 1, 4.4, '#2c1a10'); circ(hx2 + 34, hy2 - 1, 4, '#2c1a10');
+      var lookPx = clamp((fx.nearestX - x) / 160, 1, 5);
+      circ(hx2 + 9 + lookPx, hy2 - 1, 4.4, '#2c1a10'); circ(hx2 + 30 + lookPx, hy2 - 1, 4, '#2c1a10');
       circ(hx2 + 14.5, hy2 - 3, 1.6, '#fff'); circ(hx2 + 35.5, hy2 - 3, 1.4, '#fff');
     }
-    line(hx2, hy2 - 16, hx2 + 17, hy2 - 11, '#3a2415', 6);
-    line(hx2 + 23, hy2 - 11, hx2 + 38, hy2 - 15, '#3a2415', 6);
+    if (mood === 'worried') { line(hx2, hy2 - 11, hx2 + 17, hy2 - 18, '#3a2415', 6); line(hx2 + 23, hy2 - 18, hx2 + 38, hy2 - 11, '#3a2415', 6); }
+    else if (mood === 'sleepy') { line(hx2, hy2 - 10, hx2 + 17, hy2 - 10, '#3a2415', 6); line(hx2 + 23, hy2 - 10, hx2 + 38, hy2 - 10, '#3a2415', 6); }
+    else if (mood === 'excited') { line(hx2, hy2 - 20, hx2 + 17, hy2 - 17, '#3a2415', 6); line(hx2 + 23, hy2 - 17, hx2 + 38, hy2 - 20, '#3a2415', 6); }
+    else { line(hx2, hy2 - 16, hx2 + 17, hy2 - 11, '#3a2415', 6); line(hx2 + 23, hy2 - 11, hx2 + 38, hy2 - 15, '#3a2415', 6); }
     // nose + mouth by mood
     line(hx2 + 24, hy2 + 4, hx2 + 29, hy2 + 13, '#c97e52', 4);
     if (happy) {
       ctx.strokeStyle = '#7a3b1e'; ctx.lineWidth = 5; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.arc(hx2 + 16, hy2 + 16, 14, 0.15, Math.PI - 0.5); ctx.stroke();
       ell(hx2 - 16, hy2 + 14, 10, 6, 'rgba(240,120,110,.55)');
+    } else if (mood === 'sleepy') {
+      ell(hx2 + 18, hy2 + 25, 8, 10, '#5b1030');
+      txt('Z', hx2 + 52, hy2 - 34 - (t % 1.6) * 16, 28, '#c4b5fd');
+    } else if (mood === 'worried') {
+      ctx.strokeStyle = '#7a3b1e'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(hx2 + 18, hy2 + 34, 12, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
     } else if (hurt || nearZombie) {
       ctx.fillStyle = '#fff'; rr(hx2 + 6, hy2 + 20, 26, 11, 4); ctx.fill();
       ctx.strokeStyle = '#7a3b1e'; ctx.lineWidth = 3; rr(hx2 + 6, hy2 + 20, 26, 11, 4); ctx.stroke();
@@ -1297,6 +1476,8 @@
   function drawZombie(z, groundY, t, flash) {
     var L = LOOKS[z.type] || LOOKS[0];
     var sc = (L.big || 1) * (z.rank === 2 ? 1.06 : 1);
+    var spawnAge = performance.now() - (J.spawnAt[z.name + '|' + z.type] || 0);
+    if (spawnAge < 450 && !reduced) sc *= .55 + .55 * (spawnAge / 450);
     var x = z.drawX != null ? z.drawX : z.x;
     var attacking = x <= 196;
     var phase = x * 0.045 + z.type * 1.7;
@@ -1414,8 +1595,9 @@
       var eyeY = L.droopy ? 2 : -4;
       ell(-20, eyeY, 9, L.scream ? 12 : 10, '#f4f7e8');
       ell(8, eyeY, 8, L.scream ? 11 : 9, '#f4f7e8');
-      circ(-24, eyeY + 1, 4.2, L.rankEye || '#b91c1c');
-      circ(4, eyeY + 1, 3.8, '#b91c1c');
+      var zLook = attacking ? -3 : -1.5;
+      circ(-20 + zLook, eyeY + 1, attacking ? 5 : 4.2, L.rankEye || '#b91c1c');
+      circ(8 + zLook, eyeY + 1, attacking ? 4.6 : 3.8, '#b91c1c');
       // heavy lids
       ctx.fillStyle = shade(L.skin, -16);
       ctx.beginPath(); ctx.ellipse(-20, eyeY - 7, 10, 6, 0, Math.PI, TAU); ctx.fill();
@@ -1445,7 +1627,7 @@
       poly([[-6, 17], [2, 17], [-2, 32]], '#fff');
       poly([[-16, 31], [-9, 31], [-13, 21]], '#f2e8d8');
     } else {
-      var open = 7 + Math.abs(Math.sin(t * 2.4 + z.type * 2)) * 8;
+      var open = (attacking ? 13 : 7) + Math.abs(Math.sin(t * 2.4 + z.type * 2)) * 8;
       ell(-12, 22, 15, open, '#4a1420');
       ctx.fillStyle = '#fff';
       ctx.fillRect(-24, 22 - open, 8, 7); ctx.fillRect(-12, 22 - open, 7, 6); ctx.fillRect(-2, 22 - open, 6, 5);
@@ -1539,6 +1721,8 @@
   var prevHp = {}, prevPos = {};
   var emberAcc = 0, smokeAcc = 0, confettiAcc = 0;
   function react(s, groundY, dt) {
+    while (J.floaters.length) { var jf = J.floaters.shift(); floater(jf.x, jf.y, jf.text, jf.color, jf.size); }
+    while (J.bursts.length) { var jb = J.bursts.shift(); burst(jb.x, jb.y, jb.n, jb.colors, 190, 0.9, 8, 280, 'star'); }
     fx.hurt = Math.max(0, fx.hurt - dt * 2.4);
     fx.heal = Math.max(0, fx.heal - dt * 1.4);
     fx.nearestX = 9999;
@@ -1568,6 +1752,10 @@
     s.zombies.forEach(function (z) {
       var key = z.name + '|' + z.type;
       seen[key] = true;
+      if (prevPos[key] == null) {
+        J.spawnAt[key] = performance.now();
+        burst(Math.min(940, z.x), groundY - 180, 18, ['#a3e635', '#f97316', '#ffffff'], 170, 0.8, 8, 280, 'star');
+      }
       if (prevHp[key] != null && z.hp < prevHp[key] - 0.01) {
         z.flash = 1;
         burst(z.x - 30, groundY - 190, 9, ['#fff', '#ffd166', '#a3e635'], 170, 0.5, 6, 320);
@@ -1611,6 +1799,10 @@
     react(s, groundY, dt);
     markLeadingCard();
 
+    ctx.fillStyle = '#1d1430'; ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    if (Date.now() < J.shakeUntil && !reduced) ctx.translate((Math.random() - .5) * J.shakeMag * 2, (Math.random() - .5) * J.shakeMag * 2);
+    else J.shakeMag = 0;
     drawScene(t, s, groundY);
     // passing heli silhouette in the window sky (idle life) / rescue heli on roof
     if (s.roof || s.overlay.indexOf('ESCAPED') === 0 || s.overlay.indexOf('CAMPAIGN') === 0) {
@@ -1659,6 +1851,7 @@
         life: 0, ttl: 2.6, size: 26, color: 'rgba(40,28,36,.55)', grav: -12, shape: 'smoke', rot: 0, vr: 0.2 });
     }
     drawParts(dt);
+    ctx.restore();
     // warm vignette
     var vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.34, W / 2, H / 2, H * 0.85);
     vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,4,8,.38)');

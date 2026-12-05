@@ -66,6 +66,9 @@
       state.likePulseCount += pulses;
       collectNow(pulses * SETTINGS.likePulseCollect);
       feed.push({ viewer: null, text: '❤️ ' + TikLive.fmtNum(batch) + ' likes — suction pulse! (' + pulses + 'x)' });
+      ppFloater(430, 560, '❤️ +' + TikLive.fmtNum(pulses * SETTINGS.likePulseCollect) + ' collected!', '#f9a8d4', 46);
+      ppBurst(430, 610, 24, ['#f9a8d4', '#7dd3fc', '#ffffff'], 1);
+      ppComboBump();
       TikLive.audio.pop();
     }
   });
@@ -94,6 +97,52 @@
   // cheap canvas rect; the rest of the pile exists only as a number.
   var deliveries = [];
   var pausedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  // ---- pass-2 juice state (presentation only; mechanics untouched)
+  var ppFloaters = [], ppParts = [], ppShakeUntil = 0, ppShakeMag = 0;
+  var ppCombo = 0, ppBestCombo = 0, ppLastHelpAt = 0, ppLastEventAt = Date.now(), ppEventCount = 0;
+  var ppCollectedShown = null, ppBankShown = null, ppTensionKey = '', ppCtaText = '';
+  var ppAnticipateUntil = 0, ppMoodOverride = '', ppMoodUntil = 0, ppLookX = 548;
+  var ppCraneAt = 0, ppPrevBlaster = 1;
+  var ppCalloutEl = document.getElementById('pp-callout');
+  var ppComboEl = document.getElementById('pp-combo');
+  var ppCtaEl = document.getElementById('pp-cta');
+  var ppCalloutTimer = null;
+  function ppFloater(x, y, text, color, size) {
+    ppFloaters.push({ x: x, y: y, text: text, color: color || '#fff', size: size || 46, at: Date.now() });
+    if (ppFloaters.length > 12) ppFloaters.shift();
+  }
+  function ppBurst(x, y, n, colors, power) {
+    if (pausedMotion.matches) return;
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * 6.2832, sp = (80 + Math.random() * 280) * (power || 1);
+      ppParts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 180, life: 0, ttl: .75 + Math.random() * .8,
+        size: 5 + Math.random() * 9, color: colors[i % colors.length], rot: Math.random() * 6.28, vr: (Math.random() - .5) * 10 });
+    }
+    if (ppParts.length > 220) ppParts.splice(0, ppParts.length - 220);
+  }
+  function ppShake(mag, ms) { if (!pausedMotion.matches) { ppShakeMag = mag; ppShakeUntil = Date.now() + ms; } }
+  function ppCallout(text, ms) {
+    ppCalloutEl.textContent = text;
+    ppCalloutEl.className = 'show';
+    clearTimeout(ppCalloutTimer);
+    ppCalloutTimer = setTimeout(function () { ppCalloutEl.className = 'hidden'; }, ms || 2400);
+  }
+  function ppComboBump() {
+    var now = Date.now();
+    if (now - ppLastHelpAt > 9000) ppCombo = 0;
+    ppLastHelpAt = now; ppCombo++; ppBestCombo = Math.max(ppBestCombo, ppCombo);
+    if (ppCombo >= 3) {
+      ppComboEl.textContent = '🎁 PRESENT RUSH x' + ppCombo;
+      ppComboEl.className = 'show';
+      // combo badge carries the streak; no duplicate floater
+      TikLive.audio.beep(600 + ppCombo * 65, 90);
+    }
+  }
+  function ppNoteEvent() { ppLastEventAt = Date.now(); ppEventCount++; }
+  var ppMuteBtn = document.getElementById('pp-mute');
+  function ppSyncMute() { ppMuteBtn.textContent = TikLive.audio.isMuted() ? '🔇' : '🔊'; }
+  ppMuteBtn.addEventListener('click', function () { TikLive.audio.setMuted(!TikLive.audio.isMuted()); ppSyncMute(); });
+  ppSyncMute();
   var animationTime = 0;
   var pool = []; // {x, y, w, h, color, ribbon, rot}
   var particles = []; // fireworks / pops: {x, y, vx, vy, life, color, size}
@@ -110,7 +159,7 @@
         w: w, h: h,
         color: COLORS[Math.floor(Math.random() * COLORS.length)],
         ribbon: COLORS[Math.floor(Math.random() * COLORS.length)],
-        rot: (Math.random() - 0.5) * 0.3
+        rot: (Math.random() - 0.5) * 0.3, bornAt: animationTime
       });
     }
     return add;
@@ -159,6 +208,10 @@
       state.nextUpgradeIdx++;
       feed.push({ viewer: null, text: '🔧 Workshop: bought ' + up.name + '! Blaster Lv ' + state.blasterLevel + ' (+' + up.rate + '/s)' });
       santaEl.textContent = 'Ho ho ho — new blaster! ' + up.name + ' online!';
+      ppFloater(300, 500, '🔧 ' + up.name + '!', '#fde047', 48);
+      ppBurst(300, 560, 40, ['#fde047', '#86efac', '#ffffff'], 1.3);
+      ppShake(5, 360); ppCallout('🔧 WORKSHOP UPGRADE: ' + up.name.toUpperCase() + '!');
+      workshopEl.classList.remove('pp-shop-pop'); void workshopEl.offsetWidth; workshopEl.classList.add('pp-shop-pop');
       TikLive.audio.chaChing();
       renderHUD();
     }
@@ -169,6 +222,10 @@
         state.milestonesHit.push(m);
         santaEl.textContent = 'Ho ho ho — ' + TikLive.fmtNum(m) + '!';
         feed.push({ viewer: null, text: '🎄 Milestone! ' + TikLive.fmtNum(m) + ' presents collected!' });
+        ppFloater(516, 300, '🎄 ' + TikLive.fmtNum(m) + '!', '#fde047', 64);
+        ppBurst(516, 430, 54, ['#fde047', '#86efac', '#f87171', '#ffffff'], 1.6);
+        ppShake(7, 500); ppCallout('🎄 MILESTONE — ' + TikLive.fmtNum(m) + ' PRESENTS!', 3200);
+        ppMoodOverride = 'proud'; ppMoodUntil = Date.now() + 2600;
         TikLive.audio.fanfare();
         burstFireworks(24);
       }
@@ -180,10 +237,13 @@
     state.finaleCount++;
     document.getElementById('pp-overlay-emoji').textContent = '🎄';
     document.getElementById('pp-overlay-title').textContent = 'SLEIGH FULL — 100,000 PRESENTS!';
-    document.getElementById('pp-overlay-sub').textContent = 'Santa collected every present. The sleigh is loaded and ready to fly!';
+    document.getElementById('pp-overlay-sub').textContent = 'Santa collected every present. The sleigh is loaded and ready to fly! Best present rush x' + ppBestCombo + ' • ' + TikLive.fmtNum(state.totalGifts) + ' gifts helped.';
     document.getElementById('pp-overlay-note').textContent = 'A fresh pile starts in ' + SETTINGS.finaleSeconds + 's…';
     overlayEl.classList.remove('hidden');
     santaEl.textContent = 'Ho ho ho — 100,000! Merry Christmas, chat!';
+    ppBurst(516, 400, 90, ['#fde047', '#86efac', '#f87171', '#7dd3fc', '#ffffff'], 2);
+    ppShake(10, 700); ppCallout('🎄 SLEIGH FULL — 100,000!', 3600);
+    ppMoodOverride = 'proud'; ppMoodUntil = Date.now() + 5000;
     TikLive.audio.fanfare();
     burstFireworks(80);
     save();
@@ -200,6 +260,8 @@
     pool.length = 0;
     overlayEl.classList.add('hidden');
     santaEl.textContent = 'Ho ho ho — a fresh pile! Keep the gifts coming!';
+    ppCombo = 0; ppBestCombo = 0; ppComboEl.className = 'hidden'; ppTensionKey = '';
+    ppCollectedShown = 0; ppCallout('🎁 FRESH PILE — 100,000 TO GO!');
     feed.push({ viewer: null, text: '🎁 A fresh pile has arrived — 100,000 more to go!' });
     renderHUD();
     save();
@@ -228,22 +290,60 @@
 
   // ------------------------------------------------------------ rendering
   function renderHUD() {
-    collectedEl.textContent = TikLive.fmtNum(state.collected);
+    if (ppCollectedShown === null) ppCollectedShown = state.collected;
+    if (ppBankShown === null) ppBankShown = state.sleighBanked;
+    var ppCollectedDiff = state.collected - ppCollectedShown;
+    ppCollectedShown += ppCollectedDiff * 0.35;
+    if (Math.abs(state.collected - ppCollectedShown) < 1) ppCollectedShown = state.collected;
+    var ppBankDiff = state.sleighBanked - ppBankShown;
+    ppBankShown += ppBankDiff * 0.35;
+    if (Math.abs(state.sleighBanked - ppBankShown) < 1) ppBankShown = state.sleighBanked;
+    collectedEl.textContent = TikLive.fmtNum(Math.round(ppCollectedShown));
+    collectedEl.classList.toggle('pp-pop', Math.abs(ppCollectedDiff) > 120);
     bar.set(state.collected, SETTINGS.presentTarget);
     pileEl.textContent = 'Pile: ' + TikLive.fmtNum(state.pile);
     rateEl.textContent = 'Collecting: ' + TikLive.fmtNum(collectRate()) + '/s';
     blasterEl.textContent = '🔫 Blaster Lv ' + state.blasterLevel;
+    if (state.blasterLevel !== ppPrevBlaster) {
+      ppPrevBlaster = state.blasterLevel;
+      blasterEl.classList.remove('pp-rankup'); void blasterEl.offsetWidth; blasterEl.classList.add('pp-rankup');
+    }
     var up = SETTINGS.blasterUpgrades[state.nextUpgradeIdx];
     workshopEl.textContent = up
       ? 'Workshop: next — ' + up.name + ' (' + TikLive.fmtNum(up.cost) + ' banked, +' + up.rate + '/s)'
       : 'Workshop: all upgrades owned — max blaster!';
-    sleighCountEl.textContent = TikLive.fmtNum(state.sleighBanked) + ' banked';
+    sleighCountEl.textContent = TikLive.fmtNum(Math.round(ppBankShown)) + ' banked';
+    sleighCountEl.classList.toggle('pp-pop', Math.abs(ppBankDiff) > 120);
     sleighBarEl.style.width = Math.min(100, (state.sleighBanked / SETTINGS.presentTarget) * 100) + '%';
     var now = Date.now();
     state.helpers = state.helpers.filter(function (h) { return h.until > now; });
     helpersEl.innerHTML = state.helpers.map(function (h) {
       return '<div class="pp-penguin">🐧<span class="pp-penguin-name">' + TikLive.escapeHtml(h.name) + '</span></div>';
     }).join('');
+    // persistent prompt: next milestone, next upgrade, and what each gift does
+    var ppNextMile = Math.min(SETTINGS.presentTarget, (Math.floor(state.collected / SETTINGS.milestoneInterval) + 1) * SETTINGS.milestoneInterval);
+    var ppToMile = Math.max(0, ppNextMile - state.collected);
+    var ppUp = SETTINGS.blasterUpgrades[state.nextUpgradeIdx];
+    var ppToUp = ppUp ? Math.max(0, ppUp.cost - state.sleighBanked) : 0;
+    workshopEl.classList.toggle('pp-near', !!ppUp && state.sleighBanked >= ppUp.cost * 0.8);
+    var ppNextCta = state.finaleShown ? '🎄 Sleigh full! Fresh pile incoming…'
+      : ppToMile <= 1000 ? '🔥 ' + TikLive.fmtNum(ppToMile) + ' to the ' + TikLive.fmtNum(ppNextMile) + ' milestone! ❤️ 10 likes = suction pulse'
+      : ppUp && ppToUp <= ppUp.cost * 0.2 ? '🔧 ' + TikLive.fmtNum(ppToUp) + ' banked to ' + ppUp.name + '! 🎁 gifts = presents'
+      : '🎁 Gift = presents (1 coin = 1) • 🐧 Small = penguin • 🪝 Medium = crane −200 • 🎆 Large = fireworks • ❤️ 10 likes = pulse';
+    if (ppNextCta !== ppCtaText) { ppCtaText = ppNextCta; ppCtaEl.textContent = ppNextCta; }
+    ppCtaEl.classList.toggle('pp-attract', Date.now() - ppLastEventAt > 18000 || ppEventCount === 0);
+    var ppKey = state.finaleShown ? ''
+      : SETTINGS.presentTarget - state.collected <= 5000 ? 'finale'
+      : ppToMile <= 1000 ? 'mile:' + ppNextMile
+      : ppUp && state.sleighBanked >= ppUp.cost * 0.8 ? 'upgrade:' + ppUp.name
+      : state.pile >= 20000 ? 'buried' : '';
+    if (ppKey && ppKey !== ppTensionKey) {
+      if (ppKey === 'finale') ppCallout('🎄 ' + TikLive.fmtNum(SETTINGS.presentTarget - state.collected) + ' TO A FULL SLEIGH!', 3200);
+      else if (ppKey.indexOf('mile:') === 0) ppCallout('🔥 ' + TikLive.fmtNum(ppToMile) + ' TO THE MILESTONE!');
+      else if (ppKey.indexOf('upgrade:') === 0) ppCallout('🔧 ' + ppUp.name.toUpperCase() + ' ALMOST AFFORDABLE!');
+      else ppCallout('🎁 PILE IS HUGE — SEND PENGUINS + CRANES!');
+    }
+    ppTensionKey = ppKey;
   }
   // ------------------------------------------------------------ drawing (presentation)
   function rnd(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
@@ -428,8 +528,9 @@
       ellipse(bx, by + 8, 5.5, 7, on ? bulbColors[b % 5] : '#475569');
     }
   }
-  function drawSanta(x, groundY, t, excited) {
-    var bob = Math.sin(t * 2.2) * 4;
+  function drawSanta(x, groundY, t, mood) {
+    var excited = mood === true || mood === 'excited' || mood === 'proud';
+    var bob = mood === 'proud' ? -Math.abs(Math.sin(t * 5)) * 16 : mood === 'sleepy' ? Math.sin(t * 1.1) * 2 : Math.sin(t * 2.2) * 4;
     var y = groundY + bob;
     ellipse(x, groundY + 10, 104, 17, 'rgba(70,90,140,.35)');
     ctx.save(); ctx.translate(x, y);
@@ -461,7 +562,7 @@
     ctx.fillStyle = '#fbbf24'; rr(-24, -130, 48, 22, 5); ctx.fill();
     ctx.fillStyle = '#292524'; rr(-14, -125, 28, 12, 3); ctx.fill();
     // left arm waving (both up when excited)
-    var wave = excited ? Math.sin(t * 9) * 0.4 : Math.sin(t * 3.2) * 0.28;
+    var wave = excited ? Math.sin(t * 9) * 0.4 : mood === 'sleepy' ? Math.sin(t * 1.2) * 0.08 : Math.sin(t * 3.2) * 0.28;
     ctx.save(); ctx.translate(-66, -224); ctx.rotate(2.35 + wave);
     ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 38; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(6, 78); ctx.stroke();
@@ -474,7 +575,7 @@
     });
     ctx.restore();
     // right arm holding the toy blaster toward the pile
-    var aim = excited ? -1.9 + Math.sin(t * 9) * 0.25 : -1.25 + Math.sin(t * 2.2) * 0.07;
+    var aim = excited ? -1.9 + Math.sin(t * 9) * 0.25 : mood === 'sleepy' ? -0.55 : mood === 'worried' ? -1.05 + Math.sin(t * 7) * 0.05 : -1.25 + Math.sin(t * 2.2) * 0.07;
     ctx.save(); ctx.translate(66, -224); ctx.rotate(aim);
     ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 38; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(6, 80); ctx.stroke();
@@ -505,14 +606,14 @@
     // face
     ellipse(-54, hy - 8, 12, 16, '#f7c59a'); ellipse(54, hy - 8, 12, 16, '#f7c59a');
     ellipse(0, hy - 16, 54, 50, '#f9cfa8');
-    var blink = (t % 3.6) < 0.12;
+    var blink = mood === 'sleepy' ? (t % 2.8) < 0.62 : mood === 'proud' ? (t % 1.7) < 0.16 : (t % 3.6) < 0.12;
     [-21, 21].forEach(function (ex) {
       if (blink) {
         ctx.strokeStyle = '#33241a'; ctx.lineWidth = 4; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(ex - 9, hy - 18); ctx.lineTo(ex + 9, hy - 18); ctx.stroke();
       } else {
         ellipse(ex, hy - 20, 11, 12, '#ffffff');
-        ellipse(ex + 2, hy - 18, 6, 7, '#33241a');
+        var ppLook = Math.max(-4, Math.min(4, (ppLookX - x) / 110)); ellipse(ex + ppLook, hy - 18, 6, mood === 'worried' ? 8 : 7, '#33241a');
         ellipse(ex + 4, hy - 21, 2.2, 2.2, '#ffffff');
       }
       // round gold glasses
@@ -523,8 +624,16 @@
     ctx.beginPath(); ctx.moveTo(-4, hy - 22); ctx.lineTo(4, hy - 22); ctx.stroke();
     // bushy white brows
     ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 10; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-36, hy - 42); ctx.quadraticCurveTo(-21, hy - 50, -7, hy - 42); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(7, hy - 42); ctx.quadraticCurveTo(21, hy - 50, 36, hy - 42); ctx.stroke();
+    if (mood === 'worried') {
+      ctx.beginPath(); ctx.moveTo(-36, hy - 48); ctx.lineTo(-7, hy - 38); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(36, hy - 48); ctx.lineTo(7, hy - 38); ctx.stroke();
+    } else if (mood === 'sleepy') {
+      ctx.beginPath(); ctx.moveTo(-36, hy - 38); ctx.lineTo(-7, hy - 36); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(7, hy - 36); ctx.lineTo(36, hy - 38); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.moveTo(-36, hy - 42); ctx.quadraticCurveTo(-21, hy - 52, -7, hy - 42); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(7, hy - 42); ctx.quadraticCurveTo(21, hy - 52, 36, hy - 42); ctx.stroke();
+    }
     // nose + cheeks
     ellipse(0, hy - 2, 11, 9, '#f0917a');
     ellipse(-3, hy - 5, 4, 3, 'rgba(255,255,255,.7)');
@@ -534,7 +643,8 @@
     ctx.fillStyle = '#f8fafc';
     ctx.beginPath(); ctx.ellipse(-17, hy + 14, 20, 10, 0.35, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.ellipse(17, hy + 14, 20, 10, -0.35, 0, Math.PI * 2); ctx.fill();
-    if (excited) { ellipse(0, hy + 28, 12, 14, '#7c2d12'); ellipse(0, hy + 34, 7, 6, '#f472b6'); }
+    if (mood === 'sleepy') { ellipse(0, hy + 30, 10, 13, '#7c2d12'); ellipse(0, hy + 36, 6, 5, '#f472b6'); }
+    else if (excited) { ellipse(0, hy + 28, 12, 14, '#7c2d12'); ellipse(0, hy + 34, 7, 6, '#f472b6'); }
     else {
       ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 5;
       ctx.beginPath(); ctx.arc(0, hy + 16, 15, Math.PI * 0.2, Math.PI * 0.8); ctx.stroke();
@@ -556,6 +666,14 @@
     ctx.fillStyle = 'rgba(148,163,184,.3)'; ctx.fillRect(-62, hy - 46, 124, 6);
     sparkle(-34, hy - 92, 10, 0.7 + Math.sin(t * 5) * 0.3);
     ctx.restore();
+    if (mood === 'sleepy') {
+      ctx.fillStyle = 'rgba(186,230,253,.95)'; ctx.font = '900 34px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Z', x + 92, y - 390 + Math.sin(t * 2) * 6);
+      ctx.font = '900 46px system-ui, sans-serif';
+      ctx.fillText('Z', x + 122, y - 436 + Math.sin(t * 2 + 1) * 7);
+      ctx.textAlign = 'left';
+    }
+    if (mood === 'proud') { sparkle(x - 92, y - 360, 15, .9, '#fde047'); sparkle(x + 96, y - 318, 13, .8, '#86efac'); }
     return { handX: handX, handY: handY };
   }
   function drawBlaster(x, y, t, excited) {
@@ -592,12 +710,15 @@
     ctx.textAlign = 'left';
     ctx.restore();
   }
-  function drawPenguin(x, groundY, t, idx, name) {
+  function drawPenguin(x, groundY, t, idx, name, helper) {
     var scarves = ['#dc2626', '#2563eb', '#16a34a', '#9333ea', '#d97706'];
     var waddle = Math.sin(t * 6 + idx * 1.8) * 0.07;
     var hop = Math.abs(Math.sin(t * 6 + idx * 1.8)) * 7;
     ellipse(x, groundY + 6, 52, 11, 'rgba(70,90,140,.35)');
-    ctx.save(); ctx.translate(x, groundY - hop); ctx.rotate(waddle);
+    var ppAge = helper && helper.bornAt ? (Date.now() - helper.bornAt) / 1000 : 1;
+    var ppPop = ppAge < .45 ? .35 + (ppAge / .45) * .82 : 1 + Math.max(0, .17 - (ppAge - .45) * .35);
+    var ppTired = helper && helper.until - Date.now() < 5000;
+    ctx.save(); ctx.translate(x, groundY - hop); ctx.rotate(waddle); ctx.scale(ppPop, ppPop);
     // feet
     ellipse(-20, -4, 17, 8, '#f59e0b'); ellipse(20, -4, 17, 8, '#f59e0b');
     // body + belly
@@ -619,13 +740,13 @@
     drawParcel({ x: idx * 31 + 5, y: 9, w: 34, h: 28, color: COLORS[idx % COLORS.length], ribbon: '#fde047' }, 58, -58, 0.12, 1);
     // face
     ellipse(0, -122, 34, 30, '#f8fafc');
-    var blink = ((t + idx * 0.6) % 3.3) < 0.11;
+    var blink = ppTired ? ((t + idx * 0.6) % 2.6) < 0.5 : ((t + idx * 0.6) % 3.3) < 0.11;
     [-13, 13].forEach(function (ex) {
       if (blink) {
         ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(ex - 6, -128); ctx.lineTo(ex + 6, -128); ctx.stroke();
       } else {
-        ellipse(ex, -129, 6.5, 8, '#0f172a');
+        ellipse(ex + Math.max(-3, Math.min(3, (ppLookX - x) / 150)), -129, 6.5, 8, '#0f172a');
         ellipse(ex + 2, -132, 2.2, 2.2, '#ffffff');
       }
     });
@@ -819,12 +940,22 @@
     var W = canvas.width, H = canvas.height;
     var t = pausedMotion.matches ? 0 : animationTime / 1000;
     var excited = particles.length > 14;
+    var ppMood = Date.now() < ppMoodUntil ? ppMoodOverride
+      : excited ? 'excited'
+      : SETTINGS.presentTarget - state.collected <= 5000 ? 'proud'
+      : state.pile >= 20000 ? 'worried'
+      : Date.now() - ppLastEventAt > 18000 ? 'sleepy' : 'happy';
     ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (Date.now() < ppShakeUntil && !pausedMotion.matches) {
+      var ppShK = Math.max(0, (ppShakeUntil - Date.now()) / 700);
+      ctx.translate((Math.random() - .5) * ppShakeMag * 2 * ppShK, (Math.random() - .5) * ppShakeMag * 1.4 * ppShK);
+    }
     // ---- night sky, aurora, stars, moon
     var sky = ctx.createLinearGradient(0, 0, 0, H);
     sky.addColorStop(0, '#141033'); sky.addColorStop(0.38, '#2b2568');
     sky.addColorStop(0.55, '#5b5aa8'); sky.addColorStop(0.62, '#c7d2fe'); sky.addColorStop(1, '#f8fafc');
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = sky; ctx.fillRect(-40, -40, W + 80, H + 80);
     for (var aur = 0; aur < 3; aur++) {
       ctx.save(); ctx.globalAlpha = 0.16 - aur * 0.04;
       ctx.fillStyle = aur === 1 ? '#f0abfc' : '#4ade80';
@@ -864,11 +995,12 @@
       ctx.lineTo(pt[0] + 12, pt[1] + 30); ctx.lineTo(pt[0], pt[1] + 42); ctx.lineTo(pt[0] - 14, pt[1] + 28);
       ctx.closePath(); ctx.fill();
     });
-    for (var bt = 0; bt < 15; bt++) pineTree(24 + bt * 72, 486, 104 + rnd(bt * 5) * 56, '#2c3e63', false, t, bt * 13);
+    var ppPar = pausedMotion.matches ? 0 : Math.sin(t * .45) * 9;
+    for (var bt = 0; bt < 15; bt++) pineTree(24 + bt * 72 + ppPar, 486, 104 + rnd(bt * 5) * 56, '#2c3e63', false, t, bt * 13);
     drawCabin(t);
-    pineTree(430, 492, 196, '#14532d', true, t, 71);
-    pineTree(958, 498, 168, '#14532d', true, t, 97);
-    pineTree(512, 496, 128, '#166534', false, t, 41);
+    pineTree(430 - ppPar * .6, 492, 196, '#14532d', true, t, 71);
+    pineTree(958 - ppPar * .6, 498, 168, '#14532d', true, t, 97);
+    pineTree(512 - ppPar * .6, 496, 128, '#166534', false, t, 41);
     // ---- snow field with drifts + sparkle + path
     var snow = ctx.createLinearGradient(0, 450, 0, H);
     snow.addColorStop(0, '#eef2ff'); snow.addColorStop(0.35, '#f8fafc'); snow.addColorStop(1, '#dbeafe');
@@ -904,7 +1036,12 @@
     ellipse(548, 716, 448, 196, 'rgba(191,219,254,.5)');
     ellipse(548, 700, 420, 182, 'rgba(255,255,255,.75)');
     var sorted = pool.slice().sort(function (a, b) { return a.y - b.y; });
-    sorted.forEach(function (p) { drawParcel(p, p.x + p.w / 2, p.y + p.h / 2, p.rot, 1); });
+    sorted.forEach(function (p) {
+      var ppParcelAge = p.bornAt ? (animationTime - p.bornAt) / 450 : 1;
+      var ppParcelScale = ppParcelAge < 1 ? .45 + ppParcelAge * .72 : 1;
+      var ppParcelBounce = ppParcelAge < 1 ? -Math.sin(ppParcelAge * Math.PI) * 18 : 0;
+      drawParcel(p, p.x + p.w / 2, p.y + p.h / 2 + ppParcelBounce, p.rot, ppParcelScale);
+    });
     // sleigh + reindeer (right), deliveries arc into the sack
     drawSleigh(872, 806, t);
     drawReindeer(672, 812, t);
@@ -924,7 +1061,16 @@
       sparkle(dx + 18, dy - 16, 10, 0.8);
     });
     // Santa + suction stream to the pile
-    var santa = drawSanta(172, 862, t, excited);
+    ctx.save();
+    if (Date.now() < ppAnticipateUntil && !pausedMotion.matches) {
+      var ppAnt = Math.sin((ppAnticipateUntil - Date.now()) / 650 * 3.14);
+      ctx.translate(172, 862); ctx.scale(1 + ppAnt * .09, 1 - ppAnt * .11); ctx.translate(-172, -862);
+    } else if (!pausedMotion.matches) {
+      var ppBreath = Math.sin(t * 2.2) * .011;
+      ctx.translate(172, 862); ctx.scale(1 + ppBreath, 1 - ppBreath); ctx.translate(-172, -862);
+    }
+    var santa = drawSanta(172, 862, t, ppMood);
+    ctx.restore();
     ctx.strokeStyle = 'rgba(56,189,248,.5)'; ctx.lineWidth = 4; ctx.setLineDash([4, 16]);
     ctx.lineDashOffset = animationTime / 12;
     [-46, 0, 46].forEach(function (off) {
@@ -935,24 +1081,29 @@
     });
     ctx.setLineDash([]);
     var tips = ['Gifts = presents!', '10 likes = suction!', 'Small gift = penguin!', 'Ho ho ho!'];
-    var bubble = excited ? 'Ho ho ho — fireworks!' : state.helpers.length ? 'Thanks, penguins!' : tips[Math.floor(t / 6) % tips.length];
+    var bubble = ppMood === 'sleepy' ? 'Anyone there…?'
+      : ppMood === 'proud' ? 'Almost a full sleigh!'
+      : ppMood === 'worried' ? 'So many presents!'
+      : excited ? 'Ho ho ho — fireworks!' : state.helpers.length ? 'Thanks, penguins!' : tips[Math.floor(t / 6) % tips.length];
     speechBubble(252, 396, bubble);
     // helper penguins along the front
     var now = Date.now();
     state.helpers.filter(function (h) { return h.until > now; }).slice(0, 5).forEach(function (h, hi) {
-      drawPenguin(356 + hi * 122, 868, t, hi, h.name);
+      drawPenguin(356 + hi * 122, 868, t, hi, h.name, h);
     });
     // crane claw (canvas version; DOM emoji stays hidden)
     if (!clawEl.classList.contains('hidden')) {
-      var clawY = 240 + Math.sin(t * 4.6) * 46;
-      var clawX = 548;
+      var ppCraneP = Math.min(1, Math.max(0, (Date.now() - ppCraneAt) / 1200));
+      var ppCraneEase = ppCraneP < .42 ? ppCraneP / .42 : ppCraneP < .62 ? 1 : 1 - (ppCraneP - .62) / .38;
+      var clawY = 90 + ppCraneEase * 230 + Math.sin(t * 4.6) * 8;
+      var clawX = 548 + Math.sin(t * 2.2) * 14;
       ctx.strokeStyle = '#334155'; ctx.lineWidth = 8; ctx.setLineDash([14, 10]);
       ctx.beginPath(); ctx.moveTo(clawX, 0); ctx.lineTo(clawX, clawY); ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = '#475569'; rr(clawX - 44, clawY, 88, 40, 12); ctx.fill();
       ctx.fillStyle = '#f59e0b'; ctx.fillRect(clawX - 44, clawY + 14, 88, 10);
       ellipse(clawX, clawY + 20, 11, 11, '#fde047');
-      var open = 0.55 + Math.sin(t * 4.6 + 1.2) * 0.3;
+      var open = ppCraneP < .42 ? .85 : ppCraneP < .62 ? .18 : .45;
       [-1, 1].forEach(function (side) {
         ctx.strokeStyle = '#64748b'; ctx.lineWidth = 15; ctx.lineCap = 'round';
         ctx.beginPath();
@@ -994,6 +1145,28 @@
       ellipse(pt.x, pt.y, pt.size * 0.35, pt.size * 0.35, '#ffffff');
       ctx.restore();
     });
+    // foreground pine silhouettes drift opposite the back forest = parallax
+    ctx.save(); ctx.globalAlpha = .88;
+    pineTree(-18 - ppPar * 2.4, 902, 250, '#0f2f22', false, t, 131);
+    pineTree(W + 22 - ppPar * 2.4, 906, 230, '#0f2f22', false, t, 149);
+    ctx.restore();
+    // gravity bursts + floating score text
+    ppParts.forEach(function (p) {
+      ctx.save(); ctx.globalAlpha = Math.max(0, 1 - p.life / p.ttl);
+      ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      sparkle(0, 0, p.size, 1, p.color);
+      ctx.restore();
+    });
+    ppFloaters = ppFloaters.filter(function (f) { return Date.now() - f.at < 1600; });
+    ppFloaters.forEach(function (f) {
+      var age = (Date.now() - f.at) / 1600;
+      var pop = age < .16 ? .6 + age / .16 * .55 : 1.15 - Math.min(.15, (age - .16) * .4);
+      ctx.save(); ctx.translate(f.x, f.y - age * 112); ctx.scale(pop, pop);
+      ctx.globalAlpha = age > .72 ? 1 - (age - .72) / .28 : 1;
+      ctx.font = '900 ' + f.size + 'px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(30,16,51,.92)'; ctx.strokeText(f.text, 0, 0);
+      ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0); ctx.restore();
+    });
     // snowfall
     if (!pausedMotion.matches) {
       for (var fl = 0; fl < 95; fl++) {
@@ -1007,7 +1180,8 @@
     // soft vignette
     var vig = ctx.createRadialGradient(W / 2, H / 2, 360, W / 2, H / 2, 780);
     vig.addColorStop(0, 'rgba(20,16,51,0)'); vig.addColorStop(1, 'rgba(20,16,51,.30)');
-    ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = vig; ctx.fillRect(-40, -40, W + 80, H + 80);
+    ctx.restore();
   }
   function floatPresent(name) {
     if (floatersEl.children.length >= 8) floatersEl.removeChild(floatersEl.firstChild);
@@ -1020,47 +1194,70 @@
 
   // ------------------------------------------------------------ events
   TikLive.on('join', function (ev) {
+    ppNoteEvent(); ppLookX = 300;
+    ppFloater(300, 600, '👋 ' + ev.viewer.name, '#bae6fd', 40);
     feed.push({ viewer: ev.viewer, text: 'joined the pile! No sign-up needed — gifts, likes and comments all help 🎅' });
   });
   TikLive.on('comment', function (ev) {
+    ppNoteEvent(); ppLookX = 548;
     state.totalComments++;
+    ppBurst(548, 560, 16, ['#fde047', '#86efac', '#ffffff'], .85);
     floatPresent(ev.viewer.name); // commenter's name rides on a floating present
     feed.push({ viewer: ev.viewer, text: ev.text });
   });
   TikLive.on('like', function (ev) {
+    ppNoteEvent(); ppLookX = 548;
     var n = ev.count || 1;
     state.totalLikes += n;
+    if (n >= 20) ppFloater(430, 520, '❤️ ' + n + ' likes!', '#f9a8d4', 44);
     likeMeter.add(n);
   });
   TikLive.on('gift', function (ev) {
+    ppNoteEvent(); ppLookX = 548;
     state.totalGifts++;
     var coins = ev.coins || 0;
     var n = Math.round(coins * SETTINGS.giftToPresentRate);
     var tier = ev.tier || TikLive.tier(coins);
+    ppAnticipateUntil = Date.now() + 650;
+    if (tier !== 'large') ppFloater(516, 250, (tier === 'small' ? '🐧 penguin' : '🪝 crane') + ' incoming…', '#fef3c7', 44);
+    ppFloater(650, 520, '+' + TikLive.fmtNum(n) + ' presents!', '#fde047', 48);
+    ppBurst(548, 560, tier === 'large' ? 44 : 24, ['#fde047', '#86efac', '#f87171', '#ffffff'], tier === 'large' ? 1.5 : 1);
+    TikLive.audio.beep(tier === 'large' ? 880 : tier === 'medium' ? 660 : 520, 110);
     addPresents(n, ev.viewer);
     queue.push({
       run: function () {
         if (tier === 'small') {
           // helper penguin, auto-collects for 30s (cap on visible penguins)
           if (state.helpers.length < SETTINGS.maxPenguins) {
-            state.helpers.push({ name: ev.viewer.name, until: Date.now() + SETTINGS.penguinDurationSeconds * 1000 });
+            state.helpers.push({ name: ev.viewer.name, bornAt: Date.now(), until: Date.now() + SETTINGS.penguinDurationSeconds * 1000 });
           } else {
-            state.helpers[0].until = Date.now() + SETTINGS.penguinDurationSeconds * 1000;
+            state.helpers[0].until = Date.now() + SETTINGS.penguinDurationSeconds * 1000; state.helpers[0].bornAt = Date.now();
           }
           feed.push({ viewer: ev.viewer, text: '🐧 sent a helper penguin! It collects for ' + SETTINGS.penguinDurationSeconds + 's' });
+          ppFloater(430, 650, '🐧 ' + ev.viewer.name + ' penguin!', '#bae6fd', 44);
+          ppBurst(430, 720, 26, ['#bae6fd', '#ffffff', '#fde047'], 1);
+          ppComboBump(); ppCallout('🐧 HELPER PENGUIN DEPLOYED!');
           TikLive.audio.pop();
         } else if (tier === 'medium') {
           // crane claw grabs a burst at once
+          ppCraneAt = Date.now();
           clawEl.classList.remove('hidden');
           setTimeout(function () { clawEl.classList.add('hidden'); }, 1200);
           state.craneGrabs++;
           collectNow(SETTINGS.craneBurst);
           feed.push({ viewer: ev.viewer, text: '🪝 crane claw grabbed ' + TikLive.fmtNum(SETTINGS.craneBurst) + ' presents at once!' });
+          ppFloater(548, 430, '🪝 −' + TikLive.fmtNum(SETTINGS.craneBurst) + ' grabbed!', '#fde047', 54);
+          ppBurst(548, 620, 42, ['#ffffff', '#fde047', '#86efac'], 1.35);
+          ppShake(7, 460); ppComboBump(); ppCallout('🪝 CRANE CLAW GRAB!');
           TikLive.audio.thud();
         } else {
           // large gift: fireworks celebration, visual + sound only
           burstFireworks(60);
           feed.push({ viewer: ev.viewer, text: '🎆 FIREWORKS! What a gift!' });
+          // callout carries the fireworks banner
+          ppBurst(516, 380, 56, ['#f0abfc', '#fde047', '#7dd3fc', '#ffffff'], 1.7);
+          ppShake(8, 560); ppComboBump(); ppCallout('🎆 FIREWORKS FOR ' + ev.viewer.name.toUpperCase() + '!');
+          ppMoodOverride = 'excited'; ppMoodUntil = Date.now() + 2400;
           TikLive.audio.fanfare();
         }
         renderHUD();
@@ -1069,13 +1266,21 @@
     });
   });
   TikLive.on('follow', function (ev) {
+    ppNoteEvent(); ppLookX = 548;
     state.totalFollows++;
+    ppFloater(548, 470, '🎁 +' + SETTINGS.followBurst + ' follow burst!', '#bbf7d0', 46);
+    ppBurst(548, 560, 24, ['#86efac', '#fde047', '#ffffff'], 1);
+    ppComboBump();
     addPresents(SETTINGS.followBurst, null);
     feed.push({ viewer: ev.viewer, text: 'followed — +' + SETTINGS.followBurst + ' presents burst! 🎁' });
     renderHUD();
   });
   TikLive.on('share', function (ev) {
+    ppNoteEvent(); ppLookX = 548;
     state.totalShares++;
+    ppFloater(548, 470, '📣 +' + SETTINGS.shareBurst + ' share burst!', '#bae6fd', 46);
+    ppBurst(548, 560, 22, ['#7dd3fc', '#fde047', '#ffffff'], 1);
+    ppComboBump();
     addPresents(SETTINGS.shareBurst, null);
     feed.push({ viewer: ev.viewer, text: 'shared — +' + SETTINGS.shareBurst + ' presents burst! 🎁' });
     renderHUD();
@@ -1101,6 +1306,10 @@
     // particles
     particles.forEach(function (pt) { pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.08; pt.life--; });
     particles = particles.filter(function (pt) { return pt.life > 0; });
+    ppParts = ppParts.filter(function (p) {
+      p.life += 0.1; p.x += p.vx * 0.1; p.y += p.vy * 0.1; p.vy += 760 * 0.1; p.rot += p.vr * 0.1;
+      return p.life < p.ttl;
+    });
     renderHUD();
   }, 100);
   var lastFrame = performance.now();
@@ -1156,7 +1365,9 @@
       state.totalFollows = 0; state.totalShares = 0; state.likePulseCount = 0;
       state.craneGrabs = 0; state.fireworks = 0; state.pendingPresents = 0;
       state.collectFrac = 0;
-      pool.length = 0; particles = [];
+      pool.length = 0; particles = []; ppFloaters = []; ppParts = [];
+      ppCombo = 0; ppBestCombo = 0; ppComboEl.className = 'hidden'; ppTensionKey = '';
+      ppCollectedShown = 0; ppBankShown = 0; ppPrevBlaster = 1;
       overlayEl.classList.add('hidden');
       store.clear();
       addPresents(350, null);

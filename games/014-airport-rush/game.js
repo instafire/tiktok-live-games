@@ -120,6 +120,40 @@
   var overlayEl = document.getElementById('ap-overlay');
   document.getElementById('ap-fuel').appendChild(fuelBar.root);
   document.getElementById('ap-feed').appendChild(feed.root);
+  // ---- pass-2 juice state
+  var apFloaters = [], apShakeUntil = 0, apShakeMag = 0, apFuelShown = 0;
+  var apLastEventAt = Date.now(), apEventCount = 0, apStreak = 0, apStreakUntil = 0;
+  var apPrevVoteOrder = [], apTensionKey = '', apPrevPhase = 'boarding';
+  var apCalloutEl = document.getElementById('ap-callout');
+  var apComboEl = document.getElementById('ap-combo');
+  var apCtaEl = document.getElementById('ap-cta');
+  var apCalloutTimer = null;
+  function apFloater(x, y, text, color, size) {
+    apFloaters.push({ x: x, y: y, text: text, color: color || '#fff', size: size || 44, at: Date.now() });
+    if (apFloaters.length > 12) apFloaters.shift();
+  }
+  function apShake(mag, ms) { apShakeMag = mag; apShakeUntil = Date.now() + ms; }
+  function apCallout(text, good, ms) {
+    apCalloutEl.textContent = text;
+    apCalloutEl.className = 'show' + (good ? ' good' : '');
+    clearTimeout(apCalloutTimer);
+    apCalloutTimer = setTimeout(function () { apCalloutEl.className = 'hidden'; }, ms || 2500);
+  }
+  function apBumpStreak() {
+    var now = Date.now();
+    apStreak = now < apStreakUntil ? apStreak + 1 : 1;
+    apStreakUntil = now + 7000;
+    if (apStreak >= 3) {
+      apComboEl.textContent = '🧳 BOARDING RUSH x' + apStreak;
+      apComboEl.className = 'show';
+      TikLive.audio.beep(600 + apStreak * 70, 100);
+    }
+  }
+  function apNoteEvent() { apLastEventAt = Date.now(); apEventCount++; apBumpStreak(); }
+  var apMuteBtn = document.getElementById('ap-mute');
+  function apSyncMute() { apMuteBtn.textContent = TikLive.audio.isMuted() ? '🔇' : '🔊'; }
+  apMuteBtn.addEventListener('click', function () { TikLive.audio.setMuted(!TikLive.audio.isMuted()); apSyncMute(); });
+  apSyncMute();
 
   // ------------------------------------------------------------ helpers
   function rankFor(name) {
@@ -174,7 +208,11 @@
     flightEl.textContent = 'FLIGHT ' + state.flight;
     phaseEl.textContent = state.phase === 'boarding' ? 'BOARDING' : state.phase === 'flying' ? '✈ IN FLIGHT' : '🛬 LANDED';
     paxEl.textContent = '🧳 ' + state.boarded.length + ' aboard • ' + state.queue.length + ' in queue';
-    fuelBar.set(state.fuel, SETTINGS.fuelNeeded);
+    fuelBar.set(Math.round(apFuelShown), SETTINGS.fuelNeeded);
+    if (state.phase !== apPrevPhase) {
+      apPrevPhase = state.phase;
+      phaseEl.classList.remove('ap-pop'); void phaseEl.offsetWidth; phaseEl.classList.add('ap-pop');
+    }
     fuelBar.setLabel(state.phase === 'boarding' ? '⛽ FUEL' : '⛽ FUEL (next flight: ' + TikLive.fmtNum(state.nextFuel) + ')');
 
     // vote leaderboard, top 3
@@ -182,12 +220,35 @@
     var top = Object.keys(votes).map(function (n) {
       return { name: n, count: votes[n].count, firstAt: votes[n].firstAt };
     }).sort(function (a, b) { return b.count - a.count || a.firstAt - b.firstAt; }).slice(0, 3);
+    var apVoteOrder = top.map(function (v) { return v.name; });
     voteListEl.innerHTML = top.length
       ? top.map(function (v, i) {
-        return '<span class="ap-vote-chip' + (i === 0 ? ' ap-vote-lead' : '') + '">' + (i + 1) + '. ' +
+        var apPrevIdx = apPrevVoteOrder.indexOf(v.name);
+        var apRankCls = apPrevIdx > i ? ' ap-rankup' : '';
+        return '<span class="ap-vote-chip' + (i === 0 ? ' ap-vote-lead' : '') + apRankCls + '">' + (i === 1 ? '🥈 ' : i === 0 ? '🥇 ' : '🥉 ') + (i + 1) + '. ' +
           cityByName[v.name].flag + ' ' + TikLive.escapeHtml(v.name) + ' — ' + v.count + ' vote' + (v.count > 1 ? 's' : '') + '</span>';
       }).join('')
       : '<span class="ap-vote-none">No votes yet — comment a city name to vote!</span>';
+    apPrevVoteOrder = apVoteOrder;
+    // persistent prompt = the one action that matters right now
+    var apLead = top[0], apSecond = top[1];
+    apCtaEl.textContent = state.phase === 'flying' ? '✈️ In flight! 💬 Comment to queue + vote the NEXT city'
+      : state.phase === 'landed' ? '🛬 Landed! 💬 Comment to board the next flight'
+      : !state.boarded.length && !state.queue.length ? '💬 Comment to board! Then vote a city — Tokyo? Paris? Bali?'
+      : state.fuel >= SETTINGS.fuelNeeded ? '⛽ TANK FULL — last call! 🎁 Fast track to jump the queue!'
+      : state.fuel > SETTINGS.fuelNeeded * 0.8 ? '❤️ Almost there — likes finish the tank! 🗳️ Vote your city NOW'
+      : '💬 Comment = board + vote city  ❤️ Likes = fuel  🎁 Gifts = fast track / first class / captain';
+    apCtaEl.classList.toggle('ap-attract', Date.now() - apLastEventAt > 18000 || apEventCount === 0);
+    var apTKey = state.phase !== 'boarding' ? '' :
+      state.fuel >= SETTINGS.fuelNeeded && !state.boarded.length ? 'nopax' :
+      apLead && apSecond && apLead.count - apSecond.count <= 1 && apLead.count >= 2 ? 'closevote' :
+      state.fuel > SETTINGS.fuelNeeded * 0.85 ? 'almost' : '';
+    if (apTKey && apTKey !== apTensionKey) {
+      if (apTKey === 'nopax') apCallout('⚠️ TANK FULL, NO PASSENGERS!');
+      else if (apTKey === 'closevote') apCallout('🗳️ ' + apLead.name + ' vs ' + apSecond.name + ' — TOO CLOSE!');
+      else apCallout('⛽ ALMOST READY TO FLY!', true);
+    }
+    apTensionKey = apTKey;
 
     // plane windows: boarded faces, first class gets a gold frame
     var shown = state.boarded.slice(0, 12);
@@ -262,6 +323,8 @@
       jets: state.privateJets.map(function (j) { return j.viewer.name; })
     };
     var flag = cityByName[destName] ? cityByName[destName].flag : '✈️';
+    apCallout('🛫 TAKEOFF FOR ' + destName.toUpperCase() + '!', true, 3200);
+    apShake(9, 650); apFloater(540, 300, '🛫 ' + flag + ' ' + destName + '!', '#fef08a', 58);
     feed.push({ viewer: { name: 'Tower' }, text: '🛫 Flight ' + state.flight + ' taking off for ' + flag + ' ' + destName + ' with ' + state.boarded.length + ' passengers!' });
     TikLive.audio.fanfare();
     planeEl.classList.add('ap-takeoff');
@@ -283,6 +346,7 @@
       : '';
     document.getElementById('ap-overlay-note').textContent = 'Next flight boards in ' + state.postcardLeft + 's!';
     overlayEl.classList.remove('hidden');
+    apShake(6, 450); apCallout('🛬 WELCOME TO ' + pc.destination.toUpperCase() + '!', true, 3200);
     TikLive.audio.chaChing(); // camera-shutter stand-in on the postcard
     render();
   }
@@ -308,12 +372,14 @@
 
   // ------------------------------------------------------------ events
   TikLive.on('comment', function (ev) {
+    apNoteEvent();
     state.events++;
     var text = (ev.text || '').trim();
     var city = matchCity(text);
     var found = findTraveller(ev.viewer.name);
     if (!found) {
       var t = addTraveller(ev.viewer, false);
+      apFloater(300 + Math.random() * 480, 700, '🧳 ' + ev.viewer.name + ' boards!', '#bae6fd', 40);
       feed.push({ viewer: ev.viewer, text: 'joined the queue! 🧳 ' + (city ? 'Voted for ' + cityByName[city].flag + ' ' + city : 'Comment a city name to vote for the destination!') });
       TikLive.audio.pop();
     } else {
@@ -342,14 +408,20 @@
     render();
   });
   TikLive.on('like', function (ev) {
+    apNoteEvent();
     var n = ev.count || 1;
+    if (n >= 20) apFloater(640, 560, '⛽ +' + (n * SETTINGS.likeFuel) + ' FUEL', '#fde68a', 46);
     state.totalLikes += n;
     state.events++;
     addFuel(n * SETTINGS.likeFuel);
     render();
   });
   TikLive.on('gift', function (ev) {
+    apNoteEvent();
     state.totalGifts++;
+    var apTier0 = ev.tier || TikLive.tier(ev.coins);
+    TikLive.audio.beep(apTier0 === 'large' ? 1040 : apTier0 === 'medium' ? 820 : 600, 120);
+    apFloater(540, 240, ev.coins >= SETTINGS.privateJetMinCoins ? '🛩️ PRIVATE JET…' : apTier0 === 'large' ? '🧑‍✈️ CAPTAIN…' : apTier0 === 'medium' ? '🚛 FUEL TRUCK…' : '⚡ FAST TRACK…', '#fef08a', 46);
     state.events++;
     var tier = ev.tier || TikLive.tier(ev.coins);
     queue.push({
@@ -368,6 +440,8 @@
           } else {
             t = addTraveller(ev.viewer, true);
           }
+          apCallout('⚡ ' + ev.viewer.name + ' FAST-TRACKS TO THE FRONT!', true);
+          apFloater(205, 700, '⚡ ' + ev.viewer.name + '!', '#fde68a', 48);
           feed.push({ viewer: ev.viewer, text: '⚡ FAST TRACK! Jumped to the front of the queue!' });
           TikLive.audio.pop();
         } else if (tier === 'medium') {
@@ -376,6 +450,8 @@
           var f = findTraveller(ev.viewer.name);
           var trav = f ? f.t : addTraveller(ev.viewer, false);
           trav.firstClass = true;
+          apCallout('🚛 FUEL TRUCK + 🥇 FIRST CLASS!', true);
+          apFloater(760, 620, '⛽ +' + SETTINGS.fuelTruckFuel, '#fde68a', 52);
           feed.push({ viewer: ev.viewer, text: '🚛 FUEL TRUCK +' + SETTINGS.fuelTruckFuel + ' fuel & 🥇 FIRST CLASS seat with a gold window frame!' });
           TikLive.audio.chaChing();
         } else {
@@ -386,6 +462,7 @@
             if (pf && pf.list === 'boarded') state.boarded.splice(pf.index, 1);
             var jets = state.phase === 'boarding' ? state.privateJets : state.nextJets;
             if (!jets.some(function (jet) { return jet.viewer.name === ev.viewer.name; })) jets.push({ viewer: ev.viewer });
+            apCallout('🛩️ ' + ev.viewer.name + ' GETS A PRIVATE JET!', true, 3200); apShake(7, 500);
             feed.push({ viewer: ev.viewer, text: '🛩️ PRIVATE JET! ' + ev.viewer.name + ' takes off in their own jet alongside the plane!' });
             TikLive.audio.fanfare();
           } else {
@@ -395,6 +472,8 @@
             if (state.phase === 'boarding') state.captain = seat;
             else state.nextCaptain = seat;
             if (cf && cf.list === 'queue') { state.queue.splice(cf.index, 1); state.queue.unshift(cap); }
+            apCallout('🧑‍✈️ ' + ev.viewer.name + ' IS CAPTAIN!', true, 3200);
+            apFloater(168, 300, '🧑‍✈️ SALUTE!', '#fde68a', 44);
             feed.push({ viewer: ev.viewer, text: '🧑‍✈️ CAPTAIN\'S SEAT! ' + ev.viewer.name + ' is flying the plane!' });
             TikLive.audio.fanfare();
           }
@@ -404,6 +483,7 @@
     });
   });
   TikLive.on('follow', function (ev) {
+    apNoteEvent(); apFloater(400, 700, '✈️ NEW FLYER ' + ev.viewer.name + '!', '#bae6fd', 42);
     state.events++;
     var f = findTraveller(ev.viewer.name);
     var t = f ? f.t : addTraveller(ev.viewer, false);
@@ -412,6 +492,7 @@
     render();
   });
   TikLive.on('share', function (ev) {
+    apNoteEvent(); TikLive.audio.chaChing();
     state.events++;
     feed.push({ viewer: ev.viewer, text: 'shared the stream! ✈️' });
     var plane = document.createElement('div');
@@ -422,6 +503,7 @@
     TikLive.audio.pop();
   });
   TikLive.on('join', function (ev) {
+    apNoteEvent(); apFloater(300, 700, '👋 ' + ev.viewer.name, '#bae6fd', 40);
     state.events++;
     feed.push({ viewer: ev.viewer, text: 'joined the terminal! Comment to board ✈️' });
   });
@@ -430,13 +512,23 @@
   setInterval(function () {
     if (!TikLive.isConnected()) return; // disconnect freezes boarding
     var now = Date.now();
+    var apFuelTarget = state.phase === 'boarding' ? state.fuel : state.nextFuel;
+    if (Math.abs(apFuelTarget - apFuelShown) > 0.5) {
+      var apPrevFuel = apFuelShown;
+      apFuelShown += (apFuelTarget - apFuelShown) * 0.28; // fuel gauge tweens
+      fuelBar.set(Math.round(apFuelShown), SETTINGS.fuelNeeded);
+      var apValEl = fuelBar.root.querySelector('.tl-bar-value');
+      if (apValEl) apValEl.classList.toggle('ap-pop', Math.abs(apFuelShown - apPrevFuel) > 6);
+    }
+    if (Date.now() > apStreakUntil && apStreak) { apStreak = 0; apComboEl.className = 'hidden'; }
     if (state.phase === 'boarding') {
       if (state.queue.length && now - state.lastBoardedAt >= SETTINGS.boardingIntervalMs) {
         state.lastBoardedAt = now;
         var t = state.queue.shift();
         state.boarded.push(t);
         feed.push({ viewer: { name: t.name, photoUrl: t.photoUrl }, text: 'boarded! 🛫 Seat ' + state.boarded.length });
-        TikLive.audio.beep(880, 120);
+        apFloater(224, 430, '🛫 Seat ' + state.boarded.length + ' — ' + t.name, '#bbf7d0', 40);
+        TikLive.audio.beep(760 + state.boarded.length * 45, 120); // boarding chime climbs per seat
         render();
       }
       if (state.fuel >= SETTINGS.fuelNeeded && state.boarded.length >= 1) takeOff();
@@ -525,7 +617,7 @@
     [-1, 1].forEach(function (s) {
       var ex = hx + s * r * 0.34, ey = hy + r * 0.02;
       if (blink || mood === 2) { aLine(ex - r * 0.14, ey, ex + r * 0.14, ey, r * 0.09, '#1f2937'); }
-      else { aEll(ex, ey, r * 0.15, r * 0.19, '#fff'); aCirc(ex, ey + r * 0.02, r * 0.085, '#1f2937'); aCirc(ex + r * 0.04, ey - r * 0.05, r * 0.032, '#fff'); }
+      else { var apLookX = Math.sin(t * 0.7 + seed) * r * 0.05; aEll(ex, ey, r * 0.15, r * 0.19, '#fff'); aCirc(ex + apLookX, ey + r * 0.02, r * 0.085, '#1f2937'); aCirc(ex + apLookX + r * 0.04, ey - r * 0.05, r * 0.032, '#fff'); }
       aLine(ex - r * 0.16, ey - r * 0.34, ex + r * 0.16, ey - r * (mood === 1 ? 0.44 : 0.36), r * 0.09, look.hair);
     });
     aLine(hx, hy + r * 0.16, hx - r * 0.06, hy + r * 0.36, r * 0.07, 'rgba(140,90,60,.8)');
@@ -551,7 +643,9 @@
     var look = apLook(trav.name);
     var seed = apHash(trav.name) % 100 / 17;
     var bob = Math.sin(t * 2.4 + seed * 5) * h * 0.012;
+    if (Date.now() - apLastEventAt > 25000) bob = Math.sin(t * 0.9 + seed) * h * 0.006; // sleepy idle sway
     var hop = opts.hop ? Math.abs(Math.sin(t * 7 + seed)) * h * 0.07 : 0;
+    ax.save(); ax.translate(cx, feetY); ax.scale(1 + hop / h * 0.35, 1 - hop / h * 0.3); ax.translate(-cx, -feetY); // hop squash
     var hipY = feetY - h * 0.44 + bob - hop, shY = feetY - h * 0.72 + bob - hop;
     aEll(cx, feetY + h * 0.018, h * 0.27, h * 0.038, 'rgba(8,47,73,.35)');
     // suitcase (right side, handle in hand)
@@ -612,6 +706,7 @@
       aPoly([[cx - h * 0.075, cy], [cx - h * 0.075, cy - h * 0.07], [cx - h * 0.035, cy - h * 0.028], [cx, cy - h * 0.085], [cx + h * 0.035, cy - h * 0.028], [cx + h * 0.075, cy - h * 0.07], [cx + h * 0.075, cy]], '#fbbf24');
       aCirc(cx, cy - h * 0.035, h * 0.018, '#e11d48');
     }
+    ax.restore();
   }
   function apNameTag(cx, y, trav, pos) {
     var label = (pos != null ? pos + ' · ' : '') + trav.name;
@@ -672,7 +767,15 @@
     var t = apReduced ? 1.2 : now / 1000;
     var W = 1080, H = 1060;
     var flying = state.phase === 'flying', landed = state.phase === 'landed';
-    var progress = flying ? Math.max(0, Math.min(1, 1 - (state.phaseEndsAt - now) / (SETTINGS.flightSeconds * 1000))) : landed ? 1 : 0;
+    ax.save();
+    var apSpool = state.phase === 'boarding' && state.fuel > SETTINGS.fuelNeeded * 0.9 && !apReduced ? 2.2 : 0;
+    var apWallNow = Date.now(); // shake/floaters stamped with Date.now(), rAF now is performance time
+    if ((apWallNow < apShakeUntil || apSpool) && !apReduced) {
+      var apShK = apWallNow < apShakeUntil ? Math.min(1, (apShakeUntil - apWallNow) / 650) : 0.4;
+      var apMag = Math.max(apShakeMag * apShK, apSpool);
+      ax.translate((Math.random() - .5) * apMag * 2, (Math.random() - .5) * apMag * 1.3);
+    }
+    var progress = flying ? Math.max(0, Math.min(1, 1 - (state.phaseEndsAt - apWallNow) / (SETTINGS.flightSeconds * 1000))) : landed ? 1 : 0;
     var lift = flying ? Math.sin(Math.min(1, progress * 1.15) * 1.45) : 0; // 0..~1 airborne
     if (landed) lift = 0;
     // --- sky
@@ -989,7 +1092,7 @@
     shownQ.forEach(function (trav, i) {
       var qx2 = 205 + i * 112;
       var qh = 228 - i * 5;
-      apTraveller(qx2, 1018, qh, trav, t, { wave: i === 0 || trav.newFlyer, hop: i === 0 && state.fuel >= SETTINGS.fuelNeeded, mood: trav.bubble ? 1 : null });
+      apTraveller(qx2, 1018, qh, trav, t, { wave: i === 0 || trav.newFlyer, hop: state.fuel >= SETTINGS.fuelNeeded, mood: trav.bubble ? 1 : Date.now() - apLastEventAt > 25000 ? 2 : null });
       apNameTag(qx2, 1018 - qh - 34 - (i % 2) * 52, trav, i + 1);
       if (trav.bubble) {
         ax.font = '800 24px system-ui, sans-serif';
@@ -1084,6 +1187,19 @@
       if (nj) apBubbles = [{ x: 540, y: 150, text: '🛩️ ' + nj.viewer.name + "'s private jet!", life: 0 }];
     }
     apSeen.jets = state.privateJets.length;
+    // floating score text (top layer)
+    apFloaters = apFloaters.filter(function (f) { return apWallNow - f.at < 1550; });
+    apFloaters.forEach(function (f) {
+      var age = (apWallNow - f.at) / 1550;
+      var pop = age < 0.16 ? 0.6 + age / 0.16 * 0.55 : 1.15 - Math.min(0.15, (age - 0.16) * 0.4);
+      ax.save(); ax.translate(f.x, f.y - age * 108); ax.scale(pop, pop);
+      ax.globalAlpha = age > 0.72 ? 1 - (age - 0.72) / 0.28 : 1;
+      ax.font = '900 ' + f.size + 'px system-ui, sans-serif'; ax.textAlign = 'center';
+      ax.lineWidth = 9; ax.strokeStyle = 'rgba(8,47,73,.88)'; ax.strokeText(f.text, 0, 0);
+      ax.fillStyle = f.color; ax.fillText(f.text, 0, 0); ax.restore();
+    });
+    ax.restore();
+    var lead = leadingCity();
     var leadNow = lead ? lead.name : null;
     if (leadNow !== apSeen.leader) {
       apSeen.leader = leadNow;
@@ -1096,7 +1212,8 @@
     }
   }
   if (ax) {
-    var apLoop = function (now) { try { apDraw(now); } catch (e) { /* art must never break the game */ } requestAnimationFrame(apLoop); };
+    var apLastFrame = 0;
+    var apLoop = function (now) { if (now - apLastFrame >= 33) { apLastFrame = now; try { apDraw(now); } catch (e) { /* art must never break the game */ } } requestAnimationFrame(apLoop); };
     requestAnimationFrame(apLoop);
   }
 

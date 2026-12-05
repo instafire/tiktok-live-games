@@ -62,6 +62,86 @@
   var sparkleRemainder = 0;
   document.getElementById('mb-feed').appendChild(feed.root);
 
+  /* ---- pass-2 presentation juice (no mechanics/scoring changes) ---- */
+  var mbJuice = { floaters: [], bursts: [], shakeUntil: 0, shakeMag: 0,
+    mood: '', moodUntil: 0, anticipateUntil: 0, lookX: 700, lastEventAt: Date.now() };
+  window.__mbJuice = mbJuice;
+  var mbCombo = 0, mbBestCombo = 0, mbLastHelpAt = 0;
+  var mbQueueShown = 0, mbReadShown = 0, mbGoalShown = 0;
+  var mbPrevQueue = -1, mbPrevRead = -1, mbPrevOrder = [], mbTensionKey = '', mbCtaCache = '';
+  var mbCalloutEl = document.getElementById('mb2-callout');
+  var mbComboEl = document.getElementById('mb2-combo');
+  var mbCtaEl = document.getElementById('mb-cta');
+  var mbNextBtn = document.getElementById('mb-next-btn');
+  var mbMuteEl = document.getElementById('mb2-mute');
+  function mbSyncMute() { if (mbMuteEl) mbMuteEl.textContent = TikLive.audio.isMuted() ? '🔇' : '🔊'; }
+  if (mbMuteEl) mbMuteEl.addEventListener('click', function () { TikLive.audio.setMuted(!TikLive.audio.isMuted()); mbSyncMute(); });
+  mbSyncMute();
+  function mbFloater(x, y, text, color, size) { mbJuice.floaters.push({ x: x, y: y, text: text, color: color || '#fff', size: size || 40 }); }
+  function mbBurst(x, y, colors, n, shape) { mbJuice.bursts.push({ x: x, y: y, colors: colors, n: n || 24, shape: shape || 'star' }); }
+  function mbShake(mag, ms) { mbJuice.shakeMag = Math.max(mbJuice.shakeMag, mag); mbJuice.shakeUntil = Math.max(mbJuice.shakeUntil, Date.now() + ms); }
+  var mbCalloutTimer = null;
+  function mbCallout(text) {
+    if (!mbCalloutEl) return;
+    mbCalloutEl.textContent = text;
+    mbCalloutEl.className = 'show';
+    clearTimeout(mbCalloutTimer);
+    mbCalloutTimer = setTimeout(function () { mbCalloutEl.className = ''; }, 2600);
+  }
+  function mbComboBump(x, y) {
+    var now = Date.now();
+    mbCombo = now - mbLastHelpAt < 12000 ? mbCombo + 1 : 1;
+    mbLastHelpAt = now;
+    mbBestCombo = Math.max(mbBestCombo, mbCombo);
+    if (mbCombo >= 3) {
+      mbComboEl.textContent = '🌊 TIDE STREAK x' + mbCombo;
+      mbComboEl.className = 'show';
+      // combo badge carries the streak; no duplicate floater
+      TikLive.audio.beep(620 + mbCombo * 55, 90);
+      clearTimeout(mbComboEl._t);
+      mbComboEl._t = setTimeout(function () { mbComboEl.className = ''; }, 2600);
+    }
+  }
+  function mbNote(x, mood) {
+    mbJuice.lastEventAt = Date.now();
+    if (x != null) mbJuice.lookX = x;
+    if (mood) { mbJuice.mood = mood; mbJuice.moodUntil = Date.now() + 2600; }
+  }
+  function mbPop(el) { if (!el) return; el.classList.add('mb2-pop'); setTimeout(function () { el.classList.remove('mb2-pop'); }, 220); }
+  function mbTick(now) {
+    if (Math.abs(state.queue.length - mbQueueShown) > .4) mbQueueShown += (state.queue.length - mbQueueShown) * .35;
+    else mbQueueShown = state.queue.length;
+    if (Math.abs(state.readCount - mbReadShown) > .4) mbReadShown += (state.readCount - mbReadShown) * .35;
+    else mbReadShown = state.readCount;
+    renderHud();
+    var golden = state.queue.filter(function (b) { return b.kind === 'golden'; }).length;
+    var cta;
+    if (!state.queue.length && !state.current) cta = '💬 Comment anything = your bottle washes up • 🎁 gift = GOLDEN bottle jumps the queue';
+    else if (SETTINGS.sessionGoal > 0 && state.readCount >= SETTINGS.sessionGoal - 5 && !state.goalReached)
+      cta = '🎯 ' + (SETTINGS.sessionGoal - state.readCount) + ' bottles from the goal — comment or gift to push it over!';
+    else if (state.queue.length >= 8) cta = '🌊 ' + state.queue.length + ' bottles waiting! 🎁 A gift sends a GOLDEN bottle to the front';
+    else if (golden) cta = '⭐ Golden bottle in the queue — it opens before regular mail!';
+    else if (state.queue.length) cta = '🍾 Next up: ' + state.queue[0].viewer.name + ' • 💬 comment to join the tide • ❤️ likes make it sparkle';
+    else cta = '📖 Reading now — 💬 comment for the next bottle • 🎁 gift = golden queue-jump';
+    if (cta !== mbCtaCache) { mbCtaCache = cta; mbCtaEl.textContent = cta; }
+    mbCtaEl.classList.toggle('mb2-attract', !state.queue.length && now - mbJuice.lastEventAt > 6000);
+    mbNextBtn.classList.toggle('mb2-ready', state.queue.length > 0);
+    var key = '', msg = '';
+    if (SETTINGS.sessionGoal > 0 && !state.goalReached && state.readCount >= SETTINGS.sessionGoal - 5 && state.readCount < SETTINGS.sessionGoal) {
+      key = 'goal' + state.readCount; msg = '🎯 ' + (SETTINGS.sessionGoal - state.readCount) + ' TO THE GOAL!';
+    } else if (state.queue.length >= 10) { key = 'queue' + state.queue.length; msg = '🌊 THE TIDE IS FULL — ' + state.queue.length + ' BOTTLES!'; }
+    else if (state.queue.length && state.queue[0].kind === 'golden') { key = 'goldnext' + state.queue[0].id; msg = '⭐ GOLDEN BOTTLE IS NEXT!'; }
+    else if (SETTINGS.autoOpen && state.queue.length) {
+      var left = Math.ceil((SETTINGS.autoOpenIntervalMs - (now - state.lastOpenedAt)) / 1000);
+      if (left <= 5 && left > 0 && now - state.currentOpenedAt >= SETTINGS.displayDurationMs) {
+        key = 'auto' + state.queue[0].id; msg = '🍾 NEXT BOTTLE WASHES IN…';
+      }
+    }
+    if (key && key !== mbTensionKey) mbCallout(msg);
+    mbTensionKey = key;
+  }
+  setInterval(function () { mbTick(Date.now()); }, 250);
+
   // ------------------------------------------------------------ helpers
   function isFiltered(text) {
     var t = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ') + ' ';
@@ -82,17 +162,20 @@
     var scroll = queueEl.scrollLeft;
     queueEl.innerHTML = '';
     var visible = state.queue.slice(0, SETTINGS.maxVisibleBottles);
-    visible.forEach(function (b) {
+    visible.forEach(function (b, mbIdx) {
       var el = TikLive.el('button', 'mb-bottle' + (b.kind === 'golden' ? ' golden' : '') + (b.kind === 'follow' || b.kind === 'share' ? ' ribboned' : ''));
       el.type = 'button';
       el.setAttribute('data-bottle-id', String(b.id));
       el.setAttribute('aria-label', 'Open ' + b.viewer.name + '’s ' + (b.kind === 'golden' ? 'golden ' : '') + 'bottle');
       el.classList.toggle('glowing', b.id === lastBottleId && state.sparkle > 0);
       if (Date.now() - b.createdAt < 600) el.classList.add('mb-new');
+      if (mbIdx === 0) el.classList.add('mb2-next');
+      var mbPrevIdx = mbPrevOrder.indexOf(b.id);
+      if (mbPrevIdx > mbIdx) el.classList.add('mb2-rankup');
       var ribbon = b.ribbon ? '<div class="mb-ribbon">' + TikLive.escapeHtml(b.ribbon) + '</div>' : '';
       var badge = b.count > 1 ? '<div class="mb-count-badge">×' + b.count + '</div>' : '';
       var label = b.text ? TikLive.escapeHtml(b.text.length > 58 ? b.text.slice(0, 58) + '…' : b.text) : '';
-      el.innerHTML = '<div class="mb-bottle-body">' +
+      el.innerHTML = (mbIdx === 0 ? '<div class="mb-next-badge">NEXT UP</div>' : '') + '<div class="mb-bottle-body">' +
         '<div class="mb-bottle-neck"></div><div class="mb-bottle-cork"></div>' +
         '<div class="mb-bottle-label">' + TikLive.avatarHTML(b.viewer, 44) +
         '<div class="mb-bottle-text">' + label + '</div></div>' +
@@ -104,6 +187,7 @@
     queueEl.scrollLeft = scroll;
     var extra = state.queue.length - visible.length;
     queueMoreEl.textContent = extra > 0 ? '+ ' + extra + ' more bottles riding in with the surf…' : '';
+    mbPrevOrder = state.queue.map(function (b) { return b.id; });
     renderHud();
   }
   function renderReadPile() {
@@ -112,11 +196,16 @@
     }).join('') + (state.readPile.length > 8 ? '<span class="mb-read-more">+' + (state.readPile.length - 8) + ' read</span>' : '');
   }
   function renderHud() {
-    queueCountEl.textContent = '🌊 ' + state.queue.length + ' waiting';
-    readCountEl.textContent = '📖 ' + state.readCount + ' read';
+    queueCountEl.textContent = '🌊 ' + Math.round(mbQueueShown) + ' waiting';
+    readCountEl.textContent = '📖 ' + Math.round(mbReadShown) + ' read';
+    if (state.queue.length !== mbPrevQueue) { mbPrevQueue = state.queue.length; mbPop(queueCountEl); }
+    if (state.readCount !== mbPrevRead) { mbPrevRead = state.readCount; mbPop(readCountEl); mbPop(goalEl); }
     if (SETTINGS.sessionGoal > 0) {
-      goalEl.textContent = '🎯 goal ' + state.readCount + ' / ' + SETTINGS.sessionGoal;
-      goalFillEl.style.width = Math.min(100, (state.readCount / SETTINGS.sessionGoal) * 100) + '%';
+      goalEl.textContent = '🎯 goal ' + Math.round(mbReadShown) + ' / ' + SETTINGS.sessionGoal;
+      var mbGoalTarget = Math.min(100, (state.readCount / SETTINGS.sessionGoal) * 100);
+      mbGoalShown += (mbGoalTarget - mbGoalShown) * .3;
+      if (Math.abs(mbGoalTarget - mbGoalShown) < .6) mbGoalShown = mbGoalTarget;
+      goalFillEl.style.width = mbGoalShown + '%';
       goalBarEl.style.display = 'block';
     } else {
       goalEl.textContent = '';
@@ -167,6 +256,11 @@
       // Golden bottles go ahead of regular mail, in arrival order.
       var position = state.queue.findIndex(function (bottle) { return bottle.kind !== 'golden'; });
       state.queue.splice(position < 0 ? state.queue.length : position, 0, b);
+      mbNote(540, 'excited'); mbJuice.anticipateUntil = Date.now() + 650;
+      mbCallout('⭐ ' + viewer.name + ' — GOLDEN, QUEUE JUMP!');
+      // callout + art floater carry the golden banner
+      mbBurst(540, 700, ['#ffd166', '#ffb703', '#fff3b0'], 38, 'star');
+      mbShake(3, 320); mbComboBump(540, 700);
       feed.push({ viewer: viewer, text: '⭐ sent a GOLDEN bottle — it jumps the queue!' });
       TikLive.audio.chaChing();
     } else {
@@ -180,12 +274,18 @@
         if (!existing.messages) existing.messages = [existing.text];
         existing.messages.push(b.text);
         lastBottleId = existing.id;
+        mbNote(700, 'excited'); mbFloater(700, 650, '🍾 ×' + existing.count + ' folded in!', '#cffafe', 44);
+        mbBurst(700, 760, ['#cffafe', '#8fe3f0', '#ffffff'], 20, 'drop'); mbComboBump(700, 760);
         feed.push({ viewer: viewer, text: 'sent another bottle — folded into their bottle (×' + existing.count + ')' });
       } else {
         state.queue.push(b);
         if (kind === 'follow') feed.push({ viewer: viewer, text: '🎀 new follower — a ribboned bottle washes up!' });
         else if (kind === 'share') feed.push({ viewer: viewer, text: '🎀 shared the LIVE — a ribboned bottle washes up!' });
         else feed.push({ viewer: viewer, text: '🍾 a bottle washes up: "' + (text.length > 60 ? text.slice(0, 60) + '…' : text) + '"' });
+        mbNote(700, kind === 'comment' ? '' : 'excited');
+        mbFloater(700, 650, (kind === 'follow' ? '🎀 ' : kind === 'share' ? '🎀 ' : '🍾 ') + viewer.name + '!', kind === 'comment' ? '#e0fbff' : '#fbcfe8', 44);
+        mbBurst(700, 780, ['#d9fbff', '#8fe3f0', '#ffffff'], 22, 'drop');
+        mbComboBump(700, 760);
         TikLive.audio.pop();
       }
     }
@@ -209,6 +309,11 @@
     state.currentOpenedAt = Date.now();
     state.lastOpenedAt = Date.now();
     state.readCount++;
+    mbNote(760, 'excited');
+    mbFloater(700, 560, '📖 ' + b.viewer.name + '!', b.kind === 'golden' ? '#ffd166' : '#fff3d6', 50);
+    mbBurst(300, 620, ['#f9a8d4', '#ff8a7a', '#ffd166'], 24, 'heart');
+    if (b.kind === 'golden') { mbCallout('⭐ READING THE GOLDEN BOTTLE!'); mbShake(3, 320); }
+    mbComboBump(700, 680);
     statusEl.textContent = 'Reading ' + b.viewer.name + '’s bottle…';
     TikLive.audio.pop();
     renderQueue();
@@ -219,6 +324,8 @@
   }
   function openNext() {
     if (!state.queue.length) {
+      mbNote(540, 'sleepy'); mbCallout('💬 COMMENT ANYTHING — IT BECOMES A BOTTLE!');
+      mbFloater(540, 620, '🍾 waiting for the tide…', '#e0fbff', 42);
       statusEl.textContent = 'No bottles waiting — comment anything and it becomes one!';
       return;
     }
@@ -228,7 +335,12 @@
     if (SETTINGS.sessionGoal > 0 && !state.goalReached && state.readCount >= SETTINGS.sessionGoal) {
       state.goalReached = true;
       document.getElementById('mb-goal-sub').textContent =
-        state.readCount + ' bottles read tonight — thank you, beach! The tide keeps coming.';
+        state.readCount + ' bottles read tonight — thank you, beach! Best tide streak x' + Math.max(1, mbBestCombo) +
+        ', ' + state.totalBottles + ' bottles washed up, ' + state.totalGifts + ' golden gifts. The tide keeps coming.';
+      mbCallout('🎉 GOAL REACHED — ' + state.readCount + ' BOTTLES READ!');
+      mbFloater(540, 520, '🎉 GOAL!', '#ffd166', 62);
+      mbBurst(540, 620, ['#ffd166', '#ff8a7a', '#2fbf71', '#7dd3fc'], 52, 'star');
+      mbShake(4, 420); mbNote(540, 'excited');
       goalOverlayEl.classList.remove('hidden');
       TikLive.audio.fanfare();
       setTimeout(function () { goalOverlayEl.classList.add('hidden'); }, SETTINGS.goalCelebrationMs);
@@ -244,18 +356,27 @@
 
   // ------------------------------------------------------------ events
   TikLive.on('comment', function (ev) {
+    mbNote(300, '');
     if (isFiltered(ev.text)) {
       state.heldCount++;
+      mbJuice.mood = 'worried'; mbJuice.moodUntil = Date.now() + 2200;
+      mbFloater(300, 600, '🔒 held for review', '#fca5a5', 38);
       feed.push({ viewer: ev.viewer, text: '🔒 bottle held for review (filtered word)' });
       renderHud();
       save();
       return;
     }
+    mbJuice.anticipateUntil = Date.now() + 550;
+    mbFloater(760, 600, '🍾 ' + ev.viewer.name + ' incoming…', '#e0fbff', 40);
+    TikLive.audio.beep(560, 80);
     queueFx.push({ run: function () { addBottle(ev.viewer, ev.text, 'comment', ''); } });
   });
   TikLive.on('gift', function (ev) {
     state.totalGifts++;
     var coins = ev.coins || 0;
+    mbNote(540, 'excited'); mbJuice.anticipateUntil = Date.now() + 700;
+    mbFloater(540, 560, '⭐ golden bottle incoming…', '#ffd166', coins >= 500 ? 54 : coins >= 100 ? 48 : 42);
+    TikLive.audio.beep(coins >= 500 ? 990 : coins >= 100 ? 820 : 700, 110);
     if (coins < SETTINGS.goldenGiftThreshold) {
       feed.push({ viewer: ev.viewer, text: 'sent a gift — thank you! 💛' });
       return;
@@ -275,6 +396,8 @@
     if (sparkles > 0) {
       state.sparkle += sparkles;
       var newest = queueEl.querySelector('[data-bottle-id="' + lastBottleId + '"]');
+      mbNote(700, '');
+      if (n >= 20) { mbFloater(700, 620, '❤️ SPARKLE +' + sparkles + '!', '#f9a8d4', 46); mbBurst(700, 720, ['#fff3b0', '#f9a8d4', '#d9fbff'], 24, 'star'); mbComboBump(700, 740); }
       feed.push({ viewer: ev.viewer, text: '❤️ the waves sparkle +' + sparkles + (newest ? ' — the newest bottle glows!' : '!') });
       if (newest) {
         newest.classList.add('glowing');
@@ -284,12 +407,15 @@
     }
   });
   TikLive.on('follow', function (ev) {
+    mbNote(700, 'excited'); mbFloater(700, 600, '🎀 ' + ev.viewer.name + ' followed!', '#fbcfe8', 44); TikLive.audio.beep(880, 100);
     queueFx.push({ run: function () { addBottle(ev.viewer, 'Thanks for following the stream! 💛', 'follow', '🎀 NEW FOLLOWER'); } });
   });
   TikLive.on('share', function (ev) {
+    mbNote(700, 'excited'); mbFloater(700, 600, '🎀 ' + ev.viewer.name + ' shared!', '#fbcfe8', 44); TikLive.audio.beep(760, 100);
     queueFx.push({ run: function () { addBottle(ev.viewer, 'Shared the LIVE with friends! 🌊', 'share', '🎀 SHARED IT'); } });
   });
   TikLive.on('join', function (ev) {
+    mbNote(540, ''); mbFloater(540, 640, '👋 ' + ev.viewer.name + ' joined the beach!', '#fff3d6', 40);
     feed.push({ viewer: ev.viewer, text: 'joined the beach — comment anything and it becomes a bottle! 🍾' });
   });
 
@@ -356,6 +482,9 @@
       state.totalGifts = 0;
       state.goalReached = false;
       goalOverlayEl.classList.add('hidden');
+      mbCombo = 0; mbBestCombo = 0; mbQueueShown = 0; mbReadShown = 0; mbGoalShown = 0;
+      mbPrevQueue = -1; mbPrevRead = -1; mbPrevOrder = []; mbTensionKey = ''; mbCtaCache = '';
+      mbJuice.floaters = []; mbJuice.bursts = [];
       statusEl.textContent = 'The tide is in. Waiting for the first message…';
       store.clear();
       renderQueue();
@@ -381,6 +510,8 @@
   var ctx = canvas.getContext('2d');
   var TAU = Math.PI * 2;
   var W = 1080, H = 1200, skyH = 300, seaBot = 900, sandBot = 1200;
+  var J = window.__mbJuice || { floaters: [], bursts: [], shakeUntil: 0, shakeMag: 0, mood: '', moodUntil: 0, anticipateUntil: 0, lookX: 700, lastEventAt: Date.now() };
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function resize() {
     var w = stage.clientWidth;
     skyH = seaEl.offsetTop;
@@ -441,7 +572,10 @@
     }
     if (parts.length > 380) parts.splice(0, parts.length - 380);
   }
-  function floater(x, y, s, color, size) { floats.push({ x: x, y: y, s: s, color: color, size: size || 32, life: 0 }); }
+  function floater(x, y, s, color, size) {
+    floats.push({ x: x, y: y, s: s, color: color, size: size || 32, life: 0 });
+    if (floats.length > 4) floats.splice(0, floats.length - 4);
+  }
   function drawParts(dt) {
     for (var i = parts.length - 1; i >= 0; i--) {
       var p = parts[i]; p.life += dt;
@@ -546,13 +680,13 @@
     ell(sunX + 40, sunY + 14, 11, 7, 'rgba(255,120,90,.6)');
     // clouds drifting
     var c1 = ((t * 13) % (W + 420)) - 210;
-    cloud(c1, 84, 1.05, 'rgba(255,244,230,.92)');
+    cloud(c1 + ((J.lookX - 540) / 540) * -18, 84, 1.05, 'rgba(255,244,230,.92)');
     cloud(W - ((t * 9 + 300) % (W + 460)) + 230, 168, 0.8, 'rgba(255,230,214,.85)');
     cloud(((t * 7 + 640) % (W + 420)) - 210, 216, 0.62, 'rgba(255,238,222,.75)');
     // birds
     for (var b = 0; b < 5; b++) {
       var bx = ((t * (26 + b * 5) + b * 260) % (W + 160)) - 80;
-      bird(bx, 148 + b * 30 + Math.sin(t * 1.6 + b * 2) * 9, 0.85 + (b % 3) * 0.22, t, b * 1.9);
+      bird(bx + ((J.lookX - 540) / 540) * -26, 148 + b * 30 + Math.sin(t * 1.6 + b * 2) * 9, 0.85 + (b % 3) * 0.22, t, b * 1.9);
     }
     // sea
     var sea = ctx.createLinearGradient(0, skyH, 0, seaBot);
@@ -592,9 +726,9 @@
       ctx.restore();
     }
     // lighthouse island (right horizon)
-    drawLighthouse(W - 158, skyH + 132, t);
+    drawLighthouse(W - 158 + ((J.lookX - 540) / 540) * -10, skyH + 132, t);
     // sailboat (left horizon)
-    drawBoat(336 + Math.sin(t * 0.35) * 26, skyH + 104 + Math.sin(t * 1.4) * 5, t);
+    drawBoat(336 + Math.sin(t * 0.35) * 26 + ((J.lookX - 540) / 540) * 14, skyH + 104 + Math.sin(t * 1.4) * 5, t);
     // distant island silhouette (centre horizon)
     ell(W * 0.52, skyH + 66, 150, 26, 'rgba(46,111,106,.55)');
     ell(W * 0.47, skyH + 52, 84, 22, 'rgba(61,138,125,.55)');
@@ -617,9 +751,9 @@
       poly([[bx2 - 17, by2], [bx2 + 17, by2], [bx2 + sway2, by2 + 40]], buntCols[bf % 5]);
     }
     // layered foam waves at the shore
-    waveBand(seaBot - 88, 26, t * 1.15, 'rgba(120,225,205,.34)');
-    waveBand(seaBot - 52, 30, -t * 1.5 + 4, 'rgba(190,245,230,.5)');
-    waveBand(seaBot - 20, 26, t * 1.9 + 8, 'rgba(255,252,240,.88)');
+    ctx.save(); ctx.translate(((J.lookX - 540) / 540) * 10, 0); waveBand(seaBot - 88, 26, t * 1.15, 'rgba(120,225,205,.34)'); ctx.restore();
+    ctx.save(); ctx.translate(((J.lookX - 540) / 540) * -16, 0); waveBand(seaBot - 52, 30, -t * 1.5 + 4, 'rgba(190,245,230,.5)'); ctx.restore();
+    ctx.save(); ctx.translate(((J.lookX - 540) / 540) * 22, 0); waveBand(seaBot - 20, 26, t * 1.9 + 8, 'rgba(255,252,240,.88)'); ctx.restore();
     // sand
     var sand = ctx.createLinearGradient(0, seaBot, 0, sandBot);
     sand.addColorStop(0, '#f2d49b'); sand.addColorStop(0.25, '#e9c46a'); sand.addColorStop(1, '#d9a05b');
@@ -803,6 +937,9 @@
   // ---------- characters ----------
   function drawReader(x, baseY, t, fx) {
     var happy = fx.happy > 0, shrug = fx.shrug > 0;
+    var mood = Date.now() < J.moodUntil ? J.mood : (Date.now() - J.lastEventAt > 25000 ? 'sleepy' : 'happy');
+    if (mood === 'excited') happy = true;
+    if (mood === 'worried') shrug = true;
     var bob = Math.sin(t * 1.9) * 3.5;
     var y = baseY + bob;
     // rock she sits on
@@ -821,6 +958,10 @@
     circ(x - 110, baseY - 12, 10, '#f2d49b');
 
     var hipY = y - 58;
+    var squash = 1 + Math.sin(t * 1.9) * .012;
+    if (Date.now() < J.anticipateUntil) squash *= .94;
+    if (mood === 'sleepy') squash *= .98;
+    ctx.save(); ctx.translate(x, baseY); ctx.scale(2 - squash, squash); ctx.translate(-x, -baseY);
     // dangling legs + sandals (swinging)
     var swing = Math.sin(t * 2.3) * 13, swing2 = Math.sin(t * 2.3 + Math.PI) * 13;
     limb(x - 26, hipY, x - 38, hipY + 52, x - 34 + swing, hipY + 104, '#f2c094', 25);
@@ -910,21 +1051,24 @@
     ctx.quadraticCurveTo(hx + 20, hy - 26, hx, hy - 30);
     ctx.quadraticCurveTo(hx - 22, hy - 26, hx - 45, hy - 8); ctx.closePath(); ctx.fill();
     // face: eyes look toward the opened card (right)
-    var blink = (t % 3.9) > 3.72;
+    var blink = (t % 3.9) > 3.72 || (mood === 'sleepy' && (t % 2.6) > 1.8);
     if (blink || happy) {
       ctx.strokeStyle = '#3a2415'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.arc(hx - 16, hy + 2, 9, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
       ctx.beginPath(); ctx.arc(hx + 18, hy + 2, 9, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
     } else {
       ell(hx - 16, hy, 8.5, 11, '#fff'); ell(hx + 18, hy, 8.5, 11, '#fff');
-      circ(hx - 12, hy + 1, 4.6, '#3a2415'); circ(hx + 22, hy + 1, 4.6, '#3a2415');
+      var lookPx = clamp((J.lookX - x) / 150, -4, 5);
+      circ(hx - 16 + lookPx, hy + 1, 4.6, '#3a2415'); circ(hx + 18 + lookPx, hy + 1, 4.6, '#3a2415');
       circ(hx - 10.5, hy - 1.5, 1.7, '#fff'); circ(hx + 23.5, hy - 1.5, 1.7, '#fff');
       // lashes
       line(hx - 24, hy - 7, hx - 29, hy - 12, '#3a2415', 3.5);
       line(hx + 26, hy - 7, hx + 31, hy - 12, '#3a2415', 3.5);
     }
-    line(hx - 26, hy - 16, hx - 8, hy - 19, '#5e3a22', 5);
-    line(hx + 10, hy - 19, hx + 28, hy - 16, '#5e3a22', 5);
+    if (mood === 'worried') { line(hx - 26, hy - 12, hx - 8, hy - 20, '#5e3a22', 5); line(hx + 10, hy - 20, hx + 28, hy - 12, '#5e3a22', 5); }
+    else if (mood === 'sleepy') { line(hx - 26, hy - 11, hx - 8, hy - 11, '#5e3a22', 5); line(hx + 10, hy - 11, hx + 28, hy - 11, '#5e3a22', 5); }
+    else if (mood === 'excited') { line(hx - 26, hy - 21, hx - 8, hy - 24, '#5e3a22', 5); line(hx + 10, hy - 24, hx + 28, hy - 21, '#5e3a22', 5); }
+    else { line(hx - 26, hy - 16, hx - 8, hy - 19, '#5e3a22', 5); line(hx + 10, hy - 19, hx + 28, hy - 16, '#5e3a22', 5); }
     line(hx + 3, hy + 6, hx + 7, hy + 14, '#d99a6b', 4);
     ell(hx - 30, hy + 16, 11, 7, 'rgba(240,120,110,.55)');
     ell(hx + 33, hy + 16, 11, 7, 'rgba(240,120,110,.55)');
@@ -932,6 +1076,9 @@
       ell(hx + 2, hy + 24, 13, 11, '#8a3b2a');
       ell(hx + 2, hy + 29, 8, 5, '#e88a9a');
       ctx.fillStyle = '#fff'; rr(hx - 9, hy + 14, 22, 8, 3); ctx.fill();
+    } else if (mood === 'sleepy') {
+      ell(hx + 2, hy + 25, 8, 11, '#8a3b2a');
+      txt('Z', hx + 54, hy - 38 - (t % 1.6) * 16, 28, '#7dd3fc');
     } else if (shrug) {
       ell(hx + 2, hy + 25, 8, 9, '#8a3b2a');
     } else {
@@ -956,6 +1103,7 @@
     }
     circ(-34, -4, 6, '#ffd166');
     ctx.restore();
+    ctx.restore(); // squash
   }
   function drawCrab(x, y, t, fx) {
     var jump = fx.crab > 0 ? Math.sin(clamp(fx.crab, 0, 1) * Math.PI) * 44 : 0;
@@ -972,7 +1120,7 @@
       ctx.lineTo(x + 62, y + 2 + i * 8 - lp); ctx.lineTo(x + 74, y + 24); ctx.stroke();
     }
     // claws (waving)
-    var wave = Math.sin(t * 3.4) * 0.35 + (fx.crab > 0 ? 0.5 : 0);
+    var wave = Math.sin(t * 3.4) * 0.35 + (fx.crab > 0 ? 0.5 : 0) + (Date.now() < J.moodUntil && J.mood === 'excited' ? .35 : 0);
     [-1, 1].forEach(function (dir) {
       ctx.save(); ctx.translate(x + dir * 42, y - 8); ctx.rotate(dir * (-0.5 - wave));
       limb(0, 0, dir * 26, -22, dir * 40, -44, '#e2543e', 15);
@@ -993,11 +1141,12 @@
     // eye stalks
     line(x - 17, y - 30, x - 21, y - 58, '#c2410c', 8);
     line(x + 17, y - 30, x + 21, y - 58, '#c2410c', 8);
-    var blink = (t % 4.3) > 4.14;
+    var blink = (t % 4.3) > 4.14 || (Date.now() - J.lastEventAt > 25000 && (t % 2.8) > 2.0);
     if (blink) { line(x - 29, y - 62, x - 13, y - 62, '#3a1a0c', 5); line(x + 13, y - 62, x + 29, y - 62, '#3a1a0c', 5); }
     else {
       circ(x - 21, y - 64, 13, '#fff'); circ(x + 21, y - 64, 13, '#fff');
-      circ(x - 18, y - 62, 6, '#2c1410'); circ(x + 24, y - 62, 6, '#2c1410');
+      var crabLook = clamp((J.lookX - x) / 120, -4, 5);
+      circ(x - 21 + crabLook, y - 62, 6, '#2c1410'); circ(x + 21 + crabLook, y - 62, 6, '#2c1410');
       circ(x - 16, y - 65, 2.2, '#fff'); circ(x + 26, y - 65, 2.2, '#fff');
     }
     // smile + cheeks
@@ -1090,6 +1239,8 @@
   var fx = { happy: 0, shrug: 0, crab: 0 };
   var confettiAcc = 0;
   function react(s, dt) {
+    while (J.floaters.length) { var jf = J.floaters.shift(); floater(jf.x, jf.y, jf.text, jf.color, jf.size); }
+    while (J.bursts.length) { var jb = J.bursts.shift(); burst(jb.x, jb.y, jb.n, jb.colors, 170, 1.0, 8, jb.shape === 'heart' ? -50 : 260, jb.shape); }
     fx.happy = Math.max(0, fx.happy - dt * 0.45);
     fx.shrug = Math.max(0, fx.shrug - dt * 0.6);
     fx.crab = Math.max(0, fx.crab - dt * 1.1);
@@ -1129,6 +1280,9 @@
     resize();
     var s = snapshot();
     react(s, dt);
+    ctx.save();
+    if (Date.now() < J.shakeUntil && !reduced) ctx.translate((Math.random() - .5) * J.shakeMag * 2, (Math.random() - .5) * J.shakeMag * 2);
+    else J.shakeMag = 0;
     drawSkySeaSand(t, s);
     drawTurtle(t);
     drawSurfBottle(t, s);
@@ -1143,6 +1297,7 @@
       }
     }
     drawParts(dt);
+    ctx.restore();
   }
   requestAnimationFrame(frame);
 })();

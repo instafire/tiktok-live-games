@@ -104,6 +104,52 @@
   var cleanMarks = [];
   var lastMarkAt = 0;
   var motion = matchMedia('(prefers-reduced-motion: reduce)');
+  // ---- pass-2 juice: floaters, gravity particles, shake, combo, callouts
+  var floaters = [], jparts = [], shakeUntil = 0, shakeMag = 0;
+  var heroShown = null, lastEventAt = Date.now(), eventCount = 0;
+  var streak = 0, streakUntil = 0, squashUntil = 0, moodUntil = 0, moodKind = '';
+  var calloutEl = document.getElementById('rc-callout');
+  var comboEl = document.getElementById('rc-combo');
+  var ctaEl = document.getElementById('rc-cta');
+  var calloutTimer = null, tensionKey = '';
+  function floater(x, y, text, color, size) {
+    floaters.push({ x: x, y: y, text: text, color: color || '#fff', size: size || 40, at: Date.now() });
+    if (floaters.length > 14) floaters.shift();
+  }
+  function burst(x, y, n, colors, power, grav, shape) {
+    if (motion.matches) n = Math.min(n, 4);
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2, sp = (0.3 + Math.random()) * (power || 260);
+      jparts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 160,
+        grav: grav == null ? 620 : grav, at: Date.now(), life: 650 + Math.random() * 650,
+        size: 5 + Math.random() * 9, color: colors[i % colors.length], shape: shape || 'dot', rot: Math.random() * 6 });
+    }
+    if (jparts.length > 240) jparts.splice(0, jparts.length - 240);
+  }
+  function shake(mag, ms) { if (!motion.matches) { shakeMag = mag; shakeUntil = Date.now() + ms; } }
+  function callout(text, good, ms) {
+    calloutEl.textContent = text;
+    calloutEl.className = 'show' + (good ? ' good' : '');
+    clearTimeout(calloutTimer);
+    calloutTimer = setTimeout(function () { calloutEl.className = 'hidden'; }, ms || 2400);
+  }
+  function bumpStreak(label) {
+    var now = Date.now();
+    streak = now < streakUntil ? streak + 1 : 1;
+    streakUntil = now + 6000;
+    if (streak >= 2) {
+      comboEl.textContent = '🧹 CLEAN STREAK x' + streak;
+      comboEl.className = 'show';
+      floater(state.robot.x, state.robot.y - 210, 'STREAK x' + streak + '!', '#fde68a', 46);
+      TikLive.audio.beep(620 + streak * 90, 110); // rising pitch per combo step
+    }
+  }
+  function breakStreak() { streak = 0; comboEl.className = 'hidden'; }
+  function noteEvent() { lastEventAt = Date.now(); eventCount++; }
+  var muteBtn = document.getElementById('rc-mute');
+  function syncMute() { muteBtn.textContent = TikLive.audio.isMuted() ? '🔇' : '🔊'; }
+  muteBtn.addEventListener('click', function () { TikLive.audio.setMuted(!TikLive.audio.isMuted()); syncMute(); });
+  syncMute();
 
   // ------------------------------------------------------------ helpers
   function totalDirt() {
@@ -159,9 +205,12 @@
     state.cleanedTotal += cleaned;
     if (viewer) state.helpers[viewer.name] = (state.helpers[viewer.name] || 0) + cleaned;
     if (best.amount <= 0) {
+      floater(best.x, best.y - 40, '✨ CLEAN!', '#a7f3d0', 36);
+      burst(best.x, best.y, 10, ['#fef9c3', '#a7f3d0', '#7dd3fc'], 220, 420, 'spark');
       if (best.kind === 'crumbs' && best.name) {
         feed.push({ viewer: best.viewer, text: '🍪 ' + best.name + '\'s crumbs collected!' });
-        TikLive.audio.pop();
+        floater(best.x, best.y - 92, best.name + ' collected!', '#fde68a', 38);
+        TikLive.audio.pop(); bumpStreak();
       }
       state.spots.splice(state.spots.indexOf(best), 1);
     }
@@ -208,6 +257,9 @@
       '<div class="rc-ov-head">TOP SABOTEURS</div><div class="rc-ov-row">' + TikLive.escapeHtml(topList(state.saboteurs, 3) || '—') + '</div>';
     document.getElementById('rc-overlay-note').textContent = 'Next floor spawns in ' + SETTINGS.winSeconds + 's — 25% dirtier!';
     overlayEl.classList.remove('hidden');
+    burst(540, 500, 90, ['#f59e0b', '#22d3ee', '#f472b6', '#34d399', '#fde68a'], 520, 700, 'rect');
+    burst(state.robot.x, state.robot.y - 120, 40, ['#fef9c3', '#a7f3d0'], 380, 500, 'spark');
+    shake(7, 420); callout('✨ FLOOR SPOTLESS! ✨', true, 3200);
     statusEl.textContent = '✨ Floor ' + state.round + ' spotless!';
     TikLive.audio.fanfare();
     save();
@@ -239,12 +291,17 @@
   // ------------------------------------------------------------ gift effects
   function doMiniRobot(viewer) {
     var p = randInFloor(60);
-    state.minis.push({ x: p.x, y: p.y, viewer: viewer, until: Date.now() + SETTINGS.miniRobotSeconds * 1000 });
+    state.minis.push({ x: p.x, y: p.y, viewer: viewer, until: Date.now() + SETTINGS.miniRobotSeconds * 1000, bornAt: Date.now() });
+    floater(p.x, p.y - 110, '🤖 +' + viewer.name, '#7dd3fc', 40);
+    burst(p.x, p.y, 16, ['#7dd3fc', '#fef9c3'], 260, 500, 'spark'); bumpStreak();
     feed.push({ viewer: viewer, text: '🤖 mini robot on the job for ' + SETTINGS.miniRobotSeconds + 's!' });
     TikLive.audio.pop();
   }
   function doMud(viewer) {
-    addSpot('mud', SETTINGS.mudDirt, null, viewer);
+    var mudSpot = addSpot('mud', SETTINGS.mudDirt, null, viewer);
+    floater(mudSpot.x, mudSpot.y - 70, '+' + SETTINGS.mudDirt + ' MUD!', '#fca5a5', 48);
+    burst(mudSpot.x, mudSpot.y, 26, ['#92400e', '#78350f', '#b45309'], 340, 780, 'dot');
+    shake(10, 380); breakStreak(); moodKind = 'worried'; moodUntil = Date.now() + 2600;
     state.saboteurs[viewer.name] = (state.saboteurs[viewer.name] || 0) + SETTINGS.mudDirt;
     feed.push({ viewer: viewer, text: '💩 MUD! +' + SETTINGS.mudDirt + ' dirt!' });
     TikLive.audio.thud();
@@ -253,17 +310,22 @@
     state.mopCrewUntil = Date.now() + SETTINGS.mopCrewSeconds * 1000;
     state.mopX = FLOOR.x + 80;
     state.mopDir = 1;
+    callout('🧹 MOP CREW INCOMING!', true); bumpStreak();
     feed.push({ viewer: viewer, text: '🧹 MOP CREW sweeping for ' + SETTINGS.mopCrewSeconds + 's!' });
     TikLive.audio.beep(900, 120);
   }
   function doTrashRain(viewer) {
     state.trashRainUntil = Date.now() + SETTINGS.trashRainSeconds * 1000;
     state.trashNextAt = Date.now();
+    callout(totalDirt() < state.dirtTotal * 0.2 ? '⚠️ WIN AT RISK — TRASH RAIN!' : '🗑️ TRASH RAIN!');
+    shake(6, 300); breakStreak(); moodKind = 'worried'; moodUntil = Date.now() + 3000;
     feed.push({ viewer: viewer, text: '🗑️ TRASH RAIN for ' + SETTINGS.trashRainSeconds + 's!' });
     TikLive.audio.thud();
   }
   function doSockJam(viewer) {
     state.jammedUntil = Date.now() + SETTINGS.sockJamSeconds * 1000;
+    callout('🧦 SOCK JAM! ROBO IS STUCK!'); shake(12, 450); breakStreak();
+    floater(state.robot.x, state.robot.y - 220, '🧦 JAMMED!', '#fca5a5', 54);
     feed.push({ viewer: viewer, text: '🧦 SOCK JAM! Robot stuck for ' + SETTINGS.sockJamSeconds + 's!' });
     TikLive.audio.sad();
   }
@@ -271,12 +333,15 @@
     state.scrubberUntil = Date.now() + SETTINGS.scrubberSeconds * 1000;
     state.scrubber.x = FLOOR.x + 120;
     state.scrubber.y = FLOOR.y + FLOOR.h / 2;
+    callout('🧽 FLOOR SCRUBBER!!', true, 3000); shake(8, 400); bumpStreak();
+    burst(state.scrubber.x, state.scrubber.y, 42, ['#a7f3d0', '#7dd3fc', '#fef9c3'], 430, 560, 'spark');
     feed.push({ viewer: viewer, text: '🧽 FLOOR SCRUBBER! Huge clean for ' + SETTINGS.scrubberSeconds + 's!' });
     TikLive.audio.chaChing();
   }
 
   // ------------------------------------------------------------ events
   TikLive.on('comment', function (ev) {
+    noteEvent();
     var now = Date.now();
     state.viewers[ev.viewer.name] = ev.viewer;
     var last = state.crumbsAt[ev.viewer.name] || 0;
@@ -285,20 +350,29 @@
       return;
     }
     state.crumbsAt[ev.viewer.name] = now;
-    addSpot('crumbs', SETTINGS.crumbsDirt, ev.viewer.name, ev.viewer);
+    var crumbSpot = addSpot('crumbs', SETTINGS.crumbsDirt, ev.viewer.name, ev.viewer);
+    floater(crumbSpot.x, crumbSpot.y - 66, '🍪 ' + ev.viewer.name, '#fde68a', 38);
+    burst(crumbSpot.x, crumbSpot.y, 12, ['#d97706', '#fbbf24', '#fff7ed'], 240, 700, 'dot');
     feed.push({ viewer: ev.viewer, text: 'dropped a crumbs spot! 🍪' });
     TikLive.audio.pop();
     save();
   });
   TikLive.on('like', function (ev) {
+    noteEvent();
     var n = ev.count || 1;
+    if (n >= 20) floater(state.robot.x, state.robot.y - 200, '❤️ TURBO x' + n, '#f9a8d4', 42);
     state.totalLikes += n;
     if (Date.now() >= state.likePowerUntil) state.likePower = 0;
     state.likePower += n * SETTINGS.likeCleanPerLike;
     state.likePowerUntil = Date.now() + SETTINGS.likePowerWindowMs;
   });
   TikLive.on('gift', function (ev) {
+    noteEvent();
     state.totalGifts++;
+    // anticipation: Robo crouches (squash) + rising tier pitch before the job lands
+    squashUntil = Date.now() + 420;
+    var anticipTier = ev.tier || TikLive.tier(ev.coins);
+    TikLive.audio.beep(anticipTier === 'large' ? 980 : anticipTier === 'medium' ? 760 : 560, 130);
     if (!cooldowns.check('gift:' + ev.viewer.name, SETTINGS.giftCooldownMs)) return;
     var tier = ev.tier || TikLive.tier(ev.coins);
     queue.push({
@@ -324,6 +398,9 @@
     });
   });
   TikLive.on('follow', function (ev) {
+    noteEvent(); bumpStreak();
+    burst(state.robot.x, state.robot.y - 60, 22, ['#fef9c3', '#f9a8d4', '#a7f3d0'], 330, 460, 'spark');
+    floater(state.robot.x, state.robot.y - 210, '✨ SPARKLE CLEAN', '#fef9c3', 42);
     // Sparkle clean burst: instantly clean dirt nearest the robot.
     var cleaned = cleanSpotAt(state.robot.x, state.robot.y, 400, SETTINGS.followSparkleDirt, 1, ev.viewer);
     feed.push({ viewer: ev.viewer, text: 'followed — ✨ sparkle clean' + (cleaned > 0 ? '!' : ' (floor already spotless here)') });
@@ -331,12 +408,15 @@
     checkWin();
   });
   TikLive.on('share', function (ev) {
+    noteEvent(); bumpStreak(); TikLive.audio.chaChing();
     for (var i = 0; i < 24; i++) {
       state.confetti.push({ x: 540 + (Math.random() - 0.5) * 500, y: 100 + Math.random() * 200, vx: (Math.random() - 0.5) * 120, vy: 60 + Math.random() * 140, color: ['#f59e0b', '#22d3ee', '#f472b6', '#34d399'][i % 4] });
     }
     feed.push({ viewer: ev.viewer, text: 'shared the stream! 🎊' });
   });
   TikLive.on('join', function (ev) {
+    noteEvent();
+    floater(state.robot.x, state.robot.y - 210, '👋 ' + ev.viewer.name + '!', '#bae6fd', 40);
     feed.push({ viewer: ev.viewer, text: 'joined! Comment to drop YOUR crumbs spot 🍪' });
   });
 
@@ -402,8 +482,12 @@
         var landed = state.falling.filter(function (f) { return f.y >= FLOOR.y + FLOOR.h - 30; });
         state.falling = state.falling.filter(function (f) { return f.y < FLOOR.y + FLOOR.h - 30; });
         landed.forEach(function (f) {
-          addSpot('trash', SETTINGS.trashPieceDirt, null, null, { x: f.x, y: FLOOR.y + FLOOR.h - 60 - Math.random() * 120 });
+          var ly = FLOOR.y + FLOOR.h - 60 - Math.random() * 120;
+          addSpot('trash', SETTINGS.trashPieceDirt, null, null, { x: f.x, y: ly });
+          burst(f.x, ly, 8, ['#a8a29e', '#d6d3d1'], 190, 520, 'dot');
+          floater(f.x, ly - 56, '+' + SETTINGS.trashPieceDirt, '#fca5a5', 34);
         });
+        if (landed.length) shake(4, 180);
         checkWin();
       }
       // confetti always falls
@@ -418,7 +502,32 @@
 
   function updateHud() {
     var dirt = totalDirt();
-    dirtEl.textContent = TikLive.fmtNum(Math.ceil(dirt));
+    if (heroShown === null) heroShown = dirt;
+    var prevShown = heroShown;
+    heroShown += (dirt - heroShown) * 0.16; // count-up/down tween, never teleports
+    if (Math.abs(dirt - heroShown) < 0.6) heroShown = dirt;
+    dirtEl.textContent = TikLive.fmtNum(Math.ceil(heroShown));
+    if (Math.abs(heroShown - prevShown) > 2.5) dirtEl.classList.add('rc-pop');
+    else dirtEl.classList.remove('rc-pop');
+    // persistent prompt teaches the NEXT gift job (alternation made visible)
+    var nextSmall = state.smallGiftCount % 2 === 0 ? '🤖 mini robot' : '💩 MUD';
+    var nextMed = ['🧹 mop crew', '🗑️ trash rain', '🧦 sock jam'][state.medGiftCount % 3];
+    ctaEl.textContent = '💬 Comment = your crumbs 🍪  🎁 Next small = ' + nextSmall + '  🎁 Next medium = ' + nextMed + '  ❤️ Likes = turbo';
+    var idle = Date.now() - lastEventAt > 18000;
+    ctaEl.classList.toggle('rc-attract', idle || eventCount === 0);
+    if (Date.now() > streakUntil && streak) breakStreak();
+    // tension language, once per threshold crossing
+    var frac = state.dirtTotal > 0 ? dirt / state.dirtTotal : 0;
+    var helpTotal = Object.values(state.helpers).reduce(function (a, b) { return a + b; }, 0);
+    var sabTotal = Object.values(state.saboteurs).reduce(function (a, b) { return a + b; }, 0);
+    var tKey = state.phase !== 'cleaning' ? '' :
+      frac <= 0.12 && frac > 0 ? 'finish' :
+      helpTotal > 30 && sabTotal > 30 && Math.abs(helpTotal - sabTotal) < Math.max(helpTotal, sabTotal) * 0.12 ? 'race' : '';
+    if (tKey && tKey !== tensionKey) {
+      if (tKey === 'finish') callout('🔥 ALMOST SPOTLESS — FINISH IT!', true, 3000);
+      else callout('⚔️ HELPERS vs SABOTEURS — TOO CLOSE!', false, 3000);
+    }
+    tensionKey = tKey;
     roundEl.textContent = 'FLOOR ' + state.round;
     jamEl.textContent = isJammed() ? '🧦 JAMMED! ' + Math.ceil((state.jammedUntil - Date.now()) / 1000) + 's' : '';
     var done = state.dirtTotal > 0 ? Math.max(0, Math.min(100, (state.dirtTotal - dirt) / state.dirtTotal * 100)) : 100;
@@ -753,8 +862,12 @@
     var now = Date.now();
     var jammed = opts.jammed, flip = opts.flip || 1;
     var bob = jammed || motion.matches ? 0 : Math.sin(now / 260 + (opts.phase || 0)) * 4;
+    if (opts.mood === 'sleepy') bob = Math.sin(now / 900) * 2;
+    if (opts.mood === 'proud') bob = -Math.abs(Math.sin(now / 220)) * 9;
     var tilt = jammed ? Math.sin(now / 90) * 0.05 : (opts.lean || 0);
     ctx.save(); ctx.translate(x, y + bob); ctx.rotate(tilt);
+    if (opts.squash) ctx.scale(1 + opts.squash * 0.16, 1 - opts.squash * 0.18); // anticipation crouch
+    else if (!jammed && !motion.matches) { var br = Math.sin(now / 300 + (opts.phase || 0)) * 0.018; ctx.scale(1 + br, 1 - br); }
     // shadow + suction swirl
     ctx.fillStyle = 'rgba(70,45,20,.30)'; ell(0, s * .82 - bob, s * 1.02, s * .26); ctx.fill();
     if (!jammed && !motion.matches) {
@@ -869,9 +982,22 @@
     ctx.strokeStyle = jammed ? '#fca5a5' : '#7dd3fc'; ctx.lineWidth = 6;
     ctx.beginPath();
     if (jammed) ctx.arc(lookX, -s * .02, s * .13, Math.PI * 1.15, Math.PI * 1.85);
-    else if (opts.excited) { ctx.fillStyle = '#7dd3fc'; ell(lookX, -s * .13, s * .13, s * .1); ctx.fill(); }
+    else if (opts.mood === 'worried') { // wavy worried mouth
+      ctx.moveTo(lookX - s * .16, -s * .12);
+      ctx.quadraticCurveTo(lookX - s * .08, -s * .2, lookX, -s * .12);
+      ctx.quadraticCurveTo(lookX + s * .08, -s * .04, lookX + s * .16, -s * .12);
+    }
+    else if (opts.mood === 'sleepy') { ctx.fillStyle = '#7dd3fc'; ell(lookX, -s * .12, s * .07, s * .1 + Math.sin(now / 700) * s * .025); ctx.fill(); }
+    else if (opts.excited || opts.mood === 'proud') { ctx.fillStyle = '#7dd3fc'; ell(lookX, -s * .13, s * .14, s * .12); ctx.fill(); }
     else ctx.arc(lookX, -s * .2, s * .17, Math.PI * 0.15, Math.PI * 0.85);
     ctx.stroke();
+    if (opts.mood === 'sleepy') { // droopy lids + drifting Z
+      ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 5;
+      [-0.27, 0.27].forEach(function (ex) { ctx.beginPath(); ctx.moveTo((ex - .11) * s, -s * .46); ctx.lineTo((ex + .11) * s, -s * .42); ctx.stroke(); });
+      ctx.fillStyle = 'rgba(186,230,253,.9)'; ctx.font = '900 34px system-ui, sans-serif';
+      ctx.fillText('z', s * .62, -s * .95 - (now / 40 % 26));
+    }
+    if (opts.mood === 'proud') { sparkle(-s * .72, -s * .8, 15, '#fde68a', .95); sparkle(s * .72, -s * .62, 12, '#fde68a', .9); }
     ctx.fillStyle = 'rgba(244,114,182,.65)';
     ell(-s * .44, -s * .16, s * .11, s * .07); ctx.fill();
     ell(s * .44, -s * .16, s * .11, s * .07); ctx.fill();
@@ -1159,6 +1285,11 @@
   function draw() {
     var W = 1080, H = 1320, now = Date.now();
     ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (now < shakeUntil && !motion.matches) {
+      var shK = (shakeUntil - now) / 450;
+      ctx.translate((Math.random() - .5) * shakeMag * 2 * shK, (Math.random() - .5) * shakeMag * 1.4 * shK);
+    }
     drawWall(now);
     drawFloor(now);
     // wet clean tracks where dirt is lifted
@@ -1205,15 +1336,22 @@
     state.minis.forEach(function (m, i) {
       actors.push({ y: m.y, fn: function () {
         var c = miniColors[i % miniColors.length];
-        drawRobotChar(m.x, m.y, 62, c[0], c[1], {
+        var popAge = Math.min(1, (now - (m.bornAt || now)) / 380);
+        var popScale = 0.3 + 0.7 * (1 - Math.pow(1 - popAge, 3)) + (popAge < 1 ? Math.sin(popAge * Math.PI) * 0.14 : 0);
+        drawRobotChar(m.x, m.y, 62 * popScale, c[0], c[1], {
           angle: m.angle || 0, phase: i * 1.7, name: (m.viewer.name || '').slice(0, 12),
           flip: Math.cos(m.angle || 0) < 0 ? -1 : 1
         });
       } });
     });
     actors.push({ y: state.robot.y, fn: function () {
+      var idleSleepy = Date.now() - lastEventAt > 25000 && !isJammed();
       drawRobotChar(state.robot.x, state.robot.y, 98, '#f87171', '#b91c1c', {
         angle: state.robot.angle, jammed: isJammed(), main: true, excited: likeBoost() > 0,
+        mood: isJammed() ? 'dizzy' : Date.now() < moodUntil ? moodKind :
+          totalDirt() < state.dirtTotal * 0.12 && state.phase === 'cleaning' ? 'proud' :
+          idleSleepy ? 'sleepy' : likeBoost() > 0 ? 'excited' : 'happy',
+        squash: Date.now() < squashUntil ? Math.sin((squashUntil - Date.now()) / 420 * Math.PI) : 0,
         lean: Math.max(-0.09, Math.min(0.09, Math.cos(state.robot.angle) * 0.07)),
         flip: Math.cos(state.robot.angle) < 0 ? -1 : 1,
         name: isJammed() ? '🧦 JAMMED!' : 'ROBO',
@@ -1240,8 +1378,17 @@
       }
     } });
     actors.sort(function (a, b) { return a.y - b.y; }).forEach(function (a) { a.fn(); });
-    // foreground side shelves + bottom shelf front (depth frame)
+    // ambient dust motes drifting in the aisle light (parallax mid-layer)
+    if (!motion.matches) for (var mote = 0; mote < 26; mote++) {
+      var mx2 = (seeded(mote * 3.1) * W + now / 90 * (0.4 + seeded(mote) )) % W;
+      var my2 = 360 + seeded(mote * 7.7) * 760 + Math.sin(now / 1400 + mote) * 22;
+      ctx.fillStyle = 'rgba(255,240,200,' + (0.16 + seeded(mote * 1.3) * 0.3) + ')';
+      ell(mx2, my2, 3.5, 3.5); ctx.fill();
+    }
+    // foreground side shelves shift against Robo = parallax depth frame
+    ctx.save(); ctx.translate((540 - state.robot.x) * 0.045, 0);
     drawSideShelf(-1); drawSideShelf(1);
+    ctx.restore();
     var fg = ctx.createLinearGradient(0, 1216, 0, H);
     fg.addColorStop(0, '#8a5a33'); fg.addColorStop(1, '#54350f');
     ctx.fillStyle = fg; ctx.fillRect(0, 1216, W, H - 1216);
@@ -1256,6 +1403,28 @@
       else sparkle(0, 0, 13, c.color, 1);
       ctx.restore();
     });
+    // gravity particles + floating score text (top juice layer)
+    jparts = jparts.filter(function (p) { return now - p.at < p.life; });
+    jparts.forEach(function (p) {
+      var age = (now - p.at) / 1000, k = 1 - (now - p.at) / p.life;
+      var px = p.x + p.vx * age, py = p.y + p.vy * age + 0.5 * p.grav * age * age;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(p.rot + age * 5); ctx.globalAlpha = Math.max(0, k);
+      if (p.shape === 'spark') sparkle(0, 0, p.size * 1.5, p.color, Math.max(0, k));
+      else if (p.shape === 'rect') { ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size, p.size, p.size * 1.7); }
+      else { ctx.fillStyle = p.color; ell(0, 0, p.size * .62, p.size * .5); ctx.fill(); }
+      ctx.restore();
+    });
+    floaters = floaters.filter(function (f) { return now - f.at < 1500; });
+    floaters.forEach(function (f) {
+      var age = (now - f.at) / 1500;
+      var pop = age < 0.16 ? 0.6 + age / 0.16 * 0.55 : 1.15 - Math.min(0.15, (age - 0.16) * 0.4);
+      ctx.save(); ctx.translate(f.x, f.y - age * 118); ctx.scale(pop, pop);
+      ctx.globalAlpha = age > 0.72 ? 1 - (age - 0.72) / 0.28 : 1;
+      ctx.font = '900 ' + f.size + 'px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(40,16,2,.85)'; ctx.strokeText(f.text, 0, 0);
+      ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0); ctx.restore();
+    });
+    ctx.restore();
     // soft vignette
     var vg = ctx.createRadialGradient(540, 640, 420, 540, 640, 980);
     vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(60,30,5,.20)');

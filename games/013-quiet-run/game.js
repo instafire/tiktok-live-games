@@ -86,6 +86,31 @@
   var jumpscareEl = document.getElementById('qr-jumpscare');
   var winEl = document.getElementById('qr-win');
   document.getElementById('qr-feed').appendChild(feed.root);
+  // ---- pass-2 juice state (presentation only; mechanics untouched)
+  var qrFloaters = [], qrShakeUntil = 0, qrShakeMag = 0, qrFlashUntil = 0;
+  var qrLastEventAt = Date.now(), qrEventCount = 0, qrQuietSince = Date.now(), qrQuietBest = 0;
+  var qrDodgeCombo = 0, qrDistShown = null, qrTensionKey = '', qrPrevMakerOrder = [];
+  var qrSheSnapUntil = 0, qrLastHeartbeat = 0, qrLandSquashUntil = 0, qrWasJumping = false;
+  var qrCalloutEl = document.getElementById('qr-callout');
+  var qrComboEl = document.getElementById('qr-combo');
+  var qrCtaEl = document.getElementById('qr-cta');
+  var qrCalloutTimer = null;
+  function qrFloater(x, y, text, color, size) {
+    qrFloaters.push({ x: x, y: y, text: text, color: color || '#fff', size: size || 44, at: Date.now() });
+    if (qrFloaters.length > 12) qrFloaters.shift();
+  }
+  function qrShake(mag, ms) { qrShakeMag = mag; qrShakeUntil = Date.now() + ms; }
+  function qrCallout(text, good, ms) {
+    qrCalloutEl.textContent = text;
+    qrCalloutEl.className = 'show' + (good ? ' good' : '');
+    clearTimeout(qrCalloutTimer);
+    qrCalloutTimer = setTimeout(function () { qrCalloutEl.className = 'hidden'; }, ms || 2400);
+  }
+  function qrNoteEvent() { qrLastEventAt = Date.now(); qrEventCount++; }
+  var qrMuteBtn = document.getElementById('qr-mute');
+  function qrSyncMute() { qrMuteBtn.textContent = TikLive.audio.isMuted() ? '🔇' : '🔊'; }
+  qrMuteBtn.addEventListener('click', function () { TikLive.audio.setMuted(!TikLive.audio.isMuted()); qrSyncMute(); });
+  qrSyncMute();
 
   // ------------------------------------------------------------ audio (guarded, gain-capped)
   var audioCtx = null;
@@ -229,7 +254,46 @@
   }
   function renderHud() {
     levelEl.textContent = 'LEVEL ' + state.level + ' / ' + SETTINGS.totalLevels + (state.endless ? ' ∞' : '');
-    var d = Math.max(0, Math.round(state.sheDistance));
+    if (qrDistShown === null) qrDistShown = state.sheDistance;
+    var qrPrevDist = qrDistShown;
+    qrDistShown += (state.sheDistance - qrDistShown) * 0.35; // distance tweens, never teleports
+    if (Math.abs(state.sheDistance - qrDistShown) < 0.4) qrDistShown = state.sheDistance;
+    sheDistEl.classList.toggle('qr-pop', Math.abs(qrDistShown - qrPrevDist) > 1.2);
+    var d = Math.max(0, Math.round(qrDistShown));
+    // quiet streak combo: seconds spent at whisper level
+    if (state.meterStep <= 2 && state.phase === 'running') {
+      var quietSecs = Math.floor((Date.now() - qrQuietSince) / 1000);
+      qrQuietBest = Math.max(qrQuietBest, quietSecs);
+      if (quietSecs >= 6) {
+        qrComboEl.textContent = '🤫 QUIET x' + quietSecs + 's';
+        qrComboEl.className = 'show';
+      }
+    } else {
+      if (Date.now() - qrQuietSince > 6000 && state.meterStep > 4) qrFloater(540, 300, '🤫 streak broken!', '#fca5a5', 40);
+      qrQuietSince = Date.now();
+      qrComboEl.className = 'hidden';
+    }
+    // persistent prompt = current danger + next action, teaches while idle
+    var megaCd = Math.max(0, Math.ceil((state.megaloudCooldownUntil - Date.now()) / 1000));
+    qrCtaEl.textContent = state.phase !== 'running' ? '🤫 Stay quiet… she is listening'
+      : Date.now() < state.megaloudUntil ? '📢 MEGALOUD! SHE SPRINTS — go quiet NOW!'
+      : state.sheDistance < 25 ? '⚠️ SHE IS CLOSE — whisper! 🎁 gifts make it worse…'
+      : '🎁 Sound gift = +noise • 📢 MEGALOUD' + (megaCd ? ' ready in ' + megaCd + 's' : ' READY') + ' • ❤️ 100 likes = +1 step • ↑ jump / ↓ slide';
+    qrCtaEl.classList.toggle('qr-attract', Date.now() - qrLastEventAt > 18000 || qrEventCount === 0);
+    var tKey = state.phase !== 'running' ? '' :
+      state.sheDistance < 12 ? 'run' : state.sheDistance < 25 ? 'close' :
+      !state.endless && state.level >= SETTINGS.totalLevels - 10 ? 'freedom' : '';
+    if (tKey && tKey !== qrTensionKey) {
+      if (tKey === 'run') { qrCallout('👣 RUN! SHE IS RIGHT THERE!'); qrShake(8, 400); }
+      else if (tKey === 'close') qrCallout('👣 SHE IS CLOSE — GO QUIET!');
+      else qrCallout('🏃 ' + (SETTINGS.totalLevels - state.level) + ' LEVELS TO FREEDOM!', true, 3000);
+    }
+    qrTensionKey = tKey;
+    // heartbeat SFX tier as she closes (gain-capped tone, respects mute)
+    if (state.phase === 'running' && state.sheDistance < 35 && Date.now() - qrLastHeartbeat > 420 + state.sheDistance * 16) {
+      qrLastHeartbeat = Date.now();
+      tone(58, 150, 'sine', 0.16, 40);
+    }
     sheDistEl.textContent = d <= 0 ? '👣 SHE IS HERE' : '👣 SHE is ' + d + 'm behind you';
     sheFillEl.style.width = Math.max(0, Math.min(100, state.sheDistance)) + '%';
     // SHE looms larger and clearer as she closes in.
@@ -244,12 +308,16 @@
   function renderMakers() {
     var rows = Object.keys(state.noiseMakers).map(function (n) { return state.noiseMakers[n]; })
       .sort(function (a, b) { return b.points - a.points; }).slice(0, 5);
+    var qrOrder = rows.map(function (m) { return m.viewer.name; });
     makersEl.innerHTML = rows.length
       ? '<span class="qr-makers-label">🔊 LOUDEST VIEWERS</span>' + rows.map(function (m) {
-        return '<span class="qr-maker">' + TikLive.avatarHTML(m.viewer, 34) + ' ' +
+        var qrPrevIdx = qrPrevMakerOrder.indexOf(m.viewer.name);
+        var qrRankCls = qrPrevIdx > rows.indexOf(m) ? ' qr-rankup' : '';
+        return '<span class="qr-maker' + qrRankCls + '">' + TikLive.avatarHTML(m.viewer, 34) + ' ' +
           TikLive.escapeHtml(m.viewer.name) + ' +' + m.points + '</span>';
       }).join('')
       : '<span class="qr-makers-label">🔊 LOUDEST VIEWERS — none yet. Make noise, SHE hears you!</span>';
+    qrPrevMakerOrder = qrOrder;
   }
   function addNoiseMaker(viewer, points) {
     var m = state.noiseMakers[viewer.name] || { viewer: viewer, points: 0 };
@@ -286,6 +354,10 @@
         ob.passed = true;
         var dodged = (ob.kind === 'box' && jumping) || (ob.kind === 'shutter' && sliding);
         if (dodged) {
+          qrDodgeCombo++;
+          qrFloater(700, 760, (ob.kind === 'box' ? '↑ CLEARED!' : '↓ CLEARED!') + (qrDodgeCombo >= 2 ? ' x' + qrDodgeCombo : ''), '#86efac', 46);
+          if (state.meterStep >= SETTINGS.obstacleDangerStep) qrCallout('😱 NEAR MISS — SHE ALMOST HAD YOU!', true);
+          tone(720 + qrDodgeCombo * 70, 110, 'triangle', 0.06);
           cueEl.textContent = ob.kind === 'box' ? 'JUMP CLEARED' : 'SLIDE CLEARED';
           cueEl.dataset.state = 'clear';
           cueUntil = now + 600;
@@ -294,6 +366,10 @@
           cueEl.textContent = 'COLLISION · SHE GAINED ' + SETTINGS.obstacleHitLunge + 'm';
           cueEl.dataset.state = 'hit';
           cueUntil = now + 1100;
+          qrDodgeCombo = 0;
+          qrShake(13, 500); qrFlashUntil = Date.now() + 260;
+          qrFloater(560, 700, '💥 SHE LUNGES -' + SETTINGS.obstacleHitLunge + 'm!', '#fca5a5', 52);
+          qrCallout('💥 COLLISION — SHE GAINED ' + SETTINGS.obstacleHitLunge + 'm!');
           state.sheDistance = Math.max(0, state.sheDistance - SETTINGS.obstacleHitLunge);
           feed.push({ viewer: null, text: '💥 ' + (ob.kind === 'box' ? 'tripped over a box' : 'caught by a shutter') + ' — SHE lunges closer!' });
           TikLive.audio.thud();
@@ -322,6 +398,8 @@
     state.levelStartedAt = Date.now();
     spawnObstacle();
     sfxLevelUp();
+    levelEl.classList.remove('qr-pop'); void levelEl.offsetWidth; levelEl.classList.add('qr-pop');
+    qrFloater(540, 250, 'LEVEL ' + state.level + '!', '#fde68a', 54);
     if (state.level % 10 === 0) feed.push({ viewer: null, text: '🏃 Level ' + state.level + ' — the corridor gets darker…' });
     renderHud();
     save();
@@ -333,6 +411,8 @@
     document.getElementById('qr-jumpscare-sub').textContent =
       'Caught on level ' + state.level + ' — dropping back ' + SETTINGS.levelsLostOnCaught + ' levels…';
     jumpscareEl.classList.remove('hidden');
+    qrShake(18, 900); qrFlashUntil = Date.now() + 500; qrDodgeCombo = 0;
+    qrCallout('👣 SHE FOUND YOU!');
     sfxJumpscare();
     save();
   }
@@ -353,6 +433,8 @@
       'Survived the corridor in ' + state.caughtCount + ' scare' + (state.caughtCount === 1 ? '' : 's') +
       ' • ' + TikLive.fmtNum(state.totalGifts) + ' gifts • ' + TikLive.fmtNum(state.totalLikes) + ' likes';
     winEl.classList.remove('hidden');
+    qrCallout('🏆 YOU OUTRAN HER!', true, 3600);
+    document.getElementById('qr-win-sub').textContent += ' • best quiet streak ' + qrQuietBest + 's';
     TikLive.audio.fanfare();
     save();
   }
@@ -377,13 +459,17 @@
 
   // ------------------------------------------------------------ events
   TikLive.on('comment', function (ev) {
+    qrNoteEvent();
+    qrFloater(340 + Math.random() * 400, 340, '🔊 ' + ev.viewer.name, '#fde68a', 38);
     // Comments are cosmetic: the viewer's name + photo go on a noise-maker
     // tag (loudest-viewers strip). No meter effect by default.
     addNoiseMaker(ev.viewer, 0);
     feed.push({ viewer: ev.viewer, text: '🔊 made noise: "' + ev.text + '"' });
   });
   TikLive.on('like', function (ev) {
+    qrNoteEvent();
     var n = ev.count || 1;
+    if (n >= 25) qrFloater(430, 620, '❤️ the room hums…', '#f9a8d4', 40);
     state.totalLikes += n;
     state.likeAccum += n;
     var steps = Math.floor(state.likeAccum / SETTINGS.likeStepEvery);
@@ -395,7 +481,12 @@
     }
   });
   TikLive.on('gift', function (ev) {
+    qrNoteEvent();
     state.totalGifts++;
+    qrSheSnapUntil = Date.now() + 900; // her head snaps toward the noise (anticipation)
+    var qrTier0 = ev.tier || TikLive.tier(ev.coins);
+    tone(qrTier0 === 'large' ? 220 : qrTier0 === 'medium' ? 330 : 440, 160, 'sawtooth', 0.05, 110);
+    qrFloater(575, 330, qrTier0 === 'large' ? '📢📢 MEGALOUD…' : '💥 NOISE!', '#fca5a5', qrTier0 === 'large' ? 56 : 44);
     var tier = ev.tier || TikLive.tier(ev.coins);
     addNoiseMaker(ev.viewer, tier === 'large' ? 25 : tier === 'medium' ? 10 : 5);
     queue.push({
@@ -410,12 +501,14 @@
             return;
           }
           state.megaloudUntil = now + SETTINGS.megaloudDurationMs;
+          qrShake(15, 700); qrFlashUntil = now + 380; qrCallout('📢 MEGALOUD — SHE SPRINTS!');
           state.megaloudCooldownUntil = now + SETTINGS.megaloudCooldownMs;
           feed.push({ viewer: ev.viewer, text: '📢📢 MEGALOUD! Meter locked RED — SHE SPRINTS!' });
           sfxScream();
         } else {
           state.boostSteps = SETTINGS.soundGiftSteps;
           state.boostUntil = now + SETTINGS.soundGiftDurationMs;
+          qrShake(7, 360); qrFloater(540, 430, '+' + SETTINGS.soundGiftSteps + ' NOISE', '#fca5a5', 50);
           feed.push({ viewer: ev.viewer, text: '💥 sound gift! Meter +' + SETTINGS.soundGiftSteps + ' for 3s!' });
           sfxBang();
         }
@@ -425,15 +518,18 @@
     });
   });
   TikLive.on('follow', function (ev) {
+    qrNoteEvent(); qrFloater(760, 300, '👻 whisper…', '#c4b5fd', 38);
     addNoiseMaker(ev.viewer, 1);
     feed.push({ viewer: ev.viewer, text: 'followed… a whisper curls down the corridor 👻' });
     sfxWhisper();
   });
   TikLive.on('share', function (ev) {
+    qrNoteEvent(); qrShake(5, 300);
     state.flickerUntil = Date.now() + 1200;
     feed.push({ viewer: ev.viewer, text: 'shared — the corridor lights flicker 💡' });
   });
   TikLive.on('join', function (ev) {
+    qrNoteEvent(); qrFloater(315, 640, '👋 ' + ev.viewer.name, '#bae6fd', 38);
     feed.push({ viewer: ev.viewer, text: 'joined the run — make noise, SHE hears you!' });
   });
 
@@ -522,6 +618,8 @@
   function drawShe(cx, feetY, h, t, menace, scream) {
     var sway = Math.sin(t * 1.7) * h * 0.012;
     var twitch = (qrRnd(Math.floor(t * 3)) > 0.93) ? (qrRnd(Math.floor(t * 3) + 9) - 0.5) * h * 0.05 : 0;
+    if (Date.now() < qrSheSnapUntil) twitch += Math.sin(Date.now() / 34) * h * 0.035; // head-snap toward gift noise
+    if (qrRnd(Math.floor(t * 0.4)) > 0.86) sway += h * 0.03; // idle variety: slow head-cock drift
     var headR = h * 0.128, headY = feetY - h + headR * 1.15;
     var lean = menace * h * 0.05;
     cx += sway;
@@ -596,7 +694,7 @@
       var ex = hx + s * headR * 0.36, ey = headY - headR * 0.08;
       if (menace > 0.25) { qCirc(ex, ey, headR * (0.30 + menace * 0.22), 'rgba(239,68,68,' + (0.16 + menace * 0.3) + ')'); }
       qEll(ex, ey, headR * 0.20, headR * 0.27, '#0a0510');
-      qCirc(ex, ey + headR * 0.03, headR * 0.055, menace > 0.4 ? '#ff2a2a' : '#3a2b3d');
+      qCirc(ex - headR * 0.07, ey + headR * 0.05, headR * 0.055, menace > 0.4 ? '#ff2a2a' : '#3a2b3d'); // pupils track the player (left)
       // tear streaks
       qLine(ex, ey + headR * 0.24, ex + s * headR * 0.05, ey + headR * 0.85, headR * 0.075, 'rgba(45,20,40,.5)');
       // brow shadow
@@ -790,6 +888,15 @@
     var closeness = 1 - Math.max(0, Math.min(100, state.sheDistance)) / 100;
     var menace = Math.max(closeness, state.meterStep / SETTINGS.meterSteps * 0.9);
     var flick = now < state.flickerUntil ? (Math.sin(now / 28) > 0 ? 0.55 : 0.12) : 1;
+    qx.save();
+    var qrWallNow = Date.now(); // shake/flash/floaters are stamped with Date.now(), rAF now is performance time
+    if (qrWallNow < qrShakeUntil && !qrReduced) {
+      var qrShK = Math.min(1, (qrShakeUntil - qrWallNow) / 700);
+      qx.translate((Math.random() - .5) * qrShakeMag * 2 * qrShK, (Math.random() - .5) * qrShakeMag * 1.4 * qrShK);
+    }
+    var qrJumpingNow = now < state.playerJumpUntil;
+    if (qrWasJumping && !qrJumpingNow) qrLandSquashUntil = now + 240; // landing squash
+    qrWasJumping = qrJumpingNow;
     var lampFlick = 0.82 + 0.18 * Math.sin(t * 13) * Math.sin(t * 3.7) - (qrRnd(Math.floor(t * 7)) > 0.94 ? 0.4 : 0);
     // --- corridor shell
     var bg = qx.createRadialGradient(540, 430, 60, 540, 520, 900);
@@ -928,7 +1035,20 @@
     var beam = qx.createLinearGradient(430, pFeet - 190, 800, 700);
     beam.addColorStop(0, 'rgba(254,249,195,' + (0.30 * flick) + ')'); beam.addColorStop(1, 'rgba(254,249,195,0)');
     qPoly([[428, pFeet - 196], [830, 610], [900, 830]], beam);
+    qx.save();
+    if (mode === 'jump') { qx.translate(315, pFeet); qx.scale(0.94, 1.07); qx.translate(-315, -pFeet); } // air stretch
+    else if (now < qrLandSquashUntil && !qrReduced) { var qrSq = Math.sin((qrLandSquashUntil - now) / 240 * 3.14); qx.translate(315, pFeet); qx.scale(1 + qrSq * 0.13, 1 - qrSq * 0.15); qx.translate(-315, -pFeet); }
     drawPlayer(315, pFeet, 355, t, mode, closeness);
+    qx.restore();
+    if (mode === 'slide' && !qrReduced && Math.random() < 0.8) {
+      qrParts.push({ x: 300, y: 1002, vx: -160 - Math.random() * 160, vy: -60 - Math.random() * 90, life: 0, ttl: 0.5, size: 5 + Math.random() * 6, col: '#fbbf24', kind: 'star', rot: 0, vr: 6 });
+    }
+    // foreground door-frame edges drift against the bulb = parallax depth
+    var qrPar = qrReduced ? 0 : Math.sin(t * 1.4) * 10;
+    qx.fillStyle = 'rgba(5,3,10,.88)';
+    qx.fillRect(-30 + qrPar, 0, 64, H); qx.fillRect(W - 34 - qrPar, 0, 64, H);
+    qx.fillStyle = 'rgba(190,150,200,.20)';
+    qx.fillRect(30 + qrPar, 0, 5, H); qx.fillRect(W - 35 - qrPar, 0, 5, H);
     if (mode === 'run' && !qrReduced && Math.random() < 0.5) {
       qrParts.push({ x: 285 + Math.random() * 60, y: 1006, vx: -50 - Math.random() * 60, vy: -14 - Math.random() * 30, life: 0, ttl: 0.55, size: 7 + Math.random() * 9, col: 'rgba(203,190,215,.5)', kind: 'puff', rot: 0, vr: 0 });
     }
@@ -1022,13 +1142,30 @@
       if (cueEl.dataset.state === 'clear') qrBurst(700, 880, 22, ['#86efac', '#fde68a', '#ffffff'], 'star', 1.1);
       if (cueEl.dataset.state === 'hit') qrBurst(560, 860, 30, ['#ef4444', '#f59e0b', '#9ca3af'], 'dot', 1.4);
     }
+    // floating horror text + hit flash (top layer)
+    qrFloaters = qrFloaters.filter(function (f) { return qrWallNow - f.at < 1500; });
+    qrFloaters.forEach(function (f) {
+      var age = (qrWallNow - f.at) / 1500;
+      var pop = age < 0.16 ? 0.6 + age / 0.16 * 0.55 : 1.15 - Math.min(0.15, (age - 0.16) * 0.4);
+      qx.save(); qx.translate(f.x, f.y - age * 104); qx.scale(pop, pop);
+      qx.globalAlpha = age > 0.72 ? 1 - (age - 0.72) / 0.28 : 1;
+      qx.font = '900 ' + f.size + 'px system-ui, sans-serif'; qx.textAlign = 'center';
+      qx.lineWidth = 9; qx.strokeStyle = 'rgba(10,2,8,.9)'; qx.strokeText(f.text, 0, 0);
+      qx.fillStyle = f.color; qx.fillText(f.text, 0, 0); qx.restore();
+    });
+    qx.restore();
+    if (qrWallNow < qrFlashUntil && !qrReduced) {
+      qx.fillStyle = 'rgba(220,38,38,' + Math.min(0.3, 0.30 * (qrFlashUntil - qrWallNow) / 400) + ')';
+      qx.fillRect(0, 0, W, H);
+    }
     if (state.phase !== qrSeen.phase) {
       qrSeen.phase = state.phase;
       if (state.phase === 'won') qrBurst(540, 420, 70, ['#fbbf24', '#86efac', '#f472b6', '#7dd3fc'], 'star', 1.8);
     }
   }
   if (qx) {
-    var qrLoop = function (now) { try { qrDraw(now); } catch (e) { /* art must never break the game */ } requestAnimationFrame(qrLoop); };
+    var qrLastFrame = 0;
+    var qrLoop = function (now) { if (now - qrLastFrame >= 33) { qrLastFrame = now; try { qrDraw(now); } catch (e) { /* art must never break the game */ } } requestAnimationFrame(qrLoop); };
     requestAnimationFrame(qrLoop);
   }
 

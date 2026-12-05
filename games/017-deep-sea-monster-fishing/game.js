@@ -96,6 +96,46 @@
   document.getElementById('ds-leaderboard').appendChild(board.root);
   var heatBar = TikLive.progressBar('LINE HEAT — 100 = snap!');
   document.getElementById('ds-heat').appendChild(heatBar.root);
+  // ---- pass-2 juice state (presentation only; mechanics untouched)
+  var dsFloaters = [], dsBurstQueue = [], dsShakeUntil = 0, dsShakeMag = 0;
+  var dsCombo = 0, dsBestCombo = 0, dsLastHelpAt = 0, dsLastEventAt = Date.now(), dsEventCount = 0;
+  var dsDepthShown = null, dsHeatShown = null, dsTensionKey = '', dsCtaText = '';
+  var dsPrevPullerOrder = [], dsPrevTopName = '', dsAnticipateUntil = 0;
+  var dsMoodOverride = '', dsMoodUntil = 0, dsLookTarget = 'boat', dsLastCreakAt = 0;
+  var dsCalloutEl = document.getElementById('ds-callout');
+  var dsComboEl = document.getElementById('ds-combo');
+  var dsCtaEl = document.getElementById('ds-cta');
+  var dsCalloutTimer = null;
+  function dsFloater(x, y, text, color, size) {
+    dsFloaters.push({ x: x, y: y, text: text, color: color || '#fff', size: size || 46, at: Date.now() });
+    if (dsFloaters.length > 12) dsFloaters.shift();
+  }
+  function dsBurst(x, y, n, colors, power) {
+    dsBurstQueue.push({ x: x, y: y, n: n, colors: colors, power: power || 1 });
+  }
+  function dsShake(mag, ms) { dsShakeMag = mag; dsShakeUntil = Date.now() + ms; }
+  function dsCallout(text, bad, ms) {
+    dsCalloutEl.textContent = text;
+    dsCalloutEl.className = 'show' + (bad ? ' bad' : '');
+    clearTimeout(dsCalloutTimer);
+    dsCalloutTimer = setTimeout(function () { dsCalloutEl.className = 'hidden'; }, ms || 2400);
+  }
+  function dsComboBump() {
+    var now = Date.now();
+    if (now - dsLastHelpAt > 9000) dsCombo = 0;
+    dsLastHelpAt = now; dsCombo++; dsBestCombo = Math.max(dsBestCombo, dsCombo);
+    if (dsCombo >= 3) {
+      dsComboEl.textContent = '🎣 PULL CHAIN x' + dsCombo;
+      dsComboEl.className = 'show';
+      // combo badge carries the chain; no duplicate floater
+      TikLive.audio.beep(560 + dsCombo * 60, 90);
+    }
+  }
+  function dsNoteEvent() { dsLastEventAt = Date.now(); dsEventCount++; }
+  var dsMuteBtn = document.getElementById('ds-mute');
+  function dsSyncMute() { dsMuteBtn.textContent = TikLive.audio.isMuted() ? '🔇' : '🔊'; }
+  dsMuteBtn.addEventListener('click', function () { TikLive.audio.setMuted(!TikLive.audio.isMuted()); dsSyncMute(); });
+  dsSyncMute();
 
   function roundStartDepth() {
     return SETTINGS.startDepth + state.depthLevel * SETTINGS.depthIncreasePerCatch;
@@ -148,8 +188,21 @@
     roundEl.textContent = 'ROUND ' + state.round;
     var top = topPuller();
     topPullerEl.textContent = 'Top puller: ' + (top ? top.viewer.name + ' (' + Math.round(top.total) + ' m)' : '—');
-    depthEl.textContent = 'Depth: ' + Math.round(state.depth) + ' m';
-    heatBar.set(state.heat, 100);
+    if (top && dsPrevTopName && top.viewer.name !== dsPrevTopName && top.total >= 10) {
+      dsCallout('🏆 ' + top.viewer.name.toUpperCase() + ' TAKES TOP PULLER!');
+      topPullerEl.classList.remove('ds-pop'); void topPullerEl.offsetWidth; topPullerEl.classList.add('ds-pop');
+    }
+    if (top) dsPrevTopName = top.viewer.name;
+    if (dsDepthShown === null) dsDepthShown = state.depth;
+    if (dsHeatShown === null) dsHeatShown = state.heat;
+    var dsDepthDiff = state.depth - dsDepthShown;
+    dsDepthShown += dsDepthDiff * 0.35;
+    if (Math.abs(state.depth - dsDepthShown) < .2) dsDepthShown = state.depth;
+    dsHeatShown += (state.heat - dsHeatShown) * 0.35;
+    if (Math.abs(state.heat - dsHeatShown) < .2) dsHeatShown = state.heat;
+    depthEl.textContent = 'Depth: ' + Math.round(dsDepthShown) + ' m';
+    depthEl.classList.toggle('ds-pop', Math.abs(dsDepthDiff) > 6);
+    heatBar.set(Math.round(dsHeatShown), 100);
     heatBar.setLabel(state.phase === 'fishing'
       ? (Date.now() < state.stunUntil ? 'LINE HEAT — monster stunned!' : 'LINE HEAT — 100 = snap!')
       : 'LINE HEAT');
@@ -183,6 +236,43 @@
     if (signature !== boardSignature) {
       boardSignature = signature;
       board.render(rows);
+      var dsOrder = rows.slice(0, SETTINGS.maxLeaderboard).map(function (r) { return r.name; });
+      var dsRowEls = document.querySelectorAll('#ds-leaderboard .tl-lb-row');
+      dsOrder.forEach(function (name, idx) {
+        var prevIdx = dsPrevPullerOrder.indexOf(name);
+        if (prevIdx > idx && dsRowEls[idx]) dsRowEls[idx].classList.add('ds-rankup');
+      });
+      dsPrevPullerOrder = dsOrder;
+    }
+    // persistent prompt = best next action for the current depth/heat
+    var dsStunned = Date.now() < state.stunUntil;
+    var dsNextCta = state.phase === 'caught' ? '🎉 Caught! Next dive is deeper…'
+      : state.phase === 'snapped' ? '💥 Snapped! Next round is shallower…'
+      : state.heat >= 85 ? '🔥 LINE ABOUT TO SNAP! 🔁 Share cools −15 • 💣 Medium bomb cools −30 • 🚢 Large sub cools fully'
+      : state.depth <= 20 ? '🌊 SO CLOSE! 💬 Comment = −2 m • ❤️ Likes reel • ⭐ Follow = −5 m'
+      : dsStunned ? '💣 Monster stunned — heat paused! 💬 Comment + ❤️ likes NOW!'
+      : state.heat >= 65 ? '⚠️ Heat rising! 🔁 Share = cool line • 💣 Bomb stuns • 💬 Comment = −2 m'
+      : '❤️ Likes reel • 💬 Comment = −2 m • 🔁 Share cools • 💣 Small/medium bomb • 🚢 Large rescue sub −30 m';
+    if (dsNextCta !== dsCtaText) { dsCtaText = dsNextCta; dsCtaEl.textContent = dsNextCta; }
+    dsCtaEl.classList.toggle('ds-attract', Date.now() - dsLastEventAt > 18000 || dsEventCount === 0);
+    var dsSortedPullers = Object.keys(state.pullers).map(function (n) { return state.pullers[n].total; }).sort(function (a, b) { return b - a; });
+    var dsCloseRace = dsSortedPullers.length > 1 && dsSortedPullers[0] >= 10 && dsSortedPullers[0] - dsSortedPullers[1] <= 2;
+    var dsKey = state.phase !== 'fishing' ? ''
+      : state.heat >= 85 ? 'snap'
+      : state.depth <= 15 ? 'surface'
+      : dsStunned ? 'stunned'
+      : dsCloseRace ? 'close' : '';
+    if (dsKey && dsKey !== dsTensionKey) {
+      if (dsKey === 'snap') { dsCallout('🔥 LINE ABOUT TO SNAP — COOL IT!', true, 3000); dsShake(8, 500); }
+      else if (dsKey === 'surface') dsCallout('🌊 MONSTER AT THE SURFACE — FINISH IT!');
+      else if (dsKey === 'stunned') dsCallout('💣 STUNNED — PULL NOW!');
+      else dsCallout('⚔️ TOP PULLER RACE — TOO CLOSE!');
+    }
+    dsTensionKey = dsKey;
+    // line creak SFX tier as heat climbs
+    if (state.phase === 'fishing' && state.heat >= 72 && Date.now() - dsLastCreakAt > 950 - state.heat * 6) {
+      dsLastCreakAt = Date.now();
+      TikLive.audio.beep(140 + state.heat * 2.2, 90);
     }
   }
   function spawnBubbles(n) {
@@ -225,6 +315,9 @@
     state.pullers = {};
     state.totalPulls = 0;
     overlayEl.classList.add('hidden');
+    dsCombo = 0; dsBestCombo = 0; dsComboEl.className = 'hidden'; dsTensionKey = '';
+    dsDepthShown = state.depth; dsHeatShown = 0; dsPrevPullerOrder = []; dsPrevTopName = '';
+    dsCallout('🌊 ROUND ' + state.round + ' — MONSTER AT ' + Math.round(state.depth) + ' M!');
     statusEl.textContent = 'Chat, reel it in!';
     feed.push({ viewer: null, text: '🌊 Round ' + state.round + ' — monster at ' + Math.round(state.depth) + ' m. Reel it up before the line snaps!' });
     renderHUD();
@@ -235,9 +328,11 @@
     state.catches++;
     var top = topPuller();
     state.lastCatchTop = top ? top.viewer.name : null;
-    showOverlay('🎉', 'CAUGHT IT!', 'The monster is on the boat! Round ' + state.round + ' complete.',
+    showOverlay('🎉', 'CAUGHT IT!', 'The monster is on the boat! Round ' + state.round + ' complete. Best pull chain x' + dsBestCombo + '.',
       topPullerHTML(), 'Next dive is deeper — round ' + (state.round + 1) + ' starts in ' + SETTINGS.roundEndSeconds + 's…');
     statusEl.textContent = 'CAUGHT! 🎉';
+    dsCallout('🎉 CAUGHT IT!', false, 3600); dsShake(10, 650);
+    dsBurst(516, 380, 70, ['#fde047', '#86efac', '#7dd3fc', '#ffffff'], 1.8);
     TikLive.audio.fanfare();
     spawnBubbles(20);
     state.roundEndsAt = Date.now() + SETTINGS.roundEndSeconds * 1000;
@@ -250,9 +345,11 @@
     state.snaps++;
     var top = topPuller();
     state.lastSnapTop = top ? top.viewer.name : null;
-    showOverlay('💥', 'LINE SNAPPED!', 'The monster escaped into the deep…',
+    showOverlay('💥', 'LINE SNAPPED!', 'The monster escaped into the deep… Best pull chain x' + dsBestCombo + '.',
       topPullerHTML(), 'Next round starts one level shallower — round ' + (state.round + 1) + ' in ' + SETTINGS.roundEndSeconds + 's…');
     statusEl.textContent = 'LINE SNAPPED 💥';
+    dsCallout('💥 LINE SNAPPED!', true, 3600); dsShake(14, 800);
+    dsFloater(516, 330, '💥 SNAP!', '#fca5a5', 68);
     TikLive.audio.sad();
     state.roundEndsAt = Date.now() + SETTINGS.roundEndSeconds * 1000;
     state.depthLevel = Math.max(0, state.depthLevel - 1);
@@ -262,16 +359,25 @@
 
   // ------------------------------------------------------------ events
   TikLive.on('join', function (ev) {
+    dsNoteEvent(); dsLookTarget = 'boat';
+    dsFloater(300, 520, '👋 ' + ev.viewer.name, '#bae6fd', 40);
     feed.push({ viewer: ev.viewer, text: 'joined the crew! Everyone pulls together — like, comment, share 🎣' });
   });
   TikLive.on('like', function (ev) {
+    dsNoteEvent(); dsLookTarget = 'boat';
     var n = ev.count || 1;
+    if (n >= 25) {
+      dsFloater(516, 300, '❤️ ' + n + ' likes — REEL!', '#f9a8d4', 48);
+      dsBurst(516, 430, 22, ['#f9a8d4', '#7dd3fc', '#ffffff'], 1);
+      dsComboBump();
+    }
     state.totalLikes += n;
     if (state.phase !== 'fishing') return;
     var prior = pendingReels.get(ev.viewer.name);
     pendingReels.set(ev.viewer.name, { viewer: ev.viewer, count: n + (prior ? prior.count : 0) });
   });
   TikLive.on('comment', function (ev) {
+    dsNoteEvent(); dsLookTarget = 'boat';
     state.totalComments++;
     // first like/comment of the round marks a viewer as a puller
     if (!cooldowns.check('comment:' + ev.viewer.name, SETTINGS.commentCooldownMs)) {
@@ -282,6 +388,10 @@
       var pulled = Math.min(state.depth, SETTINGS.commentPull);
       state.depth -= pulled;
       creditPull(ev.viewer, pulled);
+      dsFloater(516, 560, '💪 −' + pulled + ' m ' + ev.viewer.name + '!', '#fef9c3', 48);
+      dsBurst(516, 650, 24, ['#e0f2fe', '#7dd3fc', '#ffffff'], 1.05);
+      dsShake(4, 320); dsComboBump();
+      dsMoodOverride = 'scared'; dsMoodUntil = Date.now() + 900;
       feed.push({ viewer: ev.viewer, text: '💪 strong pull! −' + SETTINGS.commentPull + ' m' });
       TikLive.audio.pop();
       if (state.depth <= 0) endRoundCaught();
@@ -289,25 +399,43 @@
     renderHUD();
   });
   TikLive.on('share', function (ev) {
+    dsNoteEvent(); dsLookTarget = 'boat';
     state.totalShares++;
     if (!cooldowns.check('share:' + ev.viewer.name, SETTINGS.shareCooldownMs)) return;
-    if (state.phase === 'fishing') coolLine(SETTINGS.shareCool, ev.viewer, '🔁 share cooled the line');
+    if (state.phase === 'fishing') {
+      var dsHeatBefore = state.heat;
+      coolLine(SETTINGS.shareCool, ev.viewer, '🔁 share cooled the line');
+      dsFloater(660, 360, '❄️ −' + Math.round(dsHeatBefore - state.heat) + ' heat!', '#a5f3fc', 46);
+      dsBurst(660, 430, 24, ['#a5f3fc', '#e0f2fe', '#ffffff'], 1);
+      dsComboBump();
+      if (dsHeatBefore >= 85) dsCallout('❄️ LINE SAVED — COOLED!');
+    }
     renderHUD();
   });
   TikLive.on('follow', function (ev) {
+    dsNoteEvent(); dsLookTarget = 'boat';
     state.totalFollows++;
     if (state.phase === 'fishing') {
       var pulled = Math.min(state.depth, SETTINGS.followPull);
       state.depth -= pulled;
       creditPull(ev.viewer, pulled);
+      dsFloater(516, 500, '⭐ −' + pulled + ' m ' + ev.viewer.name + '!', '#fde68a', 50);
+      dsBurst(516, 600, 30, ['#fde047', '#ffffff', '#7dd3fc'], 1.2);
+      dsComboBump();
       feed.push({ viewer: ev.viewer, text: 'followed — pull burst! −' + SETTINGS.followPull + ' m' });
       if (state.depth <= 0) endRoundCaught();
     }
     renderHUD();
   });
   TikLive.on('gift', function (ev) {
+    dsNoteEvent();
     state.totalGifts++;
     var tier = ev.tier || TikLive.tier(ev.coins);
+    dsAnticipateUntil = Date.now() + 650;
+    dsLookTarget = tier === 'large' ? 'sub' : 'bomb';
+    dsMoodOverride = 'scared'; dsMoodUntil = Date.now() + 1100;
+    dsFloater(516, 250, (tier === 'small' ? '💣 depth bomb' : tier === 'medium' ? '💣💣 bigger bomb' : '🚢 rescue sub') + ' incoming…', '#fef3c7', tier === 'large' ? 54 : 44);
+    TikLive.audio.beep(tier === 'large' ? 880 : tier === 'medium' ? 660 : 520, 110);
     queue.push({
       run: function () {
         if (state.phase !== 'fishing') { feed.push({ viewer: ev.viewer, text: 'gift landed between rounds — saved for the next dive 🎁' }); return; }
@@ -317,6 +445,9 @@
           bombEl.classList.remove('hidden');
           setTimeout(function () { bombEl.classList.add('hidden'); }, 1500);
           feed.push({ viewer: ev.viewer, text: '💣 DEPTH BOMB! Monster stunned — heat paused ' + SETTINGS.bombStunSeconds + 's' });
+          dsFloater(516, 430, '💣 STUNNED ' + SETTINGS.bombStunSeconds + 's!', '#fde047', 56);
+          dsBurst(650, 620, 44, ['#fde047', '#7dd3fc', '#ffffff'], 1.45);
+          dsShake(9, 600); dsComboBump(); dsCallout('💣 DEPTH BOMB — MONSTER STUNNED!');
           TikLive.audio.thud();
         } else if (tier === 'medium') {
           state.bombs++;
@@ -324,6 +455,9 @@
           coolLine(SETTINGS.mediumBombCool, ev.viewer, '💣💣 BIGGER BOMB! Monster stunned + line cooled');
           bombEl.classList.remove('hidden');
           setTimeout(function () { bombEl.classList.add('hidden'); }, 1500);
+          dsFloater(516, 430, '💣💣 STUNNED + ❄️ −' + SETTINGS.mediumBombCool + ' heat!', '#fde047', 52);
+          dsBurst(650, 620, 54, ['#fde047', '#a5f3fc', '#ffffff'], 1.65);
+          dsShake(11, 700); dsComboBump(); dsCallout('💣💣 BIGGER BOMB — STUN + COOL!');
           TikLive.audio.thud();
         } else {
           state.subs++;
@@ -334,6 +468,9 @@
           creditPull(ev.viewer, before - state.depth);
           state.heat = Math.max(0, state.heat - SETTINGS.subCool);
           feed.push({ viewer: ev.viewer, text: '🚢 RESCUE SUB! Hauled the monster up ' + Math.round(before - state.depth) + ' m and cooled the line fully!' });
+          dsFloater(516, 430, '🚢 −' + Math.round(before - state.depth) + ' m + ❄️ FULL COOL!', '#fde68a', 54);
+          dsBurst(516, 620, 58, ['#fde047', '#7dd3fc', '#ffffff'], 1.7);
+          dsShake(8, 600); dsComboBump(); dsCallout('🚢 RESCUE SUB HAUL!');
           TikLive.audio.fanfare();
           spawnBubbles(12);
           if (state.depth <= 0) endRoundCaught();
@@ -429,6 +566,9 @@
       state.bombs = 0; state.subs = 0; state.catches = 0; state.snaps = 0;
       state.lastCatchTop = null; state.lastSnapTop = null;
       overlayEl.classList.add('hidden');
+      dsCombo = 0; dsBestCombo = 0; dsComboEl.className = 'hidden'; dsTensionKey = '';
+      dsDepthShown = state.depth; dsHeatShown = 0; dsPrevPullerOrder = []; dsPrevTopName = '';
+      dsFloaters = []; dsBurstQueue = [];
       store.clear();
       renderHUD();
     }
@@ -531,6 +671,10 @@
     var bombAnim = null, subAnim = null, coolUntil = 0, pullSurgeUntil = 0, snapAt = 0, caughtAt = 0;
 
     function poll(now) {
+      while (dsBurstQueue.length) {
+        var dsJob = dsBurstQueue.shift();
+        burst(dsJob.x, dsJob.y, dsJob.colors, dsJob.n, 6 * dsJob.power, 70, 9, 'drop');
+      }
       if (state.totalLikes > prev.likes) {
         floatUp(516, 130, ['#ff6b9d', '#ff2d78', '#ffd32a'], Math.min(14, 4 + (state.totalLikes - prev.likes) / 6), 'heart', 12);
         prev.likes = state.totalLikes;
@@ -633,12 +777,13 @@
         ctx.beginPath(); ctx.moveTo(0, z[0]); ctx.lineTo(W, z[0]); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle = 'rgba(186,230,253,.55)'; ctx.fillText(z[1], 22, z[0] - 10);
       });
-      // trench walls (far silhouettes)
+      // trench walls (far silhouettes) drift slowly = parallax depth
+      var dsPar = reduced ? 0 : Math.sin(t / 2600) * 12;
       ctx.fillStyle = 'rgba(4,28,50,.55)';
       ctx.beginPath(); ctx.moveTo(0, 560);
-      ctx.lineTo(74, 700); ctx.lineTo(44, 880); ctx.lineTo(96, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+      ctx.lineTo(74 + dsPar, 700); ctx.lineTo(44 + dsPar, 880); ctx.lineTo(96 + dsPar, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.moveTo(W, 600);
-      ctx.lineTo(W - 82, 740); ctx.lineTo(W - 48, 910); ctx.lineTo(W - 104, H); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+      ctx.lineTo(W - 82 + dsPar, 740); ctx.lineTo(W - 48 + dsPar, 910); ctx.lineTo(W - 104 + dsPar, H); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
       // sunken wreck silhouette
       ctx.save(); ctx.translate(196, H - 128); ctx.rotate(-.1); ctx.fillStyle = 'rgba(3,20,38,.72)';
       ctx.beginPath(); ctx.moveTo(-118, 0); ctx.lineTo(118, 0); ctx.lineTo(82, 44); ctx.lineTo(-76, 44); ctx.closePath(); ctx.fill();
@@ -893,16 +1038,21 @@
       ctx.quadraticCurveTo(2, -76, -25, -114); ctx.closePath(); ctx.fillStyle = '#e7e5e4'; ctx.fill();
       ell(2, -104, 15, 9, '#f5f5f4');
       circ(6, -124, 7, '#e8a87c'); // nose
-      var blink = (t % 3400) > 3250;
+      var dsFisherMood = state.heat >= 85 ? 'worried' : pulling ? 'excited' : Date.now() - dsLastEventAt > 18000 ? 'sleepy' : 'happy';
+      var blink = dsFisherMood === 'sleepy' ? (t % 2800) > 2100 : (t % 3400) > 3250;
       if (blink) { seg(-16, -136, -6, -136, '#292524', 4); seg(14, -136, 24, -136, '#292524', 4); }
       else {
         circ(-11, -136, 5.6, '#ffffff'); circ(19, -136, 5.6, '#ffffff');
-        circ(-9, -135, 3, '#1c1917'); circ(21, -135, 3, '#1c1917');
+        var dsFisherLook = dsFisherMood === 'worried' ? 0 : 2; circ(-11 + dsFisherLook, -135, 3, '#1c1917'); circ(19 + dsFisherLook, -135, 3, '#1c1917');
       }
-      seg(-18, -147, -5, -143, '#d6d3d1', 6); seg(12, -143, 25, -147, '#d6d3d1', 6); // brows
+      if (dsFisherMood === 'worried') { seg(-18, -150, -5, -141, '#d6d3d1', 6); seg(25, -150, 12, -141, '#d6d3d1', 6); }
+      else if (dsFisherMood === 'sleepy') { seg(-18, -144, -5, -143, '#d6d3d1', 6); seg(12, -143, 25, -144, '#d6d3d1', 6); }
+      else { seg(-18, -147, -5, -143, '#d6d3d1', 6); seg(12, -143, 25, -147, '#d6d3d1', 6); } // brows
       ell(-20, -120, 8, 5.4, 'rgba(244,114,182,.5)'); ell(26, -120, 8, 5.4, 'rgba(244,114,182,.5)');
-      ctx.beginPath(); ctx.arc(4, -108, 9, .3, Math.PI - .6);
-      ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 4; ctx.stroke(); // grin in beard
+      if (dsFisherMood === 'sleepy') { ell(4, -104, 7, 9, '#7c2d12'); }
+      else if (dsFisherMood === 'worried') { ctx.beginPath(); ctx.arc(4, -98, 8, Math.PI * 1.15, Math.PI * 1.85); ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 4; ctx.stroke(); }
+      else if (dsFisherMood === 'excited') { ell(4, -104, 9, 11, '#7c2d12'); ell(4, -99, 5, 4, '#f472b6'); }
+      else { ctx.beginPath(); ctx.arc(4, -108, 9, .3, Math.PI - .6); ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 4; ctx.stroke(); } // grin in beard
       ell(2, -152, 46, 13, '#facc15'); // hat brim
       ctx.beginPath(); ctx.arc(2, -152, 30, Math.PI, 0); ctx.closePath(); ctx.fillStyle = '#fde047'; ctx.fill();
       ctx.fillStyle = '#0e7490'; ctx.fillRect(-28, -160, 60, 10);
@@ -937,9 +1087,12 @@
       var caught = state.phase === 'caught';
       var snapped = state.phase === 'snapped';
       var angry = state.heat >= 65 && state.phase === 'fishing';
+      var scared = now < dsMoodUntil && dsMoodOverride === 'scared';
+      var sleepy = !stunned && !caught && !angry && Date.now() - dsLastEventAt > 18000;
       var struggle = (state.pullRate > .05 || now < pullSurgeUntil) && !stunned;
       var wob = reduced ? 0 : Math.sin(t / 620) * .022 + (struggle ? Math.sin(t / 90) * .02 : 0);
       var squash = 1 + (reduced ? 0 : Math.sin(t / 540) * .018);
+      if (now < dsAnticipateUntil && !reduced) squash += Math.sin((dsAnticipateUntil - now) / 650 * Math.PI) * .07; // anticipation crouch
 
       // glow aura (bioluminescence, stronger in the deep)
       var depthFrac = clamp(state.depth / Math.max(1, SETTINGS.startDepth), 0, 1.6);
@@ -957,7 +1110,7 @@
         var side = k < 4 ? -1 : 1, idx = k % 4;
         var bx = side * (38 + idx * 37), by = 108 - idx * 10;
         var reach = 132 + idx * 38, droop = 150 + idx * 26;
-        var wavePh = t / (stunned ? 2400 : 460) + k * 1.35;
+        var wavePh = t / (stunned || sleepy ? 2400 : 460) + k * 1.35;
         var sway = reduced ? 0 : Math.sin(wavePh) * (stunned ? 7 : 30);
         var lift = struggle && !reduced ? Math.sin(t / 150 + k * 2) * 26 : 0;
         var waveArm = snapped && k === 7; // waves goodbye on snap
@@ -1030,8 +1183,9 @@
       circ(97, -170, 2.4, '#431407'); circ(111, -170, 2.4, '#431407');
 
       /* face */
-      var blink = !stunned && !caught && (t % 3100) > 2950;
-      var lookX = clamp((712 - mx) / 90, -7, 7), lookY = -8; // eyes on the boat
+      var blink = !stunned && !caught && (sleepy ? (t % 2800) > 2100 : (t % 3100) > 2950);
+      var lookX = dsLookTarget === 'bomb' ? 7 : dsLookTarget === 'sub' ? -7 : clamp((712 - mx) / 90, -7, 7);
+      var lookY = dsLookTarget === 'surface' || state.depth <= 20 ? -11 : dsLookTarget === 'bomb' ? -3 : -8; // eyes track boat / bomb / sub
       [-62, 62].forEach(function (ex) {
         if (caught) { // happy closed arcs
           ctx.beginPath(); ctx.arc(ex, -62, 27, Math.PI * 1.08, Math.PI * 1.92);
@@ -1059,8 +1213,10 @@
       });
       // brows: angry / worried / relaxed
       ctx.strokeStyle = '#4a2066'; ctx.lineWidth = 11; ctx.lineCap = 'round';
-      if (angry) {
+      if (angry || scared) {
         seg(-102, -138, -34, -116, '#4a2066', 11); seg(102, -138, 34, -116, '#4a2066', 11);
+      } else if (sleepy) {
+        seg(-100, -124, -36, -120, '#4a2066', 10); seg(100, -124, 36, -120, '#4a2066', 10);
       } else if (stunned) {
         seg(-100, -122, -36, -134, '#4a2066', 10); seg(100, -122, 36, -134, '#4a2066', 10);
       } else {
@@ -1071,7 +1227,10 @@
       ell(-116, -6, 27, 16, 'rgba(255,110,160,.55)'); ell(116, -6, 27, 16, 'rgba(255,110,160,.55)');
       circ(-15, -24, 4.6, 'rgba(74,32,102,.7)'); circ(15, -24, 4.6, 'rgba(74,32,102,.7)');
       /* mouth */
-      if (stunned) {
+      if (sleepy) {
+        ell(0, 34, 24, 30, '#4a1030');
+        ell(0, 52, 15, 12, '#f472b6'); // yawn
+      } else if (stunned) {
         ell(0, 34, 30, 24, '#4a1030');
         ell(0, 52, 19, 15, '#f472b6'); // tongue out
         seg(0, 42, 0, 62, 'rgba(190,24,93,.6)', 4);
@@ -1110,7 +1269,7 @@
         ctx.globalAlpha = 1;
       }
       // name plate
-      var label = stunned ? '★ STUNNED ★' : caught ? '♥ CAUGHT ♥' : 'THE MONSTER';
+      var label = stunned ? '★ STUNNED ★' : caught ? '♥ CAUGHT ♥' : sleepy ? '💤 THE MONSTER' : scared ? '😱 THE MONSTER' : 'THE MONSTER';
       ctx.font = '900 27px system-ui, sans-serif';
       var tw = ctx.measureText(label).width + 44;
       var ly = clamp(my + 252 * s, 0, H - 56);
@@ -1128,13 +1287,13 @@
       var heatK = clamp(state.heat / 100, 0, 1);
       var col = heatK < .5 ? '#f8fafc' : heatK < .78 ? '#fbbf24' : '#ef4444';
       if (now < coolUntil) col = '#7dd3fc';
-      var vib = state.heat >= 72 && !reduced ? Math.sin(t / 34) * 4 : 0;
+      var vib = state.heat >= 72 && !reduced ? Math.sin(t / 34) * (state.heat >= 85 ? 7 : 4) : 0;
       var sag = clamp((hy - tip.tipY) * .05, 8, 42) * (1 - heatK * .7);
       ctx.save();
       ctx.shadowColor = col; ctx.shadowBlur = 8 + heatK * 16;
       ctx.beginPath(); ctx.moveTo(tip.tipX, tip.tipY);
       ctx.quadraticCurveTo((tip.tipX + hx) / 2 + vib, (tip.tipY + hy) / 2 + sag, hx + vib, hy);
-      ctx.strokeStyle = col; ctx.lineWidth = 5 + heatK * 2.4; ctx.stroke();
+      ctx.strokeStyle = col; ctx.lineWidth = 5 + heatK * 2.4 + (state.heat >= 85 && !reduced ? Math.sin(t / 90) * 1.2 : 0); ctx.stroke();
       ctx.restore();
       // hook + lure sparkle
       ctx.beginPath(); ctx.arc(hx + vib, hy + 13, 15, Math.PI * .9, Math.PI * 2.25);
@@ -1188,7 +1347,8 @@
       ctx.fillStyle = cg;
       ctx.beginPath(); ctx.moveTo(sx + 150, sy - 16); ctx.lineTo(516 + 90, my + 60);
       ctx.lineTo(516 - 110, my + 40); ctx.closePath(); ctx.fill();
-      ctx.save(); ctx.translate(sx, sy);
+      var dsSubPop = p < .18 ? .55 + (p / .18) * .55 : 1;
+      ctx.save(); ctx.translate(sx, sy); ctx.scale(dsSubPop, dsSubPop);
       // hull
       var hg3 = ctx.createLinearGradient(0, -52, 0, 52);
       hg3.addColorStop(0, '#fde047'); hg3.addColorStop(.55, '#f59e0b'); hg3.addColorStop(1, '#b45309');
@@ -1204,7 +1364,7 @@
         var px = -96 + p2 * 62;
         circ(px, -4, 24, '#fef3c7'); circ(px, -4, 18, '#0e4a6e');
         circ(px, 2, 11, ['#f2c29b', '#8d5524', '#ffdbac', '#c68642'][p2]);
-        circ(px - 4, -1, 2.2, '#1c1917'); circ(px + 4, -1, 2.2, '#1c1917');
+        circ(px - 2, 0, 2.2, '#1c1917'); circ(px + 6, 0, 2.2, '#1c1917'); // crew eyes on the monster
         ctx.beginPath(); ctx.arc(px, 4, 5.5, .3, Math.PI - .3); ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 2.4; ctx.stroke();
         ctx.beginPath(); ctx.arc(px, -3, 11, Math.PI, 0); ctx.fillStyle = ['#1a1a1a', '#111111', '#7c2d12', '#3b2f2f'][p2]; ctx.fill();
       }
@@ -1238,7 +1398,8 @@
         ctx.fillText(Math.round(maxD * tk / 4) + 'm', gx - 18, ty + 7);
       }
       var my2 = gy + gh * frac;
-      tri(gx - 4, my2, gx - 30, my2 - 15, gx - 30, my2 + 15, '#fbbf24');
+      var dsGaugePop = state.pullRate > .05 && !reduced ? 1 + Math.sin(now / 120) * .18 : 1;
+      tri(gx - 4, my2, gx - 30 * dsGaugePop, my2 - 15 * dsGaugePop, gx - 30 * dsGaugePop, my2 + 15 * dsGaugePop, '#fbbf24');
       circ(gx + 17, my2, 10, '#fbbf24'); circ(gx + 17, my2, 5, '#78350f');
       ctx.font = '900 22px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#e0f2fe';
       ctx.fillText('DEPTH', gx + 36, gy - 16);
@@ -1300,6 +1461,10 @@
       ctx.clearRect(0, 0, W, H);
       ctx.save();
       if (now < shakeUntil && !reduced) ctx.translate((Math.random() - .5) * 13, (Math.random() - .5) * 10);
+      if (now < dsShakeUntil && !reduced) {
+        var dsShK = Math.max(0, (dsShakeUntil - now) / 700);
+        ctx.translate((Math.random() - .5) * dsShakeMag * 2 * dsShK, (Math.random() - .5) * dsShakeMag * 1.4 * dsShK);
+      }
 
       drawSky(t);
       drawSea(t);
@@ -1345,7 +1510,24 @@
       if (Math.random() < .22) {
         particles.push({ x: mx + (Math.random() - .5) * 90, y: monsterY - 130, vx: (Math.random() - .5) * .5, vy: -1.7 - Math.random(), life: 0, max: 130, size: 4 + Math.random() * 7, color: '#e0f2fe', shape: 'bubble', rot: Math.random() * TAU });
       }
+      // foreground rocks/kelp silhouettes drift opposite the trench walls
+      ctx.save(); ctx.globalAlpha = .9; ctx.fillStyle = '#02101f';
+      var dsFg = reduced ? 0 : Math.sin(t / 2600) * -18;
+      ctx.beginPath(); ctx.moveTo(-30 + dsFg, H); ctx.lineTo(30 + dsFg, H - 190); ctx.lineTo(92 + dsFg, H); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(W + 30 + dsFg, H); ctx.lineTo(W - 36 + dsFg, H - 220); ctx.lineTo(W - 104 + dsFg, H); ctx.closePath(); ctx.fill();
+      ctx.restore();
       drawFx();
+      // floating score text from the main layer
+      dsFloaters = dsFloaters.filter(function (f) { return now - f.at < 1600; });
+      dsFloaters.forEach(function (f) {
+        var age = (now - f.at) / 1600;
+        var pop = age < .16 ? .6 + age / .16 * .55 : 1.15 - Math.min(.15, (age - .16) * .4);
+        ctx.save(); ctx.translate(f.x, f.y - age * 112); ctx.scale(pop, pop);
+        ctx.globalAlpha = age > .72 ? 1 - (age - .72) / .28 : 1;
+        ctx.font = '900 ' + f.size + 'px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(2,24,44,.9)'; ctx.strokeText(f.text, 0, 0);
+        ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0); ctx.restore();
+      });
       ctx.restore();
       requestAnimationFrame(frame);
     }

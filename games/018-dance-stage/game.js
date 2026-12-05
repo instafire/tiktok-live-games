@@ -64,6 +64,74 @@
   document.getElementById('ds-energy').appendChild(energyBar.root);
   document.getElementById('ds-feed').appendChild(feed.root);
 
+  /* ---- pass-2 presentation juice (no mechanics/scoring changes) ---- */
+  var dgFloaters = [], dgBurstQueue = [], dgShakeUntil = 0, dgShakeMag = 0;
+  var dgCombo = 0, dgBestCombo = 0, dgLastHelpAt = 0, dgLastEventAt = Date.now();
+  var dgEnergyShown = state.energy, dgPrevQueue = -1, dgPrevShow = state.show, dgPrevBanner = '';
+  var dgTensionKey = '', dgCtaCache = '', dgAnticipateUntil = 0, dgAnticipateIdx = -1;
+  var dgMoodOverride = '', dgMoodUntil = 0, dgMoodIdx = -1, dgLookX = 516, dgLookY = 640;
+  var dgDancerStarts = [0, 0, 0, 0], dgPrevLeader = -1, dgBeatAt = 0;
+  var dgCalloutEl = document.getElementById('dg-callout');
+  var dgComboEl = document.getElementById('dg-combo');
+  var dgCtaEl = document.getElementById('ds-cta');
+  var dgBannerEl = document.getElementById('ds-banner');
+  var dgMuteEl = document.getElementById('dg-mute');
+  function dgSyncMute() { if (dgMuteEl) dgMuteEl.textContent = TikLive.audio.isMuted() ? '🔇' : '🔊'; }
+  if (dgMuteEl) dgMuteEl.addEventListener('click', function () { TikLive.audio.setMuted(!TikLive.audio.isMuted()); dgSyncMute(); });
+  dgSyncMute();
+  function dgFloater(x, y, text, color, size) {
+    dgFloaters.push({ x: x, y: y, text: text, color: color || '#fff', size: size || 46, born: Date.now() });
+    if (dgFloaters.length > 7) dgFloaters.shift();
+  }
+  function dgBurst(x, y, colors, n) { dgBurstQueue.push({ x: x, y: y, colors: colors, n: n || 26 }); }
+  function dgShake(mag, ms) { dgShakeMag = Math.max(dgShakeMag, mag); dgShakeUntil = Math.max(dgShakeUntil, Date.now() + ms); }
+  var dgCalloutTimer = null;
+  function dgCallout(text, bad) {
+    if (!dgCalloutEl) return;
+    dgCalloutEl.textContent = text;
+    dgCalloutEl.className = 'show' + (bad ? ' bad' : '');
+    clearTimeout(dgCalloutTimer);
+    dgCalloutTimer = setTimeout(function () { dgCalloutEl.className = ''; }, 2600);
+  }
+  function dgComboBump(x, y) {
+    var now = Date.now();
+    dgCombo = now - dgLastHelpAt < 9000 ? dgCombo + 1 : 1;
+    dgLastHelpAt = now;
+    dgBestCombo = Math.max(dgBestCombo, dgCombo);
+    if (dgCombo >= 3) {
+      dgComboEl.textContent = '💃 ENCORE x' + dgCombo;
+      dgComboEl.className = 'show';
+      // combo badge carries the encore; no duplicate floater
+      TikLive.audio.beep(620 + dgCombo * 70, 90);
+      clearTimeout(dgComboEl._t);
+      dgComboEl._t = setTimeout(function () { dgComboEl.className = ''; }, 2600);
+    }
+  }
+  function dgNote(x, y) { dgLastEventAt = Date.now(); if (x != null) { dgLookX = x; dgLookY = y == null ? 640 : y; } }
+  function dgPop(el) { if (!el) return; el.classList.add('dg-pop'); setTimeout(function () { el.classList.remove('dg-pop'); }, 220); }
+  function dgTick(now) {
+    var cta;
+    if (!state.current && !state.queue.length) cta = '🎁 Any gift starts a solo • 101+ coins = GROUP DANCE • 500+ = TWERK SHOW • ❤️ likes raise energy';
+    else if (state.queue.length >= 4) cta = '🔥 ' + state.queue.length + ' dances queued! ❤️ Likes keep the energy maxed while they play';
+    else if (state.energy < 25) cta = '⚡ Energy fading — tap ❤️ likes or send a gift to fire the stage back up!';
+    else if (state.current && state.current.kind === 'group') cta = '🎉 GROUP DANCE live! Next gift queues another solo — 500+ coins = TWERK SHOW';
+    else if (state.queue.length) cta = '⏭️ Next up: ' + state.queue[0].gifter.name + ' • 🎁 gift now to join the queue';
+    else cta = '💃 Solo live! 🎁 Gift queues the next dancer • 101+ coins = GROUP DANCE';
+    if (cta !== dgCtaCache) { dgCtaCache = cta; dgCtaEl.textContent = cta; }
+    dgCtaEl.classList.toggle('dg-attract', !state.current && !state.queue.length && now - dgLastEventAt > 6000);
+    var key = '', msg = '', bad = false;
+    if (state.energy >= 90) { key = 'max'; msg = '⚡ MAX ENERGY — STAGE ON FIRE!'; }
+    else if (state.current && state.energy <= 12) { key = 'fade'; msg = '⚡ ENERGY FADING — TAP LIKES!'; bad = true; }
+    else if (state.queue.length >= 5) { key = 'queue'; msg = '🎁 QUEUE STACKED x' + state.queue.length + '!'; }
+    else if (state.current && state.queue.length && state.current.endsAt - now <= 3000) { key = 'next' + state.queue[0].gifter.name; msg = '⏭️ NEXT UP: ' + state.queue[0].gifter.name + '!'; }
+    if (key && key !== dgTensionKey) dgCallout(msg, bad);
+    dgTensionKey = key;
+    if (state.current && state.energy >= 35 && now >= dgBeatAt) {
+      dgBeatAt = now + 60000 / (92 + state.energy * .55);
+      TikLive.audio.beep(72 + state.energy * .35, 55);
+    }
+  }
+
   var dancersEl = document.getElementById('ds-dancers');
   var bannerTextEl = document.getElementById('ds-banner-text');
   var bannerAvatarEl = document.getElementById('ds-banner-avatar');
@@ -109,7 +177,11 @@
 
   // ------------------------------------------------------------ rendering
   function renderEnergy() {
-    energyBar.set(Math.round(state.energy), 100);
+    var dgDiff = state.energy - dgEnergyShown;
+    dgEnergyShown += dgDiff * .22;
+    if (Math.abs(dgDiff) < .6) dgEnergyShown = state.energy;
+    if (Math.abs(dgDiff) > 9) dgPop(document.getElementById('ds-energy'));
+    energyBar.set(Math.round(dgEnergyShown), 100);
     stageEl.classList.toggle('ds-energy-high', state.energy >= 50);
     stageEl.classList.toggle('ds-energy-max', state.energy >= 85);
   }
@@ -119,6 +191,8 @@
     queueEl.textContent = waiting > 0
       ? shown + (waiting > SETTINGS.queueDisplayCap ? '+' : '') + ' dance' + (waiting === 1 ? '' : 's') + ' queued'
       : '0 dances queued';
+    if (waiting !== dgPrevQueue) { dgPrevQueue = waiting; dgPop(queueEl); }
+    if (state.show !== dgPrevShow) { dgPrevShow = state.show; dgPop(showEl); }
     showEl.textContent = 'SHOW ' + state.show;
   }
   function renderBanner() {
@@ -137,6 +211,7 @@
         ' — ' + SETTINGS.dancers[c.dancerIdx].moveLabel + ' (' + c.coins + ' coins)';
     }
     bannerAvatarEl.innerHTML = SETTINGS.showPhotos ? TikLive.avatarHTML(c.gifter, 64) : '';
+    if (bannerTextEl.textContent !== dgPrevBanner) { dgPrevBanner = bannerTextEl.textContent; dgPop(dgBannerEl); }
   }
 
   // ------------------------------------------------------------ dance flow
@@ -181,6 +256,18 @@
       TikLive.audio.pop();
     }
     state.lastGifter = job.gifter.name;
+    dgNote(job.dancerIdx >= 0 ? [140, 384, 648, 892][job.dancerIdx] : 516, 520);
+    if (job.dancerIdx >= 0) {
+      dgDancerStarts[job.dancerIdx]++;
+      var dgLeader = dgDancerStarts.indexOf(Math.max.apply(null, dgDancerStarts));
+      if (dgLeader !== dgPrevLeader && dgDancerStarts[dgLeader] >= 2) {
+        dgPrevLeader = dgLeader;
+        dgCallout('👑 ' + SETTINGS.dancers[dgLeader].name + ' — MOST REQUESTED x' + dgDancerStarts[dgLeader] + '!');
+      }
+    }
+    if (job.kind === 'group') { dgFloater(516, 300, '🎉 ALL FOUR!', '#fde047', 58); dgBurst(516, 430, ['#ffd32a', '#ff2d78', '#22d3ee'], 44); dgShake(6, 420); }
+    else if (job.kind === 'twerk') { dgFloater([140, 384, 648, 892][job.dancerIdx], 300, '🔥 TWERK SHOW!', '#fb923c', 52); dgBurst([140, 384, 648, 892][job.dancerIdx], 560, ['#fb923c', '#ff2d78', '#ffd32a'], 36); dgShake(5, 380); }
+    else { dgFloater([140, 384, 648, 892][job.dancerIdx], 300, '💃 ' + SETTINGS.dancers[job.dancerIdx].name + '!', SETTINGS.dancers[job.dancerIdx].color, 52); dgBurst([140, 384, 648, 892][job.dancerIdx], 520, [SETTINGS.dancers[job.dancerIdx].color, '#ffffff', '#ffd32a'], 26); }
     renderBanner();
     renderQueue();
     statusEl.textContent = job.kind === 'group'
@@ -190,6 +277,8 @@
         : SETTINGS.dancers[job.dancerIdx].name + ' is dancing for ' + job.gifter.name + ' 💃';
   }
   function finishDance() {
+    dgFloater(516, 360, state.queue.length ? '👏 NEXT DANCE…' : '👏 ENCORE?', '#fbcfe8', 50);
+    dgBurst(516, 620, ['#f9a8d4', '#67e8f9', '#fde047'], 24);
     state.current = null;
     delete stageEl.dataset.routine;
     state.dancesDone++;
@@ -222,6 +311,14 @@
       dancerIdx: kind === 'group' ? -1 : pickDancer(tier),
       gifter: ev.viewer, coins: coins
     };
+    dgNote(job.dancerIdx >= 0 ? [140, 384, 648, 892][job.dancerIdx] : 516, 520);
+    dgAnticipateUntil = Date.now() + 650; dgAnticipateIdx = job.dancerIdx;
+    dgMoodOverride = 'excited'; dgMoodIdx = job.dancerIdx; dgMoodUntil = Date.now() + 2400;
+    dgFloater(516, 235, (kind === 'group' ? '🎉 GROUP DANCE' : kind === 'twerk' ? '🔥 TWERK SHOW' : '💃 ' + SETTINGS.dancers[job.dancerIdx].name) + ' incoming…', '#fef3c7', kind === 'solo' ? 44 : 52);
+    dgFloater(516, 760, '+' + TikLive.fmtNum(coins) + ' coins', '#fde047', 46);
+    TikLive.audio.beep(kind === 'twerk' ? 880 : kind === 'group' ? 740 : 560, 110);
+    dgComboBump(516, 520);
+    if (state.queue.length >= 3) dgCallout('🎁 ' + (state.queue.length + 1) + ' DANCES IN THE QUEUE!');
     state.queue.push(job);
     feed.push({ viewer: ev.viewer, text: '🎁 ' + TikLive.fmtNum(coins) + ' coins — ' +
       (kind === 'group' ? 'GROUP DANCE queued!' : kind === 'twerk' ? 'TWERK SHOW queued!' :
@@ -231,6 +328,8 @@
     save();
   });
   TikLive.on('like', function (ev) {
+    dgNote(516, 900);
+    if ((ev.count || 1) >= 20) { dgFloater(516, 830, '❤️ +' + (ev.count || 1) + ' ENERGY!', '#f9a8d4', 48); dgBurst(516, 900, ['#ff6b9d', '#f9a8d4', '#ffffff'], 20); dgComboBump(516, 760); }
     likeMeter.add(ev.count || 1);
     stageEl.classList.add('ds-pulse');
     clearTimeout(fixtureTimer);
@@ -239,6 +338,7 @@
   TikLive.on('comment', function (ev) {
     state.totalComments++;
     state.lastShoutout = { name: ev.viewer.name, text: ev.text };
+    dgNote(516, 480); dgFloater(516, 430, '📣 ' + ev.viewer.name + '!', '#67e8f9', 44); dgBurst(516, 500, ['#67e8f9', '#f9a8d4', '#fde68a'], 16);
     feed.push({ viewer: ev.viewer, text: '📣 "' + ev.text + '" — shout-out!' });
     statusEl.textContent = '📣 Shout-out: ' + ev.viewer.name + ' says "' + ev.text + '"';
   });
@@ -248,6 +348,7 @@
     flashEl.classList.add('ds-flash-on');
     setTimeout(function () { flashEl.classList.remove('ds-flash-on'); }, 1500);
     screenTextEl.textContent = '✨ NEW FOLLOWER: ' + ev.viewer.name + ' ✨';
+    dgNote(516, 300); dgFloater(516, 300, '✨ ' + ev.viewer.name + ' followed!', '#a5f3fc', 46); dgBurst(516, 330, ['#fde047', '#ffffff', '#67e8f9'], 30); dgComboBump(516, 430);
     feed.push({ viewer: ev.viewer, text: 'followed — spotlight flash! ✨' });
     TikLive.audio.beep(990, 150);
     setTimeout(function () {
@@ -257,11 +358,13 @@
   TikLive.on('share', function (ev) {
     state.shares++;
     state.energy = Math.min(100, state.energy + 5);
+    dgNote(516, 420); dgFloater(516, 380, '🎊 SHARED! +ENERGY', '#fde047', 48); dgBurst(516, 460, ['#ffd32a', '#ff2d78', '#22d3ee'], 28); dgComboBump(516, 520);
     feed.push({ viewer: ev.viewer, text: 'shared the stage! 🎊' });
     renderEnergy();
   });
   TikLive.on('join', function (ev) {
     state.viewersJoined++;
+    dgNote(516, 900); dgFloater(516, 850, '👋 ' + ev.viewer.name + ' joined!', '#fbcfe8', 42);
     feed.push({ viewer: ev.viewer, text: 'joined the show! Send a gift to make them dance 🎁' });
   });
 
@@ -279,8 +382,11 @@
     // energy slowly drains so the room has to keep it up
     state.energy = Math.max(0, state.energy - SETTINGS.energyDecayPerSec * 0.25);
     renderEnergy();
+    dgTick(now);
     // optional per-show segment: every showLengthMinutes, end with a group dance
     if (now - state.showStartedAt > SETTINGS.showLengthMinutes * 60 * 1000) {
+      dgCallout('🎉 SHOW ' + state.show + ' FINALE — ' + state.dancesDone + ' dances, best encore x' + Math.max(1, dgBestCombo) + '!');
+      dgFloater(516, 320, '🎉 FINALE GROUP DANCE!', '#fde047', 56); dgShake(7, 500);
       state.show++;
       state.showStartedAt = now;
       state.queue.push({ kind: 'group', dancerIdx: -1, gifter: { name: 'The Crowd', photoUrl: '' }, coins: 0 });
@@ -341,6 +447,8 @@
       state.show = 1;
       state.showStartedAt = Date.now();
       clearDancing();
+      dgFloaters = []; dgBurstQueue = []; dgCombo = 0; dgBestCombo = 0; dgEnergyShown = state.energy;
+      dgPrevQueue = -1; dgTensionKey = ''; dgCtaCache = ''; dgDancerStarts = [0, 0, 0, 0]; dgPrevLeader = -1;
       store.clear();
       screenTextEl.textContent = 'Send a gift to make them dance!';
       renderEnergy();
@@ -425,7 +533,7 @@
           life: 0, max: life * (.6 + Math.random() * .7), size: size * (.6 + Math.random() * .9),
           color: colors[j % colors.length], shape: shape || 'dot', rot: Math.random() * TAU });
       }
-      if (particles.length > 480) particles.splice(0, particles.length - 480);
+      if (particles.length > 260) particles.splice(0, particles.length - 260);
     }
     function floatUp(x, y, colors, n, shape, size, spread) {
       for (var j = 0; j < n; j++) particles.push({
@@ -470,6 +578,7 @@
       return state.current.kind === 'group' ? -2 : state.current.dancerIdx;
     }
     function poll(now) {
+      while (dgBurstQueue.length) { var bq = dgBurstQueue.shift(); burst(bq.x, bq.y, bq.colors, bq.n, 6.5, 70, 10, 'star'); }
       var ai = activeIdx();
       var cx = ai >= 0 ? pose[ai].x : W / 2;
       if (state.totalGifts > prev.gifts) {
@@ -519,7 +628,7 @@
       for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
         var on = ((c * 3 + r * 5 + beat) % 7) < 3;
         ctx.globalAlpha = on ? .26 + beatPulse(t) * .16 : .09;
-        rr(c * pw + 7, 96 + r * ph + 6, pw - 14, ph - 12, 16);
+        rr(c * pw + 7 + ((dgLookX - 516) / 516) * -10, 96 + r * ph + 6, pw - 14, ph - 12, 16);
         ctx.fillStyle = palette[(c + r * 2 + beat) % palette.length]; ctx.fill();
         ctx.globalAlpha = .5; ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 2; ctx.stroke();
       }
@@ -540,7 +649,7 @@
       // bokeh
       bokeh.forEach(function (b) {
         ctx.globalAlpha = .14 + .3 * Math.abs(Math.sin(t / 900 + b.ph));
-        circ(b.x, b.y + (reduced ? 0 : Math.sin(t / 1500 + b.ph) * 16), b.r, b.c);
+        circ(b.x + ((dgLookX - 516) / 516) * 20, b.y + (reduced ? 0 : Math.sin(t / 1500 + b.ph) * 16), b.r, b.c);
       });
       ctx.globalAlpha = 1;
       // curtains
@@ -567,7 +676,7 @@
       seg(0, 30, W, 30, 'rgba(148,163,184,.85)', 5); seg(0, 74, W, 74, 'rgba(148,163,184,.85)', 5);
       for (var x = 0; x < W; x += 64) { seg(x, 74, x + 64, 30, 'rgba(100,116,139,.8)', 4); seg(x, 30, x + 64, 74, 'rgba(100,116,139,.55)', 4); }
       // disco ball
-      var dx = W / 2, dy = 158, dr = 58;
+      var dx = W / 2 + (reduced ? 0 : Math.sin(t / 1700) * 16) + ((dgLookX - 516) / 516) * 12, dy = 158, dr = 58;
       seg(dx, 74, dx, dy - dr, '#94a3b8', 5);
       var dg = ctx.createRadialGradient(dx - 20, dy - 22, 8, dx, dy, dr + 8);
       dg.addColorStop(0, '#ffffff'); dg.addColorStop(.45, '#c4b5fd'); dg.addColorStop(1, '#6d28d9');
@@ -755,6 +864,21 @@
       p.dim += ((ai >= 0 && !isActive ? .42 : 0) - p.dim) * .07;
 
       var P = jointPose(idx, mode, t);
+      var dgMood = 'happy';
+      if (Date.now() < dgMoodUntil && (dgMoodIdx < 0 || dgMoodIdx === idx)) dgMood = dgMoodOverride;
+      else if (isActive || isGroup) dgMood = 'excited';
+      else if (Date.now() - dgLastEventAt > 25000 && !state.current) dgMood = 'sleepy';
+      else if (state.energy < 15) dgMood = 'worried';
+      if (mode === 'idle' && !reduced) {
+        if (idx === 0) P.bob -= Math.abs(Math.sin(t / 360 + idx)) * 10;
+        else if (idx === 1) { P.footL[0] += Math.sin(t / 300) * 12; P.footR[0] += Math.sin(t / 300) * 12; }
+        else if (idx === 2) { P.handR = [112, -360 + Math.sin(t / 420) * 24]; P.armR = [92, -300]; }
+        else { P.hipX += Math.sin(t / 260) * 8; P.headTilt += Math.sin(t / 260) * .05; }
+      }
+      if (dgMood === 'sleepy') { P.bob *= .3; P.headTilt += .16; P.handL[1] = -96; P.handR[1] = -96; }
+      if (Date.now() < dgAnticipateUntil && (dgAnticipateIdx < 0 || dgAnticipateIdx === idx)) {
+        P.squash *= .88; P.bob += 12; P.handL[1] = Math.min(P.handL[1], -420); P.handR[1] = Math.min(P.handR[1], -420);
+      }
       // floor reflection + spotlight pool
       ell(p.x, p.y + 15, 96 * p.s, 18 * p.s, d.color + '44');
       ell(p.x, p.y + 13, 76 * p.s, 14 * p.s, 'rgba(255,255,255,.20)');
@@ -770,7 +894,7 @@
       ctx.translate(p.x, p.y + P.bob * p.s);
       ctx.scale(p.s * Math.max(.16, Math.abs(P.spinX)) * (P.spinX < 0 ? -1 : 1), p.s * P.squash);
       ctx.rotate(P.lean);
-      if (p.dim > .02) ctx.filter = 'brightness(' + (1 - p.dim * .55) + ') saturate(' + (1 - p.dim * .4) + ')';
+      if (p.dim > .02) ctx.globalAlpha = 1 - p.dim * .45; // cheaper than ctx.filter in software rendering
       var hipY = -188, shoulderY = -318, headY = -392;
       var hipX = P.hipX;
 
@@ -971,12 +1095,13 @@
         seg(14, -52, 34, -42, 'rgba(255,255,255,.55)', 5);
       }
       // eyes
-      var blink = (t + idx * 733) % 3300 > 3150;
+      var blink = (t + idx * 733) % 3300 > 3150 || (dgMood === 'sleepy' && (t + idx * 500) % 2400 > 1750);
       var singing = isActive || isGroup;
       [-21, 21].forEach(function (ex) {
         if (blink) { seg(ex - 11, -2, ex + 11, -2, '#241722', 5); return; }
         ell(ex, -2, 12.5, 14.5, '#ffffff');
-        circ(ex, -1, 7.6, look.iris); circ(ex, -1, 3.8, '#120a10');
+        var dgPx = Math.max(-4, Math.min(4, (dgLookX - p.x) / 90)), dgPy = Math.max(-3, Math.min(3, (dgLookY - 520) / 160));
+        circ(ex + dgPx, -1 + dgPy, 7.6, look.iris); circ(ex + dgPx, -1 + dgPy, 3.8, '#120a10');
         circ(ex - 2.6, -4.6, 2.6, '#ffffff');
         if (idx === 0 || idx === 2) { // lashes + shadow
           ell(ex, -14, 12, 5, idx === 0 ? 'rgba(255,45,120,.26)' : 'rgba(168,85,247,.3)');
@@ -984,12 +1109,19 @@
         }
       });
       // brows, nose, blush
-      seg(-33, -24, -10, -27, shade(d.hair, 1.1), 6);
-      seg(10, -27, 33, -24, shade(d.hair, 1.1), 6);
+      if (dgMood === 'worried') { seg(-33, -20, -10, -29, shade(d.hair, 1.1), 6); seg(10, -29, 33, -20, shade(d.hair, 1.1), 6); }
+      else if (dgMood === 'excited') { seg(-33, -30, -10, -33, shade(d.hair, 1.1), 6); seg(10, -33, 33, -30, shade(d.hair, 1.1), 6); }
+      else if (dgMood === 'sleepy') { seg(-33, -18, -10, -18, shade(d.hair, 1.1), 6); seg(10, -18, 33, -18, shade(d.hair, 1.1), 6); }
+      else { seg(-33, -24, -10, -27, shade(d.hair, 1.1), 6); seg(10, -27, 33, -24, shade(d.hair, 1.1), 6); }
       ctx.beginPath(); ctx.arc(2, 12, 6, .4, 2.4); ctx.strokeStyle = shade(d.skin, .72); ctx.lineWidth = 4; ctx.stroke();
       ell(-34, 18, 12, 7.5, 'rgba(255,110,160,.5)'); ell(34, 18, 12, 7.5, 'rgba(255,110,160,.5)');
       // mouth: singing open / smile
-      if (singing && Math.sin(t / 300 + idx) > -.35) {
+      if (dgMood === 'sleepy') {
+        ell(0, 31, 10 + Math.sin(t / 700 + idx) * 2, 13, '#5b1030');
+        if ((t + idx * 900) % 3600 < 1500) { ctx.font = '900 30px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#c4b5fd'; ctx.fillText('Z', 46, -34 - ((t + idx * 900) % 1500) / 28); }
+      } else if (dgMood === 'worried') {
+        ctx.beginPath(); ctx.arc(0, 38, 12, Math.PI * 1.15, Math.PI * 1.85); ctx.strokeStyle = look.lip; ctx.lineWidth = 6; ctx.stroke();
+      } else if (singing && Math.sin(t / 300 + idx) > -.35) {
         ell(0, 30, 13, 15, '#5b1030');
         ell(0, 38, 8.5, 6.5, '#f472b6');
         ctx.fillStyle = '#ffffff'; ctx.fillRect(-11, 17, 22, 6);
@@ -1001,7 +1133,7 @@
         ell(0, 33, 9, 4.6, look.lip);
       }
       ctx.restore(); // head
-      ctx.filter = 'none';
+      ctx.globalAlpha = 1;
       ctx.restore(); // dancer
 
       /* name plate */
@@ -1011,12 +1143,13 @@
       rr(p.x - plateW / 2, plateY, plateW, 62, 20);
       ctx.fillStyle = 'rgba(10,3,26,.88)'; ctx.fill();
       ctx.shadowBlur = 0;
-      ctx.strokeStyle = d.color; ctx.lineWidth = isActive ? 5 : 3; ctx.stroke();
+      var dgNext = state.queue.length && state.queue[0].dancerIdx === idx;
+      ctx.strokeStyle = dgNext ? '#fde047' : d.color; ctx.lineWidth = isActive || dgNext ? 6 : 3; ctx.stroke();
       ctx.textAlign = 'center';
       ctx.font = '900 33px system-ui, sans-serif'; ctx.fillStyle = d.color;
       ctx.fillText(d.name, p.x, plateY + 32);
       ctx.font = '800 20px system-ui, sans-serif'; ctx.fillStyle = '#e9d5ff';
-      ctx.fillText('★ ' + d.moveLabel + ' ★', p.x, plateY + 55);
+      ctx.fillText(dgNext ? '⏭️ NEXT UP' : '★ ' + d.moveLabel + (dgDancerStarts[idx] ? ' ×' + dgDancerStarts[idx] : '') + ' ★', p.x, plateY + 55);
       ctx.restore();
     }
 
@@ -1037,7 +1170,7 @@
           ctx.beginPath(); ctx.arc(c.x, y - 3 * sc, 19 * sc, Math.PI, 0);
           ctx.closePath(); ctx.fillStyle = shade(c.hair, dark + .2); ctx.fill();
           if (c.hands) {
-            var wave = reduced ? 0 : Math.sin(t / 300 + c.ph) * 11;
+            var wave = reduced ? 0 : Math.sin(t / 300 + c.ph) * (6 + state.energy * .12);
             seg(c.x - 20 * sc, y + 34 * sc, c.x - 34 * sc + wave, y - 30 * sc, shade(c.skin, dark + .3), 13 * sc);
             circ(c.x - 34 * sc + wave, y - 36 * sc, 10.5 * sc, shade(c.skin, dark + .35));
             seg(c.x + 20 * sc, y + 34 * sc, c.x + 34 * sc - wave, y - 27 * sc, shade(c.skin, dark + .3), 13 * sc);
@@ -1057,6 +1190,8 @@
       if (!n) return;
       var bounce = now - giftBounceAt < 600 && !reduced ? Math.abs(Math.sin((now - giftBounceAt) / 90)) * 13 : 0;
       var x = W - 84, y = 176 - bounce;
+      var dgAge = now - giftBounceAt;
+      if (dgAge < 500 && !reduced) { ctx.save(); ctx.translate(x, y); var dgSc = 1 + .22 * (1 - dgAge / 500); ctx.scale(dgSc, dgSc); ctx.translate(-x, -y); }
       rr(x - 36, y - 27, 72, 55, 10); ctx.fillStyle = '#ff2d78'; ctx.fill();
       ctx.fillStyle = '#c2185b'; ctx.fillRect(x - 41, y - 36, 82, 16);
       ctx.fillStyle = '#ffd32a'; ctx.fillRect(x - 7, y - 36, 14, 64);
@@ -1069,6 +1204,7 @@
       ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 6;
       ctx.fillText('QUEUED', x, y + 52);
       ctx.shadowBlur = 0;
+      if (dgAge < 500 && !reduced) ctx.restore();
     }
     function drawFx() {
       particles = particles.filter(function (p) {
@@ -1103,10 +1239,17 @@
       });
     }
 
+    var dgLastFrame = 0;
     function frame(t) {
+      if (t - dgLastFrame < 33) { requestAnimationFrame(frame); return; }
+      dgLastFrame = t;
       var now = Date.now();
       poll(now);
       ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#160838'; ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      if (now < dgShakeUntil && !reduced) ctx.translate((Math.random() - .5) * dgShakeMag * 2, (Math.random() - .5) * dgShakeMag * 2);
+      else dgShakeMag = 0;
       drawBackdrop(t);
       drawFloor(t);
       drawSpeakers(t);
@@ -1128,6 +1271,17 @@
       }
       if (state.energy >= 85 && Math.random() < .1) confettiRain(2);
       drawFx();
+      ctx.restore();
+      dgFloaters = dgFloaters.filter(function (f) {
+        var age = now - f.born; if (age > 1800) return false;
+        var a = age < 160 ? age / 160 : Math.max(0, 1 - (age - 1250) / 550);
+        var sc = age < 220 ? .65 + age / 220 * .45 : 1.1 - Math.min(.1, (age - 220) / 900);
+        ctx.save(); ctx.translate(f.x, f.y - age * .045); ctx.scale(sc, sc); ctx.globalAlpha = a;
+        ctx.font = '900 ' + f.size + 'px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(24,2,38,.9)'; ctx.strokeText(f.text, 0, 0);
+        ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0); ctx.restore(); ctx.globalAlpha = 1;
+        return true;
+      });
       // vignette
       var vg = ctx.createRadialGradient(W / 2, H / 2, H * .34, W / 2, H / 2, H * .72);
       vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(5,0,14,.42)');

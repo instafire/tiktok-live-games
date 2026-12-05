@@ -114,6 +114,53 @@
   var overlayEl = document.getElementById('op-overlay');
   var lastTick = Date.now();
   var lastSave = 0;
+  // ---- pass-2 juice: splash droplets, floaters, shake, pump-crew combo
+  var floaters = [], jparts = [], shakeUntil = 0, shakeMag = 0;
+  var heroShown = null, lastEventAt = Date.now(), eventCount = 0;
+  var streak = 0, streakUntil = 0, cageSlamAt = 0, lastKrakenSec = -1;
+  var calloutEl = document.getElementById('op-callout');
+  var comboEl = document.getElementById('op-combo');
+  var ctaEl = document.getElementById('op-cta');
+  var calloutTimer = null, tensionKey = '';
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  function floater(x, y, text, color, size) {
+    floaters.push({ x: x, y: y, text: text, color: color || '#fff', size: size || 42, at: Date.now() });
+    if (floaters.length > 14) floaters.shift();
+  }
+  function splash(x, y, n, colors, power) {
+    if (reduced.matches) n = Math.min(n, 4);
+    for (var i = 0; i < n; i++) {
+      var a = -Math.PI / 2 + (Math.random() - .5) * 2.1, sp = (0.35 + Math.random()) * (power || 380);
+      jparts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        at: Date.now(), life: 700 + Math.random() * 600, size: 5 + Math.random() * 9,
+        color: colors[i % colors.length], rot: Math.random() * 6 });
+    }
+    if (jparts.length > 240) jparts.splice(0, jparts.length - 240);
+  }
+  function shake(mag, ms) { if (!reduced.matches) { shakeMag = mag; shakeUntil = Date.now() + ms; } }
+  function callout(text, good, ms) {
+    calloutEl.textContent = text;
+    calloutEl.className = 'show' + (good ? ' good' : '');
+    clearTimeout(calloutTimer);
+    calloutTimer = setTimeout(function () { calloutEl.className = 'hidden'; }, ms || 2400);
+  }
+  function bumpStreak() {
+    var now = Date.now();
+    streak = now < streakUntil ? streak + 1 : 1;
+    streakUntil = now + 7000;
+    if (streak >= 2) {
+      comboEl.textContent = '🌊 PUMP CREW x' + streak;
+      comboEl.className = 'show';
+      floater(540, 980, 'CREW x' + streak + '!', '#a5f3fc', 48);
+      TikLive.audio.beep(540 + streak * 85, 110);
+    }
+  }
+  function breakStreak() { streak = 0; comboEl.className = 'hidden'; }
+  function noteEvent() { lastEventAt = Date.now(); eventCount++; }
+  var muteBtn = document.getElementById('op-mute');
+  function syncMute() { muteBtn.textContent = TikLive.audio.isMuted() ? '🔇' : '🔊'; }
+  muteBtn.addEventListener('click', function () { TikLive.audio.setMuted(!TikLive.audio.isMuted()); syncMute(); });
+  syncMute();
 
   // ------------------------------------------------------------ helpers
   function isJailed() { return Date.now() < state.jailedUntil; }
@@ -165,6 +212,8 @@
       '<div class="op-ov-head">TOP SABOTEURS</div><div class="op-ov-row">' + TikLive.escapeHtml(topList(state.saboteurs, 3) || '—') + '</div>';
     document.getElementById('op-overlay-note').textContent = 'A fresh 10,000,000-litre cove fills in ' + SETTINGS.winSeconds + 's!';
     overlayEl.classList.remove('hidden');
+    splash(540, 760, 90, ['#38bdf8', '#2dd4bf', '#fde68a', '#f9a8d4'], 620);
+    shake(7, 420); callout('🏝️ COVE DRY!!', true, 3200);
     statusEl.textContent = '🏝️ Cove ' + state.cove + ' dry!';
     TikLive.audio.fanfare();
     save();
@@ -200,6 +249,8 @@
       dismissKraken('blocked');
       return;
     }
+    callout('🦑 KRAKEN! LARGE GIFT = HARPOON!', false, 3400);
+    splash(540, 700, 70, ['#bae6fd', '#fda4af', '#fff'], 560); shake(14, 600); breakStreak();
     feed.push({ viewer: viewer || { name: 'Stream' }, text: '🦑 THE KRAKEN IS HERE! ' + SETTINGS.krakenCountdownSeconds + 's — send a LARGE gift to harpoon it!' });
     TikLive.audio.thud();
     TikLive.audio.beep(180, 400);
@@ -210,12 +261,18 @@
     krakenEl.classList.add('hidden');
     state.nextKrakenAt = Date.now() + nextKrakenDelay();
     if (how === 'harpoon') {
+      callout('🎯 HARPOONED! KRAKEN GONE!', true, 3000);
+      splash(540, 700, 60, ['#bae6fd', '#fda4af'], 540); shake(10, 450); bumpStreak();
+      floater(540, 520, '🎯 DIRECT HIT!', '#fde68a', 56);
       feed.push({ viewer: { name: 'Stream' }, text: '🎯 HARPOONED! The Kraken screeches and swims off!' });
       TikLive.audio.beep(1600, 250);
     }
   }
   function krakenExpires() {
     addLitres(SETTINGS.krakenPenaltyLitres, null);
+    callout('💦 KRAKEN SPLASHED +' + TikLive.fmtNum(SETTINGS.krakenPenaltyLitres) + ' L!');
+    splash(540, 720, 80, ['#38bdf8', '#bae6fd', '#fff'], 640); shake(16, 650); breakStreak();
+    floater(540, 540, '+' + TikLive.fmtNum(SETTINGS.krakenPenaltyLitres) + ' L', '#fca5a5', 58);
     feed.push({ viewer: { name: 'Stream' }, text: '💦 The Kraken splashes +' + TikLive.fmtNum(SETTINGS.krakenPenaltyLitres) + ' litres back in and leaves!' });
     TikLive.audio.sad();
     dismissKraken('expired');
@@ -223,34 +280,45 @@
 
   // ------------------------------------------------------------ gift effects
   function doDrainPump(viewer) {
-    state.pumps.push({ kind: 'drain', label: 'Drain pump', rate: SETTINGS.drainPumpPerSec, until: Date.now() + SETTINGS.drainPumpSeconds * 1000 });
+    state.pumps.push({ kind: 'drain', label: 'Drain pump', rate: SETTINGS.drainPumpPerSec, until: Date.now() + SETTINGS.drainPumpSeconds * 1000, bornAt: Date.now() });
+    floater(300, 760, '🔧 ' + viewer.name + '\'s pump!', '#a5f3fc', 40); splash(300, 820, 22, ['#bae6fd', '#fff'], 360); bumpStreak();
     feed.push({ viewer: viewer, text: '🔧 DRAIN PUMP working for ' + SETTINGS.drainPumpSeconds + 's!' });
     TikLive.audio.pop();
   }
   function doRain(viewer) {
     state.rainUntil = Date.now() + 4000;
     addLitres(SETTINGS.rainLitres, viewer);
+    floater(540, 430, '+' + TikLive.fmtNum(SETTINGS.rainLitres) + ' L 🌧️', '#fca5a5', 50);
+    callout('🌧️ RAIN REFILLS THE COVE!'); breakStreak();
     feed.push({ viewer: viewer, text: '🌧️ RAIN! +' + TikLive.fmtNum(SETTINGS.rainLitres) + ' litres!' });
     TikLive.audio.thud();
   }
   function doPumpBoat(viewer) {
-    state.pumps.push({ kind: 'boat', label: 'Pump boat', rate: SETTINGS.pumpBoatPerSec, until: Date.now() + SETTINGS.pumpBoatSeconds * 1000 });
+    state.pumps.push({ kind: 'boat', label: 'Pump boat', rate: SETTINGS.pumpBoatPerSec, until: Date.now() + SETTINGS.pumpBoatSeconds * 1000, bornAt: Date.now() });
+    callout('⛵ PUMP BOAT ARRIVES!', true); splash(760, 640, 34, ['#bae6fd', '#fff'], 420); bumpStreak();
     feed.push({ viewer: viewer, text: '⛵ PUMP BOAT pumping for ' + SETTINGS.pumpBoatSeconds + 's!' });
     TikLive.audio.chaChing();
   }
   function doStorm(viewer) {
     state.stormUntil = Date.now() + SETTINGS.stormSeconds * 1000;
     addLitres(SETTINGS.stormLitres, viewer);
+    callout('⛈️ STORM! +' + TikLive.fmtNum(SETTINGS.stormLitres) + ' L'); shake(11, 550); breakStreak();
+    floater(540, 420, '+' + TikLive.fmtNum(SETTINGS.stormLitres) + ' L', '#fca5a5', 56);
     feed.push({ viewer: viewer, text: '⛈️ STORM! +' + TikLive.fmtNum(SETTINGS.stormLitres) + ' litres!' });
     TikLive.audio.sad();
   }
   function doJail(viewer) {
     state.jailedUntil = Date.now() + SETTINGS.jailSeconds * 1000;
+    cageSlamAt = Date.now(); // cage drops + slams (see drawHandPump offset)
+    callout('🔒 JAIL! GIFT PUMPS STILL WORK!'); breakStreak();
     feed.push({ viewer: viewer, text: '🔒 JAIL CAGE! Hand pump locked for ' + SETTINGS.jailSeconds + 's — gift pumps still work!' });
     TikLive.audio.thud();
   }
   function doWhirlpool(viewer) {
     drainLitres(SETTINGS.whirlpoolLitres, viewer);
+    whirlpoolUntil = Date.now() + 3000;
+    floater(540, 620, '-' + TikLive.fmtNum(SETTINGS.whirlpoolLitres) + ' L 🌀', '#a5f3fc', 56);
+    splash(540, 760, 44, ['#a5f3fc', '#fff', '#2dd4bf'], 500); shake(6, 350); bumpStreak();
     state.waveUntil = Date.now() + 3000;
     feed.push({ viewer: viewer, text: '🌀 WHIRLPOOL! -' + TikLive.fmtNum(SETTINGS.whirlpoolLitres) + ' litres!' });
     TikLive.audio.chaChing();
@@ -281,6 +349,7 @@
       state.buoys.push({ name: viewer.name, viewer: viewer, x: 140 + Math.random() * 800, golden: true });
       feed.push({ viewer: viewer, text: '🎡 LUCKY WHEEL: ' + prize.label + ' Golden buoy + golden hour for ' + prize.seconds + 's!' });
     }
+    splash(540, 700, 50, ['#fde68a', '#f9a8d4', '#a5f3fc'], 520); bumpStreak();
     TikLive.audio.fanfare();
   }
   function doHarpoon(viewer) {
@@ -290,12 +359,14 @@
   function bankHarpoon(viewer) {
     if (state.bankedHarpoons < SETTINGS.maxBankedHarpoons) {
       state.bankedHarpoons++;
+      floater(862, 980, '🛡️ HARPOON BANKED', '#fde68a', 38);
       feed.push({ viewer: viewer, text: '🛡️ Harpoon banked! (' + state.bankedHarpoons + '/' + SETTINGS.maxBankedHarpoons + ') The next scheduled Kraken is blocked.' });
     }
   }
 
   // ------------------------------------------------------------ events
   TikLive.on('comment', function (ev) {
+    noteEvent();
     var now = Date.now();
     state.viewers[ev.viewer.name] = ev.viewer;
     var t = (ev.text || '').toLowerCase();
@@ -315,21 +386,30 @@
       return;
     }
     state.buoyAt[ev.viewer.name] = now;
-    state.buoys.push({ name: ev.viewer.name, viewer: ev.viewer, x: 120 + Math.random() * 840, golden: false });
+    var buoyX = 120 + Math.random() * 840;
+    state.buoys.push({ name: ev.viewer.name, viewer: ev.viewer, x: buoyX, golden: false, bornAt: Date.now() });
+    splash(buoyX, 700, 18, ['#bae6fd', '#fff'], 330);
+    floater(buoyX, 610, '🛟 ' + ev.viewer.name, '#fef9c3', 38);
     if (state.buoys.length > 12) state.buoys.shift();
     feed.push({ viewer: ev.viewer, text: 'dropped a buoy! 🛟' });
     TikLive.audio.pop();
     save();
   });
   TikLive.on('like', function (ev) {
+    noteEvent();
     var n = ev.count || 1;
+    if (n >= 20) { floater(362, 900, '❤️ PUMP FASTER x' + n, '#f9a8d4', 42); splash(540, 1010, 14, ['#bae6fd'], 300); }
     state.totalLikes += n;
     if (Date.now() >= state.likePowerUntil) state.likePower = 0;
     state.likePower += n; // +1 pumping power per like
     state.likePowerUntil = Date.now() + SETTINGS.likePowerWindowMs;
   });
   TikLive.on('gift', function (ev) {
+    noteEvent();
     state.totalGifts++;
+    var anticipTier = ev.tier || TikLive.tier(ev.coins);
+    TikLive.audio.beep(anticipTier === 'large' ? 1040 : anticipTier === 'medium' ? 800 : 580, 130);
+    floater(540, 300, anticipTier === 'large' ? '🎁 BIG GIFT…' : '🎁 gift incoming…', '#fef9c3', 40);
     if (!cooldowns.check('gift:' + ev.viewer.name, SETTINGS.giftCooldownMs)) return;
     var tier = ev.tier || TikLive.tier(ev.coins);
     queue.push({
@@ -363,16 +443,22 @@
     });
   });
   TikLive.on('follow', function (ev) {
+    noteEvent(); bumpStreak();
     var drained = drainLitres(SETTINGS.followSplashLitres, ev.viewer);
+    splash(540, 760, 30, ['#bae6fd', '#f9a8d4', '#fff'], 440);
+    floater(540, 640, '💦 -' + TikLive.fmtNum(drained) + ' L', '#a5f3fc', 48);
     state.waveUntil = Date.now() + 2000;
     feed.push({ viewer: ev.viewer, text: 'followed — 💦 splash bonus' + (drained > 0 ? ' -' + TikLive.fmtNum(drained) + ' L!' : '!') });
     TikLive.audio.beep(1200, 150);
   });
   TikLive.on('share', function (ev) {
+    noteEvent(); bumpStreak(); TikLive.audio.chaChing();
     state.waveUntil = Date.now() + 3000;
+    splash(200, 700, 20, ['#bae6fd', '#fff'], 380); splash(880, 700, 20, ['#bae6fd', '#fff'], 380);
     feed.push({ viewer: ev.viewer, text: 'shared the stream! 🌊' });
   });
   TikLive.on('join', function (ev) {
+    noteEvent(); floater(362, 900, '👋 ' + ev.viewer.name + '!', '#bae6fd', 40);
     feed.push({ viewer: ev.viewer, text: 'joined! Comment to drop YOUR buoy 🛟' });
   });
 
@@ -397,6 +483,11 @@
         if (krakenActive()) {
           var secsLeft = Math.max(0, Math.ceil((state.kraken.until - now) / 1000));
           krakenSecsEl.textContent = secsLeft;
+          if (secsLeft <= 10 && secsLeft !== lastKrakenSec) {
+            lastKrakenSec = secsLeft;
+            TikLive.audio.beep(secsLeft <= 5 ? 1180 : 880, 120); shake(secsLeft <= 5 ? 7 : 4, 220);
+            if (secsLeft === 10) callout('⏰ 10s — HARPOON NOW!!');
+          }
           if (now >= state.kraken.until) krakenExpires();
         }
         state.pumps = state.pumps.filter(function (p) { return now < p.until; });
@@ -409,7 +500,29 @@
   }
 
   function updateHud() {
-    litresEl.textContent = TikLive.fmtNum(Math.ceil(state.litres));
+    if (heroShown === null) heroShown = state.litres;
+    var prevShown = heroShown;
+    heroShown += (state.litres - heroShown) * 0.2;
+    if (Math.abs(state.litres - heroShown) < 1) heroShown = state.litres;
+    litresEl.textContent = TikLive.fmtNum(Math.ceil(heroShown));
+    litresEl.classList.toggle('op-pop', Math.abs(heroShown - prevShown) > 4000);
+    var nextSmall = state.smallGiftCount % 2 === 0 ? '🔧 drain pump' : '🌧️ RAIN';
+    var nextMed = ['⛵ pump boat', '⛈️ STORM', '🔒 jail'][state.medGiftCount % 3];
+    ctaEl.textContent = krakenActive() ? '🦑 LARGE gift = HARPOON IT!  💬 Comment = buoy  ❤️ Likes = pump faster'
+      : '💬 Comment = buoy 🛟  🎁 Next small = ' + nextSmall + '  🎁 Next medium = ' + nextMed + '  ❤️ Likes = faster';
+    ctaEl.classList.toggle('op-attract', Date.now() - lastEventAt > 18000 || eventCount === 0);
+    if (Date.now() > streakUntil && streak) breakStreak();
+    var fracLeft = SETTINGS.startLitres > 0 ? state.litres / SETTINGS.startLitres : 0;
+    var helpTotal = Object.values(state.helpers).reduce(function (a, b) { return a + b; }, 0);
+    var sabTotal = Object.values(state.saboteurs).reduce(function (a, b) { return a + b; }, 0);
+    var tKey = state.phase !== 'pumping' || krakenActive() ? '' :
+      fracLeft <= 0.1 && fracLeft > 0 ? 'dry' :
+      helpTotal > 50000 && sabTotal > 50000 && Math.abs(helpTotal - sabTotal) < Math.max(helpTotal, sabTotal) * 0.12 ? 'race' : '';
+    if (tKey && tKey !== tensionKey) {
+      if (tKey === 'dry') callout('🏝️ COVE ALMOST DRY — PUSH!', true, 3000);
+      else callout('⚔️ PUMPERS vs SABOTEURS — TOO CLOSE!', false, 3000);
+    }
+    tensionKey = tKey;
     coveEl.textContent = 'COVE ' + state.cove;
     harpoonsEl.textContent = state.bankedHarpoons > 0 ? '🛡️ x' + state.bankedHarpoons + ' banked' : '';
     var done = SETTINGS.startLitres > 0 ? Math.max(0, Math.min(100, (SETTINGS.startLitres - state.litres) / SETTINGS.startLitres * 100)) : 100;
@@ -997,7 +1110,10 @@
   function drawOperator(x, y, mood, pumpPhase, now) {
     // sailor kid working the hand pump; mood: happy | jailed | scared | excited
     var bob = reducedMotion.matches ? 0 : Math.sin(pumpPhase) * 5;
+    if (mood === 'sleepy') bob = Math.sin(now / 900) * 2;
+    if (mood === 'scared' && !reducedMotion.matches) bob += Math.sin(now / 55) * 2.4; // tremble
     ctx.save(); ctx.translate(x, y + bob);
+    if (!reducedMotion.matches) { var sq = Math.sin(pumpPhase) * 0.03; ctx.scale(1 + sq, 1 - sq); } // pump squash/stretch
     ctx.fillStyle = 'rgba(90,55,20,.3)'; ell(0, 118 - bob, 74, 16); ctx.fill();
     // legs + boots
     ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 24; ctx.lineCap = 'round';
@@ -1078,6 +1194,10 @@
     } else if (mood === 'jailed') {
       ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 5;
       ctx.beginPath(); ctx.arc(0, -38, 15, Math.PI * 1.18, Math.PI * 1.82); ctx.stroke();
+    } else if (mood === 'sleepy') {
+      ctx.fillStyle = '#7f1d1d'; ell(0, -52, 8, 11 + Math.sin(now / 700) * 3); ctx.fill(); // yawn
+      ctx.fillStyle = 'rgba(186,230,253,.95)'; ctx.font = '900 32px system-ui, sans-serif';
+      ctx.fillText('z', 58, -118 - (now / 40 % 24));
     } else if (mood === 'excited') {
       ctx.fillStyle = '#7f1d1d'; ell(0, -52, 17, 13); ctx.fill();
       ctx.fillStyle = '#fff'; rr(-15, -64, 30, 9, 4); ctx.fill();
@@ -1115,7 +1235,9 @@
     ctx.quadraticCurveTo(-216, 88, -342, 38); ctx.stroke();
     ctx.restore();
     // operator left of the pump
-    var mood = jailed ? 'jailed' : krakenActive() ? 'scared' : likeBoost() > 0 ? 'excited' : 'happy';
+    var mood = jailed ? 'jailed' : krakenActive() ? 'scared' : likeBoost() > 0 ? 'excited' :
+      Date.now() - lastEventAt > 25000 ? 'sleepy' :
+      state.litres < SETTINGS.startLitres * 0.1 ? 'excited' : 'happy';
     drawOperator(x - 178, y - 6, mood, phase, now);
     ctx.save(); ctx.translate(x, y);
     // base + barrel tank labelled OUT
@@ -1198,7 +1320,10 @@
     }
     // jail cage over operator + pump
     if (jailed) {
-      ctx.save(); ctx.translate(x - 62, y - 44);
+      var slamAge = Math.min(1, (now - cageSlamAt) / 420);
+      var slamY = reducedMotion.matches ? 0 : -(1 - slamAge) * (1 - slamAge) * 340; // cage falls in
+      if (slamAge >= 1 && now - cageSlamAt < 520 && !reducedMotion.matches) slamY = Math.sin((now - cageSlamAt - 420) / 100 * Math.PI) * 7;
+      ctx.save(); ctx.translate(x - 62, y - 44 + slamY);
       ctx.fillStyle = 'rgba(15,23,42,.16)'; rr(-268, -238, 536, 372, 26); ctx.fill();
       ctx.strokeStyle = '#64748b'; ctx.lineWidth = 15;
       rr(-268, -238, 536, 372, 26); ctx.stroke();
@@ -1232,6 +1357,11 @@
     var golden = now < state.cosmeticUntil;
     var storming = now < state.stormUntil;
     ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (now < shakeUntil && !reducedMotion.matches) {
+      var shK = (shakeUntil - now) / 600;
+      ctx.translate((Math.random() - .5) * shakeMag * 2 * shK, (Math.random() - .5) * shakeMag * 1.3 * shK);
+    }
     // sky
     var sky = ctx.createLinearGradient(0, 0, 0, 560);
     if (golden) { sky.addColorStop(0, '#f59e0b'); sky.addColorStop(.55, '#fb923c'); sky.addColorStop(1, '#fde68a'); }
@@ -1557,8 +1687,9 @@
     state.buoys.forEach(function (b, i) { drawBuoy(b, i, wy, now); });
     if (krakenActive()) drawKraken(wy, now);
     // foreground beach corners: palms, crab mascot, bucket + spade
-    drawPalm(38, 1336, 1.18, 1, now, 0.8);
-    drawPalm(1046, 1336, 1.18, -1, now, 3.1);
+    var palmPar = reducedMotion.matches ? 0 : Math.sin(now / 2600) * 14; // foreground parallax sway
+    drawPalm(38 + palmPar, 1336, 1.18, 1, now, 0.8);
+    drawPalm(1046 - palmPar, 1336, 1.18, -1, now, 3.1);
     ctx.save(); ctx.translate(922, 1288); ctx.scale(0.85, 0.85);
     ctx.fillStyle = 'rgba(90,55,20,.28)'; ell(0, 44, 62, 13); ctx.fill();
     ctx.fillStyle = '#ef4444';
@@ -1594,6 +1725,25 @@
         ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3.5; ctx.stroke();
       }
     }
+    // splash droplets (gravity) + floating litre text
+    jparts = jparts.filter(function (p) { return now - p.at < p.life; });
+    jparts.forEach(function (p) {
+      var age = (now - p.at) / 1000, k = 1 - (now - p.at) / p.life;
+      ctx.save(); ctx.globalAlpha = Math.max(0, k); ctx.fillStyle = p.color;
+      ell(p.x + p.vx * age, p.y + p.vy * age + 430 * age * age, p.size * .55, p.size * .8); ctx.fill();
+      ctx.restore();
+    });
+    floaters = floaters.filter(function (f) { return now - f.at < 1550; });
+    floaters.forEach(function (f) {
+      var age = (now - f.at) / 1550;
+      var pop = age < 0.16 ? 0.6 + age / 0.16 * 0.55 : 1.15 - Math.min(0.15, (age - 0.16) * 0.4);
+      ctx.save(); ctx.translate(f.x, f.y - age * 112); ctx.scale(pop, pop);
+      ctx.globalAlpha = age > 0.72 ? 1 - (age - 0.72) / 0.28 : 1;
+      ctx.font = '900 ' + f.size + 'px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(8,47,73,.88)'; ctx.strokeText(f.text, 0, 0);
+      ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0); ctx.restore();
+    });
+    ctx.restore();
     // soft vignette
     var vg = ctx.createRadialGradient(540, 640, 430, 540, 640, 990);
     vg.addColorStop(0, 'rgba(0,0,0,0)');

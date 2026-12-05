@@ -116,6 +116,64 @@
   var motion = matchMedia('(prefers-reduced-motion: reduce)');
   var shopReady = '';
   var fx = { bucketAt: 0 }; // presentation-only animation clock
+  // ---- pass-2 juice state (presentation only; mechanics untouched)
+  var dcFloaters = [], dcParts = [], dcShakeUntil = 0, dcShakeMag = 0;
+  var dcCombo = 0, dcBestCombo = 0, dcLastHelpAt = 0, dcLastEventAt = Date.now(), dcEventCount = 0;
+  var dcRemainShown = null, dcBankShown = null, dcTensionKey = '', dcCtaText = '';
+  var dcPrevHelpOrder = [], dcPrevSabOrder = [], dcAnticipateUntil = 0;
+  var dcMoodOverride = '', dcMoodUntil = 0, dcLookX = 540;
+  var dcCalloutEl = document.getElementById('dc-callout');
+  var dcComboEl = document.getElementById('dc-combo');
+  var dcCtaEl = document.getElementById('dc-cta');
+  var dcCalloutTimer = null;
+  function dcFloater(x, y, text, color, size) {
+    dcFloaters.push({ x: x, y: y, text: text, color: color || '#fff', size: size || 46, at: Date.now() });
+    if (dcFloaters.length > 12) dcFloaters.shift();
+  }
+  function dcBurst(x, y, n, colors, power) {
+    if (motion.matches) return;
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * 6.2832, sp = (90 + Math.random() * 300) * (power || 1);
+      dcParts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 190, life: 0, ttl: .75 + Math.random() * .8,
+        size: 5 + Math.random() * 10, color: colors[i % colors.length], rot: Math.random() * 6.28, vr: (Math.random() - .5) * 10 });
+    }
+    if (dcParts.length > 220) dcParts.splice(0, dcParts.length - 220);
+  }
+  function dcShake(mag, ms) { if (!motion.matches) { dcShakeMag = mag; dcShakeUntil = Date.now() + ms; } }
+  function dcCallout(text, bad, ms) {
+    dcCalloutEl.textContent = text;
+    dcCalloutEl.className = 'show' + (bad ? ' bad' : '');
+    clearTimeout(dcCalloutTimer);
+    dcCalloutTimer = setTimeout(function () { dcCalloutEl.className = 'hidden'; }, ms || 2400);
+  }
+  function dcComboBump() {
+    var now = Date.now();
+    if (now - dcLastHelpAt > 9000) dcCombo = 0;
+    dcLastHelpAt = now; dcCombo++; dcBestCombo = Math.max(dcBestCombo, dcCombo);
+    if (dcCombo >= 3) {
+      dcComboEl.textContent = '💎 GEM RUSH x' + dcCombo;
+      dcComboEl.className = 'show';
+      dcFloater(540, 190, '💎 GEM RUSH x' + dcCombo + '!', '#fde047', 50);
+      TikLive.audio.beep(620 + dcCombo * 70, 90);
+    }
+  }
+  function dcComboBreak() {
+    if (dcCombo >= 3) dcFloater(540, 205, '💔 gem rush broken!', '#fca5a5', 42);
+    dcCombo = 0; dcComboEl.className = 'hidden';
+  }
+  function dcNoteEvent() { dcLastEventAt = Date.now(); dcEventCount++; }
+  function dcTotal(map) { return Object.keys(map).reduce(function (s, k) { return s + map[k]; }, 0); }
+  function dcNextJobs() {
+    return {
+      small: state.smallGiftCount % 2 === 0 ? '🤖 drone' : '😈 crystal shower',
+      medium: state.medGiftCount % 2 === 0 ? '🪣 bucket −5,000' : '😈 power cut',
+      large: state.largeGiftCount % 2 === 0 ? '🌪️ tornado' : '😈 avalanche'
+    };
+  }
+  var dcMuteBtn = document.getElementById('dc-mute');
+  function dcSyncMute() { dcMuteBtn.textContent = TikLive.audio.isMuted() ? '🔇' : '🔊'; }
+  dcMuteBtn.addEventListener('click', function () { TikLive.audio.setMuted(!TikLive.audio.isMuted()); dcSyncMute(); });
+  dcSyncMute();
 
   // ------------------------------------------------------------ helpers
   function isPowerCut() { return Date.now() < state.powerCutUntil; }
@@ -165,7 +223,10 @@
     if (particles.length > 96) particles.splice(0, particles.length - 96);
   }
   function doDrone(viewer) {
-    state.drones.push({ name: viewer.name, until: Math.max(Date.now(), state.powerCutUntil) + SETTINGS.droneDurationMs });
+    state.drones.push({ name: viewer.name, bornAt: Date.now(), until: Math.max(Date.now(), state.powerCutUntil) + SETTINGS.droneDurationMs });
+    dcFloater(360, 330, '🤖 ' + viewer.name + ' drone!', '#bae6fd', 44);
+    dcBurst(360, 360, 24, ['#7dd3fc', '#fde047', '#ffffff'], 1);
+    dcComboBump(); dcCallout('🤖 HELPER DRONE DEPLOYED!');
     feed.push({ viewer: viewer, text: '🤖 HELPER DRONE! Vacuuming on its own for ' + (SETTINGS.droneDurationMs / 1000) + 's!' });
     TikLive.audio.pop();
   }
@@ -173,12 +234,19 @@
     var added = addDiamonds(SETTINGS.crystalShowerAdd, viewer);
     for (var i = 0; i < 16; i++) rainDiamonds.push({ x: Math.random() * 1080, y: -20 - Math.random() * 200, vy: 320 + Math.random() * 220, r: 12 + Math.random() * 8 });
     feed.push({ viewer: viewer, text: '😈 CRYSTAL SHOWER! +' + TikLive.fmtNum(added) + ' diamonds back!' });
+    dcFloater(540, 300, '+' + TikLive.fmtNum(added) + ' CRYSTALS!', '#f0abfc', 54);
+    dcBurst(540, 420, 34, ['#e879f9', '#7dd3fc', '#ffffff'], 1.2);
+    dcShake(7, 420); dcComboBreak(); dcMoodOverride = 'worried'; dcMoodUntil = Date.now() + 1800;
+    dcCallout('😈 CRYSTAL SHOWER — PILE GROWS!', true);
     TikLive.audio.sad();
   }
   function doBucket(viewer) {
     fx.bucketAt = Date.now();
     vacuumDiamonds(SETTINGS.bucketChunk, viewer);
     feed.push({ viewer: viewer, text: '🪣 GIANT BUCKET! Scooped ' + TikLive.fmtNum(SETTINGS.bucketChunk) + ' diamonds at once!' });
+    dcFloater(640, 430, '−' + TikLive.fmtNum(SETTINGS.bucketChunk) + ' SCOOPED!', '#fde047', 58);
+    dcBurst(640, 560, 42, ['#fde047', '#7dd3fc', '#ffffff'], 1.35);
+    dcShake(6, 380); dcComboBump(); dcCallout('🪣 GIANT BUCKET SCOOP!');
     TikLive.audio.chaChing();
   }
   function doPowerCut(viewer) {
@@ -190,17 +258,27 @@
     state.drones.forEach(function (d) { d.until += cutMs; });
     if (isTornado()) state.tornadoUntil += cutMs;
     feed.push({ viewer: viewer, text: '😈 POWER CUT! Lights and vacuum dead for ' + SETTINGS.powerCutSeconds + 's!' });
+    dcFloater(540, 650, '🔌 POWER CUT!', '#fca5a5', 54);
+    dcBurst(900, 640, 30, ['#f87171', '#fde047', '#ffffff'], 1.1);
+    dcShake(11, 650); dcComboBreak(); // canvas + HUD already carry the power-cut banner
     TikLive.audio.thud();
   }
   function doTornado(viewer) {
     state.tornadoUntil = Math.max(Date.now(), state.powerCutUntil) + SETTINGS.tornadoDurationMs;
     feed.push({ viewer: viewer, text: '🌪️ DIAMOND TORNADO! Huge vacuum for ' + (SETTINGS.tornadoDurationMs / 1000) + 's!' });
+    dcFloater(540, 280, '🌪️ TORNADO!', '#bae6fd', 62);
+    dcBurst(540, 520, 52, ['#7dd3fc', '#e0f2fe', '#fde047'], 1.6);
+    dcShake(8, 520); dcComboBump(); dcCallout('🌪️ DIAMOND TORNADO!');
     TikLive.audio.fanfare();
   }
   function doAvalanche(viewer) {
     var added = addDiamonds(SETTINGS.avalancheAdd, viewer);
     for (var i = 0; i < 24; i++) rainDiamonds.push({ x: Math.random() * 1080, y: -20 - Math.random() * 300, vy: 380 + Math.random() * 260, r: 14 + Math.random() * 10 });
     feed.push({ viewer: viewer, text: '😈 AVALANCHE! +' + TikLive.fmtNum(added) + ' diamonds buried the cave!' });
+    dcFloater(540, 300, '+' + TikLive.fmtNum(added) + ' AVALANCHE!', '#fca5a5', 60);
+    dcBurst(540, 500, 64, ['#fca5a5', '#e7e5e4', '#7dd3fc'], 1.8);
+    dcShake(16, 850); dcComboBreak(); dcMoodOverride = 'worried'; dcMoodUntil = Date.now() + 2400;
+    dcCallout('😈 AVALANCHE — MOUNTAIN BURIED!', true, 3000);
     TikLive.audio.thud();
   }
   function topList(map, n) {
@@ -208,18 +286,20 @@
       .map(function (k) { return k + ' (' + TikLive.fmtNum(map[k]) + ')'; }).join('  •  ') || '';
   }
   function renderStrips() {
-    function chips(el, map) {
+    function chips(el, map, prev) {
       var top = Object.keys(map).sort(function (a, b) { return map[b] - map[a]; }).slice(0, 4);
       el.innerHTML = '';
-      top.forEach(function (n) {
-        var chip = TikLive.el('span', 'dc-chip');
+      top.forEach(function (n, idx) {
+        var prevIdx = prev.indexOf(n);
+        var chip = TikLive.el('span', 'dc-chip' + (prevIdx > idx ? ' dc-rankup' : ''));
         chip.innerHTML = TikLive.avatarHTML(TikLive.viewerFrom(n), 36) + ' ' + TikLive.escapeHtml(n) + ' ' + TikLive.fmtNum(Math.round(map[n]));
         el.appendChild(chip);
       });
       if (!top.length) el.innerHTML = '<span style="color:#a1805a;font-size:24px">—</span>';
+      return top;
     }
-    chips(helpersEl, state.helpers);
-    chips(saboteursEl, state.saboteurs);
+    dcPrevHelpOrder = chips(helpersEl, state.helpers, dcPrevHelpOrder);
+    dcPrevSabOrder = chips(saboteursEl, state.saboteurs, dcPrevSabOrder);
   }
 
   // ------------------------------------------------------------ shop
@@ -232,6 +312,10 @@
       state.banked -= v.price;
       state.vacuumIdx++;
       feed.push({ viewer: { name: 'Shop' }, text: '🛒 Bought ' + v.name + '! Suction up to ' + SETTINGS.vacuums[state.vacuumIdx].rate + '/s' });
+      dcFloater(900, 560, '🛒 ' + v.name + '!', '#fde047', 48);
+      dcBurst(900, 620, 36, ['#fde047', '#7dd3fc', '#ffffff'], 1.25);
+      dcCallout('🛒 NEW VACUUM: ' + v.name.toUpperCase() + '!');
+      shopEl.classList.remove('dc-shop-pop'); void shopEl.offsetWidth; shopEl.classList.add('dc-shop-pop');
       TikLive.audio.chaChing();
       renderShop();
       return true;
@@ -241,6 +325,10 @@
     state.banked -= u.price;
     state.upgradesOwned++;
     feed.push({ viewer: { name: 'Shop' }, text: '🛒 Bought ' + u.name + '! Suction x' + u.mult });
+    dcFloater(900, 560, '⬆️ ' + u.name + ' x' + u.mult + '!', '#bbf7d0', 46);
+    dcBurst(900, 620, 32, ['#86efac', '#fde047', '#ffffff'], 1.2);
+    dcCallout('⬆️ UPGRADE: ' + u.name.toUpperCase() + '!');
+    shopEl.classList.remove('dc-shop-pop'); void shopEl.offsetWidth; shopEl.classList.add('dc-shop-pop');
     TikLive.audio.chaChing();
     renderShop();
     return true;
@@ -296,7 +384,11 @@
     TikLive.audio.fanfare();
     document.getElementById('dc-win-sub').textContent = 'Mountain ' + state.mountain + ' cleared — ' + TikLive.fmtNum(state.vacuumedTotal) + ' diamonds vacuumed!';
     document.getElementById('dc-win-lists').innerHTML =
-      '💪 Top helpers: ' + (topList(state.helpers, 3) || '—') + '<br>😈 Top saboteurs: ' + (topList(state.saboteurs, 3) || '—');
+      '💪 Top helpers: ' + (topList(state.helpers, 3) || '—') + '<br>😈 Top saboteurs: ' + (topList(state.saboteurs, 3) || '—') +
+      '<br>💎 Best gem rush: x' + dcBestCombo;
+    dcBurst(540, 430, 90, ['#7dd3fc', '#fde047', '#f0abfc', '#86efac', '#ffffff'], 2);
+    dcShake(10, 650); dcCallout('🏆 MOUNTAIN CLEARED!', false, 3600);
+    dcFloater(540, 250, '💎💎💎', '#fde047', 76);
     winEl.classList.remove('hidden');
     store.save({ remaining: 0, mountainTotal: state.mountainTotal, mountain: state.mountain, banked: Math.round(state.banked), vacuumIdx: state.vacuumIdx, upgradesOwned: state.upgradesOwned, wins: state.wins });
   }
@@ -313,6 +405,9 @@
     state.tornadoUntil = 0;
     state.powerCutUntil = 0;
     winEl.classList.add('hidden');
+    dcCombo = 0; dcBestCombo = 0; dcComboEl.className = 'hidden'; dcTensionKey = '';
+    dcRemainShown = state.remaining;
+    dcCallout('⛰️ MOUNTAIN ' + state.mountain + ' — ' + TikLive.fmtNum(state.mountainTotal) + ' DIAMONDS!');
     renderStrips();
     renderShop();
     store.save({ remaining: state.remaining, mountainTotal: state.mountainTotal, mountain: state.mountain, banked: Math.round(state.banked), vacuumIdx: state.vacuumIdx, upgradesOwned: state.upgradesOwned, wins: state.wins });
@@ -353,6 +448,10 @@
     rainDiamonds.forEach(function (c) { c.y += c.vy * dt; });
     rainDiamonds = rainDiamonds.filter(function (c) { return c.y < 940; });
     sparkles = sparkles.filter(function (s) { return now - s.at < 1200; });
+    dcParts = dcParts.filter(function (p) {
+      p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 760 * dt; p.rot += p.vr * dt;
+      return p.life < p.ttl;
+    });
 
     if (now - lastSave > 15000) {
       lastSave = now;
@@ -365,8 +464,18 @@
 
   function updateHud() {
     if (shopReady !== currentShopReady()) renderShop();
-    remainingEl.textContent = TikLive.fmtNum(Math.ceil(state.remaining));
-    bankedEl.textContent = '🏦 Banked: ' + TikLive.fmtNum(Math.floor(state.banked));
+    if (dcRemainShown === null) dcRemainShown = state.remaining;
+    if (dcBankShown === null) dcBankShown = state.banked;
+    var dcRemainDiff = state.remaining - dcRemainShown;
+    dcRemainShown += dcRemainDiff * 0.14;
+    if (Math.abs(state.remaining - dcRemainShown) < 1) dcRemainShown = state.remaining;
+    var dcBankDiff = state.banked - dcBankShown;
+    dcBankShown += dcBankDiff * 0.14;
+    if (Math.abs(state.banked - dcBankShown) < 1) dcBankShown = state.banked;
+    remainingEl.textContent = TikLive.fmtNum(Math.ceil(dcRemainShown));
+    remainingEl.classList.toggle('dc-pop', Math.abs(dcRemainDiff) > 900);
+    bankedEl.textContent = '🏦 Banked: ' + TikLive.fmtNum(Math.floor(dcBankShown));
+    bankedEl.classList.toggle('dc-pop', Math.abs(dcBankDiff) > 450);
     rateEl.textContent = 'Suction: ' + Math.round(vacuumRate() * 10) / 10 + '/s' + (Date.now() < state.suctionUntil ? ' ⚡+' + state.suctionPower : '');
     mountainEl.textContent = 'Mountain ' + state.mountain + ' (' + TikLive.fmtNum(state.mountainTotal) + ')';
     var done = state.mountainTotal > 0 ? (state.mountainTotal - state.remaining) / state.mountainTotal * 100 : 0;
@@ -376,6 +485,28 @@
       ? '🔌 POWER CUT ' + Math.ceil((state.powerCutUntil - Date.now()) / 1000) + 's — vacuum paused!'
       : (isTornado() ? '🌪️ TORNADO ' + Math.ceil((state.tornadoUntil - Date.now()) / 1000) + 's' : '') +
         (activeDrones().length ? ' 🤖 ' + activeDrones().length + ' drone' + (activeDrones().length > 1 ? 's' : '') + ' working' : '');
+    // persistent prompt teaches the next job in every gift tier
+    var dcJobs = dcNextJobs();
+    var dcVac = nextVacuum(), dcUp = nextUpgrade();
+    var dcBuyable = (dcVac && state.banked >= dcVac.price) ? dcVac.name : (dcUp && state.banked >= dcUp.price) ? dcUp.name : '';
+    var dcNextCta = state.phase !== 'mining' ? '🏆 Mountain cleared — next mountain incoming!'
+      : isPowerCut() ? '🔌 Power cut! Next medium gift = ' + dcJobs.medium + ' • ❤️ likes ready the suction'
+      : state.remaining <= state.mountainTotal * 0.1 ? '🔥 Almost clear! ❤️ likes = suction • 🎁 next large = ' + dcJobs.large
+      : dcBuyable ? '🛒 Banked enough for ' + dcBuyable + '! Buy it below • 🎁 next small = ' + dcJobs.small
+      : '💬 Comment = YOUR diamond • ❤️ Likes = suction • 🎁 Small: ' + dcJobs.small + ' • Medium: ' + dcJobs.medium + ' • Large: ' + dcJobs.large;
+    if (dcNextCta !== dcCtaText) { dcCtaText = dcNextCta; dcCtaEl.textContent = dcNextCta; }
+    dcCtaEl.classList.toggle('dc-attract', Date.now() - dcLastEventAt > 18000 || dcEventCount === 0);
+    var dcHelpTotal = dcTotal(state.helpers), dcSabTotal = dcTotal(state.saboteurs);
+    var dcKey = state.phase !== 'mining' ? ''
+      : state.remaining > 0 && state.remaining <= state.mountainTotal * 0.1 ? 'near'
+      : dcHelpTotal > 1000 && dcSabTotal > 1000 && Math.abs(dcHelpTotal - dcSabTotal) <= Math.max(dcHelpTotal, dcSabTotal) * 0.15 ? 'close'
+      : dcBuyable ? 'shop:' + dcBuyable : '';
+    if (dcKey && dcKey !== dcTensionKey) {
+      if (dcKey === 'near') dcCallout('🔥 MOUNTAIN ALMOST CLEAR — PUSH!');
+      else if (dcKey === 'close') dcCallout('⚔️ HELPERS vs SABOTEURS — TOO CLOSE!');
+      else dcCallout('🛒 ' + dcBuyable.toUpperCase() + ' AFFORDABLE!');
+    }
+    dcTensionKey = dcKey;
   }
 
   // ------------------------------------------------------------ drawing (presentation)
@@ -469,7 +600,7 @@
     ctx.restore();
   }
   function drawMiner(x, groundY, t, mood, lookX) {
-    var bob = Math.sin(t * 2.1) * 4;
+    var bob = mood === 'proud' ? -Math.abs(Math.sin(t * 5.2)) * 18 : mood === 'sleepy' ? Math.sin(t * 1.1) * 2 : Math.sin(t * 2.1) * 4;
     var y = groundY + bob;
     ellipse(x, groundY + 8, 86, 15, 'rgba(0,0,0,.45)');
     ctx.save(); ctx.translate(x, y);
@@ -504,7 +635,7 @@
     ctx.beginPath(); ctx.moveTo(-52, -92); ctx.quadraticCurveTo(0, -116, 56, -88); ctx.stroke();
     ctx.restore();
     // right arm: waves / points at pile, up when excited
-    var armA = mood === 'wow' ? -2.5 + Math.sin(t * 10) * 0.3 : mood === 'worried' ? 0.5 : 0.95 + Math.sin(t * 2.1 + 1) * 0.14;
+    var armA = (mood === 'wow' || mood === 'proud') ? -2.5 + Math.sin(t * 10) * 0.3 : mood === 'worried' ? 0.5 : mood === 'sleepy' ? 0.25 : 0.95 + Math.sin(t * 2.1 + 1) * 0.14;
     ctx.save(); ctx.translate(52, -198); ctx.rotate(armA);
     ctx.strokeStyle = '#0f766e'; ctx.lineWidth = 30; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(10, 72); ctx.stroke();
@@ -519,7 +650,7 @@
     ctx.beginPath(); ctx.arc(0, hy - 18, 58, Math.PI * 1.02, Math.PI * 1.98); ctx.lineTo(52, hy + 34); ctx.lineTo(38, hy - 8); ctx.lineTo(-38, hy - 8); ctx.lineTo(-52, hy + 34); ctx.closePath(); ctx.fill();
     ellipse(52, hy - 52, 19, 19, '#4a2c17');
     // face
-    var blink = (t % 3.4) < 0.12;
+    var blink = mood === 'sleepy' ? (t % 2.8) < 0.62 : mood === 'proud' ? (t % 1.7) < 0.16 : (t % 3.4) < 0.12;
     var look = Math.max(-5, Math.min(5, (lookX - x) / 90));
     [-22, 22].forEach(function (ex) {
       if (blink) {
@@ -534,11 +665,14 @@
     ctx.strokeStyle = '#4a2c17'; ctx.lineWidth = 5; ctx.lineCap = 'round';
     ctx.beginPath();
     if (mood === 'worried') { ctx.moveTo(-34, hy - 26); ctx.lineTo(-12, hy - 18); ctx.moveTo(34, hy - 26); ctx.lineTo(12, hy - 18); }
+    else if (mood === 'sleepy') { ctx.moveTo(-34, hy - 16); ctx.lineTo(-10, hy - 13); ctx.moveTo(10, hy - 13); ctx.lineTo(34, hy - 16); }
+    else if (mood === 'proud') { ctx.moveTo(-34, hy - 30); ctx.quadraticCurveTo(-22, hy - 38, -10, hy - 30); ctx.moveTo(10, hy - 30); ctx.quadraticCurveTo(22, hy - 38, 34, hy - 30); }
     else { ctx.moveTo(-34, hy - 20); ctx.quadraticCurveTo(-22, hy - 27, -10, hy - 20); ctx.moveTo(10, hy - 20); ctx.quadraticCurveTo(22, hy - 27, 34, hy - 20); }
     ctx.stroke();
     ellipse(0, hy + 14, 6, 8, '#e89b6a');
     ellipse(-36, hy + 20, 11, 7, 'rgba(244,114,182,.55)'); ellipse(36, hy + 20, 11, 7, 'rgba(244,114,182,.55)');
-    if (mood === 'wow') { ellipse(0, hy + 34, 11, 14, '#7c2d12'); ellipse(0, hy + 40, 7, 6, '#f472b6'); }
+    if (mood === 'sleepy') { ellipse(0, hy + 36, 10, 13, '#7c2d12'); ellipse(0, hy + 42, 6, 5, '#f472b6'); }
+    else if (mood === 'wow' || mood === 'proud') { ellipse(0, hy + 34, 11, 14, '#7c2d12'); ellipse(0, hy + 40, 7, 6, '#f472b6'); }
     else if (mood === 'worried') {
       ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 5;
       ctx.beginPath(); ctx.arc(0, hy + 46, 13, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
@@ -557,6 +691,13 @@
     ellipse(0, hy - 48, 12, 12, lampOn ? '#fef9c3' : '#78716c');
     if (lampOn) ellipse(-3, hy - 52, 4, 4, '#ffffff');
     ctx.restore();
+    if (mood === 'sleepy') {
+      ctx.fillStyle = 'rgba(186,230,253,.92)'; ctx.font = '900 34px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Z', x + 76, y - 338 + Math.sin(t * 2) * 6);
+      ctx.font = '900 46px system-ui, sans-serif';
+      ctx.fillText('Z', x + 104, y - 382 + Math.sin(t * 2 + 1) * 7);
+    }
+    if (mood === 'proud') { sparkle(x - 78, y - 330, 15, .9); sparkle(x + 82, y - 292, 13, .8); }
     // lamp beam toward the pile
     ctx.save(); ctx.globalAlpha = mood === 'worried' ? 0.20 : 0.10;
     var beam = ctx.createLinearGradient(x, y - 320, 560, 640);
@@ -579,6 +720,9 @@
   function drawDrone(d, i, t, pileTopY) {
     var dx = 300 + i * 205 + Math.sin(t * 1.7 + i * 2) * 34;
     var dy = 396 + Math.cos(t * 2.3 + i) * 18;
+    var dcAge = d.bornAt ? (Date.now() - d.bornAt) / 1000 : 1;
+    var dcPop = dcAge < .45 ? .35 + (dcAge / .45) * .82 : 1 + Math.max(0, .17 - (dcAge - .45) * .35);
+    ctx.save(); ctx.translate(dx, dy); ctx.scale(dcPop, dcPop); ctx.translate(-dx, -dy);
     // suction cone
     ctx.save(); ctx.globalAlpha = 0.13; ctx.fillStyle = '#7dd3fc';
     ctx.beginPath(); ctx.moveTo(dx - 16, dy + 34); ctx.lineTo(dx + 16, dy + 34);
@@ -612,10 +756,14 @@
     var blink = ((t + i * 0.7) % 3.1) < 0.11;
     [-15, 15].forEach(function (ex) {
       if (blink) { ctx.strokeStyle = '#67e8f9'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(dx + ex - 7, dy - 4); ctx.lineTo(dx + ex + 7, dy - 4); ctx.stroke(); }
-      else { ellipse(dx + ex, dy - 5, 7, 9, '#67e8f9'); ellipse(dx + ex + 2, dy - 8, 2.4, 2.4, '#ffffff'); }
+      else { var dcLook = Math.max(-3, Math.min(3, (540 - dx) / 170)); ellipse(dx + ex + dcLook, dy - 5, 7, isPowerCut() ? 11 : 9, isPowerCut() ? '#fca5a5' : '#67e8f9'); ellipse(dx + ex + dcLook + 2, dy - 8, 2.4, 2.4, '#ffffff'); }
     });
-    ctx.strokeStyle = '#67e8f9'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.arc(dx, dy + 4, 9, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+    ctx.strokeStyle = isPowerCut() ? '#fca5a5' : '#67e8f9'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath();
+    if (isPowerCut()) ctx.arc(dx, dy + 14, 8, Math.PI * 1.15, Math.PI * 1.85);
+    else if (isTornado()) { ctx.arc(dx, dy + 7, 7, 0, Math.PI * 2); }
+    else ctx.arc(dx, dy + 4, 9, Math.PI * 0.15, Math.PI * 0.85);
+    ctx.stroke();
     ellipse(dx - 27, dy + 8, 6, 4, 'rgba(244,114,182,.7)'); ellipse(dx + 27, dy + 8, 6, 4, 'rgba(244,114,182,.7)');
     // little arms + nozzle
     ctx.strokeStyle = '#92400e'; ctx.lineWidth = 10;
@@ -631,6 +779,7 @@
     ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3; rr(dx - w / 2, dy - 96, w, 36, 18); ctx.stroke();
     ctx.fillStyle = '#fef3c7'; ctx.textAlign = 'center'; ctx.fillText('🤖 ' + label, dx, dy - 71);
     ctx.textAlign = 'left';
+    ctx.restore();
   }
 
   function draw() {
@@ -638,12 +787,20 @@
     var t = motion.matches ? 0 : Date.now() / 1000;
     var cut = isPowerCut(), torn = isTornado();
     var bucketAge = (Date.now() - fx.bucketAt) / 1000;
-    var mood = cut ? 'worried' : (torn || bucketAge < 1.6) ? 'wow' : 'happy';
+    var mood = cut ? 'worried' : Date.now() < dcMoodUntil ? dcMoodOverride
+      : (torn || bucketAge < 1.6) ? 'wow'
+      : state.remaining <= state.mountainTotal * 0.1 ? 'proud'
+      : Date.now() - dcLastEventAt > 18000 ? 'sleepy' : 'happy';
     ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (Date.now() < dcShakeUntil && !motion.matches) {
+      var dcShK = Math.max(0, (dcShakeUntil - Date.now()) / 700);
+      ctx.translate((Math.random() - .5) * dcShakeMag * 2 * dcShK, (Math.random() - .5) * dcShakeMag * 1.4 * dcShK);
+    }
     // ---- deep cave backdrop
     var stone = ctx.createLinearGradient(0, 0, 0, H);
     stone.addColorStop(0, '#171126'); stone.addColorStop(0.45, '#2b2140'); stone.addColorStop(1, '#453154');
-    ctx.fillStyle = stone; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = stone; ctx.fillRect(-40, -40, W + 80, H + 80);
     // distant tunnel arch
     for (var ring = 5; ring >= 1; ring--) {
       ctx.strokeStyle = 'rgba(167,139,250,' + (0.05 + ring * 0.035) + ')';
@@ -709,8 +866,17 @@
     lantern(268, 142, t, 0, !cut);
     lantern(812, 142, t, 2.4, !cut);
     // back crystal clusters
-    crystalCluster(178, 668, 0.85, 3);
-    crystalCluster(908, 640, 0.75, 21);
+    var dcPar = motion.matches ? 0 : (540 - nozzleX) * 0.035;
+    crystalCluster(178 + dcPar, 668, 0.85, 3);
+    crystalCluster(908 + dcPar, 640, 0.75, 21);
+    // ambient cave dust drifting through lantern light
+    if (!motion.matches) {
+      for (var dcDust = 0; dcDust < 28; dcDust++) {
+        var dcDustX = (rnd(dcDust * 13) * W + t * (8 + dcDust % 5) + dcPar * 2) % W;
+        var dcDustY = 150 + rnd(dcDust * 17) * 620 + Math.sin(t * .8 + dcDust) * 16;
+        ellipse(dcDustX, dcDustY, 2 + dcDust % 3, 2 + dcDust % 2, 'rgba(254,243,199,.28)');
+      }
+    }
     // ---- floor, rails, puddle
     var floor = ctx.createLinearGradient(0, 770, 0, H);
     floor.addColorStop(0, '#3a2a4a'); floor.addColorStop(1, '#1d1429');
@@ -870,9 +1036,21 @@
     ctx.fillText(SETTINGS.vacuums[state.vacuumIdx].name.toUpperCase(), mx + 112, my + 230);
     ctx.textAlign = 'left';
     // ---- miner character (foreground left)
-    drawMiner(188, 884, t, mood, hx);
+    var dcNamedX = state.namedDiamonds.length ? 438 + Math.min(5, state.namedDiamonds.length - 1) * 92 : hx;
+    dcLookX = Date.now() < dcAnticipateUntil ? 540 : dcNamedX;
+    ctx.save();
+    if (Date.now() < dcAnticipateUntil && !motion.matches) {
+      var dcAnt = Math.sin((dcAnticipateUntil - Date.now()) / 650 * 3.14);
+      ctx.translate(188, 884); ctx.scale(1 + dcAnt * .10, 1 - dcAnt * .12); ctx.translate(-188, -884);
+    } else if (!motion.matches) {
+      var dcBreath = Math.sin(t * 2.1) * .012;
+      ctx.translate(188, 884); ctx.scale(1 + dcBreath, 1 - dcBreath); ctx.translate(-188, -884);
+    }
+    drawMiner(188, 884, t, mood, dcLookX);
+    ctx.restore();
     var tips = ['Likes = suction!', 'Comment = YOUR diamond!', 'Gifts = drones & buckets!', 'Watch for sabotage!'];
-    var bubble = cut ? 'Lights out — hold on!' : torn ? 'TORNADO! Hold on!' : bucketAge < 1.6 ? 'Big scoop!' : tips[Math.floor(t / 6) % tips.length];
+    var bubble = cut ? 'Lights out — hold on!' : torn ? 'TORNADO! Hold on!' : bucketAge < 1.6 ? 'Big scoop!'
+      : mood === 'sleepy' ? 'Anyone there…?' : mood === 'proud' ? 'Almost clear!' : tips[Math.floor(t / 6) % tips.length];
     speechBubble(216, 428, bubble);
     // ---- drones / tornado / bucket
     activeDrones().slice(0, 3).forEach(function (d, di) { drawDrone(d, di, t, pileTop); });
@@ -934,8 +1112,24 @@
       }
     });
     // foreground crystals + rocks
-    crystalCluster(52, 902, 0.62, 33);
-    crystalCluster(1040, 906, 0.55, 47);
+    crystalCluster(52 - dcPar * 2.2, 902, 0.62, 33);
+    crystalCluster(1040 - dcPar * 2.2, 906, 0.55, 47);
+    // gravity gem bursts + floating score text
+    dcParts.forEach(function (p) {
+      ctx.save(); ctx.globalAlpha = Math.max(0, 1 - p.life / p.ttl);
+      drawGem(p.x, p.y, p.size, p.rot, 0);
+      ctx.restore();
+    });
+    dcFloaters = dcFloaters.filter(function (f) { return Date.now() - f.at < 1600; });
+    dcFloaters.forEach(function (f) {
+      var age = (Date.now() - f.at) / 1600;
+      var pop = age < .16 ? .6 + age / .16 * .55 : 1.15 - Math.min(.15, (age - .16) * .4);
+      ctx.save(); ctx.translate(f.x, f.y - age * 112); ctx.scale(pop, pop);
+      ctx.globalAlpha = age > .72 ? 1 - (age - .72) / .28 : 1;
+      ctx.font = '900 ' + f.size + 'px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(20,8,36,.92)'; ctx.strokeText(f.text, 0, 0);
+      ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0); ctx.restore();
+    });
     ctx.fillStyle = '#171021';
     ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, 842); ctx.quadraticCurveTo(90, 862, 150, H); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(W, H); ctx.lineTo(W, 850); ctx.quadraticCurveTo(990, 868, 936, H); ctx.closePath(); ctx.fill();
@@ -960,6 +1154,7 @@
       ctx.fillText('🔌 POWER CUT  ' + secs + 's', 540, 234);
       ctx.textAlign = 'left';
     }
+    ctx.restore();
   }
 
   // ------------------------------------------------------------ events
@@ -968,10 +1163,21 @@
     state.suctionPower += batch * SETTINGS.likeSuction;
     state.suctionUntil = Date.now() + SETTINGS.likeSuctionWindowMs;
   });
-  TikLive.on('like', function (ev) { state.events++; likeMeter.add(ev.count || 1); });
+  TikLive.on('like', function (ev) {
+    state.events++; dcNoteEvent(); likeMeter.add(ev.count || 1);
+    if ((ev.count || 1) >= 20) {
+      dcFloater(540, 360, '❤️ SUCTION +' + (ev.count || 1) + '!', '#f9a8d4', 48);
+      dcBurst(nozzleX, 300, 18, ['#f9a8d4', '#7dd3fc', '#ffffff'], .9);
+    }
+  });
   TikLive.on('gift', function (ev) {
-    state.events++;
+    state.events++; dcNoteEvent();
     var tier = ev.tier || TikLive.tier(ev.coins);
+    var dcJobs0 = dcNextJobs();
+    var dcJob0 = tier === 'small' ? dcJobs0.small : tier === 'medium' ? dcJobs0.medium : dcJobs0.large;
+    dcAnticipateUntil = Date.now() + 650;
+    dcFloater(540, 150, dcJob0 + ' incoming…', '#fef3c7', tier === 'large' ? 50 : 42);
+    TikLive.audio.beep(tier === 'large' ? 880 : tier === 'medium' ? 660 : 520, 110);
     if (tier === 'small') {
       state.smallGiftCount++;
       if (state.smallGiftCount % 2 === 1) doDrone(ev.viewer); else doCrystalShower(ev.viewer);
@@ -988,24 +1194,33 @@
     var now = Date.now();
     if (state.namedCooldowns[ev.viewer.name] && now - state.namedCooldowns[ev.viewer.name] < SETTINGS.commentCooldownMs) return;
     state.namedCooldowns[ev.viewer.name] = now;
-    state.namedDiamonds.push({ name: ev.viewer.name, photoUrl: ev.viewer.photoUrl });
+    dcNoteEvent();
+    state.namedDiamonds.push({ name: ev.viewer.name, bornAt: Date.now(), photoUrl: ev.viewer.photoUrl });
+    dcFloater(540, 390, '💎 ' + ev.viewer.name + '!', '#fde047', 44);
+    dcBurst(540, 470, 20, ['#fde047', '#7dd3fc', '#ffffff'], .95);
     if (state.namedDiamonds.length > 12) state.namedDiamonds.shift();
     addDiamonds(SETTINGS.commentAdd, null); // your named diamond joins the pile
     feed.push({ viewer: ev.viewer, text: 'dropped their diamond in the cave! 💎' });
   });
   TikLive.on('follow', function (ev) {
-    state.events++;
+    state.events++; dcNoteEvent();
+    dcFloater(540, 330, '✨ ' + ev.viewer.name + ' joined the crew!', '#bae6fd', 42);
+    dcComboBump();
     sparkles.push({ x: 300 + Math.random() * 480, y: 300 + Math.random() * 200, at: Date.now() });
     feed.push({ viewer: ev.viewer, text: 'followed! ✨ gem sparkle burst' });
     TikLive.audio.pop();
   });
   TikLive.on('share', function (ev) {
-    state.events++;
+    state.events++; dcNoteEvent();
+    dcFloater(540, 380, '📣 −' + SETTINGS.shareVacuum + ' shared!', '#bbf7d0', 46);
+    dcBurst(540, 500, 24, ['#86efac', '#7dd3fc', '#ffffff'], 1);
+    dcComboBump();
     vacuumDiamonds(SETTINGS.shareVacuum, ev.viewer);
     feed.push({ viewer: ev.viewer, text: 'shared! +' + SETTINGS.shareVacuum + ' diamonds vacuumed' });
   });
   TikLive.on('join', function (ev) {
-    state.events++;
+    state.events++; dcNoteEvent();
+    dcFloater(315, 620, '👋 ' + ev.viewer.name, '#bae6fd', 40);
     feed.push({ viewer: ev.viewer, text: 'joined the cave! Comment to drop YOUR diamond 💎' });
   });
 
@@ -1058,6 +1273,8 @@
       state.vacuumedTotal = 0;
       state.wins = 0;
       state.events = 0;
+      dcCombo = 0; dcBestCombo = 0; dcComboEl.className = 'hidden'; dcTensionKey = '';
+      dcRemainShown = state.remaining; dcBankShown = 0; dcFloaters = []; dcParts = [];
       winEl.classList.add('hidden');
       store.clear();
       renderStrips();
