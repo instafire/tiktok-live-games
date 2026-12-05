@@ -75,3 +75,18 @@
 .md-col { background: linear-gradient(180deg, rgba(15,23,42,.88), rgba(30,27,75,.82)); border-color: rgba(165,180,252,.38); box-shadow: 0 8px 22px rgba(0,0,0,.5); }
 #md-cta { box-shadow: 0 6px 18px rgba(0,0,0,.45); }
 #md-streamer button { background: linear-gradient(180deg, #4338ca, #312e81); box-shadow: 0 6px 16px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.3); }
+
+/* Pass 2 */
+.md-side-v { font-size: 56px; transition: transform .18s ease; display: inline-block; }
+.md-hud-box { min-width: 200px; padding: 3px 8px; }
+.md-hud-v { font-size: 26px; }
+#md-tension { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); z-index: 9; width: 92%; text-align: center; font-size: 31px; font-weight: 900; color: #fff; background: linear-gradient(180deg,#b91c1c,#7f1d1d); border: 3px solid #fecaca; border-radius: 16px; padding: 9px 16px; box-shadow: 0 10px 28px rgba(0,0,0,.55); animation: md-tension-pulse .5s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes md-tension-pulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.025); } }
+#md-attract { position: absolute; inset: 110px 50px 180px; z-index: 8; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+#md-attract-emoji { font-size: 140px; line-height: 1.05; filter: drop-shadow(0 12px 20px rgba(0,0,0,.7)); animation: md-attract-bob 1.6s ease-in-out infinite alternate; }
+@keyframes md-attract-bob { from { transform: translateY(-8px) rotate(-3deg); } to { transform: translateY(10px) rotate(3deg); } }
+#md-attract-big { font-size: 62px; font-weight: 900; color: #fff; text-shadow: 0 4px 0 rgba(30,27,75,.9), 0 0 34px rgba(129,140,248,.95); }
+#md-attract-small { font-size: 33px; font-weight: 800; color: #c7d2fe; text-shadow: 0 2px 0 rgba(2,6,23,.9); margin-top: 8px; }
+#md-ceremony-recap { font-size: 27px; font-weight: 800; color: #1e1b4b; background: rgba(224,231,255,.94); border-radius: 14px; padding: 10px 22px; margin-top: 16px; }
+#md-cta { animation: md-cta-pulse 1.8s ease-in-out infinite alternate; }
+@keyframes md-cta-pulse { from { filter: brightness(1); } to { filter: brightness(1.1); } }

@@ -269,8 +269,15 @@
     }
     up.innerHTML = state.queue.slice(0, 4).map(function (e, i) {
       var tag = e.golden ? ' ✨' : (e.priority >= 50 ? ' ⚡' : (e.priority > 0 ? ' ⏩' : ''));
-      return '<div class="ds-next-row">' + (i + 1) + '. @' + esc(e.viewer.name) + tag + '</div>';
+      var prev = prevQueueOrder.indexOf(e.viewer.name);
+      var jumped = prev > i ? ' ds-jumped' : '';
+      var arrow = prev > i ? ' ▲' : '';
+      return '<div class="ds-next-row' + jumped + '">' + (i + 1) + '. @' +
+        esc(e.viewer.name) + tag + arrow + '</div>';
     }).join('');
+    prevQueueOrder = state.queue.map(function (e) { return e.viewer.name; });
+    var chip = $('ds-queue-chip');
+    chip.classList.toggle('ds-queue-hot', state.queue.length >= 4);
   }
   function renderSession() {
     $('ds-session-text').textContent = '🪪 ' + state.verdicts + ' verdicts · ✅ ' + state.counts.approved +
@@ -416,6 +423,8 @@
     state.currentVerdict = v;
     state.mood = v.tier.mood;
     banner('🚗 NEXT DRIVER: @' + entry.viewer.name.toUpperCase() + '…', false);
+    $('ds-banner').classList.add('ds-reading');
+    canvasFloat('🥁 …', 516, 240, '#fde68a', 56);
     bubble('🐱 <b>@' + esc(entry.viewer.name) + '</b> says: “' + esc(v.cleanText) + '”<br>' + esc(v.reaction));
     var readMs = Math.max(SETTINGS.readMsMin,
       Math.min(SETTINGS.readMsMax, 800 + v.script.length * 16));
@@ -429,6 +438,7 @@
     var entry = state.current, v = state.currentVerdict;
     if (!entry || !v) return;
     state.phase = 'card';
+    $('ds-banner').classList.remove('ds-reading');
     banner('⚖️ THE VERDICT', true);
     $('ds-card-photo').innerHTML = TikLive.avatarHTML(entry.viewer, 112);
     $('ds-card-name').textContent = entry.viewer.name.toUpperCase();
@@ -455,6 +465,14 @@
       card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
       sfx('stamp');
       setTimeout(function () { sfx(v.tier.sound); }, 160);
+      addShake(v.tierKey === 'banned' ? 12 : 8, 480);
+      canvasFloat(v.tier.emoji + ' ' + v.tier.label + '!', 516, 300,
+        v.tierKey === 'approved' ? '#86efac' : v.tierKey === 'banned' ? '#fca5a5' : '#fde68a', 64);
+      if (verdictStreak.tier === v.tierKey) verdictStreak.n++;
+      else verdictStreak = { tier: v.tierKey, n: 1 };
+      if (verdictStreak.n >= 3)
+        canvasFloat('🔥 ' + verdictStreak.n + ' ' + v.tier.label + ' IN A ROW!',
+          516, 170, '#fdba74', 48);
       if (v.tierKey === 'approved') fxBurst('🎉', 14, false);
       if (v.tierKey === 'banned') fxBurst('🚫', 8, false);
       if (entry.golden) fxBurst('✨', 16, true);
@@ -463,6 +481,10 @@
       state.verdictsSinceTheme++;
       state.lastVerdict = { name: entry.viewer.name, tier: v.tierKey, label: v.tier.label, score: v.score };
       feed.push({ viewer: entry.viewer, text: v.tier.emoji + ' ' + v.tier.label + ' — @' + entry.viewer.name });
+      if (state.verdicts > 0 && state.verdicts % 10 === 0)
+        toast('📊 ' + state.verdicts + ' verdicts! ✅ ' + state.counts.approved +
+          ' approved · 🚫 ' + state.counts.banned + ' banned · ❤️ ' +
+          TikLive.fmtNum(state.likes) + ' likes', 4200);
       persist(); renderSession();
     }, 750);
     clearTimeout(phaseTimer);
@@ -582,6 +604,15 @@
 
   // ------------------------------------------------------------ canvas scene
   var canvas = $('ds-canvas'), ctx = canvas.getContext('2d');
+  // Pass-2 polish (presentation only).
+  var shakeUntil = 0, shakeAmp = 0, canvasFloats = [];
+  var verdictStreak = { tier: null, n: 0 }, prevQueueOrder = [];
+  function addShake(amp, ms) { shakeAmp = Math.max(shakeAmp, amp); shakeUntil = now() + ms; }
+  function canvasFloat(text, x, y, color, size) {
+    canvasFloats.push({ text: text, x: Math.max(210, Math.min(822, x)), y: y,
+      vy: -140, born: now(), life: 1700, color: color || '#fff', size: size || 52 });
+    if (canvasFloats.length > 16) canvasFloats.shift();
+  }
   var W = canvas.width, H = canvas.height;
   var themeFade = 0;
   var particles = [];
@@ -1008,6 +1039,12 @@
 
   function render(t) {
     ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (t < shakeUntil) {
+      var shP = Math.min(1, (shakeUntil - t) / 480);
+      ctx.translate((Math.random() - 0.5) * 2 * shakeAmp * shP,
+        (Math.random() - 0.5) * 2 * shakeAmp * 0.6 * shP);
+    } else shakeAmp = 0;
     drawBackdrop(t);
     drawTurtle(t);
     drawFox(t);
@@ -1019,6 +1056,22 @@
       ctx.fillRect(0, 0, W, H);
       themeFade *= 0.92;
     }
+    canvasFloats = canvasFloats.filter(function (f) { return t - f.born < f.life; });
+    canvasFloats.forEach(function (f) {
+      var age = (t - f.born) / 1000;
+      var fy = f.y + f.vy * age + 130 * age * age;
+      var pop = age < 0.14 ? 0.5 + (age / 0.14) * 0.65 : 1.15 - Math.min(0.15, (age - 0.14) * 0.24);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - Math.pow(age / (f.life / 1000), 2));
+      ctx.translate(f.x, fy); ctx.scale(pop, pop);
+      ctx.font = '900 ' + f.size + 'px system-ui';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(30,10,40,.92)';
+      ctx.strokeText(f.text, 0, 0);
+      ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0);
+      ctx.restore();
+    });
+    ctx.restore();
     requestAnimationFrame(render);
   }
 

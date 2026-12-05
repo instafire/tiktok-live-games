@@ -116,6 +116,24 @@
   var canvas = $('md-canvas');
   var ctx = canvas.getContext('2d');
   var photoCache = {};
+  // Pass-2 juice (presentation only).
+  var shakeUntil = 0, shakeAmp = 0, hitStopUntil = 0, riderFlinchAt = 0, wheelieAt = 0;
+  var chain = 0, chainUntil = 0, lastChainAt = 0, chainSide = null;
+  var canvasFloats = [], shownScore = { haunt: 0, protect: 0 };
+  var prevOrder = { haunt: [], protect: [] };
+  var attractStep = 0, lastAttractAt = 0;
+  function addShake(amp, ms) { shakeAmp = Math.max(shakeAmp, amp); shakeUntil = now() + ms; }
+  function canvasFloat(text, x, y, color, size) {
+    canvasFloats.push({ text: text, x: Math.max(190, Math.min(842, x)), y: y, vy: -145, born: now(), life: 1700,
+      color: color || '#fff', size: size || 40 });
+    if (canvasFloats.length > 22) canvasFloats.shift();
+  }
+  function bumpChain(side) {
+    chain = (side === chainSide && now() - lastChainAt < 4500) ? chain + 1 : 1;
+    chainSide = side; lastChainAt = now(); chainUntil = now() + 4500;
+    if (chain >= 3) canvasFloat((side === 'haunt' ? '👻 HAUNT' : '🛡️ PROTECT') +
+      ' CHAIN x' + chain, 516, 196, side === 'haunt' ? '#d8b4fe' : '#a5f3fc', 52);
+  }
 
   // ------------------------------------------------------------ helpers
   function now() { return Date.now(); }
@@ -321,6 +339,11 @@
       '</b> (' + (topH ? topH.value : 0) + ')<br>' +
       '🛡️ Top protector: <b>' + TikLive.escapeHtml(topP ? topP.name : '—') +
       '</b> (' + (topP ? topP.value : 0) + ')';
+    $('md-ceremony-recap').textContent = '📊 Round recap: ' + state.scares +
+      ' scares · ' + state.ghostsRepelled + ' ghosts repelled · ' +
+      state.ghostsSpawned + ' ghosts sent · nerve left ' +
+      Math.max(0, Math.round(state.health));
+    addShake(outcome === 'caught' ? 14 : 8, 500);
     $('md-ceremony').classList.remove('hidden');
     setStatus(outcome === 'caught'
       ? '👻 The delivery box goes dark… next rider, next round.'
@@ -435,6 +458,12 @@
     state.lastEvent = 'gift:' + side + ':' + g.tier + ':' + viewer.name;
     if (side === 'haunt') hauntGift(viewer, g.tier, g.coins);
     else protectGift(viewer, g.tier, g.coins);
+    bumpChain(side);
+    if (g.tier === 'large') { addShake(10, 420); hitStopUntil = now() + 70; }
+    if (side === 'protect') wheelieAt = now();
+    canvasFloat((side === 'haunt' ? '👻 ' : '🛡️ ') + viewer.name,
+      state.rider.x, state.rider.y - 240, side === 'haunt' ? '#d8b4fe' : '#a5f3fc',
+      g.tier === 'large' ? 50 : 38);
     render();
     save();
   }
@@ -463,6 +492,7 @@
       if (state.sides[viewer.name] === side &&
           state.cooldowns.check('kw:' + viewer.name, SETTINGS.commentCooldownMs)) {
         score(viewer.name, side, 10);
+        bumpChain(side);
         state.lastEvent = 'keyword:' + side + ':' + viewer.name;
         if (side === 'haunt') {
           queueGhost(viewer.name, false);
@@ -581,6 +611,12 @@
   $('md-btn-start').addEventListener('click', function () { startChase(true); });
   $('md-btn-horn').addEventListener('click', horn);
   $('md-btn-reset').addEventListener('click', resetNight);
+  var muteBtn = $('md-btn-mute');
+  function syncMute() { muteBtn.textContent = TikLive.audio.isMuted() ? '🔇 Sound off' : '🔊 Sound on'; }
+  muteBtn.addEventListener('click', function () {
+    TikLive.audio.setMuted(!TikLive.audio.isMuted()); syncMute();
+  });
+  syncMute();
   $('md-btn-auto').addEventListener('click', function () {
     SETTINGS.autopilot = !SETTINGS.autopilot;
     this.textContent = '🤖 Autopilot: ' + (SETTINGS.autopilot ? 'ON' : 'OFF');
@@ -685,6 +721,8 @@
           feed.push({ text: '🛡️ barrier repelled a ghost (' +
             state.shieldCharges + ' charges left)' });
           TikLive.audio.chaChing();
+          addShake(5, 220);
+          canvasFloat('🛡️ REPELLED!', state.rider.x - 60, state.rider.y - 200, '#a5f3fc', 42);
         } else {
           state.health -= SETTINGS.scareDamage;
           state.scares++;
@@ -699,6 +737,8 @@
           feed.push({ text: '😱 ghost contact — nerve ' +
             Math.max(0, Math.round(state.health)) });
           floatText('😱 SCARED!', 62, 44);
+          addShake(13, 420); hitStopUntil = now() + 90; riderFlinchAt = now();
+          canvasFloat('-' + SETTINGS.scareDamage + ' NERVE', state.rider.x, state.rider.y - 210, '#fca5a5', 46);
           TikLive.audio.thud();
           TikLive.audio.sad();
           setTimeout(function () {
@@ -802,12 +842,20 @@
   // ---- ghost: sheet body, reaching arms, expressive face ----
   function drawGhost(g, t) {
     var size = g.big ? 196 : 132;
+    // Anticipation: ghosts stretch toward the rider as they close in.
+    var gDist = Math.sqrt(Math.pow(state.rider.x - g.x, 2) +
+      Math.pow(state.rider.y - g.y, 2));
+    var windup = (!g.repelled && gDist < 330)
+      ? (1 - gDist / 330) * 0.22 : 0;
     var wob = Math.sin(t / 380 + g.seed) * 12;
     var x = g.x, y = g.y + wob;
     var bw = size * 0.42;              // half width
     var top = y - size * 0.52;
     var hem = y + size * 0.48;
     ctx.save();
+    ctx.translate(g.x, g.y);
+    ctx.scale(1 + windup, 1 - windup * 0.55);
+    ctx.translate(-g.x, -g.y);
     ctx.globalAlpha = g.repelled ? 0.5 : 0.97;
     // eerie aura
     var aura = ctx.createRadialGradient(x, y, 8, x, y, size * 0.85);
@@ -1045,7 +1093,13 @@
     }
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(lean);
+    var flinch = (t - riderFlinchAt < 480)
+      ? Math.sin((t - riderFlinchAt) / 480 * Math.PI) : 0;
+    var wheelie = (t - wheelieAt < 700)
+      ? Math.sin((t - wheelieAt) / 700 * Math.PI) : 0;
+    ctx.rotate(lean - flinch * 0.09 - wheelie * 0.13);
+    ctx.scale(1 + flinch * 0.05, 1 - flinch * 0.07);
+    ctx.translate(0, -wheelie * 16);
     // scarf flowing behind
     var scarfWave = Math.sin(t / 170) * 13;
     ctx.fillStyle = '#e11d48';
@@ -1820,6 +1874,12 @@
         puff: true });
     }
 
+    ctx.save();
+    if (t < shakeUntil) {
+      var shP = Math.min(1, (shakeUntil - t) / 450);
+      ctx.translate((Math.random() - 0.5) * 2 * shakeAmp * shP,
+        (Math.random() - 0.5) * 2 * shakeAmp * 0.6 * shP);
+    } else shakeAmp = 0;
     // Sky
     var sky = ctx.createLinearGradient(0, 0, 0, h);
     sky.addColorStop(0, '#030712');
@@ -2120,13 +2180,41 @@
       ctx.restore();
     });
     ctx.globalAlpha = 1;
+    canvasFloats = canvasFloats.filter(function (f) { return t - f.born < f.life; });
+    canvasFloats.forEach(function (f) {
+      var age = (t - f.born) / 1000;
+      var fy = f.y + f.vy * age + 125 * age * age;
+      var pop = age < 0.16 ? 0.6 + (age / 0.16) * 0.55 : 1.15 - Math.min(0.15, (age - 0.16) * 0.2);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - Math.pow(age / (f.life / 1000), 2));
+      ctx.translate(f.x, fy); ctx.scale(pop, pop);
+      ctx.font = '900 ' + f.size + 'px system-ui';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(2,6,23,.88)';
+      ctx.strokeText(f.text, 0, 0);
+      ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0);
+      ctx.restore();
+    });
+    if (chain >= 3 && t < chainUntil) {
+      ctx.fillStyle = 'rgba(2,6,23,.75)';
+      rr(w / 2 - 150, 228, 300, 20, 10); ctx.fill();
+      ctx.fillStyle = chainSide === 'haunt' ? '#c084fc' : '#22d3ee';
+      rr(w / 2 - 150, 228, 300 * Math.max(0, (chainUntil - t) / 4500), 20, 10); ctx.fill();
+    }
+    ctx.restore();
     ctx.textAlign = 'left';
   }
 
   // ------------------------------------------------------------ render/tick
   function render() {
-    $('md-haunt-score').textContent = Math.round(state.roundPoints.haunt);
-    $('md-protect-score').textContent = Math.round(state.roundPoints.protect);
+    ['haunt', 'protect'].forEach(function (side) {
+      var target = Math.round(state.roundPoints[side]);
+      shownScore[side] += (target - shownScore[side]) * 0.4;
+      if (Math.abs(target - shownScore[side]) < 1) shownScore[side] = target;
+      var el = $('md-' + side + '-score');
+      el.textContent = TikLive.fmtNum(Math.round(shownScore[side]));
+      el.style.transform = Math.abs(target - shownScore[side]) > 2 ? 'scale(1.18)' : 'scale(1)';
+    });
     $('md-haunt-count').textContent = sideCount('haunt') + ' haunters';
     $('md-protect-count').textContent = sideCount('protect') + ' protectors';
     $('md-round').textContent = 'ROUND ' + state.round;
@@ -2167,6 +2255,55 @@
       '   ·   🛡️ ' + (protectors.join(', ') || '—');
     hauntBoard.render(boardRows('haunt'));
     protectBoard.render(boardRows('protect'));
+    [['haunt', 'md-haunters'], ['protect', 'md-protectors']].forEach(function (pair) {
+      var rows = boardRows(pair[0]);
+      var els = $(pair[1]).querySelectorAll('.tl-lb-row');
+      rows.forEach(function (r, i) {
+        if (!els[i]) return;
+        var prev = prevOrder[pair[0]].indexOf(r.name);
+        if (prev > i) {
+          els[i].style.background = pair[0] === 'haunt' ? 'rgba(192,132,252,.4)' : 'rgba(34,211,238,.35)';
+          var rk = els[i].querySelector('.tl-lb-rank');
+          if (rk) rk.textContent = (i + 1) + '▲';
+        }
+      });
+      prevOrder[pair[0]] = rows.map(function (r) { return r.name; });
+    });
+    updateTensionAttractPrompt();
+  }
+  function updateTensionAttractPrompt() {
+    var remain = SETTINGS.deliveryDistance - state.distance;
+    var msg = '';
+    if (state.phase === 'chase') {
+      if (state.health <= 25) msg = '😱 NERVE CRITICAL — one more grab ends it! PROTECT him!';
+      else if (remain <= 60 && remain > 0) msg = '📦 ' + Math.ceil(remain) + ' m TO THE DOOR — HAUNT, stop him NOW!';
+      else if (state.ghosts.length >= 8) msg = '👻 SWARM! ' + state.ghosts.length + ' ghosts on him!';
+      else if (state.series.haunt === SETTINGS.seriesWins - 1 ||
+               state.series.protect === SETTINGS.seriesWins - 1)
+        msg = '🏆 MATCH POINT — this round could take the night!';
+    }
+    var tEl = $('md-tension');
+    tEl.textContent = msg;
+    tEl.style.display = msg ? 'block' : 'none';
+    var cta = $('md-cta');
+    if (state.phase === 'sidepick') cta.innerHTML = '💬 Comment <b>HAUNT</b> 👻 or <b>PROTECT</b> 🛡️ to pick your side!';
+    else if (state.phase === 'chase' && state.health <= 40) cta.innerHTML = '🛡️ PROTECT him — comment PROTECT or gift a barrier!';
+    else if (state.phase === 'chase') cta.innerHTML = '👻 HAUNT = ghost · 🛡️ PROTECT = shield/speed · 🎁 gifts boost YOUR side';
+    else cta.innerHTML = '🌙 Next round soon — comment HAUNT or PROTECT to switch sides!';
+    var attract = $('md-attract');
+    if (state.phase === 'sidepick' && !Object.keys(state.sides).length) {
+      attract.style.display = 'flex';
+      if (now() - lastAttractAt > 2600) {
+        lastAttractAt = now();
+        attractStep = (attractStep + 1) % 3;
+        var lines = [['🛵', 'One rider. 400 m.', 'deliver the package before the ghosts drain his nerve'],
+          ['👻', 'Comment HAUNT', 'send ghosts to grab him'],
+          ['🛡️', 'Comment PROTECT', 'shield + speed him to the door']];
+        $('md-attract-emoji').textContent = lines[attractStep][0];
+        $('md-attract-big').textContent = lines[attractStep][1];
+        $('md-attract-small').textContent = lines[attractStep][2];
+      }
+    } else attract.style.display = 'none';
   }
   var lastTick = now();
   var lastRender = 0;
@@ -2184,7 +2321,7 @@
       state.scroll += dt * 14; // idle street drift
       if (SETTINGS.autoStart && t >= state.sidePickEndsAt) startChase(false);
     } else if (state.phase === 'chase') {
-      stepChase(dt);
+      if (t >= hitStopUntil) stepChase(dt);
     } else if (state.phase === 'results') {
       state.speed = 0;
       if (t >= state.resultsEndsAt) nextRound();

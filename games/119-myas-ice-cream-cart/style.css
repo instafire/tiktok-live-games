@@ -132,3 +132,13 @@ body.ic-clean #ic-streamer, body.ic-clean #ic-session { display: none !important
 .ic-goalbar-k, .ic-goalbar-num { font-size: 19px; }
 #ic-party { background: radial-gradient(ellipse at 50% 36%, rgba(254,243,199,.88), rgba(236,72,153,.8) 82%); }
 .ic-goalbar-track { width: 84px; }
+
+/* Pass 2 polish: party overlay translucent so Mya/scene stay visible */
+#ic-party { background: radial-gradient(ellipse at 50% 36%, rgba(254,243,199,.55), rgba(236,72,153,.42) 82%); animation: ic-party-pop .45s cubic-bezier(.2,1.6,.4,1); }
+@keyframes ic-party-pop { from { transform: scale(.82); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+#ic-party-title { text-shadow: 0 4px 0 rgba(131,24,67,.75), 0 0 36px rgba(236,72,153,.9); }
+#ic-scoops { font-size: 46px; display: inline-block; transition: transform .16s ease-out; }
+#ic-likes, #ic-shares { display: inline-block; transition: transform .16s ease-out; }
+.ic-near-level { color: #b91c1c !important; animation: ic-near-pulse .5s ease-in-out infinite alternate; }
+@keyframes ic-near-pulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+#ic-top3-board .tl-lb-row:first-child { background: rgba(253,224,71,.4); border-radius: 10px; font-weight: 900; }

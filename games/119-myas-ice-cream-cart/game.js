@@ -111,6 +111,26 @@
   var $ = function (id) { return document.getElementById(id); };
   $('ic-feed').appendChild(feed.root);
   $('ic-top3-board').appendChild(top3.root);
+  // Pass-2 polish (presentation only).
+  var shakeUntil = 0, shakeAmp = 0, canvasFloats = [];
+  var shownHud = { scoops: null, likes: null, shares: null };
+  function addShake(amp, ms) { shakeAmp = Math.max(shakeAmp, amp); shakeUntil = now() + ms; }
+  function canvasFloat(text, x, y, color, size) {
+    canvasFloats.push({ text: text, x: Math.max(200, Math.min(832, x)), y: y,
+      vy: -140, born: now(), life: 1600, color: color || '#fff', size: size || 48 });
+    if (canvasFloats.length > 18) canvasFloats.shift();
+  }
+  function countUp(el, key, target) {
+    if (shownHud[key] == null) shownHud[key] = target;
+    var before = shownHud[key];
+    shownHud[key] += (target - shownHud[key]) * 0.45;
+    if (Math.abs(target - shownHud[key]) < 1) shownHud[key] = target;
+    el.textContent = TikLive.fmtNum(Math.round(shownHud[key]));
+    if (target > before) {
+      el.style.transform = 'scale(1.18)';
+      setTimeout(function () { el.style.transform = ''; }, 160);
+    }
+  }
   $('ic-progress').appendChild(progressBar.root);
   $('ic-freeze').appendChild(freezeBar.root);
   var canvas = $('ic-canvas');
@@ -527,6 +547,9 @@
     feed.push({ viewer: rememberViewer(viewer),
       text: '@' + viewer.name + ' +' + count + ' ' + flavour + ' ' + emoji });
     TikLive.audio.chaChing();
+    canvasFloat('+' + count + ' 🍦', 516 + (Math.random() - 0.5) * 300, 560,
+      count >= 10 ? '#fde047' : '#fff', count >= 10 ? 68 : 48);
+    if (count >= 10) addShake(7, 400);
     onSaleFx(viewer, count, flavour);
     var ap=$('ic-alert'); ap.style.borderColor=FLAVOUR_COL[flavour]||'#fff'; ap.style.boxShadow='0 8px 24px '+(FLAVOUR_COL[flavour]||'#dc2626');
     state.queue.forEach(function (q) { if (q.name === viewer.name) q.hopUntil = now() + 1400; });
@@ -558,6 +581,8 @@
     $('ic-party-title').textContent = title;
     $('ic-party-sub').textContent = sub;
     $('ic-party').classList.remove('hidden');
+    addShake(9, 500);
+    canvasFloat('🎉', 516, 300, '#fde047', 90);
     state.partyUntil = now() + SETTINGS.partyMs;
   }
 
@@ -719,9 +744,15 @@
       ? TikLive.fmtNum(Math.max(0, s.goal - state.scoops)) +
         ' scoops to go until: ' + s.next
       : '👑 Ice Cream Empire reached — keep scooping, the plaza is yours!';
-    $('ic-scoops').textContent = TikLive.fmtNum(state.scoops);
-    $('ic-likes').textContent = TikLive.fmtNum(state.likes);
-    $('ic-shares').textContent = TikLive.fmtNum(state.totalShares);
+    countUp($('ic-scoops'), 'scoops', state.scoops);
+    countUp($('ic-likes'), 'likes', state.likes);
+    countUp($('ic-shares'), 'shares', state.totalShares);
+    var toGo = s.goal - state.scoops;
+    $('ic-goal-line').classList.toggle('ic-near-level',
+      !!s.next && toGo > 0 && toGo <= 50);
+    if (s.next && toGo > 0 && toGo <= 50)
+      $('ic-goal-line').textContent = '🔥 ONLY ' + TikLive.fmtNum(toGo) +
+        ' scoops until: ' + s.next + '!';
     freezeBar.set(state.freeze, SETTINGS.freezeGoal);
     $('ic-featured').textContent = '⭐ ' + state.featuredFlavour +
       ' ' + (SETTINGS.flavourEmoji[state.featuredFlavour] || '') +
@@ -821,6 +852,12 @@
   function draw() {
     var s = stage(), t = now();
     var W = canvas.width, H = canvas.height;
+    ctx.save();
+    if (t < shakeUntil) {
+      var shP = Math.min(1, (shakeUntil - t) / 480);
+      ctx.translate((Math.random() - 0.5) * 2 * shakeAmp * shP,
+        (Math.random() - 0.5) * 2 * shakeAmp * 0.6 * shP);
+    } else shakeAmp = 0;
     var night = state.stageIndex >= 3;
     var grad = ctx.createLinearGradient(0, 0, 0, H);
     grad.addColorStop(0, s.sky[0]); grad.addColorStop(0.62, s.sky[1]);
@@ -842,6 +879,22 @@
     drawWeather(t);
     drawParticles(t);
     drawForeground(t);
+    canvasFloats = canvasFloats.filter(function (f) { return t - f.born < f.life; });
+    canvasFloats.forEach(function (f) {
+      var age = (t - f.born) / 1000;
+      var fy = f.y + f.vy * age + 130 * age * age;
+      var pop = age < 0.14 ? 0.5 + (age / 0.14) * 0.65 : 1.15 - Math.min(0.15, (age - 0.14) * 0.24);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - Math.pow(age / (f.life / 1000), 2));
+      ctx.translate(f.x, fy); ctx.scale(pop, pop);
+      ctx.font = '900 ' + f.size + 'px system-ui';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(131,24,67,.92)';
+      ctx.strokeText(f.text, 0, 0);
+      ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0);
+      ctx.restore();
+    });
+    ctx.restore();
   }
 
   function drawParallaxBack(t, night) {

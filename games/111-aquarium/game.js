@@ -99,6 +99,19 @@
   var canvas = $('aq-canvas');
   var ctx = canvas.getContext('2d');
   var photoCache = {};            // name -> Image (profile photo)
+  // Pass-2 juice state (presentation only; never feeds scoring).
+  var shakeUntil = 0, shakeAmp = 0, hitStopUntil = 0;
+  var combo = 0, comboUntil = 0, lastGiftAt = 0;
+  var canvasFloats = [];          // {x,y,vy,text,color,born,life,size}
+  var prevBoardOrder = [];
+  var shownBoardVals = {};        // name -> displayed (count-up) value
+  var attractStep = 0, lastAttractAt = 0;
+  function addShake(amp, ms) { shakeAmp = Math.max(shakeAmp, amp); shakeUntil = now() + ms; }
+  function canvasFloat(text, x, y, color, size) {
+    canvasFloats.push({ text: text, x: Math.max(190, Math.min(842, x)), y: y, vy: -150, born: now(),
+      life: 1700, color: color || '#fff', size: size || 40 });
+    if (canvasFloats.length > 24) canvasFloats.shift();
+  }
 
   // ------------------------------------------------------------ helpers
   function now() { return Date.now(); }
@@ -174,6 +187,7 @@
       dir: 1, growth: 0, credit: credit || 0,
       timesEaten: 0, eats: 0, stage: 0,
       respawnAt: 0, huntReadyAt: 0, trickUntil: 0, sparkleUntil: 0,
+      squashAt: 0, idleAt: 0, nextIdleAt: 0, lookX: 1, lookY: 0,
       seed: rng() * 1000, target: null
     };
     fish.dir = fish.vx >= 0 ? 1 : -1;
@@ -245,6 +259,10 @@
       TikLive.audio.beep(620 + to * 140, 200);
     }
     fish.sparkleUntil = now() + 1600;
+    fish.squashAt = now();
+    canvasFloat(st.emoji + ' ' + st.name.toUpperCase() + '!', fish.x, fish.y - 90,
+      to === SETTINGS.stages.length - 1 ? '#fde047' : '#bae6fd', 46);
+    if (to === SETTINGS.stages.length - 1) { addShake(14, 500); hitStopUntil = now() + 110; }
     render();
   }
   function applyCredit(fish, dt) {
@@ -330,6 +348,13 @@
     feed.push({ text: '👑 ' + winner.name + ' crowned biggest fish' +
       (byStreamer ? ' (streamer)' : '') });
     bubbleBurst(24);
+    addShake(9, 450);
+    var topGifter = gifterRows()[0];
+    $('aq-ceremony-recap').textContent =
+      '📊 Cycle ' + state.cycle + ' recap: ' + state.hunts + ' hunts · ' +
+      state.totalGifts + ' gifts · ' + TikLive.fmtNum(state.totalLikes) +
+      ' likes' + (topGifter ? ' · top gifter ' + topGifter.name +
+      ' (' + TikLive.fmtNum(topGifter.value) + ' coins)' : '');
     TikLive.audio.fanfare();
     save();
     render();
@@ -364,6 +389,9 @@
     feed.push({ text: '🦈 ' + predator.name + ' ate ' + prey.name +
       ' (' + prey.timesEaten + '× eaten)' });
     floatText('🦈 GULP! ' + prey.name + ' eaten!', prey.x / 10.32, prey.y / 10.2);
+    predator.squashAt = now();
+    addShake(11, 380); hitStopUntil = now() + 90;
+    canvasFloat('GULP! +' + SETTINGS.eatGrowth, predator.x, predator.y - 80, '#fda4af', 44);
     bubbleBurst(10);
     TikLive.audio.thud();
     TikLive.audio.beep(180, 320);
@@ -395,8 +423,17 @@
         Math.round(total) + ' growth' });
       floatText('🎁 +' + Math.round(total) + ' ' + viewer.name,
         fish.x / 10.32, Math.max(18, fish.y / 10.2 - 8));
-      if (g.tier === 'large') TikLive.audio.chaChing();
-      else TikLive.audio.beep(760, 160);
+      fish.squashAt = now();
+      canvasFloat('+' + Math.round(total) + ' growth', fish.x, fish.y - 70,
+        g.tier === 'large' ? '#fde047' : '#a7f3d0', g.tier === 'large' ? 48 : 38);
+      combo = (now() - lastGiftAt < 4000) ? combo + 1 : 1;
+      lastGiftAt = now(); comboUntil = now() + 4000;
+      if (combo >= 3) canvasFloat('🔥 COMBO x' + combo, 516, 210, '#fdba74', 54);
+      if (g.tier === 'large') {
+        TikLive.audio.chaChing();
+        TikLive.audio.beep(1047, 240); addShake(7, 300);
+      } else if (g.tier === 'medium') TikLive.audio.chaChing();
+      else TikLive.audio.beep(700 + Math.min(combo, 8) * 60, 150);
     }
     render();
     save();
@@ -515,6 +552,12 @@
   $('aq-btn-frenzy').addEventListener('click', streamerFrenzy);
   $('aq-btn-hunt').addEventListener('click', toggleHunt);
   $('aq-btn-reset').addEventListener('click', resetTank);
+  var muteBtn = $('aq-btn-mute');
+  function syncMute() { muteBtn.textContent = TikLive.audio.isMuted() ? '🔇 Sound off' : '🔊 Sound on'; }
+  muteBtn.addEventListener('click', function () {
+    TikLive.audio.setMuted(!TikLive.audio.isMuted()); syncMute();
+  });
+  syncMute();
   window.addEventListener('keydown', function (e) {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     var k = (e.key || '').toLowerCase();
@@ -628,6 +671,21 @@
     if (fish.y < 168) { fish.y = 168; fish.vy = Math.abs(fish.vy); }
     if (fish.y > 812) { fish.y = 812; fish.vy = -Math.abs(fish.vy); }
     if (Math.abs(fish.vx) > 14) fish.dir = fish.vx > 0 ? 1 : -1;
+    // Eyes track the interesting thing: prey, threat, food, else travel.
+    var lookTarget = null;
+    if (fish.target && state.byName[fish.target]) lookTarget = state.byName[fish.target];
+    else if (threat) lookTarget = threat;
+    else if (state.pellets.length) lookTarget = nearestPellet(fish);
+    if (lookTarget) {
+      var lx = (lookTarget.x - fish.x) * fish.dir, ly = lookTarget.y - fish.y;
+      var ld = Math.max(1, Math.sqrt(lx * lx + ly * ly));
+      fish.lookX = lx / ld; fish.lookY = ly / ld;
+    } else { fish.lookX = 1; fish.lookY = Math.sin(t / 1100 + fish.seed) * 0.4; }
+    // Idle variety: calm fish occasionally blow a bubble ring / mini-roll.
+    if (!threat && !hunting && t > fish.nextIdleAt) {
+      fish.nextIdleAt = t + 7000 + rng() * 9000;
+      if (fish.idleAt < t - 1200 && rng() < 0.55) fish.idleAt = t;
+    }
   }
 
   // ------------------------------------------------------------ drawing
@@ -674,7 +732,7 @@
       fin: '#5b7d99', height: 17 }
   ];
 
-  function drawEye(x, y, r, mood, t, seed) {
+  function drawEye(x, y, r, mood, t, seed, lookX, lookY) {
     var blink = (Math.sin(t / 2600 + seed * 7) > 0.985) || mood === 'happy';
     if (blink && mood !== 'flee') {
       ctx.strokeStyle = '#12303f';
@@ -691,11 +749,13 @@
     ctx.strokeStyle = 'rgba(18,48,63,.55)';
     ctx.lineWidth = 1.6; ctx.stroke();
     var pr = mood === 'flee' ? r * 0.34 : r * 0.52;
-    var look = mood === 'hunt' ? r * 0.34 : r * 0.18;
+    var lx2 = (lookX == null ? 0.5 : lookX) * r * 0.42;
+    var ly2 = (lookY == null ? 0 : lookY) * r * 0.42 +
+      (mood === 'flee' ? -r * 0.18 : 0);
     ctx.fillStyle = mood === 'hunt' ? '#7f1d1d' : '#12303f';
-    circ(x + look, y + (mood === 'flee' ? -r * 0.2 : 0), pr); ctx.fill();
+    circ(x + lx2, y + ly2, pr); ctx.fill();
     ctx.fillStyle = '#fff';
-    circ(x + look + pr * 0.35, y - pr * 0.4, pr * 0.38); ctx.fill();
+    circ(x + lx2 + pr * 0.35, y + ly2 - pr * 0.4, pr * 0.38); ctx.fill();
     if (mood === 'hunt') {
       ctx.strokeStyle = '#12303f';
       ctx.lineWidth = 3.4;
@@ -712,7 +772,7 @@
   }
 
   // One swimmer in unit space (nose +x), scaled by size/100.
-  function drawSwimmer(stage, size, t, seed, mood) {
+  function drawSwimmer(stage, size, t, seed, mood, lookX, lookY) {
     var art = fishArt[stage];
     var h = art.height;
     var wag = Math.sin(t / (stage === 4 ? 150 : stage === 3 ? 260 : 95) + seed);
@@ -780,7 +840,7 @@
       ctx.beginPath();
       ctx.ellipse(-4, 0, 40, 27.5, 0, 0.15, Math.PI - 0.15);
       ctx.stroke();
-      drawEye(50, -11, 4.6, mood, t, seed);
+      drawEye(50, -11, 4.6, mood, t, seed, lookX, lookY);
       drawCheek(54, -1, 5.5);
       ctx.strokeStyle = '#365314'; ctx.lineWidth = 2.6;
       ctx.beginPath();
@@ -953,7 +1013,7 @@
     // Face
     var eyeX = stage === 4 ? 40 : stage === 2 ? 20 : 27;
     var eyeY = stage === 2 ? -h * 0.42 : -h * 0.34;
-    drawEye(eyeX, eyeY, stage === 4 ? 4.4 : 5.6, mood, t, seed);
+    drawEye(eyeX, eyeY, stage === 4 ? 4.4 : 5.6, mood, t, seed, lookX, lookY);
     if (stage !== 4) drawCheek(eyeX - 3, eyeY + 11, 6);
     ctx.strokeStyle = stage === 4 ? '#33506b' : 'rgba(124,45,18,.85)';
     ctx.lineWidth = 2.8;
@@ -1079,9 +1139,23 @@
       var tilt = Math.max(-0.32, Math.min(0.32, fish.vy / 420)) * fish.dir;
       ctx.rotate(tilt + (fish.sparkleUntil > t ? Math.sin(t / 90) * 0.1 : 0));
     }
+    if (fish.idleAt && t - fish.idleAt < 1100 && fish.trickUntil <= t) {
+      var ip = (t - fish.idleAt) / 1100;
+      ctx.rotate(Math.sin(ip * Math.PI) * 0.9 * fish.dir);
+      ctx.translate(0, -Math.sin(ip * Math.PI) * 26);
+    }
     ctx.globalAlpha = respawning ? 0.35 : (fish.ambient ? 0.88 : 1);
     ctx.scale(fish.dir, 1);
-    drawSwimmer(stage, st.size * 1.42, t, fish.seed, mood);
+    // Squash & stretch: pop on gift/stage/eat, stretch on hunt lunge.
+    var sq = 0;
+    if (fish.squashAt && t - fish.squashAt < 520) {
+      var sp2 = (t - fish.squashAt) / 520;
+      sq = Math.sin(sp2 * Math.PI * 2.2) * (1 - sp2) * 0.22;
+    }
+    if (mood === 'hunt') sq += 0.10 + Math.sin(t / 130) * 0.03;
+    if (mood === 'flee') sq += 0.14;
+    ctx.scale(1 + sq, 1 - sq * 0.8);
+    drawSwimmer(stage, st.size * 1.42, t, fish.seed, mood, fish.lookX, fish.lookY);
     ctx.restore();
     if (fish.sparkleUntil > t && !respawning) {
       for (var sp = 0; sp < 5; sp++) {
@@ -1427,6 +1501,14 @@
         ['#fde047', '#fbbf24', '#fff7ed'], 90);
     }
 
+    // Screen shake (decaying) + slow parallax camera drift.
+    var camX = Math.sin(t / 9000) * 16;
+    if (t < shakeUntil) {
+      var shP = (shakeUntil - t) / 500;
+      camX += (Math.random() - 0.5) * 2 * shakeAmp * Math.min(1, shP);
+      ctx.save();
+      ctx.translate(0, (Math.random() - 0.5) * 2 * shakeAmp * 0.6 * Math.min(1, shP));
+    } else { shakeAmp = 0; ctx.save(); }
     var water = ctx.createLinearGradient(0, 0, 0, h);
     if (frenzyActive()) {
       water.addColorStop(0, '#22c3ee');
@@ -1440,6 +1522,7 @@
     ctx.fillStyle = water;
     ctx.fillRect(0, 0, w, h);
 
+    ctx.save(); ctx.translate(camX * 0.25, 0);
     // Distant rock arch + ruins silhouette (depth layer 1)
     ctx.fillStyle = 'rgba(8,74,110,.55)';
     ctx.beginPath();
@@ -1478,6 +1561,8 @@
       ctx.restore();
     }
 
+    ctx.restore();
+    ctx.save(); ctx.translate(camX * 0.55, 0);
     // Drifting jellyfish (mid-water life)
     [[0.24, '#f9a8d4'], [0.68, '#c4b5fd'], [0.47, '#7dd3fc']].forEach(
       function (jf, ji) {
@@ -1514,6 +1599,7 @@
         ctx.restore();
         ctx.globalAlpha = 1;
       });
+    ctx.restore();
     // God rays
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -1549,6 +1635,7 @@
       ctx.stroke();
     }
 
+    ctx.save(); ctx.translate(camX * 0.8, 0);
     // Back sand dune
     ctx.fillStyle = '#e7c46a';
     ctx.beginPath();
@@ -1606,6 +1693,7 @@
         ell(sp[0] + sway, 912 - sh, 15, 6, 0); ctx.fill();
       });
 
+    ctx.restore();
     // Front sand with ripples + caustic light
     var sand = ctx.createLinearGradient(0, 880, 0, h);
     sand.addColorStop(0, '#fde9b8');
@@ -1690,9 +1778,11 @@
       return stageOf(a) - stageOf(b);
     }).forEach(function (fish) { drawFish(fish, t); });
 
-    // Foreground kelp framing + glass shine + vignette
+    // Foreground kelp framing (fastest parallax) + glass shine
+    ctx.save(); ctx.translate(camX * 1.3, 0);
     drawKelp(38, h + 6, 430, t, 0.6, 1);
     drawKelp(w - 38, h + 6, 380, t, 3.9, -1);
+    ctx.restore();
     var shine = ctx.createLinearGradient(0, 0, w, h);
     shine.addColorStop(0, 'rgba(255,255,255,.13)');
     shine.addColorStop(0.28, 'rgba(255,255,255,0)');
@@ -1726,6 +1816,32 @@
       ctx.restore();
     });
     ctx.globalAlpha = 1;
+    // Floating score text with gravity + pop-in scale.
+    canvasFloats = canvasFloats.filter(function (f) { return t - f.born < f.life; });
+    canvasFloats.forEach(function (f) {
+      var age = (t - f.born) / 1000;
+      var fy = f.y + f.vy * age + 130 * age * age;
+      var pop = age < 0.16 ? 0.6 + (age / 0.16) * 0.55 : 1.15 - Math.min(0.15, (age - 0.16) * 0.2);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - Math.pow(age / (f.life / 1000), 2));
+      ctx.translate(f.x, fy);
+      ctx.scale(pop, pop);
+      ctx.font = '900 ' + f.size + 'px system-ui';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(8,47,73,.85)';
+      ctx.strokeText(f.text, 0, 0);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, 0, 0);
+      ctx.restore();
+    });
+    if (combo >= 3 && t < comboUntil) {
+      var cw = 300 * Math.max(0, (comboUntil - t) / 4000);
+      ctx.fillStyle = 'rgba(8,47,73,.75)';
+      rr(w / 2 - 150, 238, 300, 20, 10); ctx.fill();
+      ctx.fillStyle = '#fb923c';
+      rr(w / 2 - 150, 238, cw, 20, 10); ctx.fill();
+    }
+    ctx.restore(); // shake layer
     ctx.textAlign = 'left';
   }
 
@@ -1773,6 +1889,71 @@
     }
     board.render(boardRows());
     gifterBoard.render(gifterRows());
+    // Count-up counters + rank-change flash on the biggest-fish board.
+    var rows = boardRows();
+    var order = rows.map(function (r) { return r.name; });
+    var rowEls = $('aq-board').querySelectorAll('.tl-lb-row');
+    rows.forEach(function (r, i) {
+      var shown = shownBoardVals[r.name];
+      if (shown == null) shown = r.value;
+      shown += (r.value - shown) * 0.35;
+      if (Math.abs(r.value - shown) < 1) shown = r.value;
+      shownBoardVals[r.name] = shown;
+      var el = rowEls[i];
+      if (!el) return;
+      var valEl = el.querySelector('.tl-lb-value');
+      if (valEl) valEl.textContent = TikLive.fmtNum(Math.round(shown));
+      var prevIdx = prevBoardOrder.indexOf(r.name);
+      if (prevIdx > i) {
+        el.style.background = 'rgba(253,224,71,.45)';
+        var rankEl = el.querySelector('.tl-lb-rank');
+        if (rankEl) rankEl.textContent = (i + 1) + '▲';
+      }
+    });
+    if (order.join('|') !== prevBoardOrder.join('|')) prevBoardOrder = order;
+    updateTensionAndPrompt(rows);
+  }
+  function updateTensionAndPrompt(rows) {
+    var tEl = $('aq-tension');
+    var msg = '';
+    var sharkAt = SETTINGS.stages[SETTINGS.stages.length - 1].at;
+    var hunter = state.fish.filter(function (f) { return f.target; })[0];
+    var nearShark = rows.filter(function (r) {
+      return r.value >= sharkAt - 18 && r.value < sharkAt;
+    })[0];
+    if (state.phase === 'crowning') msg = '';
+    else if (hunter) msg = '🦈 ' + hunter.name + ' is hunting ' + hunter.target + ' — gift to save them!';
+    else if (rows.length >= 2 && rows[0].value - rows[1].value <= 8 && rows[0].value > 0)
+      msg = '🔥 CROWN RACE: ' + rows[1].name + ' is ' +
+        Math.max(1, rows[0].value - rows[1].value) + ' growth behind ' + rows[0].name + '!';
+    else if (nearShark) msg = '🦈 ' + nearShark.name + ' is ' +
+      (sharkAt - nearShark.value) + ' growth from SHARK!';
+    else if (frenzyActive() && state.frenzyEndsAt - now() < 6000)
+      msg = '⏰ Frenzy ending — gift NOW for double growth!';
+    tEl.textContent = msg;
+    tEl.style.display = msg ? 'block' : 'none';
+    // Persistent action prompt rotates with game state.
+    var cta = $('aq-cta');
+    if (frenzyActive()) cta.textContent = '🍽️ FRENZY: every gift grows your fish DOUBLE — gift now!';
+    else if (state.phase === 'crowning') cta.textContent = '👑 Crown awarded! Gift to grow biggest before the next crowning!';
+    else if (!viewerFish().length) cta.textContent = '💬 Comment “fish” to claim YOUR fish — then gifts grow it to a shark!';
+    else cta.textContent = '💬 “fish” = claim · 🎁 gifts grow YOU · ❤️ 100 likes = food · 🔁 share = food burst · ➕ follow = sparkle';
+    // Attract teaching card while nobody has claimed a fish.
+    var attract = $('aq-attract');
+    if (!viewerFish().length && state.phase === 'swim') {
+      attract.style.display = 'flex';
+      if (now() - lastAttractAt > 2600) {
+        lastAttractAt = now();
+        attractStep = (attractStep + 1) % 3;
+        var lines = [
+          ['🐠', 'Comment “fish”', 'your own named fish swims in'],
+          ['🎁', 'Send a gift', 'your fish grows: goldfish → SHARK'],
+          ['👑', 'Be the biggest', 'win the crowning ceremony']];
+        $('aq-attract-emoji').textContent = lines[attractStep][0];
+        $('aq-attract-big').textContent = lines[attractStep][1];
+        $('aq-attract-small').textContent = lines[attractStep][2];
+      }
+    } else attract.style.display = 'none';
   }
   var lastTick = now();
   var lastRender = 0;
@@ -1803,7 +1984,7 @@
       p.x += Math.sin(t / 600 + p.y / 40) * 12 * dt;
     });
     state.pellets = state.pellets.filter(function (p) { return p.y < 880; });
-    state.fish.forEach(function (fish) { stepFish(fish, dt); });
+    if (t >= hitStopUntil) state.fish.forEach(function (fish) { stepFish(fish, dt); });
     draw();
     if (t - lastRender > 250) { lastRender = t; render(); }
   }, 66);

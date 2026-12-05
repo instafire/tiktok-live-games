@@ -54,3 +54,17 @@
 #tw-status { box-shadow: 0 10px 26px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.3); }
 #tw-moment { box-shadow: 0 8px 20px rgba(0,0,0,.35); }
 #tw-cta { box-shadow: inset 0 2px 0 rgba(255,255,255,.8), 0 8px 20px rgba(0,0,0,.3); }
+
+/* Pass 2 */
+#tw-leader { font-size: 36px; }
+#tw-tension { position: absolute; top: 74px; left: 50%; transform: translateX(-50%); z-index: 11; width: 92%; text-align: center; font-size: 31px; font-weight: 900; color: #fff; background: linear-gradient(180deg,#b91c1c,#7f1d1d); border: 3px solid #fecaca; border-radius: 16px; padding: 9px 16px; box-shadow: 0 10px 28px rgba(0,0,0,.55); animation: tw-tension-pulse .5s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes tw-tension-pulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.025); } }
+#tw-attract { position: absolute; inset: 110px 50px 180px; z-index: 9; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+#tw-attract-emoji { font-size: 138px; line-height: 1.05; filter: drop-shadow(0 12px 20px rgba(0,0,0,.65)); animation: tw-attract-bob 1.6s ease-in-out infinite alternate; }
+@keyframes tw-attract-bob { from { transform: translateY(-8px) rotate(-3deg); } to { transform: translateY(10px) rotate(3deg); } }
+#tw-attract-big { font-size: 62px; font-weight: 900; color: #fff; text-shadow: 0 4px 0 rgba(8,20,38,.9), 0 0 34px rgba(125,211,252,.85); }
+#tw-attract-small { font-size: 33px; font-weight: 800; color: #bae6fd; text-shadow: 0 2px 0 rgba(8,20,38,.9); margin-top: 8px; }
+#tw-ceremony-recap { font-size: 27px; font-weight: 800; color: #0c1a2e; background: rgba(224,242,254,.94); border-radius: 14px; padding: 10px 20px; margin-top: 14px; }
+#tw-cta { animation: tw-cta-pulse 1.8s ease-in-out infinite alternate; }
+@keyframes tw-cta-pulse { from { filter: brightness(1); } to { filter: brightness(1.1); } }
+.tw-col:first-child .tl-lb-row:first-child { background: rgba(253,224,71,.35); border-radius: 10px; font-weight: 900; }

@@ -98,6 +98,17 @@
   $('es-hp-bar').appendChild(hpBar.root);
   $('es-like-bar').appendChild(likeBar.root);
   var canvas = $('es-canvas');
+  // Pass-2 juice (presentation only).
+  var shakeUntil = 0, shakeAmp = 0, hitStopUntil = 0;
+  var canvasFloats = [], prevBoardOrder = [], shownBoardVals = {};
+  var hitCombo = 0, hitComboUntil = 0, lastComboHitAt = 0;
+  var attractStep = 0, lastAttractAt = 0;
+  function addShake(amp, ms) { shakeAmp = Math.max(shakeAmp, amp); shakeUntil = now() + ms; }
+  function canvasFloat(text, x, y, color, size) {
+    canvasFloats.push({ text: text, x: Math.max(200, Math.min(832, x)), y: y,
+      vy: -150, born: now(), life: 1600, color: color || '#fff', size: size || 46 });
+    if (canvasFloats.length > 20) canvasFloats.shift();
+  }
   var ctx = canvas.getContext('2d');
 
   // ------------------------------------------------------------ helpers
@@ -218,6 +229,11 @@
       '🥚 Next egg drops in a few seconds — queued hits carry over!';
     $('es-ceremony').classList.remove('hidden');
     feed.push({ viewer: v, text: '👑 BROKE THE EGG — crowned!' });
+    addShake(16, 640); hitStopUntil = now() + 130;
+    canvasFloat('🍳 SPLAT!', 516, 300, '#fde047', 92);
+    $('es-ceremony-recap').textContent = '📊 Egg #' + state.eggNumber + ' recap: ' +
+      state.hitsThisEgg + ' hits · ' + TikLive.fmtNum(state.totalGifts) + ' gifts · ' +
+      TikLive.fmtNum(state.totalLikes) + ' likes · ' + state.strip.length + ' hitters';
     TikLive.audio.thud();
     TikLive.audio.fanfare();
     confetti(28);
@@ -235,6 +251,14 @@
     state.lastEvent = 'hit:' + hit.kind + ':' + hit.name;
     var v = state.viewers[hit.name] || { name: hit.name, photoUrl: '' };
     floatingText((HIT_LABEL[hit.kind] || '💥') + ' ' + hit.name + ' −' + hit.dmg);
+    addShake(Math.min(15, 2.5 + hit.dmg * 1.15), hit.dmg >= 7 ? 520 : 300);
+    if (hit.dmg >= 7) hitStopUntil = now() + 90;
+    canvasFloat('−' + hit.dmg, 516 + (Math.random() - 0.5) * 260,
+      250 + Math.random() * 60, hit.dmg >= 7 ? '#fca5a5' : '#fde68a',
+      44 + hit.dmg * 4);
+    hitCombo = (now() - lastComboHitAt < 2600) ? hitCombo + 1 : 1;
+    lastComboHitAt = now(); hitComboUntil = now() + 2600;
+    if (hitCombo >= 5) canvasFloat('🔥 HIT COMBO x' + hitCombo, 516, 140, '#fdba74', 52);
     if (hit.kind === 'ball' || hit.kind === 'bigball' || hit.kind === 'shareball') {
       TikLive.audio.thud();
       TikLive.audio.beep(hit.kind === 'bigball' ? 220 : 330, 220);
@@ -378,6 +402,12 @@
   });
   $('es-btn-spike').addEventListener('click', streamerSpike);
   $('es-btn-new').addEventListener('click', streamerNewEgg);
+  var muteBtn = $('es-btn-mute');
+  function syncMute() { muteBtn.textContent = TikLive.audio.isMuted() ? '🔇 Sound off' : '🔊 Sound on'; }
+  muteBtn.addEventListener('click', function () {
+    TikLive.audio.setMuted(!TikLive.audio.isMuted()); syncMute();
+  });
+  syncMute();
   $('es-btn-auto').addEventListener('click', function () {
     SETTINGS.idleAutoTap = !SETTINGS.idleAutoTap;
     this.textContent = '🤖 Idle tap: ' + (SETTINGS.idleAutoTap ? 'ON' : 'OFF');
@@ -520,6 +550,12 @@
   function drawEggFace(stage, t, hitP) {
     var blink = (t % 3400) > 3250 && stage < 4;
     var dart = stage >= 4 ? Math.sin(t / 90) * 7 : Math.sin(t / 900) * 5;
+    if (state.fx && t - state.fx.at < 700) {
+      dart = state.fx.kind === 'spike' || state.fx.kind === 'studio' ? 13
+        : state.fx.kind === 'tap' || state.fx.kind === 'welcome' ? -13 : dart;
+    }
+    var bigQueued = state.hitQueue.some(function (q) { return q.dmg >= 7; });
+    if (bigQueued) dart = Math.sin(t / 60) * 10; // panicked tracking of the big ball
     var lookY = stage >= 3 ? -4 : 2;
     // brows — rising panic with the stage
     ctx.strokeStyle = '#78350f'; ctx.lineWidth = 10; ctx.lineCap = 'round';
@@ -762,6 +798,12 @@
   function draw() {
     var w = canvas.width, h = canvas.height;
     var t = now();
+    ctx.save();
+    if (t < shakeUntil) {
+      var shP = Math.min(1, (shakeUntil - t) / 480);
+      ctx.translate((Math.random() - 0.5) * 2 * shakeAmp * shP,
+        (Math.random() - 0.5) * 2 * shakeAmp * 0.6 * shP);
+    } else shakeAmp = 0;
     var dt = Math.min(80, t - (lastDrawT || t)); lastDrawT = t;
     var stage = crackStage();
     var trayY = 856, eggX = w / 2, eggY = 512;
@@ -849,7 +891,11 @@
       ctx.save();
       ctx.translate(eggX, eggY - 300);
       ctx.rotate(sway + wob);
-      ctx.translate(0, 300 + Math.sin(t / 620) * 5);
+      var dropAge = t - state.eggSpawnedAt;
+      var dropY = dropAge < 750 ? -Math.pow(1 - dropAge / 750, 2) * 340 : 0;
+      var tremble = state.hitQueue.some(function (q) { return q.dmg >= 7; })
+        ? Math.sin(t / 34) * 3.2 : 0;
+      ctx.translate(tremble, 300 + Math.sin(t / 620) * 5 + dropY);
       var squash = 1 + Math.sin(t / 620) * 0.012 - state.wobble * Math.sin(t / 52) * 0.03;
       ctx.scale(2 - squash > 1.06 ? 1.03 : 1 / Math.sqrt(squash), squash);
       // dangling orange feet
@@ -1015,6 +1061,28 @@
     vg2.addColorStop(0, 'rgba(0,0,0,0)'); vg2.addColorStop(1, 'rgba(0,0,0,.3)');
     ctx.fillStyle = vg2; ctx.fillRect(0, 0, w, h);
     ctx.textAlign = 'left';
+    canvasFloats = canvasFloats.filter(function (f) { return t - f.born < f.life; });
+    canvasFloats.forEach(function (f) {
+      var age = (t - f.born) / 1000;
+      var fy = f.y + f.vy * age + 150 * age * age;
+      var pop = age < 0.14 ? 0.5 + (age / 0.14) * 0.65 : 1.15 - Math.min(0.15, (age - 0.14) * 0.24);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - Math.pow(age / (f.life / 1000), 2));
+      ctx.translate(f.x, fy); ctx.scale(pop, pop);
+      ctx.font = '900 ' + f.size + 'px system-ui';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(69,26,3,.92)';
+      ctx.strokeText(f.text, 0, 0);
+      ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0);
+      ctx.restore();
+    });
+    if (hitCombo >= 5 && t < hitComboUntil) {
+      ctx.fillStyle = 'rgba(69,26,3,.78)';
+      rr(w / 2 - 150, 168, 300, 20, 10); ctx.fill();
+      ctx.fillStyle = '#fb923c';
+      rr(w / 2 - 150, 168, 300 * Math.max(0, (hitComboUntil - t) / 2600), 20, 10); ctx.fill();
+    }
+    ctx.restore();
   }
 
   // ------------------------------------------------------------ render / tick
@@ -1030,6 +1098,26 @@
     likeBar.setValueText(state.likeProgress + ' / ' + SETTINGS.likeTapEvery +
       ' likes to a tap');
     hittersBoard.render(boardRows());
+    var brows = boardRows();
+    var bels = $('es-hitters').querySelectorAll('.tl-lb-row');
+    brows.forEach(function (r, i) {
+      var shown = shownBoardVals[r.name];
+      if (shown == null) shown = r.value;
+      shown += (r.value - shown) * 0.4;
+      if (Math.abs(r.value - shown) < 1) shown = r.value;
+      shownBoardVals[r.name] = shown;
+      if (!bels[i]) return;
+      var vEl = bels[i].querySelector('.tl-lb-value');
+      if (vEl) vEl.textContent = TikLive.fmtNum(Math.round(shown));
+      var prev = prevBoardOrder.indexOf(r.name);
+      if (prev > i) {
+        bels[i].style.background = 'rgba(253,224,71,.45)';
+        var rk = bels[i].querySelector('.tl-lb-rank');
+        if (rk) rk.textContent = (i + 1) + '▲';
+      }
+    });
+    prevBoardOrder = brows.map(function (r) { return r.name; });
+    updateTensionAttractPrompt();
     var fw = $('es-fame');
     fw.innerHTML = state.hallOfFame.length
       ? state.hallOfFame.map(function (f) {
@@ -1037,6 +1125,44 @@
             ' <span style="opacity:.75">egg #' + f.egg + '</span></div>';
         }).join('')
       : '<div class="tl-lb-empty">Break the egg to enter</div>';
+  }
+  function updateTensionAttractPrompt() {
+    var msg = '';
+    if (state.phase === 'hanging') {
+      var bigQ = state.hitQueue.filter(function (q) { return q.dmg >= 7; })[0];
+      if (state.hp <= 3 && state.hp > 0)
+        msg = '👑 ' + state.hp + ' HP — THE NEXT HIT TAKES THE CROWN!';
+      else if (state.hp <= 10)
+        msg = '🥚 ' + state.hp + ' HP left — one BIG ball could end it!';
+      else if (bigQ)
+        msg = '🔴 BIG steel ball incoming from ' + bigQ.name + '!';
+      else if (state.hitQueue.length >= 4)
+        msg = '💥 ' + state.hitQueue.length + ' hits queued — keep them coming!';
+    }
+    var tEl = $('es-tension');
+    tEl.textContent = msg;
+    tEl.style.display = msg ? 'block' : 'none';
+    var cta = $('es-cta');
+    if (state.phase === 'ceremony')
+      cta.innerHTML = '👑 Next egg dropping — queued hits carry over. Comment <b>hit</b> to join!';
+    else if (state.hp <= 10)
+      cta.innerHTML = '👑 FINAL HITS — comment <b>hit</b> or send a 🎁 ball to take the crown!';
+    else
+      cta.innerHTML = '💬 “hit” / “smash” = spike · 🎁 steel ball (large = BIG) · ❤️ likes tap · 🔁 share ball';
+    var attract = $('es-attract');
+    if (state.phase === 'hanging' && state.hitsThisEgg === 0 && !state.strip.length) {
+      attract.style.display = 'flex';
+      if (now() - lastAttractAt > 2600) {
+        lastAttractAt = now();
+        attractStep = (attractStep + 1) % 3;
+        var lines = [['🗡️', 'Comment HIT', 'every spike chips the egg'],
+          ['🎁', 'Gifts drop steel balls', 'large gift = BIG ball, 10 damage'],
+          ['👑', 'Final hit wins', 'break the egg, take the golden crown']];
+        $('es-attract-emoji').textContent = lines[attractStep][0];
+        $('es-attract-big').textContent = lines[attractStep][1];
+        $('es-attract-small').textContent = lines[attractStep][2];
+      }
+    } else attract.style.display = 'none';
   }
   var lastTick = now();
   setInterval(function () {
@@ -1050,7 +1176,7 @@
       }
     } else {
       // hit queue pacing (global rate cap; overflow never drops)
-      if (state.hitQueue.length && t >= state.nextHitAt) {
+      if (state.hitQueue.length && t >= state.nextHitAt && t >= hitStopUntil) {
         state.nextHitAt = t + SETTINGS.hitGapMs;
         applyHit(state.hitQueue.shift());
       }

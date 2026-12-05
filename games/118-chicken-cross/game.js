@@ -110,6 +110,17 @@
   $('cc-goal-bar').appendChild(goalBar.root);
   $('cc-like-bar').appendChild(likeBar.root);
   var canvas = $('cc-canvas');
+  // Pass-2 juice (presentation only).
+  var shakeUntil = 0, shakeAmp = 0;
+  var canvasFloats = [], prevBoardOrder = {}, shownBoardVals = {};
+  var hopStreak = 0, hopStreakUntil = 0, lastHopStreakAt = 0;
+  var attractStep = 0, lastAttractAt = 0;
+  function addShake(amp, ms) { shakeAmp = Math.max(shakeAmp, amp); shakeUntil = now() + ms; }
+  function canvasFloat(text, x, y, color, size) {
+    canvasFloats.push({ text: text, x: Math.max(210, Math.min(822, x)), y: y,
+      vy: -150, born: now(), life: 1700, color: color || '#fff', size: size || 46 });
+    if (canvasFloats.length > 20) canvasFloats.shift();
+  }
   var ctx = canvas.getContext('2d');
 
   // ------------------------------------------------------------ helpers
@@ -322,6 +333,13 @@
       '🚗 Top saboteur: <b>' + TikLive.escapeHtml(topSab ? topSab.name : '—') +
       '</b> (' + (topSab ? topSab.value : 0) + ' cars)<br>' +
       '🏁 Far-side finishes: <b>' + state.runsCompleted + '</b> · a new chicken spawns shortly…';
+    addShake(won ? 9 : 15, won ? 460 : 620);
+    canvasFloat(won ? '🏁 MADE IT!' : '💥 SPLAT!', 516, 300,
+      won ? '#86efac' : '#fca5a5', 84);
+    $('cc-ceremony-recap').textContent = '📊 Run recap: ' + state.nearMisses +
+      ' near misses · ' + state.cheers + ' cheers · ' +
+      TikLive.fmtNum(state.totalGifts) + ' gifts · ' +
+      TikLive.fmtNum(state.totalLikes) + ' likes';
     $('cc-ceremony').classList.remove('hidden');
     feed.push({ text: won ? '🏁 Far side reached — ' + state.distance + ' lanes!'
       : DEATH_LABEL[cause] + ' at lane ' + state.distance });
@@ -336,6 +354,7 @@
         feed.push({ text: '🎉 milestone ' + m + ' lanes' });
         TikLive.audio.fanfare();
         confetti(16);
+        canvasFloat('🎉 ' + m + ' LANES!', 516, 260, '#fde047', 66);
       }
     });
     if (SETTINGS.goalLanes > 0 && state.distance >= SETTINGS.goalLanes &&
@@ -359,10 +378,15 @@
         car.counted = true;
         state.nearMisses++;
         setMoment('😱 Near miss! ' + car.name + '’s car whiffed past the chicken!');
+        addShake(6, 340);
+        canvasFloat('😱 NEAR MISS!', 516, 300, '#fca5a5', 58);
         feed.push({ text: '😱 near miss vs ' + car.name + '’s car' });
         TikLive.audio.beep(1560, 160);
       }
     });
+    hopStreak = (now() - lastHopStreakAt < 3200) ? hopStreak + 1 : 1;
+    lastHopStreakAt = now(); hopStreakUntil = now() + 3200;
+    if (hopStreak >= 4) canvasFloat('🐔 HOP STREAK x' + hopStreak, 516, 150, '#86efac', 50);
     if (cause) state.lastEvent = 'hop:' + cause;
     checkMilestonesAndGoal();
     render();
@@ -397,7 +421,9 @@
     feed.push({ viewer: state.viewers[flight.by],
       text: (flight.mega ? '🌟 golden flight +' : '🪽 fly forward +') + flight.lanes });
     TikLive.audio.chaChing();
-    if (flight.mega) confetti(18, ['🌟', '🪶', '✨']);
+    canvasFloat((flight.mega ? '🌟 +' : '🪽 +') + flight.lanes + ' LANES!',
+      516, 330, flight.mega ? '#fde047' : '#bae6fd', flight.mega ? 72 : 56);
+    if (flight.mega) { confetti(18, ['🌟', '🪶', '✨']); addShake(8, 420); TikLive.audio.fanfare(); }
     render();
   }
   function spawnSabotageCar(job) {
@@ -416,6 +442,7 @@
     feed.push({ viewer: state.viewers[job.by], text: '🚗 sabotage car sent!' });
     TikLive.audio.beep(392, 200); // horn
     TikLive.audio.beep(392, 200);
+    canvasFloat('🚗 ' + job.by.toUpperCase() + '’S CAR!', 516, 190, '#fca5a5', 52);
     render();
   }
 
@@ -553,6 +580,12 @@
   $('cc-btn-hop').addEventListener('click', function () { streamerMove('hop'); });
   $('cc-btn-left').addEventListener('click', function () { streamerMove('left'); });
   $('cc-btn-right').addEventListener('click', function () { streamerMove('right'); });
+  var muteBtn = $('cc-btn-mute');
+  function syncMute() { muteBtn.textContent = TikLive.audio.isMuted() ? '🔇' : '🔊'; }
+  muteBtn.addEventListener('click', function () {
+    TikLive.audio.setMuted(!TikLive.audio.isMuted()); syncMute();
+  });
+  syncMute();
   $('cc-btn-auto').addEventListener('click', function () {
     SETTINGS.autopilot = !SETTINGS.autopilot;
     this.textContent = '🤖 Autopilot: ' + (SETTINGS.autopilot ? 'ON' : 'OFF');
@@ -987,6 +1020,10 @@
       ctx.fillStyle = '#fff'; ell(ex, -63, panic || flying ? 13 : 11, blink ? 3 : (panic || flying ? 15 : 13)); ctx.fill();
       if (!blink) {
         var look = panic ? Math.sin(t / 70) * 3.5 : Math.sin(t / 1100) * 2.5;
+        var threat = state.sabotageCars.filter(function (c) {
+          return Math.abs(c.lane - state.distance) <= 1;
+        })[0];
+        if (threat && !dead) look = threat.x < state.chickenX ? -5 : 5;
         ctx.fillStyle = '#1c1917';
         ell(ex + look, -61, panic ? 5 : 6, panic ? 6 : 7); ctx.fill();
         ctx.fillStyle = '#fff'; ell(ex + look - 2, -65, 2.4, 2.4); ctx.fill();
@@ -1051,6 +1088,12 @@
   function draw() {
     var w = canvas.width, h = canvas.height;
     var t = now();
+    ctx.save();
+    if (t < shakeUntil) {
+      var shP = Math.min(1, (shakeUntil - t) / 480);
+      ctx.translate((Math.random() - 0.5) * 2 * shakeAmp * shP,
+        (Math.random() - 0.5) * 2 * shakeAmp * 0.6 * shP);
+    } else shakeAmp = 0;
     var dt = Math.min(80, t - (lastDrawT || t)); lastDrawT = t;
     // sky wash behind the lanes + distant hills at the top edge
     var sky = ctx.createLinearGradient(0, 0, 0, h);
@@ -1325,6 +1368,28 @@
     var vg = ctx.createRadialGradient(w / 2, h / 2, h * 0.44, w / 2, h / 2, h * 0.8);
     vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.26)');
     ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+    canvasFloats = canvasFloats.filter(function (f) { return t - f.born < f.life; });
+    canvasFloats.forEach(function (f) {
+      var age = (t - f.born) / 1000;
+      var fy = f.y + f.vy * age + 140 * age * age;
+      var pop = age < 0.14 ? 0.5 + (age / 0.14) * 0.65 : 1.15 - Math.min(0.15, (age - 0.14) * 0.24);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - Math.pow(age / (f.life / 1000), 2));
+      ctx.translate(f.x, fy); ctx.scale(pop, pop);
+      ctx.font = '900 ' + f.size + 'px system-ui';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(5,46,22,.92)';
+      ctx.strokeText(f.text, 0, 0);
+      ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0);
+      ctx.restore();
+    });
+    if (hopStreak >= 4 && t < hopStreakUntil) {
+      ctx.fillStyle = 'rgba(5,46,22,.78)';
+      rr(w / 2 - 150, 178, 300, 20, 10); ctx.fill();
+      ctx.fillStyle = '#4ade80';
+      rr(w / 2 - 150, 178, 300 * Math.max(0, (hopStreakUntil - t) / 3200), 20, 10); ctx.fill();
+    }
+    ctx.restore();
     ctx.textAlign = 'left';
   }
 
@@ -1350,6 +1415,71 @@
       ' likes to a hop');
     helpersBoard.render(boardRows(state.helpers));
     saboteursBoard.render(boardRows(state.saboteurs));
+    [['cc-helpers', state.helpers], ['cc-saboteurs', state.saboteurs]].forEach(function (pair) {
+      var rows = boardRows(pair[1]);
+      var els = $(pair[0]).querySelectorAll('.tl-lb-row');
+      rows.forEach(function (r, i) {
+        var key = pair[0] + ':' + r.name;
+        var shown = shownBoardVals[key];
+        if (shown == null) shown = r.value;
+        shown += (r.value - shown) * 0.4;
+        if (Math.abs(r.value - shown) < 1) shown = r.value;
+        shownBoardVals[key] = shown;
+        if (!els[i]) return;
+        var vEl = els[i].querySelector('.tl-lb-value');
+        if (vEl) vEl.textContent = TikLive.fmtNum(Math.round(shown));
+        var prev = (prevBoardOrder[pair[0]] || []).indexOf(r.name);
+        if (prev > i) {
+          els[i].style.background = 'rgba(253,224,71,.45)';
+          var rk = els[i].querySelector('.tl-lb-rank');
+          if (rk) rk.textContent = (i + 1) + '▲';
+        }
+      });
+      prevBoardOrder[pair[0]] = rows.map(function (r) { return r.name; });
+    });
+    updateTensionAttractPrompt();
+  }
+  function updateTensionAttractPrompt() {
+    var msg = '';
+    if (state.phase === 'run') {
+      var idleLeft = SETTINGS.eagleMs - (now() - state.lastProgressAt);
+      var carNear = state.sabotageCars.filter(function (c) {
+        return c.lane === state.distance && Math.abs(c.x - state.chickenX) < 3;
+      })[0];
+      var goalLeft = SETTINGS.goalLanes > 0 ? SETTINGS.goalLanes - state.distance : 99;
+      if (carNear) msg = '🚗 ' + carNear.name + '’s car is ON the chicken’s lane — HOP!';
+      else if (goalLeft <= 3 && goalLeft > 0)
+        msg = '🏁 ' + goalLeft + ' lanes to the far side!';
+      else if (idleLeft < 4500 && idleLeft > 0 && !state.flying)
+        msg = '🦅 Eagle circling — keep the chicken moving!';
+      else if (state.bestDistance > 0 && state.distance >= state.bestDistance - 2 &&
+               state.distance < state.bestDistance)
+        msg = '🏆 ' + (state.bestDistance - state.distance) + ' lanes from the best run!';
+    }
+    var tEl = $('cc-tension');
+    tEl.textContent = msg;
+    tEl.style.display = msg ? 'block' : 'none';
+    var cta = $('cc-cta');
+    if (state.phase === 'ceremony')
+      cta.innerHTML = '🐔 New chicken soon — pick a side: 🪽 help it fly or 🚗 send a car!';
+    else if (state.sabotageCars.length)
+      cta.innerHTML = '🚗 Sabotage car live! ❤️ likes / 🔁 share = hop · 🎁 medium+ = fly it out!';
+    else
+      cta.innerHTML = '🎁 small = named sabotage car · 🎁 medium/large = fly forward · ❤️ likes hop · 💬 “go” cheers';
+    var attract = $('cc-attract');
+    if (state.phase === 'run' && !state.strip.length && state.distance === 0) {
+      attract.style.display = 'flex';
+      if (now() - lastAttractAt > 2600) {
+        lastAttractAt = now();
+        attractStep = (attractStep + 1) % 3;
+        var lines = [['🪽', 'Help it fly', 'medium / large gifts carry it forward'],
+          ['🚗', 'Or send a car', 'small gift = sabotage car with your name'],
+          ['❤️', 'Likes make it hop', 'comment “go” to cheer it on']];
+        $('cc-attract-emoji').textContent = lines[attractStep][0];
+        $('cc-attract-big').textContent = lines[attractStep][1];
+        $('cc-attract-small').textContent = lines[attractStep][2];
+      }
+    } else attract.style.display = 'none';
   }
   function moveWorld(dt, t) {
     var ramp = 1 + state.distance * SETTINGS.difficultyRampPerLane;

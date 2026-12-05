@@ -106,3 +106,10 @@
 #ds-streamer button { font-size: 25px; font-weight: 900; color: #7c2d12; background: rgba(255,255,255,.9); border: 3px solid rgba(124,45,18,.4); border-radius: 999px; padding: 8px 22px; cursor: pointer; }
 
 body.ds-clean #ds-streamer, body.ds-clean #ds-session { display: none; }
+
+/* Pass 2 polish */
+.ds-reading { animation: ds-reading-pulse .45s ease-in-out infinite alternate; }
+@keyframes ds-reading-pulse { from { filter: brightness(1); transform: scale(1); } to { filter: brightness(1.18); transform: scale(1.015); } }
+.ds-jumped { background: rgba(253,224,71,.45) !important; border-radius: 10px; font-weight: 900; }
+.ds-queue-hot { background: #b91c1c !important; color: #fff !important; animation: ds-reading-pulse .5s ease-in-out infinite alternate; }
+#ds-poster-coins { font-size: 30px; font-weight: 900; }

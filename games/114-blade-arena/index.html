@@ -24,6 +24,8 @@
   <div id="ba-scene">
     <div id="ba-banner">🪚 WAITING FOR BLADES — TAP OR COMMENT “JOIN” 🪚</div>
     <canvas id="ba-canvas" width="1032" height="1032"></canvas>
+    <div id="ba-tension" style="display:none"></div>
+    <div id="ba-attract" style="display:none"><div id="ba-attract-emoji">🪚</div><div id="ba-attract-big">Tap or comment “join”</div><div id="ba-attract-small">your photo becomes a spinning saw</div></div>
     <div id="ba-status">⚔️ Blades spawn at the arena edge. Last blade spinning wins the crown!</div>
     <div id="ba-moment">🎁 small = spin-up · medium = sharp edge · large = shield ring · 2000+ = golden blade</div>
     <div id="ba-ceremony" class="hidden">
@@ -31,6 +33,7 @@
       <div id="ba-ceremony-title">CHAMPION!</div>
       <div id="ba-ceremony-champ"></div>
       <div id="ba-ceremony-stand"></div>
+      <div id="ba-ceremony-recap"></div>
     </div>
     <div id="ba-fx"></div>
   </div>
@@ -48,6 +51,7 @@
       <button id="ba-btn-start" type="button">⚔️ Start battle (Space)</button>
       <button id="ba-btn-end" type="button">👑 Crown now (E)</button>
       <button id="ba-btn-auto" type="button">🤖 Auto-rounds: ON</button>
+      <button id="ba-btn-mute" type="button">🔊 Sound on</button>
     </div>
   </div>
 </div>

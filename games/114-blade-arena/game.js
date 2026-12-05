@@ -102,6 +102,16 @@
   $('ba-board').appendChild(board.root);
   $('ba-timer-bar').appendChild(timerBar.root);
   var canvas = $('ba-canvas');
+  // Pass-2 juice (presentation only).
+  var shakeUntil = 0, shakeAmp = 0, hitStopUntil = 0, lastShakeAt = 0;
+  var canvasFloats = [], prevBoardOrder = [], shownBoardVals = {};
+  var koStreak = {}, attractStep = 0, lastAttractAt = 0;
+  function addShake(amp, ms) { shakeAmp = Math.max(shakeAmp, amp); shakeUntil = now() + ms; }
+  function canvasFloat(text, x, y, color, size) {
+    canvasFloats.push({ text: text, x: Math.max(190, Math.min(842, x)), y: y, vy: -150, born: now(), life: 1600,
+      color: color || '#fff', size: size || 40 });
+    if (canvasFloats.length > 24) canvasFloats.shift();
+  }
   var ctx = canvas.getContext('2d');
 
   // ------------------------------------------------------------ helpers
@@ -262,6 +272,10 @@
       blade.durability += 20;
       blade.maxDurability += 20;
     }
+    blade.powerPopAt = now();
+    canvasFloat(POWER_LABEL[kind], blade.x, blade.y - blade.r - 34,
+      kind === 'golden' ? '#fde047' : '#f9a8d4', kind === 'golden' ? 50 : 40);
+    if (kind === 'golden') addShake(8, 380);
     burstSparks(blade.x, blade.y, kind === 'golden' ? 40 : 20,
       kind === 'golden' ? '#fde047' : '#f9a8d4');
     setMoment(POWER_LABEL[kind] + ' — ' + blade.name + ' powers up!');
@@ -327,6 +341,8 @@
     setMoment('🎁 small = spin-up · medium = sharp edge · large = shield ring · 2000+ = golden blade');
     feed.push({ text: '⚔️ Round ' + state.round + ' battle started' });
     TikLive.audio.fanfare();
+    addShake(7, 360);
+    canvasFloat('⚔️ FIGHT!', ARENA.cx, ARENA.cy - 60, '#fca5a5', 84);
     render();
   }
   function standings() {
@@ -389,6 +405,10 @@
         ? '⏱️ Timer expired — highest durability wins.'
         : reason === 'streamer' ? '👑 Crowned by the streamer.'
         : '🪚 Last blade standing!');
+    $('ba-ceremony-recap').textContent = '📊 Round ' + state.round + ' recap: ' +
+      state.battleStartedWith + ' blades entered · ' + state.eliminations.length +
+      ' shattered · ' + state.totalKos + ' total KOs tonight';
+    addShake(9, 460);
     $('ba-ceremony').classList.remove('hidden');
     $('ba-last').textContent = '👑 Round ' + state.round + ' champion: ' +
       state.champions.join(' & ') + ' · next round soon — tap or comment “join”!';
@@ -433,6 +453,14 @@
       state.totalKos++;
     }
     state.lastEvent = 'eliminated:' + blade.name;
+    addShake(14, 480); hitStopUntil = now() + 110;
+    canvasFloat('💥 KO! ' + blade.name, blade.x, Math.max(120, blade.y - 90), '#f87171', 56);
+    if (killer) {
+      koStreak[killer.name] = (koStreak[killer.name] || 0) + 1;
+      if (koStreak[killer.name] >= 2)
+        canvasFloat('🔥 ' + killer.name + ' KO STREAK x' + koStreak[killer.name],
+          ARENA.cx, 210, '#fdba74', 52);
+    }
     setStatus('💥 ' + blade.name + '’s blade shatters!' +
       (killer ? ' KO by ' + killer.name + '!' : '') +
       ' ' + aliveBlades().length + ' blades remain.');
@@ -560,6 +588,12 @@
   });
   $('ba-btn-start').addEventListener('click', streamerStart);
   $('ba-btn-end').addEventListener('click', streamerCrown);
+  var muteBtn = $('ba-btn-mute');
+  function syncMute() { muteBtn.textContent = TikLive.audio.isMuted() ? '🔇 Sound off' : '🔊 Sound on'; }
+  muteBtn.addEventListener('click', function () {
+    TikLive.audio.setMuted(!TikLive.audio.isMuted()); syncMute();
+  });
+  syncMute();
   $('ba-btn-auto').addEventListener('click', function () {
     SETTINGS.autoStartNextRound = !SETTINGS.autoStartNextRound;
     this.textContent = '🤖 Auto-rounds: ' + (SETTINGS.autoStartNextRound ? 'ON' : 'OFF');
@@ -577,6 +611,7 @@
     state.pairCooldowns[key] = now();
     var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
     burstSparks(mx, my, 16, '#fde047');
+    if (now() - lastShakeAt > 420) { lastShakeAt = now(); addShake(3.5, 160); }
     if (now() - state.lastClangAt > 240) {
       state.lastClangAt = now();
       TikLive.audio.beep(1180 + rng() * 500, 70);
@@ -603,12 +638,15 @@
     if (target.shieldCharges > 0) {
       target.shieldCharges--;
       burstSparks(target.x, target.y, 22, '#93c5fd');
+      canvasFloat('🛡️ BLOCKED', target.x, target.y - target.r - 26, '#93c5fd', 38);
       setMoment('🛡️ ' + target.name + '’s shield ring blocks the hit!');
       feed.push({ viewer: target.viewer, text: '🛡️ shield blocked a clash' });
       TikLive.audio.chaChing();
       return;
     }
     target.durability -= dmg;
+    if (dmg >= 4) canvasFloat('-' + Math.round(dmg), target.x, target.y - target.r - 24,
+      dmg >= 9 ? '#f87171' : '#fde68a', dmg >= 9 ? 48 : 36);
     if (target.durability <= 0) eliminate(target, attacker.name);
   }
   function stepPhysics(dt) {
@@ -855,6 +893,14 @@
     }
     ctx.save();
     ctx.translate(bx, by);
+    // Squash on impact, pop on power-up (follow-through).
+    var sq = 0;
+    if (!demo && t < b.hitFlashUntil) sq = Math.sin((b.hitFlashUntil - t) / 220 * Math.PI) * 0.16;
+    if (!demo && b.powerPopAt && t - b.powerPopAt < 520) {
+      var pp = (t - b.powerPopAt) / 520;
+      sq -= Math.sin(pp * Math.PI * 2.2) * (1 - pp) * 0.2;
+    }
+    if (sq) ctx.scale(1 + sq, 1 - sq * 0.8);
     // shield rings (double, counter-rotating dashes + diamonds)
     if (b.shieldCharges > 0) {
       ctx.strokeStyle = 'rgba(147,197,253,.95)'; ctx.lineWidth = 6;
@@ -984,9 +1030,22 @@
       ctx.restore();
       bEll(-hub * 0.34, -hub * 0.48, hub * 0.42, hub * 0.2, 'rgba(255,255,255,.4)', -0.6);
     } else {
+      // Eyes lock onto the nearest rival (or travel direction).
       var lookX = speed > 20 ? (b.vx / speed) * hub * 0.13 : 0;
       var lookY = speed > 20 ? (b.vy / speed) * hub * 0.1 : 0;
+      var rival = null, rd = 1e12;
+      state.blades.forEach(function (o) {
+        if (o === b || !o.alive) return;
+        var dd = (o.x - b.x) * (o.x - b.x) + (o.y - b.y) * (o.y - b.y);
+        if (dd < rd) { rd = dd; rival = o; }
+      });
+      if (rival && state.phase === 'battle') {
+        var rl = Math.sqrt(rd) || 1;
+        lookX = (rival.x - b.x) / rl * hub * 0.16;
+        lookY = (rival.y - b.y) / rl * hub * 0.13;
+      }
       var hurt = t < b.hitFlashUntil;
+      var panic = !demo && pct0 < 0.25 && state.phase === 'battle';
       var sleepy = demo;
       [-0.36, 0.36].forEach(function (fx) {
         var ex = fx * hub, ey = -hub * 0.14;
@@ -1000,7 +1059,7 @@
           ctx.strokeStyle = '#1f2937'; ctx.lineWidth = hub * 0.09; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.arc(ex, ey - hub * 0.08, hub * 0.17, 0.3, Math.PI - 0.3); ctx.stroke();
         } else {
-          bEll(ex, ey, hub * 0.2, hub * 0.24, '#fff');
+          bEll(ex, ey, hub * (panic ? 0.26 : 0.2), hub * (panic ? 0.32 : 0.24), '#fff');
           bCirc(ex + lookX, ey + lookY, hub * 0.115, '#17202c');
           bCirc(ex + lookX + hub * 0.04, ey + lookY - hub * 0.05, hub * 0.04, '#fff');
           ctx.strokeStyle = '#17202c'; ctx.lineWidth = hub * 0.1; ctx.lineCap = 'round';
@@ -1012,6 +1071,12 @@
       });
       bEll(-hub * 0.58, hub * 0.24, hub * 0.17, hub * 0.1, 'rgba(244,114,182,.65)');
       bEll(hub * 0.58, hub * 0.24, hub * 0.17, hub * 0.1, 'rgba(244,114,182,.65)');
+      if (panic) {
+        var sw = (t / 700 + b.name.length) % 1;
+        ctx.globalAlpha = 1 - sw;
+        bEll(hub * 0.72, -hub * 0.5 + sw * hub * 0.9, hub * 0.09, hub * 0.14, '#7dd3fc');
+        ctx.globalAlpha = 1;
+      }
       if (hurt) {
         bEll(0, hub * 0.42, hub * 0.17, hub * 0.21, '#7f1d1d');
       } else if (sleepy) {
@@ -1161,6 +1226,12 @@
     var t = now();
     var w = canvas.width, h = canvas.height;
     ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    if (t < shakeUntil) {
+      var shP = Math.min(1, (shakeUntil - t) / 450);
+      ctx.translate((Math.random() - 0.5) * 2 * shakeAmp * shP,
+        (Math.random() - 0.5) * 2 * shakeAmp * 0.6 * shP);
+    } else shakeAmp = 0;
     // stadium backdrop
     var bg = ctx.createLinearGradient(0, 0, 0, h);
     bg.addColorStop(0, '#1e293b'); bg.addColorStop(0.42, '#111827'); bg.addColorStop(1, '#2a0a0a');
@@ -1346,7 +1417,23 @@
     // vignette
     var vg = ctx.createRadialGradient(ARENA.cx, ARENA.cy, 400, ARENA.cx, ARENA.cy, 840);
     vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.52)');
-    ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+    canvasFloats = canvasFloats.filter(function (f) { return t - f.born < f.life; });
+    canvasFloats.forEach(function (f) {
+      var age = (t - f.born) / 1000;
+      var fy = f.y + f.vy * age + 140 * age * age;
+      var pop = age < 0.15 ? 0.55 + (age / 0.15) * 0.6 : 1.15 - Math.min(0.15, (age - 0.15) * 0.22);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - Math.pow(age / (f.life / 1000), 2));
+      ctx.translate(f.x, fy); ctx.scale(pop, pop);
+      ctx.font = '900 ' + f.size + 'px system-ui';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(8,12,20,.9)';
+      ctx.strokeText(f.text, 0, 0);
+      ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0);
+      ctx.restore();
+    });
+    ctx.restore();
   }
 
   // ------------------------------------------------------------ render / tick
@@ -1387,6 +1474,64 @@
             '</span></div>';
         }).join('')
       : '<div class="tl-lb-empty">No champions yet</div>';
+    // Count-up durability + rank-change flash.
+    var rows = standings().filter(function (b) { return b.alive; });
+    var els = $('ba-board').querySelectorAll('.tl-lb-row');
+    rows.forEach(function (b, i) {
+      var target = Math.max(0, Math.round(b.durability));
+      var shown = shownBoardVals[b.name];
+      if (shown == null) shown = target;
+      shown += (target - shown) * 0.4;
+      if (Math.abs(target - shown) < 1) shown = target;
+      shownBoardVals[b.name] = shown;
+      if (!els[i]) return;
+      var vEl = els[i].querySelector('.tl-lb-value');
+      if (vEl) vEl.textContent = Math.round(shown);
+      var prev = prevBoardOrder.indexOf(b.name);
+      if (prev > i) {
+        els[i].style.background = 'rgba(253,224,71,.4)';
+        var rk = els[i].querySelector('.tl-lb-rank');
+        if (rk) rk.textContent = (i + 1) + '▲';
+      }
+    });
+    prevBoardOrder = rows.map(function (b) { return b.name; });
+    updateTensionAttractPrompt(rows);
+  }
+  function updateTensionAttractPrompt(rows) {
+    var msg = '';
+    var leftMs = state.phaseEndsAt - now();
+    if (state.phase === 'battle') {
+      var alive = aliveBlades();
+      var fragile = alive.filter(function (b) {
+        return b.durability / b.maxDurability < 0.15;
+      })[0];
+      if (alive.length === 2) msg = '⚔️ FINAL TWO: ' + alive[0].name + ' vs ' + alive[1].name + '!';
+      else if (fragile) msg = '💥 ' + fragile.name + ' is one hit from shattering — gift a shield!';
+      else if (rows.length >= 2 && rows[0].durability - rows[1].durability <= 5)
+        msg = '🔥 ' + rows[1].name + ' is right on ' + rows[0].name + '’s teeth!';
+      else if (leftMs < 6000) msg = '⏱️ ' + Math.ceil(leftMs / 1000) + 's left — highest durability takes the crown!';
+    }
+    var tEl = $('ba-tension');
+    tEl.textContent = msg;
+    tEl.style.display = msg ? 'block' : 'none';
+    var cta = $('ba-cta');
+    if (state.phase === 'lobby') cta.innerHTML = '❤️ Tap or comment <b>“join”</b> — your blade spawns before the battle!';
+    else if (state.phase === 'battle') cta.innerHTML = '🎁 Gift YOUR blade: spin-up / sharp edge / shield / golden · ❤️ likes spin you faster';
+    else cta.innerHTML = '👑 Next round soon — tap or comment “join” to enter!';
+    var attract = $('ba-attract');
+    if (state.phase === 'lobby' && !state.blades.length) {
+      attract.style.display = 'flex';
+      if (now() - lastAttractAt > 2600) {
+        lastAttractAt = now();
+        attractStep = (attractStep + 1) % 3;
+        var lines = [['🪚', 'Tap or comment “join”', 'your photo becomes a spinning saw'],
+          ['⚔️', 'Blades clash', 'chip rivals’ durability to zero'],
+          ['👑', 'Last blade standing', 'takes the crown']];
+        $('ba-attract-emoji').textContent = lines[attractStep][0];
+        $('ba-attract-big').textContent = lines[attractStep][1];
+        $('ba-attract-small').textContent = lines[attractStep][2];
+      }
+    } else attract.style.display = 'none';
   }
   var lastTick = now();
   setInterval(function () {
@@ -1394,7 +1539,7 @@
     var dt = Math.min(0.05, (t - lastTick) / 1000);
     lastTick = t;
     processPowers();
-    stepPhysics(dt);
+    if (t >= hitStopUntil) stepPhysics(dt);
     if (SETTINGS.autoStartNextRound) {
       if (state.phase === 'lobby') {
         var early = aliveBlades().length >= SETTINGS.minBladesEarlyStart &&

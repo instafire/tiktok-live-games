@@ -135,6 +135,15 @@
   }
   var store = TikLive.createStore(SETTINGS.gameId);
   var feed = TikLive.feed(5);
+  // Pass-2 juice (presentation only).
+  var lastRevealedCount = 0, lastReadingName = null, prevQueueOrder = [];
+  var shownHud = {}, starChain = 0, starChainUntil = 0, lastStarAt = 0;
+  var attractStep = 0, lastAttractAt = 0;
+  function bumpStars() {
+    starChain = (now() - lastStarAt < 5000) ? starChain + 1 : 1;
+    lastStarAt = now(); starChainUntil = now() + 5000;
+    if (starChain >= 4) setMoment('✨ STAR CHAIN x' + starChain + ' — the parlour glows!');
+  }
   var energyBar = TikLive.progressBar('🕯️ CANDLE ENERGY');
   var $ = function (id) { return document.getElementById(id); };
   $('mt-feed').appendChild(feed.root);
@@ -191,6 +200,7 @@
     return !!(state.current && state.current.viewer.name === name);
   }
   function starBurst(n, label) {
+    if (n >= 10) bumpStars();
     var fx = $('mt-fx');
     var glyphs = ['✨', '⭐', '💜', '🔮', '🌙'];
     for (var i = 0; i < n; i++) {
@@ -558,6 +568,16 @@
     // eyes: blink, happy arcs on verdict, look-down while shuffling
     var blink = (t % 3400) < 150;
     var lookY = phase === 'shuffle' ? 6 : phase === 'dealing' ? 3 : 0;
+    // Eyes track the card about to flip; idle gaze wanders the room.
+    var lookX = 0;
+    if (phase === 'dealing' && state.current) {
+      var spreadN = Math.max(1, state.current.cards.length);
+      lookX = ((Math.min(state.current.revealed, spreadN - 1) / Math.max(1, spreadN - 1)) - 0.5) * 13;
+      lookY = 5;
+    } else if (phase === 'idle') {
+      lookX = Math.sin(t / 2600) * 6;
+      lookY = Math.cos(t / 3400) * 2.5;
+    }
     [-34, 34].forEach(function (dx) {
       actx.strokeStyle = '#2a1830'; actx.lineWidth = 6;
       actx.beginPath(); actx.arc(dx, -34, 19, Math.PI * 1.12, Math.PI * 1.88); actx.stroke(); // brow
@@ -569,9 +589,9 @@
         actx.moveTo(dx - 15, -4); actx.quadraticCurveTo(dx, 3, dx + 15, -4); actx.stroke();
       } else {
         aEll(dx, -6, 16, 13, '#fff');
-        aCirc(dx, -6 + lookY, 8.5, '#4a2c14');
-        aCirc(dx, -6 + lookY, 4.2, '#160b04');
-        aCirc(dx + 3, -10 + lookY, 2.6, '#fff');
+        aCirc(dx + lookX, -6 + lookY, 8.5, '#4a2c14');
+        aCirc(dx + lookX, -6 + lookY, 4.2, '#160b04');
+        aCirc(dx + lookX + 3, -10 + lookY, 2.6, '#fff');
         actx.strokeStyle = '#2a1830'; actx.lineWidth = 4.5;
         actx.beginPath(); actx.arc(dx, -8, 16, Math.PI * 1.05, Math.PI * 1.95); actx.stroke();
         actx.lineWidth = 3.4;
@@ -587,6 +607,13 @@
       actx.arc(0, 48, 27, 0.12 * Math.PI, 0.88 * Math.PI); actx.closePath(); actx.fill();
       aEll(0, 66, 14, 7, '#f472b6');
       actx.fillStyle = '#fff'; aRR(-20, 46, 40, 10, 5, '#fff');
+    } else if (phase === 'dealing') {
+      // Anticipation: small "ooh" mouth while a card is about to flip.
+      var ooh = 8 + Math.sin(t / 300) * 2.5;
+      actx.fillStyle = '#7f1d3a';
+      aEll(0, 52, ooh, ooh * 1.25, '#7f1d3a');
+      actx.strokeStyle = '#9d2c4e'; actx.lineWidth = 4;
+      actx.beginPath(); actx.arc(0, 52, ooh + 2, 0, 6.2832); actx.stroke();
     } else {
       actx.strokeStyle = '#9d2c4e'; actx.lineWidth = 7; actx.lineCap = 'round';
       actx.beginPath(); actx.arc(0, 40, 24, 0.22 * Math.PI, 0.78 * Math.PI); actx.stroke();
@@ -967,7 +994,9 @@
     state.cardsDealt++;
     state.lastEvent = 'card:' + card.name + ':' + cur.viewer.name;
     setStatus(card.emoji + ' ' + card.name + ' — ' + card.meaning);
+    artBurst('star', 16, 200 + (cur.revealed - 1) * 160, 640);
     TikLive.audio.beep(620 + cur.revealed * 90, 220);
+    TikLive.audio.pop();
     nodReader();
     render();
   }
@@ -990,6 +1019,10 @@
     $('mt-verdict-sub').textContent = 'For ' + cur.viewer.name + ' · ' +
       cur.cards.map(function (c) { return c.emoji + ' ' + c.name; }).join('  ') +
       ' · for entertainment — trust your own heart first 💜';
+    $('mt-verdict-recap').textContent = '📸 ' + cur.viewer.name + ' · ' +
+      cur.cards.length + ' cards · ❤️ ' + TikLive.fmtNum(cur.likes) +
+      ' likes during the reading' + (cur.heartStamped ? ' · 💜 heart-stamped' : '') +
+      (state.queue.length ? ' · next up: ' + state.queue[0].viewer.name : ' · queue open — type 🔮');
     $('mt-verdict').classList.remove('hidden');
     setStatus('✨ ' + cur.viewer.name + '’s verdict is on the table. Screenshot it! 📸');
     if (band === 'bright') { TikLive.audio.fanfare(); starBurst(22); }
@@ -1080,7 +1113,10 @@
     var jump = g.coins >= SETTINGS.giftJumpThresholdCoins;
     var vip = g.coins >= SETTINGS.giftVipThresholdCoins;
     state.lastEvent = 'gift:' + g.tier + ':' + viewer.name;
-    TikLive.audio.chaChing();
+    bumpStars();
+    if (g.tier === 'large') TikLive.audio.fanfare();
+    else if (g.tier === 'medium') TikLive.audio.chaChing();
+    else { TikLive.audio.beep(880, 160); TikLive.audio.beep(1175, 200); }
     starBurst(vip ? 24 : jump ? 14 : 7);
     if (SETTINGS.giftMode === 'off' || !jump) {
       // Small gift (or gifts-off mode): candle offering. The gifter
@@ -1231,6 +1267,12 @@
   });
   $('mt-btn-next').addEventListener('click', streamerNext);
   $('mt-btn-skip').addEventListener('click', streamerSkip);
+  var muteBtn = $('mt-btn-mute');
+  function syncMute() { muteBtn.textContent = TikLive.audio.isMuted() ? '🔇 Sound off' : '🔊 Sound on'; }
+  muteBtn.addEventListener('click', function () {
+    TikLive.audio.setMuted(!TikLive.audio.isMuted()); syncMute();
+  });
+  syncMute();
   $('mt-btn-auto').addEventListener('click', function () {
     SETTINGS.autoAdvance = !SETTINGS.autoAdvance;
     this.textContent = '🤖 Auto-advance: ' + (SETTINGS.autoAdvance ? 'ON' : 'OFF');
@@ -1257,7 +1299,11 @@
       var card = cur ? cur.cards[i] : null;
       var revealed = !!(cur && i < cur.revealed);
       var slot = document.createElement('div');
-      slot.className = 'mt-card-slot' + (revealed ? ' revealed' : '');
+      var justFlipped = revealed && cur && i === cur.revealed - 1 &&
+        cur.revealed > lastRevealedCount && cur.viewer.name === lastReadingName;
+      var isNext = !!(cur && state.phase === 'dealing' && i === cur.revealed);
+      slot.className = 'mt-card-slot' + (revealed ? ' revealed' : '') +
+        (justFlipped ? ' just-flipped' : '') + (isNext ? ' next-card' : '');
       slot.innerHTML =
         '<div class="mt-card-pos">' + TikLive.escapeHtml(positions[i] || '') + '</div>' +
         '<div class="mt-card' + (revealed ? ' flipped' : '') + '">' +
@@ -1276,12 +1322,21 @@
       wrap.appendChild(slot);
     }
     $('mt-shuffle').classList.toggle('hidden', state.phase !== 'shuffle');
+    if (cur) { lastRevealedCount = cur.revealed; lastReadingName = cur.viewer.name; }
   }
   function render() {
-    $('mt-done').textContent = state.readingsDone;
-    $('mt-qlen').textContent = state.queue.length;
-    $('mt-energy').textContent = Math.round(state.energy);
-    $('mt-hearts').textContent = state.heartStamps;
+    [['mt-done', state.readingsDone], ['mt-qlen', state.queue.length],
+     ['mt-energy', Math.round(state.energy)], ['mt-hearts', state.heartStamps]
+    ].forEach(function (pair) {
+      var shown = shownHud[pair[0]];
+      if (shown == null) shown = pair[1];
+      shown += (pair[1] - shown) * 0.45;
+      if (Math.abs(pair[1] - shown) < 1) shown = pair[1];
+      shownHud[pair[0]] = shown;
+      var el = $(pair[0]);
+      el.textContent = TikLive.fmtNum(Math.round(shown));
+      el.style.transform = Math.abs(pair[1] - shown) > 2 ? 'scale(1.22)' : 'scale(1)';
+    });
     energyBar.set(Math.round(state.energy), SETTINGS.energyGoal);
     energyBar.setValueText(Math.round(state.energy) + ' / ' + SETTINGS.energyGoal +
       ' · ' + state.candleFlares + ' flares');
@@ -1323,10 +1378,66 @@
             '</span><span>❤️ ' + TikLive.fmtNum(r.likes) + '</span></div>';
         }).join('')
       : '<div class="tl-lb-empty">No readings yet tonight</div>';
+    // Queue jump flash: anyone who moved up gets highlighted.
+    var qOrder = state.queue.map(function (e) { return e.viewer.name; });
+    var qEls = $('mt-queue').querySelectorAll('.mt-queue-row');
+    qOrder.forEach(function (name, i) {
+      if (!qEls[i]) return;
+      var prev = prevQueueOrder.indexOf(name);
+      if (prev > i) {
+        qEls[i].style.background = 'rgba(253,230,138,.4)';
+        qEls[i].style.transform = 'scale(1.04)';
+      } else if (prev === -1 && prevQueueOrder.length) {
+        qEls[i].style.background = 'rgba(167,139,250,.35)';
+      }
+    });
+    prevQueueOrder = qOrder;
+    updateTensionAttractPrompt();
     $('mt-spotlight').textContent = state.best
       ? '🏆 Reading of the hour: ' + state.best.name + ' · ❤️ ' +
         TikLive.fmtNum(state.best.likes) + ' likes during their reading'
       : '🏆 Reading of the hour: waiting for the first reading…';
+  }
+
+  function updateTensionAttractPrompt() {
+    var msg = '';
+    if (state.current && state.best && state.current.likes > 0 &&
+        state.current.likes >= state.best.likes * 0.8 &&
+        state.current.viewer.name !== state.best.name)
+      msg = '🏆 ' + state.current.viewer.name + ' is close to Reading of the Hour — tap ❤️!';
+    else if (state.energy >= SETTINGS.energyGoal * 0.8)
+      msg = '🕯️ Candles almost flaring — a few more likes for the heart stamp!';
+    else if (state.queue.length >= 5)
+      msg = '👑 ' + state.queue.length + ' in queue — a medium gift jumps you to the front!';
+    else if (state.phase === 'dealing' && state.current &&
+             state.current.revealed === state.current.cards.length - 1)
+      msg = '⭐ The FUTURE card is next…';
+    var tEl = $('mt-tension');
+    tEl.textContent = msg;
+    tEl.style.display = msg ? 'block' : 'none';
+    var cta = $('mt-cta');
+    if (state.phase === 'idle' && !state.queue.length)
+      cta.innerHTML = '🔮 Comment <b>🔮</b> or ask a question — your reading starts right away!';
+    else if (state.phase === 'verdict')
+      cta.innerHTML = '📸 Screenshot the verdict! · 🔮 type 🔮 to join the queue';
+    else if (state.queue.length >= 3)
+      cta.innerHTML = '👑 Medium gift = VIP queue jump · large = jump + 5-card spread';
+    else
+      cta.innerHTML = '💬 🔮 or a question = join the queue · ❤️ likes = candle energy · ➕ follow = welcome pull · 🔁 share = starburst';
+    var attract = $('mt-attract');
+    if (state.phase === 'idle' && !state.queue.length && !state.current) {
+      attract.style.display = 'flex';
+      if (now() - lastAttractAt > 2600) {
+        lastAttractAt = now();
+        attractStep = (attractStep + 1) % 3;
+        var lines = [['🔮', 'Type 🔮 in chat', 'join the reading queue'],
+          ['❓', 'Ask a question', 'end it with ? and the cards answer gently'],
+          ['👑', 'Gift for VIP', 'jump the queue + a 5-card spread']];
+        $('mt-attract-emoji').textContent = lines[attractStep][0];
+        $('mt-attract-big').textContent = lines[attractStep][1];
+        $('mt-attract-small').textContent = lines[attractStep][2];
+      }
+    } else attract.style.display = 'none';
   }
 
   // ------------------------------------------------------------ tick
@@ -1336,6 +1447,7 @@
       state.nextGiftAt = t + SETTINGS.giftGapMs;
       applyGift(state.giftQueue.shift());
     }
+    if (t % 500 < 100) updateTensionAttractPrompt();
     if (SETTINGS.autoAdvance && t >= state.nextAt) {
       if (state.phase === 'idle' && state.queue.length) startNextReading();
       else if (state.phase !== 'idle') advance();

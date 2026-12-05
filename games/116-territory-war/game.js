@@ -129,6 +129,18 @@
   $('tw-feed').appendChild(feed.root);
   $('tw-board').appendChild(board.root);
   var canvas = $('tw-canvas');
+  // Pass-2 juice (presentation only).
+  var shakeUntil = 0, shakeAmp = 0, hitStopUntil = 0;
+  var canvasFloats = [], prevLeader = -1, prevBoardOrder = [], shownBoardVals = {};
+  var shownPct = SETTINGS.countries.map(function () { return 0; });
+  var attackChain = 0, attackChainUntil = 0, lastAttackChainAt = 0;
+  var attractStep = 0, lastAttractAt = 0;
+  function addShake(amp, ms) { shakeAmp = Math.max(shakeAmp, amp); shakeUntil = now() + ms; }
+  function canvasFloat(text, x, y, color, size) {
+    canvasFloats.push({ text: text, x: Math.max(200, Math.min(832, x)), y: y,
+      vy: -145, born: now(), life: 1700, color: color || '#fff', size: size || 42 });
+    if (canvasFloats.length > 22) canvasFloats.shift();
+  }
   var ctx = canvas.getContext('2d');
 
   var countryEls = SETTINGS.countries.map(function (c, i) {
@@ -378,6 +390,8 @@
     setBanner('⚔️ WAR! Dominate the map — gifts launch attacks!');
     setStatus('🎖️ Fronts are moving. Tanks and missiles target enemy capitals.');
     feed.push({ text: '⚔️ War declared — round ' + state.round });
+    addShake(7, 380);
+    canvasFloat('⚔️ WAR!', 516, 300, '#fca5a5', 88);
     TikLive.audio.beep(392, 240);
     render();
   }
@@ -409,6 +423,11 @@
       return (n + 1) + '. ' + country(r.i).flag + ' <b>' + TikLive.escapeHtml(country(r.i).name) +
         '</b> ' + r.pct.toFixed(1) + '% · ⭐' + r.capitals + ' · 👥' + state.joiners[r.i];
     }).join('<br>');
+    $('tw-ceremony-recap').textContent = '📊 War recap: ' + state.attacksLaunched +
+      ' attacks launched · ' + state.capitalsTaken + ' capitals taken · ' +
+      TikLive.fmtNum(state.totalGifts) + ' gifts · ' +
+      TikLive.fmtNum(state.totalLikes) + ' likes';
+    addShake(9, 460);
     $('tw-ceremony').classList.remove('hidden');
     setBanner('🏆 ' + (shared ? 'SHARED VICTORY' : country(top.i).flag + ' ' +
       country(top.i).name.toUpperCase() + ' DOMINATES THE MAP!'), 'win');
@@ -485,7 +504,11 @@
         travelMs: SETTINGS.attacks[a.kind].travelMs });
       state.attacksLaunched++;
       state.lastEvent = 'attack:' + a.kind + ':' + a.owner;
-      if (a.kind === 'missile' || a.kind === 'orbital') TikLive.audio.beep(1200, 300);
+      if (a.kind === 'missile' || a.kind === 'orbital') {
+        TikLive.audio.beep(1200, 300);
+        canvasFloat(a.kind === 'orbital' ? '🛰️ ORBITAL INBOUND!' : '🚀 MISSILE AWAY!',
+          tx, Math.max(90, ty - 110), '#fca5a5', 50);
+      }
       else if (a.kind === 'tank') TikLive.audio.thud();
       else TikLive.audio.beep(520, 110);
       return; // one launch per pacing window
@@ -500,6 +523,13 @@
     var changed = paintAt(unit.tx, unit.ty, unit.country, radius, unit.owner);
     state.explosions.push({ x: unit.tx, y: unit.ty, at: now(),
       big: unit.kind === 'missile' || unit.kind === 'orbital' });
+    var shakeByKind = { squad: 3, tank: 6, missile: 11, orbital: 16 };
+    addShake(shakeByKind[unit.kind] || 4, unit.kind === 'orbital' ? 620 : 380);
+    if (unit.kind === 'missile' || unit.kind === 'orbital') hitStopUntil = now() + 90;
+    if (fort) fort.hitAt = now();
+    canvasFloat(spec.label + ' +' + changed + ' cells', unit.tx,
+      Math.max(90, unit.ty - 80), country(unit.country).color,
+      unit.kind === 'orbital' ? 54 : 40);
     score(unit.owner, spec.fortDamage);
     if (fort && fort.owner !== unit.country && spec.fortDamage > 0) {
       var dmg = Math.round(spec.fortDamage * (shielded ? SETTINGS.shieldFactor : 1));
@@ -522,6 +552,9 @@
         feed.push({ viewer: state.viewers[unit.owner],
           text: '⭐ captured ' + country(old).flag + ' capital for ' + country(unit.country).flag });
         confetti(18, ['⭐', '🎉', country(unit.country).flag]);
+        addShake(14, 560); hitStopUntil = now() + 110;
+        canvasFloat('⭐ CAPITAL TAKEN!', fort.x, Math.max(90, fort.y - 120),
+          country(unit.country).color, 58);
         TikLive.audio.fanfare();
         save();
       } else {
@@ -557,8 +590,13 @@
     setStatus('🎁 ' + viewer.name + ' launches ' + SETTINGS.attacks[kind].label +
       ' for ' + country(idx).flag + ' ' + country(idx).name + '!');
     feed.push({ viewer: viewer, text: '🎁 ' + SETTINGS.attacks[kind].label + ' ' + country(idx).flag });
-    if (kind === 'orbital') confetti(14, ['🛰️', '💥', country(idx).flag]);
-    TikLive.audio.chaChing();
+    attackChain = (now() - lastAttackChainAt < 5000) ? attackChain + 1 : 1;
+    lastAttackChainAt = now(); attackChainUntil = now() + 5000;
+    if (attackChain >= 3) canvasFloat('🔥 ATTACK CHAIN x' + attackChain, 516, 130, '#fdba74', 50);
+    if (kind === 'orbital') { confetti(14, ['🛰️', '💥', country(idx).flag]); TikLive.audio.fanfare(); }
+    else if (kind === 'missile') { TikLive.audio.chaChing(); TikLive.audio.beep(1568, 260); }
+    else if (kind === 'tank') TikLive.audio.chaChing();
+    else { TikLive.audio.beep(660, 140); TikLive.audio.beep(880, 170); }
     render();
     save();
   }
@@ -679,6 +717,12 @@
   $('tw-btn-start').addEventListener('click', streamerStart);
   $('tw-btn-end').addEventListener('click', streamerEnd);
   $('tw-btn-reset').addEventListener('click', streamerReset);
+  var muteBtn = $('tw-btn-mute');
+  function syncMute() { muteBtn.textContent = TikLive.audio.isMuted() ? '🔇 Sound off' : '🔊 Sound on'; }
+  muteBtn.addEventListener('click', function () {
+    TikLive.audio.setMuted(!TikLive.audio.isMuted()); syncMute();
+  });
+  syncMute();
   $('tw-btn-bots').addEventListener('click', function () {
     SETTINGS.fallbackBots = !SETTINGS.fallbackBots;
     this.textContent = '🤖 Bots: ' + (SETTINGS.fallbackBots ? 'ON' : 'OFF');
@@ -1097,6 +1141,11 @@
     }
     ctx.save();
     ctx.translate(f.x, f.y);
+    if (f.hitAt && t - f.hitAt < 440) {
+      var hw = Math.sin((t - f.hitAt) / 440 * Math.PI);
+      ctx.rotate(Math.sin((t - f.hitAt) / 52) * 0.05 * hw);
+      ctx.scale(1 + hw * 0.07, 1 - hw * 0.06);
+    }
     ctx.fillStyle = 'rgba(2,6,17,.5)';
     ellipse(0, 44, 62, 15); ctx.fill();
     ctx.strokeStyle = col; ctx.lineWidth = 5;
@@ -1253,6 +1302,12 @@
   }
   function draw() {
     var w = canvas.width, h = canvas.height, t = now();
+    ctx.save();
+    if (t < shakeUntil) {
+      var shP = Math.min(1, (shakeUntil - t) / 450);
+      ctx.translate((Math.random() - 0.5) * 2 * shakeAmp * shP,
+        (Math.random() - 0.5) * 2 * shakeAmp * 0.6 * shP);
+    } else shakeAmp = 0;
     // war-room ocean: deep navy, grid, radar sweep from map centre
     var sea = ctx.createLinearGradient(0, 0, 0, h);
     sea.addColorStop(0, '#173a5e'); sea.addColorStop(0.55, '#10263f');
@@ -1523,6 +1578,28 @@
     vig.addColorStop(1, 'rgba(2,6,17,.46)');
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, w, h);
+    canvasFloats = canvasFloats.filter(function (f) { return t - f.born < f.life; });
+    canvasFloats.forEach(function (f) {
+      var age = (t - f.born) / 1000;
+      var fy = f.y + f.vy * age + 135 * age * age;
+      var pop = age < 0.15 ? 0.55 + (age / 0.15) * 0.6 : 1.15 - Math.min(0.15, (age - 0.15) * 0.22);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - Math.pow(age / (f.life / 1000), 2));
+      ctx.translate(f.x, fy); ctx.scale(pop, pop);
+      ctx.font = '900 ' + f.size + 'px system-ui';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(2,6,17,.92)';
+      ctx.strokeText(f.text, 0, 0);
+      ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0);
+      ctx.restore();
+    });
+    if (attackChain >= 3 && t < attackChainUntil) {
+      ctx.fillStyle = 'rgba(2,6,17,.78)';
+      rr(w / 2 - 150, 158, 300, 20, 10); ctx.fill();
+      ctx.fillStyle = '#fb923c';
+      rr(w / 2 - 150, 158, 300 * Math.max(0, (attackChainUntil - t) / 5000), 20, 10); ctx.fill();
+    }
+    ctx.restore();
     ctx.textAlign = 'left';
   }
 
@@ -1541,19 +1618,92 @@
     $('tw-attacks').textContent = state.units.length +
       (state.attackQueue.length ? ' (+' + state.attackQueue.length + ' queued)' : '');
     var lead = pct(li);
+    if (state.phase === 'war' && prevLeader !== -1 && li !== prevLeader && lead > 1) {
+      canvasFloat(country(li).flag + ' ' + country(li).name.toUpperCase() + ' TAKES CONTROL!',
+        516, 170, country(li).color, 48);
+      TikLive.audio.chaChing();
+    }
+    if (state.phase === 'war') prevLeader = li;
     SETTINGS.countries.forEach(function (c, i) {
-      countryEls[i].meta.textContent = pct(i).toFixed(1) + '% · 👥' + state.joiners[i] +
+      shownPct[i] += (pct(i) - shownPct[i]) * 0.35;
+      if (Math.abs(pct(i) - shownPct[i]) < 0.05) shownPct[i] = pct(i);
+      countryEls[i].meta.textContent = shownPct[i].toFixed(1) + '% · 👥' + state.joiners[i] +
         ' · ⭐' + capitalsHeld(i) + (shieldLeft(i) > 0 ? ' 🛡️' : '');
       countryEls[i].fill.style.width = Math.min(100, pct(i)) + '%';
       countryEls[i].root.classList.toggle('leading',
         state.phase === 'war' && pct(i) === lead && lead > 0);
     });
     board.render(boardRows());
+    var brows = boardRows();
+    var bels = $('tw-board').querySelectorAll('.tl-lb-row');
+    brows.forEach(function (r, i) {
+      var shown = shownBoardVals[r.name];
+      if (shown == null) shown = r.value;
+      shown += (r.value - shown) * 0.4;
+      if (Math.abs(r.value - shown) < 1) shown = r.value;
+      shownBoardVals[r.name] = shown;
+      if (!bels[i]) return;
+      var vEl = bels[i].querySelector('.tl-lb-value');
+      if (vEl) vEl.textContent = TikLive.fmtNum(Math.round(shown));
+      var prev = prevBoardOrder.indexOf(r.name);
+      if (prev > i) {
+        bels[i].style.background = 'rgba(253,224,71,.45)';
+        var rk = bels[i].querySelector('.tl-lb-rank');
+        if (rk) rk.textContent = (i + 1) + '▲';
+      }
+    });
+    prevBoardOrder = brows.map(function (r) { return r.name; });
+    updateTensionAttractPrompt();
     $('tw-capitalwatch').innerHTML = state.forts.map(function (f) {
       return '<div class="tw-castle-row">⭐ ' + country(f.owner).flag + ' ' +
         TikLive.escapeHtml(country(f.owner).name) + ' — ' + Math.max(0, Math.round(f.hp)) +
         ' HP' + (shieldLeft(f.owner) > 0 ? ' 🛡️' : '') + '</div>';
     }).join('');
+  }
+  function updateTensionAttractPrompt() {
+    var msg = '';
+    if (state.phase === 'war') {
+      var ranked = SETTINGS.countries.map(function (c, i) { return i; })
+        .sort(function (a, b) { return pct(b) - pct(a); });
+      var weakFort = state.forts.filter(function (f) { return f.hp <= 25; })[0];
+      var inbound = state.units.filter(function (u) {
+        return u.kind === 'missile' || u.kind === 'orbital';
+      })[0];
+      var leftMs = state.phaseEndsAt - now();
+      if (leftMs < 8000 && leftMs > 0)
+        msg = '🥁 FINAL ' + Math.ceil(leftMs / 1000) + 's — spend every gift!';
+      else if (weakFort)
+        msg = '⭐ ' + country(weakFort.owner).flag + ' ' + country(weakFort.owner).name +
+          ' capital at ' + Math.max(0, Math.round(weakFort.hp)) + ' HP — finish it!';
+      else if (inbound)
+        msg = (inbound.kind === 'orbital' ? '🛰️ ORBITAL STRIKE' : '🚀 MISSILE') +
+          ' inbound from ' + inbound.owner + '!';
+      else if (ranked.length >= 2 && pct(ranked[0]) - pct(ranked[1]) <= 2 && pct(ranked[0]) > 2)
+        msg = '🔥 ' + country(ranked[1]).flag + ' ' + country(ranked[1]).name + ' is ' +
+          (pct(ranked[0]) - pct(ranked[1])).toFixed(1) + '% behind ' +
+          country(ranked[0]).flag + ' ' + country(ranked[0]).name + '!';
+    }
+    var tEl = $('tw-tension');
+    tEl.textContent = msg;
+    tEl.style.display = msg ? 'block' : 'none';
+    var cta = $('tw-cta');
+    if (state.phase === 'lobby') cta.innerHTML = '💬 Enlist: comment a country <b>NAME, FLAG or NUMBER</b>!';
+    else if (state.phase === 'war') cta.innerHTML = '🎁 Gifts launch attacks for YOUR country · ❤️ 100 likes = 🛡️ shield · 🔁 share = bonus squad';
+    else cta.innerHTML = '🏆 Next war soon — enlist by name, flag or number!';
+    var attract = $('tw-attract');
+    if (state.phase === 'lobby' && !Object.keys(state.teams).length) {
+      attract.style.display = 'flex';
+      if (now() - lastAttractAt > 2600) {
+        lastAttractAt = now();
+        attractStep = (attractStep + 1) % 3;
+        var lines = [['🎖️', 'Comment a country', 'name, flag or number — all enlist you'],
+          ['🎁', 'Gifts launch attacks', 'squad → tank → missile → orbital'],
+          ['⭐', 'Capture capitals', 'most territory when time ends wins']];
+        $('tw-attract-emoji').textContent = lines[attractStep][0];
+        $('tw-attract-big').textContent = lines[attractStep][1];
+        $('tw-attract-small').textContent = lines[attractStep][2];
+      }
+    } else attract.style.display = 'none';
   }
   var lastTick = now(), lastDrum = 0;
   setInterval(function () {
@@ -1589,6 +1739,7 @@
       feed.push({ text: '🤖 bot attack for ' + country(bi).flag + ' ' + country(bi).name });
     }
     // units travel; impact on arrival (frozen during ceremony)
+    if (t < hitStopUntil) state.units.forEach(function (u) { u.startAt += 66; });
     if (state.phase !== 'ceremony') {
       var arrived = [];
       state.units = state.units.filter(function (u) {

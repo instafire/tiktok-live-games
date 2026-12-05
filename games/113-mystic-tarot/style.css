@@ -136,3 +136,27 @@
 #mt-cards.vip .mt-card-slot { max-width: 166px; }
 #mt-cards.vip .mt-card-emoji { font-size: 60px; }
 #mt-cards.vip .mt-card-name { font-size: 24px; }
+
+/* Pass 2 */
+.mt-hud-v { transition: transform .18s ease; display: inline-block; }
+.mt-card-slot.just-flipped .mt-card-inner { animation: mt-flip-in .85s cubic-bezier(.3,1.35,.45,1); }
+@keyframes mt-flip-in {
+  0% { transform: rotateY(0deg) scale(1); }
+  45% { transform: rotateY(96deg) scale(1.1, .94); }
+  72% { transform: rotateY(196deg) scale(1.04, 1.03); }
+  100% { transform: rotateY(180deg) scale(1); }
+}
+.mt-card-slot.next-card .mt-card { animation: mt-next-tremble .5s ease-in-out infinite alternate; }
+.mt-card-slot.next-card .mt-card-back { box-shadow: 0 0 46px rgba(253,230,138,.95), inset 0 0 0 6px rgba(212,175,55,.5), 0 14px 34px rgba(0,0,0,.6); }
+@keyframes mt-next-tremble { from { transform: rotate(-1.6deg) translateY(0); } to { transform: rotate(1.6deg) translateY(-7px); } }
+.mt-queue-row { transition: background .4s ease, transform .3s ease; }
+#mt-tension { position: absolute; top: 74px; left: 50%; transform: translateX(-50%); z-index: 11; width: 92%; text-align: center; font-size: 30px; font-weight: 900; color: #451a03; background: linear-gradient(180deg,#fde68a,#f59e0b); border: 3px solid #fffbeb; border-radius: 16px; padding: 9px 16px; box-shadow: 0 10px 28px rgba(0,0,0,.5); animation: mt-tension-pulse .55s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes mt-tension-pulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.025); } }
+#mt-attract { position: absolute; inset: 130px 50px 200px; z-index: 9; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+#mt-attract-emoji { font-size: 138px; line-height: 1.05; filter: drop-shadow(0 12px 22px rgba(0,0,0,.65)); animation: mt-attract-bob 1.7s ease-in-out infinite alternate; }
+@keyframes mt-attract-bob { from { transform: translateY(-8px) rotate(-3deg); } to { transform: translateY(10px) rotate(3deg); } }
+#mt-attract-big { font-size: 60px; font-weight: 900; color: #fff; text-shadow: 0 4px 0 rgba(59,7,100,.9), 0 0 34px rgba(167,139,250,.95); }
+#mt-attract-small { font-size: 33px; font-weight: 800; color: #e9d5ff; text-shadow: 0 2px 0 rgba(30,5,51,.9); margin-top: 8px; }
+#mt-verdict-recap { font-size: 27px; font-weight: 800; color: #451a03; background: rgba(255,251,235,.92); border-radius: 14px; padding: 10px 20px; margin-top: 14px; }
+#mt-cta { animation: mt-cta-pulse 1.9s ease-in-out infinite alternate; }
+@keyframes mt-cta-pulse { from { filter: brightness(1); } to { filter: brightness(1.1); } }

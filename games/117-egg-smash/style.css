@@ -84,3 +84,17 @@
 #es-ceremony-stand { font-size: 27px; padding: 12px 28px; margin-top: 16px; }
 #es-ceremony { background: radial-gradient(ellipse at 50% 30%, rgba(254,243,199,.68), rgba(110,40,8,.9) 84%); }
 #es-ceremony-sub { background: rgba(69,26,3,.72); border-radius: 14px; padding: 6px 22px; }
+
+/* Pass 2 */
+#es-hp { font-size: 38px; }
+#es-tension { position: absolute; top: 74px; left: 50%; transform: translateX(-50%); z-index: 11; width: 92%; text-align: center; font-size: 31px; font-weight: 900; color: #fff; background: linear-gradient(180deg,#b91c1c,#7f1d1d); border: 3px solid #fecaca; border-radius: 16px; padding: 9px 16px; box-shadow: 0 10px 28px rgba(0,0,0,.55); animation: es-tension-pulse .5s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes es-tension-pulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.025); } }
+#es-attract { position: absolute; left: 50px; right: 50px; bottom: 190px; z-index: 9; flex-direction: column; align-items: center; text-align: center; pointer-events: none; }
+#es-attract-emoji { font-size: 96px; line-height: 1.05; filter: drop-shadow(0 12px 20px rgba(0,0,0,.65)); animation: es-attract-bob 1.6s ease-in-out infinite alternate; }
+@keyframes es-attract-bob { from { transform: translateY(-8px) rotate(-3deg); } to { transform: translateY(10px) rotate(3deg); } }
+#es-attract-big { font-size: 58px; font-weight: 900; color: #fff; text-shadow: 0 4px 0 rgba(69,26,3,.9), 0 0 34px rgba(245,158,11,.9); }
+#es-attract-small { font-size: 32px; font-weight: 800; color: #fde68a; text-shadow: 0 2px 0 rgba(69,26,3,.9); margin-top: 6px; }
+#es-ceremony-recap { font-size: 27px; font-weight: 800; color: #451a03; background: rgba(254,243,199,.95); border-radius: 14px; padding: 10px 20px; margin-top: 14px; }
+#es-cta { animation: es-cta-pulse 1.8s ease-in-out infinite alternate; }
+@keyframes es-cta-pulse { from { filter: brightness(1); } to { filter: brightness(1.1); } }
+.es-col:first-child .tl-lb-row:first-child { background: rgba(253,224,71,.35); border-radius: 10px; font-weight: 900; }
