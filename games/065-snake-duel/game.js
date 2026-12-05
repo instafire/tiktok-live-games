@@ -1047,6 +1047,156 @@
     { event: { type: 'gift', viewer: { name: 'Maya', photoUrl: '' }, coins: 199 }, delayMs: 1500 }
   ];
 
+
+  // ===== PASS-2 JUICE LAYER (presentation only; mechanics untouched) =====
+  (function pass2() {
+    var CFG = {"scene": "sd-scene", "glyphs": ["🫧", "⭐", "✨", "🍎", "👑"], "idle": ["🐍", "👀", "😤", "💨"], "comboName": "🐍 FEED COMBO", "rankLabel": "👑 LEAD CHANGE!", "gift": {"small": "🍎 +10 & GROW", "medium": "🫧 ORB BURST +30", "large": "👑 GOLDEN ORB +100!"}, "endPhases": ["duel-end", "break"], "attractPhases": ["lobby"], "teach": ["💬 Comment A or B to join a snake!", "🎁 Gifts feed points + growth", "❤️ 10 likes = a food orb for your snake"], "baseFreq": 440, "decimals": 0};
+    var scene = document.getElementById(CFG.scene);
+    if (!scene) return;
+    if (getComputedStyle(scene).position === 'static') scene.style.position = 'relative';
+    function mk(cls, parent, text) { var d = document.createElement('div'); d.className = cls; if (text) d.textContent = text; (parent || scene).appendChild(d); return d; }
+    ['p2-amb-far', 'p2-amb-near'].forEach(function (cls, layer) {
+      var amb = mk('p2-amb ' + cls);
+      for (var i = 0; i < 9; i++) {
+        var s = document.createElement('span');
+        s.textContent = CFG.glyphs[i % CFG.glyphs.length];
+        s.style.left = ((i * 73 + layer * 31) % 100) + '%';
+        s.style.top = ((i * 37 + layer * 53) % 92) + '%';
+        s.style.fontSize = (layer ? 30 + (i % 3) * 12 : 20 + (i % 3) * 8) + 'px';
+        s.style.animationDelay = (-i * 1.7) + 's';
+        amb.appendChild(s);
+      }
+    });
+    var root = mk('p2-root');
+    var hero = mk('p2-hero', root);
+    var heroMain = mk('p2-hero-main', hero), heroNum = mk('p2-hero-num', hero), heroSub = mk('p2-hero-sub', hero);
+    var comboEl = mk('p2-combo', root), attractEl = mk('p2-attract', root);
+    var muteBtn = document.createElement('button'); muteBtn.className = 'p2-mute'; muteBtn.type = 'button';
+    function muteLabel() { muteBtn.textContent = TikLive.audio.isMuted() ? '🔇' : '🔊'; muteBtn.title = TikLive.audio.isMuted() ? 'Unmute SFX' : 'Mute SFX'; }
+    muteBtn.addEventListener('click', function () { TikLive.audio.setMuted(!TikLive.audio.isMuted()); muteLabel(); if (!TikLive.audio.isMuted()) TikLive.audio.pop(); });
+    muteLabel(); root.appendChild(muteBtn);
+    var lastEventAt = Date.now(), combo = 0, comboTimer = 0, bestCombo = 0;
+    var shownNum = null, targetNum = 0, lastKey = null, lastRankFx = 0, lastPhase = state.phase, teachIdx = 0, lastTeachAt = 0, lastLikeFx = 0;
+    function sfx(tier) {
+      var f = CFG.baseFreq, steps = tier === 'large' ? [1, 1.25, 1.5, 2, 2.5] : tier === 'medium' ? [1, 1.5, 2] : [1.5];
+      steps.forEach(function (m, i) { setTimeout(function () { TikLive.audio.beep(Math.round(f * m), tier === 'large' ? 240 : 150); }, i * 85); });
+      if (tier === 'large') setTimeout(function () { TikLive.audio.thud(); }, 60);
+    }
+    function burst(n, xPct, yPct, power) {
+      for (var i = 0; i < n && root.childElementCount < 55; i++) {
+        var p = mk('p2-part', root, CFG.glyphs[Math.floor(Math.random() * CFG.glyphs.length)]);
+        var ang = Math.random() * Math.PI * 2, dist = (60 + Math.random() * 190) * power;
+        var dx = Math.cos(ang) * dist, up = -Math.abs(Math.sin(ang)) * dist - 70 * power, fall = 260 + Math.random() * 320;
+        p.style.left = xPct + '%'; p.style.top = yPct + '%';
+        p.style.fontSize = (22 + Math.random() * 30 * power) + 'px';
+        var anim = p.animate([
+          { transform: 'translate(-50%,-50%) scale(.4) rotate(0deg)', opacity: 1 },
+          { transform: 'translate(calc(-50% + ' + dx * .7 + 'px), calc(-50% + ' + up + 'px)) scale(1.15) rotate(' + (Math.random() * 220 - 110) + 'deg)', opacity: 1, offset: .38 },
+          { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + (up + fall) + 'px)) scale(.8) rotate(' + (Math.random() * 420 - 210) + 'deg)', opacity: 0 }
+        ], { duration: 950 + Math.random() * 750, easing: 'cubic-bezier(.17,.67,.35,1)' });
+        anim.onfinish = (function (el) { return function () { el.remove(); }; })(p);
+      }
+    }
+    function floatText(text, xPct, yPct, big) {
+      var el = mk('p2-float' + (big ? ' p2-float-big' : ''), root, text);
+      el.style.left = xPct + '%'; el.style.top = yPct + '%';
+      var anim = el.animate([
+        { transform: 'translate(-50%,-50%) scale(.6)', opacity: 0 },
+        { transform: 'translate(-50%,-90%) scale(1.12)', opacity: 1, offset: .22 },
+        { transform: 'translate(-50%,-190%) scale(1)', opacity: 1, offset: .7 },
+        { transform: 'translate(-50%,-260%) scale(.96)', opacity: 0 }
+      ], { duration: big ? 2100 : 1600, easing: 'ease-out' });
+      anim.onfinish = function () { el.remove(); };
+    }
+    function shake(power) {
+      scene.animate([
+        { transform: 'translate(0,0)' }, { transform: 'translate(' + -9 * power + 'px,' + 5 * power + 'px)' },
+        { transform: 'translate(' + 8 * power + 'px,' + -6 * power + 'px)' }, { transform: 'translate(' + -5 * power + 'px,' + -3 * power + 'px)' },
+        { transform: 'translate(0,0)' }
+      ], { duration: 420, easing: 'ease-out' });
+    }
+    function squash(el, amt) {
+      if (!el) return;
+      var pre = el === hero ? 'translateX(-50%) ' : '';
+      el.animate([
+        { transform: pre + 'scale(1,1)' },
+        { transform: pre + 'scale(' + (1 + amt) + ',' + (1 - amt) + ')' },
+        { transform: pre + 'scale(' + (1 - amt * .6) + ',' + (1 + amt * .8) + ')' },
+        { transform: pre + 'scale(1,1)' }
+      ], { duration: 460, easing: 'ease-out' });
+    }
+    function bumpCombo() {
+      combo++; bestCombo = Math.max(bestCombo, combo);
+      clearTimeout(comboTimer);
+      comboTimer = setTimeout(function () { combo = 0; comboEl.classList.remove('p2-show'); }, 4500);
+      if (combo >= 3) {
+        comboEl.textContent = CFG.comboName + ' ×' + combo;
+        comboEl.classList.add('p2-show'); squash(comboEl, .16);
+        if (combo === 5 || combo === 10 || combo === 20) { floatText(CFG.comboName + ' ×' + combo + '!', 50, 38, true); burst(16, 50, 40, 1.1); sfx('medium'); }
+      }
+    }
+    TikLive.on('*', function (ev) {
+      lastEventAt = Date.now();
+      var x = 22 + Math.random() * 56;
+      if (ev.type === 'gift') {
+        var tier = ev.tier || TikLive.tier(ev.coins);
+        bumpCombo(); sfx(tier); squash(hero, tier === 'large' ? .14 : .08);
+        var label = CFG.gift[tier] + ' ' + ev.viewer.name;
+        setTimeout(function () {
+          floatText(label, x, 46, tier !== 'small');
+          burst(tier === 'large' ? 34 : tier === 'medium' ? 20 : 10, x, 48, tier === 'large' ? 1.5 : tier === 'medium' ? 1.1 : .75);
+          if (tier === 'large') shake(1.4); else if (tier === 'medium') shake(.6);
+        }, tier === 'small' ? 60 : 190);
+      } else if (ev.type === 'like') {
+        bumpCombo();
+        if (Date.now() - lastLikeFx > 1100) { lastLikeFx = Date.now(); floatText('❤️ +' + (ev.count || 1), x, 62, false); burst(5, x, 64, .55); TikLive.audio.beep(CFG.baseFreq * 2, 70); }
+      } else if (ev.type === 'comment') {
+        bumpCombo(); floatText(CFG.idle[Math.floor(Math.random() * CFG.idle.length)], x, 58, false);
+      } else if (ev.type === 'follow' || ev.type === 'share' || ev.type === 'join') {
+        bumpCombo(); floatText((ev.type === 'share' ? '🔁 ' : ev.type === 'follow' ? '➕ ' : '👋 ') + ev.viewer.name, x, 54, false);
+        burst(8, x, 56, .7); sfx('small');
+      }
+    });
+    function heroInfo() { var a=state.scores.A,b=state.scores.B,lead=a>=b?'A':'B',c=country(lead),gap=Math.abs(a-b);
+    if(state.phase==='duel-end')return{main:'🏆 '+c.flag+' '+c.name+' WINS THE DUEL',num:Math.max(a,b),unit:' pts',sub:'duel wins '+state.wins.A+' — '+state.wins.B+' · comment A or B for the rematch',key:'end'+lead};
+    var sub=gap===0?'⚖️ DEAD TIED — next orb takes the lead!':'leads by '+gap+' pts · wins '+state.wins.A+' — '+state.wins.B;
+    if(state.phase==='sudden-death')sub='⚡ SUDDEN DEATH — golden orb decides!';
+    else if(gap>0&&gap<=10)sub='🔥 Only '+gap+' pts in it — one gift flips this!';
+    return{main:c.flag+' '+c.name+' ('+lead+') '+a+'—'+b,num:Math.max(a,b),unit:' pts',sub:sub,key:lead,hot:gap<=10||state.phase==='sudden-death'}; }
+    setInterval(function () {
+      var info; try { info = heroInfo(); } catch (e) { info = null; }
+      if (info) {
+        heroMain.textContent = info.main;
+        heroSub.textContent = info.sub || '';
+        hero.classList.toggle('p2-hot', !!info.hot);
+        targetNum = Number(info.num) || 0;
+        if (shownNum === null || info.key === 'none') shownNum = targetNum;
+        shownNum += (targetNum - shownNum) * .55;
+        if (Math.abs(targetNum - shownNum) < .05) shownNum = targetNum;
+        heroNum.textContent = shownNum.toFixed(CFG.decimals) + (info.unit || '');
+        if (info.key && lastKey && info.key !== lastKey && Date.now() - lastRankFx > 4000 && CFG.endPhases.indexOf(state.phase) === -1) { lastRankFx = Date.now();
+          floatText(CFG.rankLabel + ' ' + info.main, 50, 30, true); burst(18, 50, 34, 1.15); sfx('medium'); squash(hero, .12);
+        }
+        if (info.key) lastKey = info.key;
+      }
+      if (state.phase !== lastPhase) {
+        if (CFG.endPhases.indexOf(state.phase) !== -1) {
+          burst(42, 50, 30, 1.6); setTimeout(function () { burst(30, 26, 42, 1.25); burst(30, 74, 42, 1.25); }, 320);
+          if (bestCombo >= 5) floatText('Best ' + CFG.comboName + ' ×' + bestCombo, 50, 66, true);
+          squash(hero, .15);
+        }
+        lastPhase = state.phase;
+      }
+      var idleMs = Date.now() - lastEventAt;
+      var attract = idleMs > 9000 || CFG.attractPhases.indexOf(state.phase) !== -1;
+      if (attract) {
+        if (Date.now() - lastTeachAt > 3400) { lastTeachAt = Date.now(); attractEl.textContent = CFG.teach[teachIdx++ % CFG.teach.length]; }
+        attractEl.classList.add('p2-show');
+      } else attractEl.classList.remove('p2-show');
+      if (idleMs > 7000 && Math.random() < .16) floatText(CFG.idle[Math.floor(Math.random() * CFG.idle.length)], 15 + Math.random() * 70, 66, false);
+    }, 150);
+  })();
+
   TikLive.registerGame(SETTINGS.gameId, {
     settings: SETTINGS,
     getState: function () {
