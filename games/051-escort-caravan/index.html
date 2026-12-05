@@ -12,6 +12,7 @@
 <div id="stage">
   <div id="ec-header">
     <div id="ec-title">🛡️ ESCORT CARAVAN 🏹</div>
+    <div id="ec-subtitle">Guards, get the treasure carts to the town gate — bandits, loot them first!</div>
     <div id="ec-hud">
       <div class="ec-hud-box"><span class="ec-hud-k">🚩 RUN</span><span id="ec-run" class="ec-hud-v">1</span></div>
       <div class="ec-hud-box"><span class="ec-hud-k">🏰 TO GATE</span><span id="ec-distance" class="ec-hud-v">100%</span></div>
@@ -21,38 +22,51 @@
     <div id="ec-cart-bars"></div>
   </div>
 
-  <div id="ec-road-wrap">
-    <div id="ec-side-meter-guard" class="ec-side-meter"><span class="ec-meter-label">🛡️ GUARDS</span><div class="ec-meter-track"><div id="ec-guard-fill" class="ec-meter-fill"></div></div><span id="ec-guard-score" class="ec-meter-score">0</span></div>
-    <div id="ec-scene">
+  <div id="ec-scene">
+    <canvas id="ec-canvas" width="1032" height="1000"></canvas>
+    <div id="ec-legacy" aria-hidden="true">
+      <div id="ec-side-meter-guard" class="ec-side-meter"><span class="ec-meter-label">🛡️ GUARDS</span><div class="ec-meter-track"><div id="ec-guard-fill" class="ec-meter-fill"></div></div><span id="ec-guard-score" class="ec-meter-score">0</span></div>
       <div id="ec-gate">🏰<span>TOWN GATE</span></div>
       <div id="ec-trees"></div>
       <div id="ec-road"></div>
       <div id="ec-guards" class="ec-flank"></div>
       <div id="ec-bandits" class="ec-flank"></div>
       <div id="ec-caravan"></div>
-      <div id="ec-banner" class="hidden"></div>
-      <div id="ec-results" class="hidden">
+      <div id="ec-side-meter-bandit" class="ec-side-meter"><span class="ec-meter-label">🏹 BANDITS</span><div class="ec-meter-track"><div id="ec-bandit-fill" class="ec-meter-fill"></div></div><span id="ec-bandit-score" class="ec-meter-score">0</span></div>
+    </div>
+    <div id="ec-banner" class="hidden"></div>
+    <div id="ec-results" class="hidden">
+      <div id="ec-results-card">
         <div id="ec-results-emoji">🏰</div>
         <div id="ec-results-title">CARAVAN ARRIVED!</div>
         <div id="ec-results-sub"></div>
       </div>
-      <div id="ec-fx"></div>
     </div>
-    <div id="ec-side-meter-bandit" class="ec-side-meter"><span class="ec-meter-label">🏹 BANDITS</span><div class="ec-meter-track"><div id="ec-bandit-fill" class="ec-meter-fill"></div></div><span id="ec-bandit-score" class="ec-meter-score">0</span></div>
+    <div id="ec-fx"></div>
   </div>
 
   <div id="ec-mid">
-    <div id="ec-tops">
-      <div class="ec-top-box" id="ec-top-guard"><span class="ec-top-k">🛡️ TOP GUARD</span><span class="ec-top-v">—</span></div>
-      <div class="ec-top-box" id="ec-top-bandit"><span class="ec-top-k">🏹 TOP BANDIT</span><span class="ec-top-v">—</span></div>
+    <div id="ec-left">
+      <div id="ec-tops">
+        <div class="ec-top-box" id="ec-top-guard"><span class="ec-top-k">🛡️ TOP GUARD</span><span class="ec-top-v">—</span></div>
+        <div class="ec-top-box" id="ec-top-bandit"><span class="ec-top-k">🏹 TOP BANDIT</span><span class="ec-top-v">—</span></div>
+      </div>
+      <div class="ec-section-title">🏆 TOP ESCORTS &amp; AMBUSHERS</div>
+      <div id="ec-leaderboard"></div>
     </div>
-    <div class="ec-section-title">🏆 TOP ESCORTS &amp; AMBUSHERS</div>
-    <div id="ec-leaderboard"></div>
-    <div id="ec-feed"></div>
+    <div id="ec-right">
+      <div class="ec-section-title">🐴 CARAVAN FEED</div>
+      <div id="ec-feed"></div>
+      <div class="ec-legend">
+        <div class="ec-legend-row"><span>🎁 Guards</span><span>repair + shield</span></div>
+        <div class="ec-legend-row"><span>🎁 Bandits</span><span>arrows · ambush</span></div>
+        <div class="ec-legend-row"><span>🔁 Share · ➕ Follow</span><span>+20 / pick ×2</span></div>
+      </div>
+    </div>
   </div>
 
   <div id="ec-bottom">
-    <div id="ec-cta">💬 Comment <b>GUARD</b> or <b>1</b> to protect the carts &nbsp;•&nbsp; Comment <b>BANDIT</b> or <b>2</b> to ambush them &nbsp;•&nbsp; ❤️ 50 likes = 10 side points &nbsp;•&nbsp; 🎁 Gifts repair (guards) or damage (bandits) &nbsp;•&nbsp; 🔁 Share +20 &nbsp;•&nbsp; ➕ Follow = first pick counts double</div>
+    <div id="ec-cta">💬 Comment <b>GUARD</b> or <b>1</b> to protect the carts &nbsp;•&nbsp; Comment <b>BANDIT</b> or <b>2</b> to ambush them &nbsp;•&nbsp; ❤️ 50 likes = 10 side points</div>
   </div>
 </div>
 <script src="../../engine/tiklive.js"></script>

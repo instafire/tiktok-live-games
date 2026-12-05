@@ -12,6 +12,7 @@
 <div id="stage">
   <div id="pc-header">
     <div id="pc-title">🐱 POP-UP CAFÉ ☕</div>
+    <div id="pc-subtitle">Comment to sit down — order a latte, pet the cats, grow the café!</div>
     <div id="pc-hud">
       <div class="pc-hud-box"><span class="pc-hud-k">🏠 CAFÉ</span><span id="pc-stage" class="pc-hud-v">Kiosk</span></div>
       <div class="pc-hud-box"><span class="pc-hud-k">🧾 SERVED</span><span id="pc-served" class="pc-hud-v">0</span></div>
@@ -24,21 +25,26 @@
   </div>
 
   <div id="pc-cafe">
-    <div id="pc-counter">
-      <span class="pc-lamp">🪴</span>
-      <span id="pc-display">🧁 🍰 🥐 🍩 🧋</span>
-      <span id="pc-counter-sign">— COUNTER · order by commenting a menu item —</span>
-      <span class="pc-lamp">💡</span>
+    <canvas id="pc-canvas" width="1032" height="900"></canvas>
+    <div id="pc-legacy" aria-hidden="true">
+      <div id="pc-counter">
+        <span class="pc-lamp">🪴</span>
+        <span id="pc-display">🧁 🍰 🥐 🍩 🧋</span>
+        <span id="pc-counter-sign">— COUNTER · order by commenting a menu item —</span>
+        <span class="pc-lamp">💡</span>
+      </div>
+      <div id="pc-helpers"></div>
+      <div id="pc-tables"></div>
+      <div id="pc-cats"></div>
+      <div id="pc-fx"></div>
     </div>
-    <div id="pc-helpers"></div>
-    <div id="pc-tables"></div>
-    <div id="pc-cats"></div>
     <div id="pc-banner" class="hidden">
-      <div id="pc-banner-emoji">🏠</div>
-      <div id="pc-banner-title">CAFÉ GREW!</div>
-      <div id="pc-banner-sub"></div>
+      <div id="pc-banner-card">
+        <div id="pc-banner-emoji">🏠</div>
+        <div id="pc-banner-title">CAFÉ GREW!</div>
+        <div id="pc-banner-sub"></div>
+      </div>
     </div>
-    <div id="pc-fx"></div>
   </div>
 
   <div id="pc-mid">
@@ -53,13 +59,14 @@
       <div id="pc-side-col">
         <div class="pc-col-title">💛 TOP REGULARS</div>
         <div id="pc-leaderboard"></div>
+        <div class="pc-col-title">🐾 CAFÉ FEED</div>
+        <div id="pc-feed"></div>
       </div>
     </div>
-    <div id="pc-feed"></div>
   </div>
 
   <div id="pc-bottom">
-    <div id="pc-cta">💬 Any comment = walk in &amp; sit down &nbsp;•&nbsp; ☕ Comment <b>latte / cake / matcha / croissant</b> = order &nbsp;•&nbsp; 👩‍🍳 <b>help</b> = apron on, serve 25% faster &nbsp;•&nbsp; 🐱 <b>pet Miso</b> (or Pepper, Mochi, Biscuit) &nbsp;•&nbsp; ❤️ 20 likes = a cat purrs &nbsp;•&nbsp; 🎁 Small = priority order · Medium = cat treat + new menu item · Large = café upgrade + cat trick &nbsp;•&nbsp; 🔁 Share brings a guest &nbsp;•&nbsp; ➕ Follow = cat on your lap</div>
+    <div id="pc-cta">💬 Any comment = walk in &amp; sit down &nbsp;•&nbsp; ☕ Comment <b>latte / cake / matcha</b> = order &nbsp;•&nbsp; 👩‍🍳 <b>help</b> = apron on &nbsp;•&nbsp; 🐱 <b>pet Miso</b> (Pepper, Mochi, Biscuit) &nbsp;•&nbsp; ➕ Follow = cat on your lap</div>
   </div>
 </div>
 <script src="../../engine/tiklive.js"></script>

@@ -112,9 +112,14 @@ the encore trigger.
 ## Deviation from the prompt
 
 The prompt recommends Unity/Godot for a 3D crowd with camera pans and
-tracking shots. This build is a **CSS/emoji stand-in**: an LED screen
-with the current song, a bouncing emoji band, sweeping spotlight
-beams, a jumping photo-badge crowd, a surfer crossing the floor, and
-confetti/pyro bursts — no external assets, works fully offline. The
-hype meter is a horizontal bar under the HUD instead of the prompt's
-vertical side bar, to keep the crowd full-width.
+tracking shots. This build is a **detailed 2D canvas scene**: a night
+festival stage with truss lights, sweeping beams, an LED screen with the
+current song and equalizer, a four-piece band (guitarist, singer,
+drummer, keyboardist) with faces, outfits and idle animation, speaker
+stacks, a barrier and silhouette crowd, and every named fan drawn as a
+jumping character with hair, outfit, lightstick/phone light, glowing
+wristband and name pill — front row centred, spotlight cone on gift
+spotlights, the crowd surfer carried across raised hands, confetti,
+pyro fireworks and floating notes by hype level. No external assets,
+works fully offline. The hype meter is a horizontal bar under the HUD
+instead of the prompt's vertical side bar, to keep the crowd full-width.

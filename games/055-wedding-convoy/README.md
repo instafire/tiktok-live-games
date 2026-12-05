@@ -88,7 +88,13 @@ finale.
 ## Deviation from the prompt
 
 The prompt recommends stylised 3D (Unity/Godot) with a tracking
-camera. This build is a **CSS/emoji stand-in**: vertical road with
-scrolling city edges, bride-and-groom lead car, photo-badge cars
-with name plates — no external assets, works fully offline. Horn
+camera. This build is **original canvas art**: a sunny scrolling
+city street (shops, church, houses, lamps, bunting) with the bride
+and groom waving from a white flower-garlanded convertible (veil,
+tiara, bouquet, trailing cans, JUST MARRIED plate) and every viewer
+in a detailed car — sedan/taxi/SUV/pickup/sports by name hash, with
+driver and passenger faces, waving arms, spinning wheels and name
+plates; decorated cars get ribbons and balloons. Confetti, petals,
+hearts, honk notes and fireworks react to gifts, likes and the
+reception finale. No external assets, works fully offline. Horn
 melodies/music are the engine's synth beeps and fanfare.

@@ -12,6 +12,7 @@
 <div id="stage">
   <div id="lc-header">
     <div id="lc-title">🎸 LIVE CONCERT 🎤</div>
+    <div id="lc-subtitle">Comment to join the crowd — high hype earns an ENCORE!</div>
     <div id="lc-hud">
       <div class="lc-hud-box"><span class="lc-hud-k">🔥 HYPE</span><span id="lc-hype" class="lc-hud-v">35%</span></div>
       <div class="lc-hud-box"><span class="lc-hud-k">🎵 SONG</span><span id="lc-song-num" class="lc-hud-v">1 / 3</span></div>
@@ -23,42 +24,56 @@
   </div>
 
   <div id="lc-venue">
-    <div id="lc-stage-area">
-      <div class="lc-beam lc-beam-l"></div>
-      <div class="lc-beam lc-beam-r"></div>
-      <div id="lc-led">
-        <div id="lc-led-song">🎵 Neon Skyline</div>
-        <div id="lc-led-sub">Set 1 · Song 1 · 0:04 left</div>
+    <canvas id="lc-canvas" width="1032" height="1000"></canvas>
+    <div id="lc-legacy" aria-hidden="true">
+      <div id="lc-stage-area">
+        <div class="lc-beam lc-beam-l"></div>
+        <div class="lc-beam lc-beam-r"></div>
+        <div id="lc-led">
+          <div id="lc-led-song">🎵 Neon Skyline</div>
+          <div id="lc-led-sub">Set 1 · Song 1 · 0:04 left</div>
+        </div>
+        <div id="lc-band"><span>🎸</span><span class="lc-singer">🎤</span><span>🥁</span><span>🎹</span></div>
+        <div class="lc-speaker lc-speaker-l">🔊</div>
+        <div class="lc-speaker lc-speaker-r">🔊</div>
       </div>
-      <div id="lc-band"><span>🎸</span><span class="lc-singer">🎤</span><span>🥁</span><span>🎹</span></div>
-      <div class="lc-speaker lc-speaker-l">🔊</div>
-      <div class="lc-speaker lc-speaker-r">🔊</div>
-    </div>
-    <div id="lc-crowd-label">— THE CROWD · jumping on the beat —</div>
-    <div id="lc-crowd-floor"></div>
-    <div id="lc-surfer" class="hidden">
-      <div id="lc-surfer-avatar"></div>
-      <div id="lc-surfer-name">🏄 CROWD SURF!</div>
+      <div id="lc-crowd-label">— THE CROWD · jumping on the beat —</div>
+      <div id="lc-crowd-floor"></div>
+      <div id="lc-surfer" class="hidden">
+        <div id="lc-surfer-avatar"></div>
+        <div id="lc-surfer-name">🏄 CROWD SURF!</div>
+      </div>
+      <div id="lc-fx"></div>
     </div>
     <div id="lc-banner" class="hidden">
-      <div id="lc-banner-emoji">🌟</div>
-      <div id="lc-banner-title">FAN OF THE SONG</div>
-      <div id="lc-banner-sub"></div>
+      <div id="lc-banner-card">
+        <div id="lc-banner-emoji">🌟</div>
+        <div id="lc-banner-title">FAN OF THE SONG</div>
+        <div id="lc-banner-sub"></div>
+      </div>
     </div>
-    <div id="lc-fx"></div>
   </div>
 
   <div id="lc-mid">
-    <div id="lc-fan-title">🌟 FAN OF THE SONG: <span id="lc-fan-song">— not crowned yet —</span></div>
-    <div id="lc-lb-title">🎁 TOP CONTRIBUTORS THIS SET</div>
-    <div id="lc-leaderboard"></div>
-    <div id="lc-roster-title">👥 CROWD LIST</div>
-    <div id="lc-roster">No fans yet — comment to join the crowd!</div>
-    <div id="lc-feed"></div>
+    <div id="lc-left">
+      <div id="lc-fan-title">🌟 FAN OF THE SONG: <span id="lc-fan-song">— not crowned yet —</span></div>
+      <div id="lc-lb-title">🎁 TOP CONTRIBUTORS THIS SET</div>
+      <div id="lc-leaderboard"></div>
+    </div>
+    <div id="lc-right">
+      <div id="lc-roster-title">👥 CROWD LIST</div>
+      <div id="lc-roster">No fans yet — comment to join the crowd!</div>
+      <div id="lc-feed-title">🎤 SHOW FEED</div>
+      <div id="lc-feed"></div>
+      <div class="lc-legend">
+        <div class="lc-legend-row"><span>🎁 Gifts</span><span>phone → spotlight → pyro</span></div>
+        <div class="lc-legend-row"><span>🔁 Share / ➕ Follow</span><span>+5% hype / front row</span></div>
+      </div>
+    </div>
   </div>
 
   <div id="lc-bottom">
-    <div id="lc-cta">💬 Any comment = join the crowd &nbsp;•&nbsp; 🏄 Comment <b>surf</b> = crowd-surf queue &nbsp;•&nbsp; ❤️ 25 likes = +1% hype &nbsp;•&nbsp; 🎁 Small = phone light · Medium = spotlight + confetti · Large = crowd surf + pyro &nbsp;•&nbsp; 🔁 Share +5% hype &nbsp;•&nbsp; ➕ Follow = front row + glowing wristband &nbsp;•&nbsp; 🔥 High hype at set end = ENCORE!</div>
+    <div id="lc-cta">💬 Any comment = join the crowd &nbsp;•&nbsp; 🏄 Comment <b>surf</b> = crowd-surf queue &nbsp;•&nbsp; ❤️ 25 likes = +1% hype &nbsp;•&nbsp; 🔥 High hype at set end = ENCORE!</div>
   </div>
 </div>
 <script src="../../engine/tiklive.js"></script>

@@ -12,6 +12,7 @@
 <div id="stage">
   <div id="pw-header">
     <div id="pw-title">🎨 PAINT WALL 🧱</div>
+    <div id="pw-subtitle">A graffiti wall at dusk — gift to get your name sprayed, bigger gift, bolder style!</div>
     <div id="pw-hud">
       <div class="pw-hud-box"><span class="pw-hud-k">🖌️ PAINTED</span><span id="pw-painted" class="pw-hud-v">0</span></div>
       <div class="pw-hud-box"><span class="pw-hud-k">🧱 WALL</span><span id="pw-wall-num" class="pw-hud-v">#1</span></div>
@@ -22,33 +23,49 @@
   </div>
 
   <div id="pw-scene">
-    <div id="pw-skyline">🌆 🏙️ 🌆</div>
-    <div id="pw-wall">
-      <div id="pw-pieces"></div>
-      <div id="pw-doodles"><span>✦ house doodle 🤖</span><span>♡ street crew 🤖</span><span>★ dusk crew 🤖</span></div>
-      <div id="pw-splatters"></div>
+    <canvas id="pw-canvas" width="1032" height="1008"></canvas>
+    <div id="pw-legacy" aria-hidden="true">
+      <div id="pw-skyline">🌆 🏙️ 🌆</div>
+      <div id="pw-wall">
+        <div id="pw-pieces"></div>
+        <div id="pw-doodles"><span>✦ house doodle 🤖</span><span>♡ street crew 🤖</span><span>★ dusk crew 🤖</span></div>
+        <div id="pw-splatters"></div>
+      </div>
+      <div id="pw-artist"><div id="pw-artist-emoji">🧑‍🎨</div><div id="pw-spray">💨</div><div id="pw-scaffold">🪜</div></div>
+      <div id="pw-cans"></div>
+      <div id="pw-fx"></div>
     </div>
-    <div id="pw-artist"><div id="pw-artist-emoji">🧑‍🎨</div><div id="pw-spray">💨</div><div id="pw-scaffold">🪜</div></div>
     <div id="pw-current">🎨 Artist is warming up the cans…</div>
-    <div id="pw-cans"></div>
     <div id="pw-showcase" class="hidden">
-      <div id="pw-show-emoji">📸✨</div>
-      <div id="pw-show-title">WALL COMPLETE!</div>
-      <div id="pw-show-sub"></div>
+      <div id="pw-show-card">
+        <div id="pw-show-emoji">📸✨</div>
+        <div id="pw-show-title">WALL COMPLETE!</div>
+        <div id="pw-show-sub"></div>
+      </div>
     </div>
-    <div id="pw-fx"></div>
   </div>
 
   <div id="pw-mid">
-    <div class="pw-panel-title">⏳ WAITING TO BE PAINTED <span class="pw-dim">(gifts jump the queue!)</span></div>
-    <div id="pw-queue-list">Nobody waiting — comment to get in line!</div>
-    <div class="pw-panel-title">🏆 TOP GIFTERS THIS WALL</div>
-    <div id="pw-leaderboard"></div>
-    <div id="pw-feed"></div>
+    <div id="pw-left">
+      <div class="pw-panel-title">⏳ WAITING TO BE PAINTED <span class="pw-dim">(gifts jump the queue!)</span></div>
+      <div id="pw-queue-list">Nobody waiting — comment to get in line!</div>
+      <div class="pw-panel-title">🏆 TOP GIFTERS THIS WALL</div>
+      <div id="pw-leaderboard"></div>
+    </div>
+    <div id="pw-right">
+      <div class="pw-panel-title">🧱 WALL FEED</div>
+      <div id="pw-feed"></div>
+      <div class="pw-legend">
+        <div class="pw-legend-row"><span>🎁 Small</span><span>quick tag</span></div>
+        <div class="pw-legend-row"><span>🎁 Medium</span><span>bubble letters</span></div>
+        <div class="pw-legend-row"><span>🎁 Large</span><span>3D gold + sticker</span></div>
+        <div class="pw-legend-row"><span>🎁 2,000+</span><span>neon + sticker</span></div>
+      </div>
+    </div>
   </div>
 
   <div id="pw-bottom">
-    <div id="pw-cta">💬 Comment = join the paint queue &nbsp;•&nbsp; 🎁 Small gift = tag &nbsp;•&nbsp; 🎁 Medium = bubble letters &nbsp;•&nbsp; 🎁 Large = 3D GOLD &nbsp;•&nbsp; 🎁 2,000+ = NEON + photo sticker &nbsp;•&nbsp; ❤️ 100 likes = splatter &nbsp;•&nbsp; 🔁 Share = highlight &nbsp;•&nbsp; ➕ Follow = ⭐ star tag</div>
+    <div id="pw-cta">💬 Comment = join the paint queue &nbsp;•&nbsp; ❤️ 100 likes = splatter &nbsp;•&nbsp; 🔁 Share = highlight piece &nbsp;•&nbsp; ➕ Follow = ⭐ star tag &nbsp;•&nbsp; Fill the wall for the photo-moment showcase!</div>
   </div>
 </div>
 <script src="../../engine/tiklive.js"></script>

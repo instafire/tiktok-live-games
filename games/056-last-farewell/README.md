@@ -106,8 +106,16 @@ closing screen.
 ## Deviation from the prompt
 
 The prompt recommends soft, respectful 3D (Unity/Godot). This
-build is a **CSS/emoji stand-in**: dusk church and cypress trees,
-flower-covered bier, photo-badge mourners, labelled flickering
-candles, animated doves — no external assets, works fully
-offline. Brass/choir audio is the engine's low synth bells and
-hymn phrases; volume is kept low and dignified.
+build is **original canvas art**: a dusk village square with a
+stone church (glowing rose window, swinging bell, lit cross),
+cypress trees, lamplit houses and cobblestones; a flower-covered
+bier with framed portrait and corner candles; the wailing women in
+headscarves singing, a brass band (trumpet and drum), and the
+priest in white-and-gold vestments giving the blessing; and rows
+of mourners in dark formal dress with bowed heads, clasped hands,
+white flowers and flickering held candles. Placed candles are
+labelled with the gifter, doves with olive sprigs circle up on
+release, and candlelight warms the square as tribute grows. No
+external assets, works fully offline. Brass/choir audio is the
+engine's low synth bells and hymn phrases; volume is kept low and
+dignified.

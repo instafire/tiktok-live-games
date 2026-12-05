@@ -12,6 +12,7 @@
 <div id="stage">
   <div id="lf-header">
     <div id="lf-title">🕊️ LAST FAREWELL 🕯️</div>
+    <div id="lf-subtitle">A quiet tribute together — join the mourners, light a candle, release the doves.</div>
     <div id="lf-dedication"></div>
     <div id="lf-hud">
       <div class="lf-hud-box"><span class="lf-hud-k">🕯️ PHASE</span><span id="lf-phase" class="lf-hud-v lf-small">Gathering</span></div>
@@ -24,37 +25,50 @@
   </div>
 
   <div id="lf-scene">
-    <div id="lf-church-row"><span class="lf-cypress">🌲</span><span id="lf-church">⛪</span><span class="lf-cypress">🌲</span></div>
-    <div id="lf-moment">🕯️ The village gathers in quiet…</div>
-    <div id="lf-figures">
-      <span id="lf-wailing" class="lf-figure hidden">👵👵<small>wailing women sing</small></span>
-      <span id="lf-bier">💐🕯️💐<small>the flower-covered bier</small></span>
-      <span id="lf-band" class="lf-figure hidden">🎺🥁<small>brass band</small></span>
-      <span id="lf-priest" class="lf-figure hidden">🙏<small>the priest</small></span>
+    <canvas id="lf-canvas" width="1032" height="1008"></canvas>
+    <div id="lf-legacy" aria-hidden="true">
+      <div id="lf-church-row"><span class="lf-cypress">🌲</span><span id="lf-church">⛪</span><span class="lf-cypress">🌲</span></div>
+      <div id="lf-moment">🕯️ The village gathers in quiet…</div>
+      <div id="lf-figures">
+        <span id="lf-wailing" class="lf-figure hidden">👵👵<small>wailing women sing</small></span>
+        <span id="lf-bier">💐🕯️💐<small>the flower-covered bier</small></span>
+        <span id="lf-band" class="lf-figure hidden">🎺🥁<small>brass band</small></span>
+        <span id="lf-priest" class="lf-figure hidden">🙏<small>the priest</small></span>
+      </div>
+      <div id="lf-procession-label">— THE PROCESSION —</div>
+      <div id="lf-mourners-row"></div>
+      <div id="lf-candle-row"></div>
+      <div id="lf-edge"></div>
+      <div id="lf-fx"></div>
     </div>
-    <div id="lf-procession-label">— THE PROCESSION —</div>
-    <div id="lf-mourners-row"></div>
-    <div id="lf-candle-row"></div>
-    <div id="lf-edge"></div>
     <div id="lf-closing" class="hidden">
       <div id="lf-closing-emoji">🕊️🕯️🕊️</div>
       <div id="lf-closing-title">FAREWELL</div>
       <div id="lf-closing-sub"></div>
     </div>
-    <div id="lf-fx"></div>
     <button id="lf-mute" type="button">🔇 mute</button>
   </div>
 
   <div id="lf-mid">
-    <div class="lf-panel-title">🕯️ MOURNERS PRESENT</div>
-    <div id="lf-roster">The square is quiet — comment to join the mourners.</div>
-    <div class="lf-panel-title">🤍 TOP CONTRIBUTORS</div>
-    <div id="lf-leaderboard"></div>
-    <div id="lf-feed"></div>
+    <div id="lf-left">
+      <div class="lf-panel-title">🕯️ MOURNERS PRESENT</div>
+      <div id="lf-roster">The square is quiet — comment to join the mourners.</div>
+      <div class="lf-legend">
+        <div class="lf-legend-row"><span>🎁 Small</span><span>a candle placed +2</span></div>
+        <div class="lf-legend-row"><span>🎁 Medium</span><span>wailing women / band +5</span></div>
+        <div class="lf-legend-row"><span>🎁 Large</span><span>white doves +12</span></div>
+        <div class="lf-legend-row"><span>🎁 2,000+</span><span>priest's blessing +25</span></div>
+      </div>
+    </div>
+    <div id="lf-right">
+      <div class="lf-panel-title">🤍 TOP CONTRIBUTORS</div>
+      <div id="lf-leaderboard"></div>
+      <div id="lf-feed"></div>
+    </div>
   </div>
 
   <div id="lf-bottom">
-    <div id="lf-cta">💬 Comment = join the mourners &nbsp;•&nbsp; ❤️ 25 likes = +1 tribute &nbsp;•&nbsp; 🎁 Small = a candle placed &nbsp;•&nbsp; 🎁 Medium = wailing women / brass band &nbsp;•&nbsp; 🎁 Large = white doves released &nbsp;•&nbsp; 🎁 2,000+ = priest's blessing &nbsp;•&nbsp; 🔁 Share +5 &nbsp;•&nbsp; ➕ Follow = join holding a candle</div>
+    <div id="lf-cta">💬 Comment = join the mourners &nbsp;•&nbsp; ❤️ 25 likes = +1 tribute &nbsp;•&nbsp; 🔁 Share +5 &nbsp;•&nbsp; ➕ Follow = join holding a candle</div>
   </div>
 </div>
 <script src="../../engine/tiklive.js"></script>

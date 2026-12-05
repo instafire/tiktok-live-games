@@ -126,7 +126,9 @@ solo dedication, trays and a full leaderboard.
 ## Deviation from the prompt
 
 The prompt calls for realistic 3D (Unity/Godot). This build is a
-**CSS/emoji stand-in**: hanging lamps, musician badges, a patterned
-carpet, cushion rows of photo-badge guests, a rotating avatar
-dance ring for the halay/horă, and a warmth bar — no external
-assets, works fully offline.
+**canvas stand-in**: a lamplit Urfa room with arched night windows,
+tapestry and shelves, musicians playing bağlama/zurna/davul/keman/
+ney (or the Romanian set), guests seated cross-legged on cushions
+in four rows with tea tables, and a hand-in-hand halay/horă ring
+with stepping dancers, music-note/heart/confetti particles and
+reaction bubbles — original art, no external assets, fully offline.

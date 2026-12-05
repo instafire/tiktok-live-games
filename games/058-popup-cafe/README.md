@@ -126,9 +126,18 @@ from Kiosk to Small Café inside the harness window.
 ## Deviation from the prompt
 
 The prompt recommends Unity/Godot for a 3D café with camera drift and
-cat-cam close-ups. This build is a **CSS/emoji stand-in**: a counter
-with display case, photo-badge customers at tables, apron helper
-pills, four named emoji cats roaming the room, a ticket rail with
-patience timers, and heart bursts — no external assets, works fully
-offline. Gentle café music is left to the streamer's own audio; the
-engine synth covers the counter bell, serve chime and purrs.
+cat-cam close-ups. This build is a **detailed 2D canvas scene**: a cozy
+café interior with a sunny window and awning, chalk menu board that
+tracks unlocks, shelves of jars and mugs, pendant lamps, a counter with
+glass pastry display case, espresso machine with steam and a cooking
+progress bar, apron helpers in chef hats (stirring, carrying a tray,
+waving — or a bow-tied staff cat when nobody is helping), customers
+seated at round tables with order thought-bubbles, served items drawn
+on the table and a cat on followers' laps, and four individually
+coloured café cats (Miso, Pepper, Mochi, Biscuit) with ears, whiskers,
+collars and tail-wag idle animation roaming between perches, purring
+hearts and backflip tricks. Growth stages visibly redecorate the room
+(kiosk canopy → string lights → bookshelf + cat tree → chandelier +
+neon paw). No external assets, works fully offline. Gentle café music
+is left to the streamer's own audio; the engine synth covers the
+counter bell, serve chime and purrs.

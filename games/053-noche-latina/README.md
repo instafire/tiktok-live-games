@@ -101,8 +101,13 @@ sequence also proves the song-end crowning and the voted next style.
 ## Deviation from the prompt
 
 The prompt suggests 3D club-goers (Unity/Godot) with style-specific
-animation rigs and camera orbits. This build is a **CSS/emoji
-stand-in**: a neon club with disco ball, DJ booth, singer and crown
-stage, an LED-panel dance floor of photo-badge dancers animated
-per style, and a vertical energy meter — no external assets, works
-fully offline.
+animation rigs and camera orbits. This build is **original canvas
+art**: a neon Latin club (arched bottle alcoves, string lights,
+faceted disco ball with rotating beams, pulsing speaker stacks,
+palms) with a stage holding the DJ at his decks, the singer at her
+mic stand and a throne for the crowned King/Queen, plus detailed
+dancers (faces, hair, sequin dresses / guayaberas, name + points
+pills) animated per style — bachata sway, salsa spin, merengue
+march, reggaetón bounce — on a perspective LED floor, with
+spotlight cones, music notes, hearts and confetti. No external
+assets, works fully offline.

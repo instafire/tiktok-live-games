@@ -12,6 +12,7 @@
 <div id="stage">
   <div id="nl-header">
     <div id="nl-title">💃 NOCHE LATINA 🕺</div>
+    <div id="nl-subtitle">A Latin dance club all night — comment to dance, vote the next song!</div>
     <div id="nl-hud">
       <div class="nl-hud-box"><span class="nl-hud-k">🎵 NOW PLAYING</span><span id="nl-song" class="nl-hud-v">—</span></div>
       <div class="nl-hud-box"><span class="nl-hud-k" id="nl-timer-label">⏱️ SONG ENDS</span><span id="nl-timer" class="nl-hud-v">—</span></div>
@@ -19,43 +20,58 @@
       <div class="nl-hud-box"><span class="nl-hud-k">🔥 CLUB LEVEL</span><span id="nl-level" class="nl-hud-v">Warm-up</span></div>
     </div>
     <div id="nl-votes"></div>
-  </div>
-
-  <div id="nl-club-wrap">
     <div id="nl-energy">
       <span class="nl-energy-label">⚡ ENERGY</span>
       <div id="nl-energy-track"><div id="nl-energy-fill"></div></div>
       <span id="nl-energy-pct">35%</span>
     </div>
+  </div>
+
+  <div id="nl-club-wrap">
     <div id="nl-club">
-      <div id="nl-neon">✨ LA NOCHE ✨</div>
-      <div id="nl-disco">🪩</div>
-      <div id="nl-stage">
-        <div class="nl-performer" id="nl-dj"><span class="nl-performer-emoji">🎧</span><span class="nl-performer-name">DJ Noche</span></div>
-        <div class="nl-performer" id="nl-singer"><span class="nl-performer-emoji">🎤</span><span class="nl-performer-name">La Cantante</span></div>
-        <div class="nl-performer" id="nl-king"><span class="nl-performer-emoji">👑</span><span class="nl-performer-name">King/Queen — awaiting crowning</span></div>
+      <canvas id="nl-canvas" width="1032" height="1008"></canvas>
+      <div id="nl-legacy" aria-hidden="true">
+        <div id="nl-neon">✨ LA NOCHE ✨</div>
+        <div id="nl-disco">🪩</div>
+        <div id="nl-stage">
+          <div class="nl-performer" id="nl-dj"><span class="nl-performer-emoji">🎧</span><span class="nl-performer-name">DJ Noche</span></div>
+          <div class="nl-performer" id="nl-singer"><span class="nl-performer-emoji">🎤</span><span class="nl-performer-name">La Cantante</span></div>
+          <div class="nl-performer" id="nl-king"><span class="nl-performer-emoji">👑</span><span class="nl-performer-name">King/Queen — awaiting crowning</span></div>
+        </div>
+        <div id="nl-floor"></div>
+        <div id="nl-fx"></div>
       </div>
-      <div id="nl-floor"></div>
       <div id="nl-banner" class="hidden"></div>
       <div id="nl-crowning" class="hidden">
-        <div id="nl-crowning-emoji">👑</div>
-        <div id="nl-crowning-title">KING/QUEEN OF THE FLOOR!</div>
-        <div id="nl-crowning-sub"></div>
+        <div id="nl-crowning-card">
+          <div id="nl-crowning-emoji">👑</div>
+          <div id="nl-crowning-title">KING/QUEEN OF THE FLOOR!</div>
+          <div id="nl-crowning-sub"></div>
+        </div>
       </div>
-      <div id="nl-fx"></div>
     </div>
   </div>
 
   <div id="nl-mid">
-    <div class="nl-section-title">🏆 TOP CONTRIBUTORS THIS SONG — top dancer takes the crown!</div>
-    <div id="nl-leaderboard"></div>
-    <div id="nl-roster-title">🪩 ON THE FLOOR</div>
-    <div id="nl-roster">No dancers yet — comment to hit the floor!</div>
-    <div id="nl-feed"></div>
+    <div id="nl-left">
+      <div class="nl-section-title">🏆 TOP CONTRIBUTORS THIS SONG</div>
+      <div id="nl-leaderboard"></div>
+      <div id="nl-roster-title">🪩 ON THE FLOOR</div>
+      <div id="nl-roster">No dancers yet — comment to hit the floor!</div>
+    </div>
+    <div id="nl-right">
+      <div class="nl-section-title">🌴 CLUB FEED</div>
+      <div id="nl-feed"></div>
+      <div class="nl-legend">
+        <div class="nl-legend-row"><span>🎁 Small</span><span>spotlight on you</span></div>
+        <div class="nl-legend-row"><span>🎁 Medium</span><span>DJ shout-out + light show</span></div>
+        <div class="nl-legend-row"><span>🎁 Large</span><span>singer + crown</span></div>
+      </div>
+    </div>
   </div>
 
   <div id="nl-bottom">
-    <div id="nl-cta">💬 Any comment = join the dance floor &nbsp;•&nbsp; Comment <b>bachata</b> / <b>salsa</b> / <b>merengue</b> / <b>reggaeton</b> to vote the next song &nbsp;•&nbsp; ❤️ 25 likes = +1% energy &nbsp;•&nbsp; 🎁 Small = spotlight · Medium = DJ shout-out · Large = singer + crown &nbsp;•&nbsp; 🔁 Share +5% energy &nbsp;•&nbsp; ➕ Follow = glowing outfit</div>
+    <div id="nl-cta">💬 Any comment = join the dance floor &nbsp;•&nbsp; Comment <b>bachata</b> / <b>salsa</b> / <b>merengue</b> / <b>reggaeton</b> to vote the next song &nbsp;•&nbsp; ❤️ 25 likes = +1% energy &nbsp;•&nbsp; 🔁 Share +5% energy &nbsp;•&nbsp; ➕ Follow = glowing outfit</div>
   </div>
 </div>
 <script src="../../engine/tiklive.js"></script>

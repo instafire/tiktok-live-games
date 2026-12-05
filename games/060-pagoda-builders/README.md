@@ -137,8 +137,10 @@ the top team and top builders.
 ## Deviation from the prompt
 
 The prompt calls for a 3D Thai temple scene (Unity/Godot). This
-build is a **CSS/emoji stand-in**: a golden chedi of stacked
-tiers with scaffolding outlines that fill gold as progress
-crosses each threshold, a clip-path spire, temple and lantern
-dressing, and photo-badge builders in team colours at the base —
-no external assets, works fully offline.
+build is a **canvas stand-in**: a golden chedi (lotus base, seven
+terraces with bamboo scaffolding on unfinished tiers, bell dome,
+ringed spire) rising tier by tier between Thai wat halls and
+palms, team-coloured builders with helmets (golden crown-helmets
+for team tops) carrying bricks or wai-ing, a crane, marigold
+garlands, incense smoke, flying bricks, fireworks and confetti —
+original art, no external assets, fully offline.

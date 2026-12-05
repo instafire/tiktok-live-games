@@ -94,8 +94,16 @@ top-gifter crowning.
 ## Deviation from the prompt
 
 The prompt recommends Unity/Godot 3D with a dynamic wall texture.
-This build is a **CSS stand-in**: brick-pattern wall, styled text
-pieces (italic tag / stroked bubble / gradient gold / glowing
-neon), emoji artist on a scaffold, splatter decals — no external
-assets, works fully offline. Spray hiss / shutter sounds are the
-engine's synth pops, chimes and fanfare.
+This build is **original canvas art**: a dusk street scene (lit
+skyline, water tower, power lines with birds, crescent moon,
+streetlights washing the wall) around an individual-brick wall
+with ivy, cracks and ghost graffiti. Pieces paint into slots
+around a sun-face mural centrepiece in their earned style — italic
+tag with drips, outlined bubble, extruded 3D gold, flickering neon,
+marker highlight, glowing star — with photo stickers, splatters
+and pop-in spray mist. The artist (backwards cap, splattered
+hoodie, mask at his neck) stands on a wheeled scaffold and aims
+his spray can at each new piece, bowing for neon; queue viewers
+wait in the foreground beside paint cans, a boombox, crate and
+cone. No external assets, works fully offline. Spray hiss /
+shutter sounds are the engine's synth pops, chimes and fanfare.
