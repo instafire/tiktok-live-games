@@ -66,3 +66,34 @@
 #sr-controls { margin-bottom: 8px; }
 #sr-controls button { padding: 9px 24px; }
 #sr-cta { padding: 10px 12px; }
+
+
+/* ===== PASS-2 JUICE LAYER ===== */
+.p2-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:40;transform:translateZ(0)}
+.p2-spot{position:absolute;width:560px;height:560px;border-radius:50%;pointer-events:none;z-index:39;transform:translate(-50%,-50%);background:radial-gradient(circle,var(--p2-glow) 0%,transparent 62%);opacity:.55;transition:left .7s cubic-bezier(.2,.9,.3,1.2),top .7s cubic-bezier(.2,.9,.3,1.2)}
+.p2-prompt{position:absolute;left:50%;transform:translateX(-50%);z-index:46;max-width:74%;text-align:center;background:var(--p2-accent);color:#fff;font-size:27px;font-weight:900;line-height:1.2;padding:11px 24px;border-radius:999px;border:3px solid rgba(255,255,255,.85);box-shadow:0 8px 28px rgba(0,0,0,.5);pointer-events:none;transition:opacity .35s}
+.p2-prompt.p2-fade{opacity:.55}
+@keyframes p2-pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.045)}}
+.p2-combo{position:absolute;left:14px;z-index:46;background:rgba(0,0,0,.62);color:#fff;border:2px solid var(--p2-accent);border-radius:18px;padding:8px 16px 10px;font-weight:900;pointer-events:none;opacity:0;transform:scale(.7) rotate(-4deg);transition:opacity .25s,transform .25s;transform-origin:left center}
+.p2-combo.p2-on{opacity:1;transform:none}
+.p2-combo{white-space:nowrap}.p2-combo .p2-combo-n{font-size:38px;line-height:1;color:var(--p2-accent2)}
+.p2-combo .p2-combo-w{font-size:19px;letter-spacing:1px}
+.p2-combo .p2-combo-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.25);margin-top:6px;overflow:hidden}
+.p2-combo .p2-combo-fill{height:100%;background:var(--p2-accent2);border-radius:4px}
+.p2-mood{position:absolute;left:14px;transform-origin:left center;z-index:46;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:7px 18px;font-size:23px;font-weight:800;white-space:nowrap;pointer-events:none;border:2px solid rgba(255,255,255,.5)}
+.p2-mute{position:absolute;right:14px;z-index:47;width:58px;height:58px;border-radius:50%;border:3px solid rgba(255,255,255,.8);background:rgba(0,0,0,.55);color:#fff;font-size:28px;cursor:pointer;line-height:1}
+.p2-tension{visibility:hidden;position:absolute;left:50%;transform:translateX(-50%) scale(.8);z-index:48;max-width:92%;text-align:center;color:#fff;font-size:40px;font-weight:900;line-height:1.15;padding:14px 34px;border-radius:22px;background:rgba(185,28,28,.93);border:4px solid #fff;box-shadow:0 12px 40px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.2,1.6,.4,1)}
+.p2-tension.p2-on{visibility:visible;opacity:1;transform:translateX(-50%) scale(1)}
+.p2-tension.p2-warm{background:rgba(217,119,6,.94)}
+.p2-tension.p2-good{background:rgba(5,150,105,.94)}
+.p2-card{visibility:hidden;position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(.7) rotate(-2deg);z-index:49;width:78%;text-align:center;color:#fff;background:var(--p2-card);border:5px solid var(--p2-accent2);border-radius:30px;padding:30px 34px;box-shadow:0 24px 70px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.p2-card.p2-on{visibility:visible;opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}
+.p2-card .p2-card-t{font-size:46px;font-weight:900;line-height:1.1}
+.p2-card .p2-card-s{font-size:29px;font-weight:700;line-height:1.35;margin-top:12px;opacity:.95}
+.p2-stamp{visibility:hidden;position:absolute;left:50%;top:42%;z-index:48;transform:translate(-50%,-50%) rotate(-11deg) scale(2.6);color:var(--p2-accent2);font-size:96px;font-weight:900;letter-spacing:3px;border:9px solid var(--p2-accent2);border-radius:20px;padding:6px 44px;opacity:0;pointer-events:none;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.p2-stamp.p2-on{visibility:visible;animation:p2-slam .9s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes p2-slam{0%{opacity:0;transform:translate(-50%,-50%) rotate(-11deg) scale(2.6)}35%{opacity:1;transform:translate(-50%,-50%) rotate(-11deg) scale(.94)}50%{transform:translate(-50%,-50%) rotate(-11deg) scale(1.04)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(-11deg) scale(1)}}
+.p2-vig{position:absolute;inset:0;z-index:41;pointer-events:none;display:none}.p2-vig.p2-on{display:block}
+.p2-rank-flash{animation:p2-rank .8s ease-out}
+@keyframes p2-rank{0%{background:var(--p2-accent);transform:translateX(-14px) scale(1.03)}100%{transform:none}}
+
