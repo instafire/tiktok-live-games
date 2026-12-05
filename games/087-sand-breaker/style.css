@@ -64,3 +64,30 @@
 #sdb-feed .tl-feed-row { font-size: 24px; background: rgba(0,0,0,.4); margin-top: 7px; }
 #sdb-bottom { padding: 10px 30px 24px; }
 #sdb-cta { font-size: 23px; font-weight: 800; text-align: center; background: rgba(0,0,0,.45); border-radius: 16px; padding: 13px 12px; color: #fff; line-height: 1.4; }
+
+/* --- canvas scene (graphics redo) --- */
+#sdb-scene { flex: 0 0 auto; padding: 0; line-height: 0; background: #0284c7; }
+#sdb-canvas { width: 1032px; height: 1000px; display: block; cursor: pointer; }
+#sdb-legacy { display: none; }
+.sdb-hud-box { border: 2px solid rgba(252,211,77,.45); box-shadow: 0 6px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25); }
+#sdb-banner { line-height: 1.25; font-size: 35px; padding: 11px 10px; box-shadow: 0 8px 28px rgba(0,0,0,.45); }
+#sdb-queue { bottom: 84px; line-height: 1.3; background: rgba(69,26,3,.72); border-radius: 999px; padding: 4px 18px; left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 960px; }
+#sdb-queue:empty { display: none; }
+#sdb-moment { bottom: 12px; left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 960px; min-height: 0; font-size: 27px; background: rgba(69,26,3,.88); border: 2px solid rgba(252,211,77,.9); border-radius: 999px; padding: 9px 28px; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+#sdb-ceremony { background: rgba(69,26,3,.14); padding: 0; line-height: 1.3; }
+#sdb-ceremony-card { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); background: rgba(69,26,3,.92); border: 3px solid #f59e0b; border-radius: 24px; padding: 6px 30px 14px; box-shadow: 0 0 60px rgba(245,158,11,.55); width: 920px; text-align: center; }
+#sdb-ceremony-emoji { font-size: 27px; line-height: 1.1; }
+#sdb-ceremony-title { font-size: 38px; }
+#sdb-ceremony-face { margin: 6px 0 0; }
+#sdb-ceremony-face .tl-avatar, #sdb-ceremony-face .tl-avatar-fallback { width: 62px !important; height: 62px !important; font-size: 32px !important; border-width: 5px; }
+#sdb-ceremony-sub { font-size: 21px; margin-top: 6px; }
+#sdb-ceremony-stand { margin-top: 10px; justify-content: center; flex-wrap: wrap; }
+.sdb-stand { flex-direction: row; gap: 9px; padding: 7px 16px; align-items: center; }
+.sdb-stand.first { padding-bottom: 7px; }
+.sdb-stand .sdb-stand-medal { font-size: 30px; line-height: 1.1; }
+.sdb-stand .tl-avatar, .sdb-stand .tl-avatar-fallback { width: 42px !important; height: 42px !important; font-size: 21px !important; }
+.sdb-stand .sdb-stand-name { font-size: 25px; }
+.sdb-stand .sdb-stand-kg { font-size: 20px; white-space: nowrap; }
+#sdb-fx { display: none; }
+
+#sdb-ceremony-face span { font-size: 58px !important; line-height: 1.1; }

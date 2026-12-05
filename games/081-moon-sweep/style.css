@@ -77,3 +77,28 @@
 #ms-feed .tl-feed-row { font-size:24px; background:rgba(0,0,0,.4); margin-top:7px; }
 #ms-bottom { padding:10px 30px 24px; }
 #ms-cta { font-size:23px; font-weight:800; text-align:center; background:rgba(0,0,0,.45); border-radius:16px; padding:13px 12px; color:#fff; line-height:1.4; }
+
+/* --- canvas scene (graphics redo) --- */
+#ms-scene { flex:0 0 auto; padding:0; line-height:0; background:#020617; }
+#ms-canvas { width:1032px; height:1000px; display:block; }
+#ms-legacy { display:none; }
+#ms-banner { line-height:1.25; font-size:35px; padding:11px 10px; box-shadow:0 8px 28px rgba(0,0,0,.45); }
+#ms-hint { bottom:86px; line-height:1.3; }
+#ms-moment { bottom:12px; left:50%; right:auto; transform:translateX(-50%); width:max-content; max-width:960px; min-height:0; font-size:27px; background:rgba(2,44,34,.88); border:2px solid rgba(125,211,252,.85); border-radius:999px; padding:9px 28px; box-shadow:0 6px 24px rgba(0,0,0,.45); }
+#ms-ceremony { background:rgba(2,44,34,.14); padding:0; line-height:1.3; }
+#ms-ceremony-card { position:absolute; top:72px; left:50%; transform:translateX(-50%); background:rgba(2,44,34,.92); border:3px solid #22c55e; border-radius:24px; padding:6px 30px 14px; box-shadow:0 0 60px rgba(34,197,94,.55); width:920px; text-align:center; }
+#ms-ceremony-emoji { font-size:27px; line-height:1.1; }
+#ms-ceremony-title { font-size:38px; }
+#ms-ceremony-face { margin:6px 0 0; }
+#ms-ceremony-face .tl-avatar,#ms-ceremony-face .tl-avatar-fallback { width:62px !important; height:62px !important; font-size:32px !important; border-width:5px; }
+#ms-ceremony-sub { font-size:21px; margin-top:6px; }
+#ms-ceremony-stand { margin-top:10px; justify-content:center; flex-wrap:wrap; }
+
+#ms-ceremony-stand .ms-stand { padding:8px 14px; }
+#ms-ceremony-stand .ms-stand.first { padding-bottom:14px; }
+#ms-ceremony-stand .ms-stand-medal { font-size:28px; }
+#ms-ceremony-stand .tl-avatar,#ms-ceremony-stand .tl-avatar-fallback { width:42px !important; height:42px !important; font-size:22px !important; }
+#ms-ceremony-stand .ms-stand-name { font-size:22px; }
+#ms-ceremony-stand .ms-stand-kg { font-size:18px; }
+
+#ms-fx { display:none; }

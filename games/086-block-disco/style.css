@@ -79,3 +79,17 @@
 #bd-feed .tl-feed-row { font-size: 24px; background: rgba(0,0,0,.4); margin-top: 7px; }
 #bd-bottom { padding: 10px 30px 24px; }
 #bd-cta { font-size: 23px; font-weight: 800; text-align: center; background: rgba(0,0,0,.45); border-radius: 16px; padding: 13px 12px; color: #fff; line-height: 1.4; }
+
+/* --- canvas scene (graphics redo) --- */
+#bd-scene { flex: 0 0 auto; padding: 0; line-height: 0; background: #1e1b4b; }
+#bd-canvas { width: 1032px; height: 1000px; display: block; }
+#bd-legacy { display: none; }
+#bd-banner { line-height: 1.25; font-size: 35px; padding: 11px 10px; box-shadow: 0 8px 28px rgba(0,0,0,.45); }
+#bd-mode-btn { top: 76px; font-size: 21px; padding: 8px 16px; line-height: 1.2; }
+#bd-moment { bottom: 12px; left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 960px; min-height: 0; font-size: 27px; background: rgba(46,16,101,.9); border: 2px solid rgba(240,171,252,.85); border-radius: 999px; padding: 9px 28px; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+#bd-drop { background: rgba(76,29,149,.12); padding: 0; line-height: 1.3; }
+#bd-drop-card { position: absolute; top: 76px; left: 50%; transform: translateX(-50%); background: rgba(46,16,101,.92); border: 3px solid #d946ef; border-radius: 24px; padding: 8px 34px 16px; box-shadow: 0 0 60px rgba(217,70,239,.6); width: 780px; text-align: center; }
+#bd-drop-emoji { font-size: 27px; }
+#bd-drop-title { font-size: 46px; }
+#bd-drop-sub { font-size: 20px; margin-top: 6px; }
+#bd-fx { display: none; }

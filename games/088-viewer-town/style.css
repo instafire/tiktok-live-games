@@ -78,3 +78,15 @@
 #vt-feed .tl-feed-row { font-size: 24px; background: rgba(0,0,0,.4); margin-top: 7px; }
 #vt-bottom { padding: 10px 30px 24px; }
 #vt-cta { font-size: 23px; font-weight: 800; text-align: center; background: rgba(0,0,0,.45); border-radius: 16px; padding: 13px 12px; color: #fff; line-height: 1.4; }
+
+/* --- canvas scene (graphics redo) --- */
+#vt-scene { flex: 0 0 auto; padding: 0; line-height: 0; background: #38bdf8; }
+#vt-canvas { width: 1032px; height: 1000px; display: block; }
+#vt-legacy { display: none; }
+.vt-hud-box { border: 2px solid rgba(134,239,172,.45); box-shadow: 0 6px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25); }
+#vt-banner { line-height: 1.25; font-size: 35px; padding: 11px 10px; box-shadow: 0 8px 28px rgba(0,0,0,.45); }
+#vt-tier-banner { bottom: 92px; line-height: 1.25; }
+#vt-waitlist { bottom: 150px; line-height: 1.3; }
+#vt-waitlist:empty { display: none; }
+#vt-moment { bottom: 12px; left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 960px; min-height: 0; font-size: 27px; background: rgba(5,46,22,.88); border: 2px solid rgba(134,239,172,.9); border-radius: 999px; padding: 9px 28px; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+#vt-fx { display: none; }

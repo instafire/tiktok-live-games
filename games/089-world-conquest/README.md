@@ -150,11 +150,13 @@ holder, so the screenshot shows the world-ruler celebration.
 ## Deviation from the prompt
 
 The prompt suggests a stylised 3D (or 2D top-down) world map in
-Unity/Godot with a camera that zooms to each battle. This build is
-a **CSS grid stand-in** in the same spirit: a 6×5 territory map
-with a neighbour graph, each territory tinted in its owner's
-colour, the owner's photo on the capital token, soldier/tank/plane
-counts on the cells, and tumbling dice over a full-width battle
-card — no external assets, fully offline. Territories are named
-regions rather than real country shapes, since viewers pick their
-own country banner independently of where they land.
+Unity/Godot with a camera that zooms to each battle. This build is a **canvas stand-in** in the same spirit: a 6×5 territory map
+with a neighbour graph, each territory drawn as a terrain landmass
+(forest, coast, desert, snow, lava, rock) tinted in its owner's colour,
+a detailed general (face, helmet plume, sash, medals, waving banner,
+photo medallion) on each capital, soldier squads and planted flags on
+held land, watchtowers on neutral land, drawn tanks and circling
+planes for gift units, battle explosions, and tumbling dice over a
+full-width battle card — no external assets, fully offline. Territories
+are named regions rather than real country shapes, since viewers pick
+their own country banner independently of where they land.

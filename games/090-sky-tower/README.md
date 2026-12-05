@@ -150,10 +150,12 @@ screenshot shows the next round underway.
 ## Deviation from the prompt
 
 The prompt suggests a 3D (or 2D side-view) winding stone tower in
-Unity/Godot with a tracking camera. This build is a **CSS stand-in**
-in the same spirit and native to 9:16: the tower runs bottom-to-top
-as a giant vertical progress bar with stone courses, milestone
-ticks, a glowing summit platform and ground marker, the climber
-pinned to its step with the last mover's photo, weather bands by
-altitude, and eagle/rocket/phoenix/meteor/black-hole flight
-animations across the frame — no external assets, fully offline.
+Unity/Godot with a tracking camera. This build is a **canvas stand-in** in the same spirit and native to
+9:16: a tapered stone tower with brick courses, lit windows, vines,
+climbing holds, milestone ledges and flags, a glowing summit platform
+and meadow ground, a detailed climber (helmet, harness, backpack,
+expressions for climbing/falling/holding) wearing the last mover's
+photo medallion, UP/DOWN supporter crowds at the base, weather bands
+by altitude, and drawn eagle/rocket/phoenix/meteor/meteor-shower/
+black-hole gift flights across the frame — no external assets, fully
+offline.
