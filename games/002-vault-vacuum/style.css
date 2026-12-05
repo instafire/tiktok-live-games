@@ -127,3 +127,55 @@
 @media (prefers-reduced-motion: reduce) {
   #upgradeProgress { transition: none; }
 }
+
+/* ==== PASS2-JUICE (presentation only; mechanics untouched) ==== */
+.p2-cv{position:absolute;inset:0;width:1080px;height:1920px;pointer-events:none;z-index:60}
+.p2-pill{position:absolute;left:50%;transform:translateX(-50%);z-index:61;pointer-events:none;
+  display:flex;align-items:center;gap:14px;max-width:980px;padding:14px 34px;border-radius:999px;
+  background:rgba(10,12,24,.78);border:3px solid rgba(255,255,255,.35);
+  box-shadow:0 10px 34px rgba(0,0,0,.45);backdrop-filter:blur(3px)}
+.p2-pill-dot{width:20px;height:20px;border-radius:50%;background:#4ade80;flex:0 0 auto;
+  box-shadow:0 0 14px #4ade80;animation:p2pulse 1.6s ease-in-out infinite}
+.p2-pill-txt{font-size:44px;font-weight:900;letter-spacing:.4px;color:#fff;white-space:nowrap;
+  text-shadow:0 3px 0 rgba(0,0,0,.45)}
+.p2-pill.tense{border-color:#f87171;background:rgba(80,10,16,.85);animation:p2tense .55s ease-in-out infinite alternate}
+.p2-pill.tense .p2-pill-dot{background:#f87171;box-shadow:0 0 16px #f87171}
+.p2-pill.teach{border-color:#fbbf24;background:rgba(60,42,4,.85)}
+.p2-pill.teach .p2-pill-dot{background:#fbbf24;box-shadow:0 0 14px #fbbf24}
+@keyframes p2pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+@keyframes p2tense{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.045)}}
+.p2-combo{position:absolute;right:26px;z-index:61;pointer-events:none;text-align:center;
+  padding:12px 24px;border-radius:24px;background:rgba(70,20,4,.85);border:3px solid #fb923c;
+  opacity:0;transform:translateY(-16px) scale(.85);transition:opacity .25s,transform .25s}
+.p2-combo.on{opacity:1;transform:none}
+.p2-combo.pop{animation:p2pop .32s ease-out}
+.p2-combo-n{font-size:42px;font-weight:900;color:#fdba74;white-space:nowrap}
+.p2-combo-bar{height:10px;border-radius:5px;background:rgba(255,255,255,.2);margin-top:8px;overflow:hidden}
+.p2-combo-bar i{display:block;height:100%;background:#fb923c;border-radius:5px}
+@keyframes p2pop{0%{scale:1.28}100%{scale:1}}
+.p2-toast{position:absolute;left:26px;z-index:61;pointer-events:none;max-width:620px;
+  padding:14px 28px;border-radius:24px;background:rgba(8,40,24,.88);border:3px solid #4ade80;
+  font-size:40px;font-weight:900;color:#bbf7d0;opacity:0;transform:translateX(-40px)}
+.p2-toast.go{animation:p2toast 3.6s ease-out forwards}
+@keyframes p2toast{0%{opacity:0;transform:translateX(-60px) scale(.9)}
+  10%{opacity:1;transform:none}82%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
+.p2-recap{position:absolute;left:50%;top:760px;transform:translateX(-50%);z-index:63;pointer-events:none;
+  width:860px;padding:44px 40px;border-radius:40px;text-align:center;
+  background:linear-gradient(160deg,rgba(24,20,52,.94),rgba(64,24,72,.94));
+  border:5px solid #fbbf24;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.p2-recap.go{animation:p2recap .6s cubic-bezier(.2,1.6,.4,1)}
+.p2-recap-t{font-size:72px;font-weight:900;color:#fde047;text-shadow:0 5px 0 rgba(0,0,0,.4)}
+.p2-recap-s{font-size:42px;font-weight:700;color:#fff;margin-top:16px;line-height:1.35}
+@keyframes p2recap{from{opacity:0;transform:translateX(-50%) translateY(90px) scale(.8)}
+  to{opacity:1;transform:translateX(-50%)}}
+.p2-flash{position:absolute;inset:0;z-index:59;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 45%,transparent 42%,rgba(255,240,180,.5) 100%)}
+.p2-flash.go{animation:p2flash .45s ease-out}
+@keyframes p2flash{0%{opacity:1}100%{opacity:0}}
+.p2-mute{position:absolute;top:18px;right:18px;z-index:64;width:76px;height:76px;border-radius:50%;
+  border:3px solid rgba(255,255,255,.4);background:rgba(10,12,24,.65);font-size:36px;cursor:pointer}
+#feed{max-height:258px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent);mask-image:linear-gradient(180deg,#000 72%,transparent)}
+#joinText{animation:p2prompt 2.2s ease-in-out infinite}
+@keyframes p2prompt{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
+
+
