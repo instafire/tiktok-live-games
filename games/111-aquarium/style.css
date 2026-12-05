@@ -44,3 +44,21 @@
 #aq-cta { text-align: center; font-size: 24px; font-weight: 700; color: #082f49; background: rgba(254,249,195,.95); border-radius: 14px; padding: 9px 16px; }
 #aq-streamer { display: flex; justify-content: center; gap: 12px; margin-top: 10px; }
 #aq-streamer button { font-size: 24px; font-weight: 900; font-family: inherit; color: #fff; background: rgba(8,47,73,.92); border: 3px solid rgba(255,255,255,.45); border-radius: 14px; padding: 9px 22px; cursor: pointer; }
+
+/* Graphics redo: glassy tank UI, ceremony lets the tank show through */
+#stage { background: linear-gradient(180deg, #082f49 0%, #075985 30%, #0284c7 68%, #38bdf8 100%); }
+#aq-title { text-shadow: 0 3px 0 rgba(8,47,73,.65), 0 0 30px rgba(125,211,252,.95); }
+.aq-hud-box { background: linear-gradient(180deg, rgba(8,47,73,.88), rgba(12,74,110,.82)); border-color: rgba(186,230,253,.55); box-shadow: 0 6px 18px rgba(8,47,73,.45), inset 0 1px 0 rgba(255,255,255,.25); }
+#aq-scene { border: 5px solid rgba(224,242,254,.85); box-shadow: 0 16px 48px rgba(8,47,73,.55), inset 0 0 70px rgba(255,255,255,.14); }
+#aq-banner { background: linear-gradient(180deg, rgba(8,47,73,.94), rgba(8,47,73,.82)); text-shadow: 0 2px 0 rgba(0,0,0,.4); }
+#aq-status { background: linear-gradient(180deg, rgba(8,47,73,.92), rgba(12,74,110,.9)); box-shadow: 0 8px 24px rgba(8,47,73,.5); }
+#aq-ceremony { background: radial-gradient(ellipse at 50% 34%, rgba(254,249,195,.42), rgba(3,105,161,.38) 82%); backdrop-filter: blur(1.5px); justify-content: flex-start; padding-top: 104px; }
+#aq-ceremony-emoji { font-size: 96px; filter: drop-shadow(0 8px 14px rgba(8,47,73,.45)); }
+#aq-ceremony-title { text-shadow: 0 4px 0 rgba(8,47,73,.8), 0 0 36px rgba(253,224,71,.9); }
+#aq-ceremony-sub { text-shadow: 0 2px 0 rgba(8,47,73,.85); }
+#aq-ceremony-stand { background: rgba(8,47,73,.72); border: 3px solid rgba(253,224,71,.55); box-shadow: 0 10px 30px rgba(8,47,73,.5); }
+#aq-scene:has(#aq-ceremony:not(.hidden)) #aq-status, #aq-scene:has(#aq-ceremony:not(.hidden)) #aq-moment { opacity: 0; }
+#aq-legend { box-shadow: 0 6px 18px rgba(8,47,73,.35); }
+.aq-col { background: linear-gradient(180deg, rgba(8,47,73,.86), rgba(12,74,110,.8)); border-color: rgba(186,230,253,.4); box-shadow: 0 8px 22px rgba(8,47,73,.4); }
+#aq-cta { box-shadow: 0 6px 18px rgba(8,47,73,.35); }
+#aq-streamer button { background: linear-gradient(180deg, #0c4a6e, #082f49); box-shadow: 0 6px 16px rgba(8,47,73,.5), inset 0 1px 0 rgba(255,255,255,.3); }

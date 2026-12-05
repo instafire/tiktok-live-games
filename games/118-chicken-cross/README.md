@@ -49,11 +49,16 @@ Best distance, finishes and helper/saboteur boards persist.
 
 ## Deviation
 Prompt recommends Unity/Godot 3D voxel with an isometric follow cam.
-This is a canvas stand-in: blocky voxel-style lane bands (checker
-grass, asphalt, river, rails), blocky cars with name plates, log
-riding, a follow camera scrolling lane by lane, emoji chicken, engine
-synth audio only (hop bawks, horns, fanfare, sad trombone), fully
-offline.
+This is a canvas stand-in: a character chicken (comb, scarf, flapping
+wings, panic/squawk reactions, X-eye death with circling stars) hopping
+dressed lane bands — checker grass with trees/flowers/rocks, speckled
+asphalt with curbs, rivers with foam/lily pads/reeds and bark-ringed
+logs, gravel tracks with crossing signals and a detailed train —
+detailed cars with drivers, headlight beams and spinning wheels (named
+sabotage cars get warning stripes and a name plate), hedge borders,
+feather/exhaust/steam particles, a follow camera scrolling lane by
+lane, engine synth audio only (hop bawks, horns, fanfare, sad
+trombone), fully offline.
 
 ## Test
 `bash tests/run-all.sh 118-chicken-cross` — sequence joins, cheers,

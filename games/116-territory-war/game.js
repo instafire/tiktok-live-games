@@ -691,125 +691,838 @@
   });
 
   // ------------------------------------------------------------ drawing
-  function drawTank(x, y, color, ang) {
+  // Presentation only: visual particles use Math.random (never the game
+  // rng) so attack/scoring sequences are untouched.
+  var fxParts = [], fxRings = [], prevForts = {}, seenBooms = {};
+  function hash2(x, y) {
+    var n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+    return n - Math.floor(n);
+  }
+  function nameHash(s) {
+    var h = 0;
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return h;
+  }
+  function shade(hex, amt) {
+    var n = parseInt(hex.slice(1), 16);
+    var r = Math.max(0, Math.min(255, (n >> 16) + amt));
+    var g = Math.max(0, Math.min(255, ((n >> 8) & 255) + amt));
+    var b = Math.max(0, Math.min(255, (n & 255) + amt));
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function ellipse(x, y, rx, ry, rot) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2);
+  }
+  function burst(x, y, color, n, power, grav) {
+    for (var i = 0; i < n && fxParts.length < 520; i++) {
+      var a = Math.random() * Math.PI * 2, sp = (0.25 + Math.random()) * power;
+      fxParts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60,
+        r: 2.5 + Math.random() * 7, color: color, born: now(),
+        life: 520 + Math.random() * 760, grav: grav == null ? 260 : grav });
+    }
+  }
+  function drawFx(t) {
+    fxParts = fxParts.filter(function (p) { return t - p.born < p.life; });
+    fxParts.forEach(function (p) {
+      var k = (t - p.born) / 1000;
+      ctx.globalAlpha = Math.max(0, 1 - (t - p.born) / p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x + p.vx * k, p.y + p.vy * k + 0.5 * p.grav * k * k,
+        Math.max(0.6, p.r * (1 - 0.4 * (t - p.born) / p.life)), 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    fxRings = fxRings.filter(function (r) { return t - r.born < 800; });
+    fxRings.forEach(function (r) {
+      var k = (t - r.born) / 800;
+      ctx.globalAlpha = (1 - k) * 0.95;
+      ctx.strokeStyle = r.color;
+      ctx.lineWidth = 8 * (1 - k) + 2;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, 24 + k * (r.big ? 165 : 105), 0, Math.PI * 2);
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+  }
+  var SKIN = ['#f2c79b', '#c68642', '#8d5524', '#ffdbac', '#e0ac69'];
+  function drawSoldier(x, y, s, col, t, phase, flip, seed) {
+    var march = Math.sin(t / 135 + phase);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(flip * s, s);
+    ctx.fillStyle = 'rgba(2,6,17,.4)';
+    ellipse(0, 27, 17, 5.5); ctx.fill();
+    // marching legs + boots
+    ctx.strokeStyle = '#374151'; ctx.lineWidth = 7.5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-4, 8); ctx.lineTo(-4 + march * 9, 24); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(4, 8); ctx.lineTo(4 - march * 9, 24); ctx.stroke();
+    ctx.fillStyle = '#111827';
+    ellipse(-3 + march * 9, 26, 7.5, 4); ctx.fill();
+    ellipse(5 - march * 9, 26, 7.5, 4); ctx.fill();
+    // backpack
+    ctx.fillStyle = '#4d5b2f';
+    rr(-17, -12, 11, 22, 4); ctx.fill();
+    ctx.fillStyle = '#64763c';
+    rr(-17, -12, 11, 7, 3); ctx.fill();
+    // uniform torso with belt + pockets + country stripe
+    var ug = ctx.createLinearGradient(-11, 0, 13, 0);
+    ug.addColorStop(0, shade(col, -38)); ug.addColorStop(0.5, col);
+    ug.addColorStop(1, shade(col, -52));
+    ctx.fillStyle = ug;
+    rr(-11, -14, 24, 25, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(2,6,17,.5)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#1f2937';
+    ctx.fillRect(-11, 4, 24, 5);
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(-2.5, 4.6, 6, 3.8);
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    ctx.fillRect(3, -11, 7, 4);
+    ctx.fillStyle = 'rgba(2,6,17,.35)';
+    rr(-8, -6, 6, 7, 2); ctx.fill();
+    rr(4, -6, 6, 7, 2); ctx.fill();
+    // arms: front arm carries rifle, rear arm swings
+    ctx.strokeStyle = shade(col, -44); ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(-8, -8); ctx.lineTo(-15, 4 - march * 6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(9, -8); ctx.lineTo(17, 0); ctx.stroke();
+    ctx.fillStyle = SKIN[seed % SKIN.length];
+    ctx.beginPath(); ctx.arc(-15, 5 - march * 6, 4.6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(17, 0, 4.6, 0, Math.PI * 2); ctx.fill();
+    // rifle angled forward
+    ctx.save();
+    ctx.translate(14, -3);
+    ctx.rotate(-0.42 + Math.sin(t / 270 + phase) * 0.05);
+    ctx.fillStyle = '#292524';
+    rr(-4, -3, 34, 6, 3); ctx.fill();
+    ctx.fillStyle = '#57534e';
+    ctx.fillRect(24, -2, 12, 4);
+    ctx.fillStyle = '#78350f';
+    ctx.beginPath();
+    ctx.moveTo(-4, 0); ctx.lineTo(-13, 7); ctx.lineTo(-7, 10); ctx.lineTo(2, 3);
+    ctx.closePath(); ctx.fill();
+    ctx.fillRect(6, 3, 5, 9);
+    ctx.restore();
+    // head: face, determined brows, helmet with strap + star
+    ctx.fillStyle = SKIN[seed % SKIN.length];
+    ctx.beginPath(); ctx.arc(1, -25, 11.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1f2937';
+    ctx.beginPath(); ctx.arc(5.5, -25, 1.9, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-2.5, -25, 1.9, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-6, -30.5); ctx.lineTo(0, -28.6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(9, -30.5); ctx.lineTo(3.4, -28.6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-1, -18.6); ctx.lineTo(5, -18.6); ctx.stroke();
+    ctx.fillStyle = 'rgba(244,114,182,.45)';
+    ellipse(-7.5, -20.5, 3.4, 2.2); ctx.fill();
+    var hg = ctx.createLinearGradient(-12, -38, 14, -26);
+    hg.addColorStop(0, '#64763c'); hg.addColorStop(1, '#3f4d24');
+    ctx.fillStyle = hg;
+    ctx.beginPath(); ctx.arc(1, -28, 13, Math.PI * 0.98, Math.PI * 2.02); ctx.fill();
+    ellipse(1, -28, 15.5, 4.6); ctx.fill();
+    ctx.strokeStyle = 'rgba(2,6,17,.55)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-9, -27); ctx.quadraticCurveTo(-6, -16, 0, -15); ctx.stroke();
+    ctx.fillStyle = '#fde047';
+    ctx.font = '900 11px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('★', 1, -31);
+    ctx.restore();
+  }
+  function drawTank(x, y, col, ang, t, seed) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(ang);
-    ctx.fillStyle = color;
-    ctx.fillRect(-26, -14, 52, 28);
-    ctx.fillStyle = 'rgba(0,0,0,.45)';
-    ctx.fillRect(-26, -19, 52, 8);
-    ctx.fillRect(-26, 11, 52, 8);
-    ctx.fillStyle = color;
-    ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = 'rgba(2,6,17,.45)';
+    ellipse(0, 26, 52, 11); ctx.fill();
+    // tracks with spinning road wheels
+    [-19, 19].forEach(function (ty) {
+      ctx.fillStyle = '#1c1917';
+      rr(-46, ty - 10, 92, 20, 10); ctx.fill();
+      ctx.strokeStyle = '#44403c'; ctx.lineWidth = 2.4; ctx.stroke();
+      for (var wi = 0; wi < 5; wi++) {
+        var wx = -34 + wi * 17;
+        ctx.fillStyle = '#57534e';
+        ctx.beginPath(); ctx.arc(wx, ty, 7.4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#d6d3d1'; ctx.lineWidth = 2;
+        var ra = t / 130 + wi;
+        ctx.beginPath();
+        ctx.moveTo(wx - Math.cos(ra) * 6, ty - Math.sin(ra) * 6);
+        ctx.lineTo(wx + Math.cos(ra) * 6, ty + Math.sin(ra) * 6);
+        ctx.stroke();
+      }
+    });
+    // hull with sloped nose, camo blobs, country stripe
+    var hull = ctx.createLinearGradient(0, -24, 0, 24);
+    hull.addColorStop(0, shade(col, 26)); hull.addColorStop(0.55, col);
+    hull.addColorStop(1, shade(col, -58));
+    ctx.fillStyle = hull;
+    ctx.beginPath();
+    ctx.moveTo(-44, -17); ctx.lineTo(30, -17); ctx.lineTo(50, 0);
+    ctx.lineTo(30, 17); ctx.lineTo(-44, 17);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(2,6,17,.6)'; ctx.lineWidth = 2.6; ctx.stroke();
+    ctx.fillStyle = 'rgba(2,6,17,.22)';
+    ellipse(-26, -8, 13, 6, 0.4); ctx.fill();
+    ellipse(16, 10, 15, 6, -0.3); ctx.fill();
+    ellipse(-6, 12, 10, 5, 0.2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.88)';
+    ctx.fillRect(-44, -3.4, 76, 6.8);
+    ctx.fillStyle = '#fde047';
+    ctx.font = '900 17px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('★', -34, 6);
+    // headlights
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath(); ctx.arc(42, -9, 4.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(42, 9, 4.4, 0, Math.PI * 2); ctx.fill();
+    // turret + long barrel with muzzle brake
+    ctx.strokeStyle = '#292524'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(74, 0); ctx.stroke();
+    ctx.strokeStyle = '#57534e'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(8, -2); ctx.lineTo(74, -2); ctx.stroke();
+    ctx.fillStyle = '#1c1917';
+    rr(62, -7, 15, 14, 3); ctx.fill();
+    var tg = ctx.createRadialGradient(-6, -8, 3, 0, 0, 27);
+    tg.addColorStop(0, shade(col, 58)); tg.addColorStop(1, shade(col, -44));
+    ctx.fillStyle = tg;
+    ellipse(-2, 0, 27, 21); ctx.fill();
+    ctx.strokeStyle = 'rgba(2,6,17,.6)'; ctx.lineWidth = 2.6; ctx.stroke();
+    // commander popping from the hatch: face + helmet + goggles
+    ctx.fillStyle = SKIN[seed % SKIN.length];
+    ctx.beginPath(); ctx.arc(-8, -4, 10.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#3f4d24';
+    ctx.beginPath(); ctx.arc(-8, -7, 11.5, Math.PI, 0); ctx.fill();
+    ellipse(-8, -7, 13.5, 4); ctx.fill();
+    ctx.fillStyle = '#0ea5e9';
+    rr(-16, -9.5, 16, 6.4, 3); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    ctx.fillRect(-14, -8.6, 5, 2.4);
+    ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(-8, 1.5, 4.4, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    ctx.fillStyle = 'rgba(244,114,182,.5)';
+    ellipse(-15.5, 0.5, 3.2, 2.1); ctx.fill();
+    ellipse(-0.5, 0.5, 3.2, 2.1); ctx.fill();
+    // antenna + pennant
+    ctx.strokeStyle = '#d6d3d1'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(-26, -12); ctx.lineTo(-40, -44); ctx.stroke();
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(-40, -44);
+    ctx.quadraticCurveTo(-28, -47 + Math.sin(t / 150) * 2.4, -18, -42);
+    ctx.quadraticCurveTo(-29, -39, -40, -37);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  function drawMissile(x, y, col, ang, t, seed) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    // flickering flame
+    var fl = 30 + Math.sin(t / 42) * 9 + Math.random() * 8;
+    var fg = ctx.createLinearGradient(-34, 0, -34 - fl, 0);
+    fg.addColorStop(0, 'rgba(254,240,138,.98)');
+    fg.addColorStop(0.45, 'rgba(249,115,22,.92)');
+    fg.addColorStop(1, 'rgba(220,38,38,0)');
+    ctx.fillStyle = fg;
+    ctx.beginPath();
+    ctx.moveTo(-32, -10);
+    ctx.quadraticCurveTo(-34 - fl, 0, -32, 10);
+    ctx.closePath(); ctx.fill();
+    // fins
+    ctx.fillStyle = shade(col, -30);
+    ctx.beginPath();
+    ctx.moveTo(-18, -12); ctx.lineTo(-38, -30); ctx.lineTo(-30, -8);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-18, 12); ctx.lineTo(-38, 30); ctx.lineTo(-30, 8);
+    ctx.closePath(); ctx.fill();
+    // body: white hull, country band, red nose
+    var bg = ctx.createLinearGradient(0, -16, 0, 16);
+    bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.55, '#e2e8f0');
+    bg.addColorStop(1, '#94a3b8');
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.moveTo(-34, -13); ctx.lineTo(24, -13);
+    ctx.quadraticCurveTo(52, -8, 64, 0);
+    ctx.quadraticCurveTo(52, 8, 24, 13);
+    ctx.lineTo(-34, 13);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(2,6,17,.55)'; ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.fillStyle = col;
+    ctx.fillRect(-14, -13, 15, 26);
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.moveTo(38, -10.6);
+    ctx.quadraticCurveTo(54, -6, 64, 0);
+    ctx.quadraticCurveTo(54, 6, 38, 10.6);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    ctx.fillRect(-30, -10, 58, 5);
+    // porthole with pilot face
+    ctx.fillStyle = '#0c4a6e';
+    ctx.beginPath(); ctx.arc(16, 0, 10.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = SKIN[seed % SKIN.length];
+    ctx.beginPath(); ctx.arc(16, 1.5, 7.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath(); ctx.arc(16, -2.6, 7.6, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#1f2937';
+    ctx.beginPath(); ctx.arc(13.4, 1.4, 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(18.6, 1.4, 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 1.7;
+    ctx.beginPath(); ctx.arc(16, 3.6, 3.2, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    ctx.fillStyle = '#fde047';
+    ctx.font = '900 15px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('★', -6.5, 5.5);
+    ctx.restore();
+  }
+  function drawSatellite(x, y, col, t, tx, ty) {
+    // targeting beam down to the strike point
+    ctx.save();
+    var beam = ctx.createLinearGradient(x, y, tx, ty);
+    beam.addColorStop(0, 'rgba(125,211,252,.5)');
+    beam.addColorStop(1, 'rgba(248,113,113,.06)');
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(x - 7, y + 16); ctx.lineTo(x + 7, y + 16);
+    ctx.lineTo(tx + 46, ty); ctx.lineTo(tx - 46, ty);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.translate(x, y + Math.sin(t / 640) * 5);
+    ctx.rotate(Math.sin(t / 1100) * 0.07);
+    // solar wings
+    [-1, 1].forEach(function (side) {
+      ctx.save();
+      ctx.translate(side * 52, 0);
+      ctx.rotate(side * 0.1);
+      var pg = ctx.createLinearGradient(-38, 0, 38, 0);
+      pg.addColorStop(0, '#1d4ed8'); pg.addColorStop(0.5, '#38bdf8');
+      pg.addColorStop(1, '#1e40af');
+      ctx.fillStyle = pg;
+      rr(-38, -17, 76, 34, 5); ctx.fill();
+      ctx.strokeStyle = '#bfdbfe'; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.strokeStyle = 'rgba(219,234,254,.65)'; ctx.lineWidth = 1.6;
+      for (var gx = -19; gx <= 19; gx += 19) {
+        ctx.beginPath(); ctx.moveTo(gx, -17); ctx.lineTo(gx, 17); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(-38, 0); ctx.lineTo(38, 0); ctx.stroke();
+      ctx.restore();
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(side * 14, 0); ctx.lineTo(side * 20, 0); ctx.stroke();
+    });
+    // bus body with foil wrap + country band
+    var bg2 = ctx.createLinearGradient(-18, -24, 18, 24);
+    bg2.addColorStop(0, '#fde68a'); bg2.addColorStop(0.5, '#f59e0b');
+    bg2.addColorStop(1, '#b45309');
+    ctx.fillStyle = bg2;
+    rr(-19, -25, 38, 50, 8); ctx.fill();
+    ctx.strokeStyle = 'rgba(2,6,17,.55)'; ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.fillStyle = col;
+    ctx.fillRect(-19, 8, 38, 10);
+    // dish aimed down + blinking beacon
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath();
+    ctx.ellipse(0, 30, 21, 9, 0, 0, Math.PI);
+    ctx.fill();
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.strokeStyle = '#64748b';
+    ctx.beginPath(); ctx.moveTo(0, 25); ctx.lineTo(0, 38); ctx.stroke();
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.arc(0, 40, 3.6, 0, Math.PI * 2); ctx.fill();
+    if (Math.sin(t / 240) > 0.25) {
+      ctx.fillStyle = 'rgba(248,113,113,.95)';
+      ctx.beginPath(); ctx.arc(13, -29, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(248,113,113,.3)';
+      ctx.beginPath(); ctx.arc(13, -29, 11, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(-10, -25); ctx.lineTo(-18, -46); ctx.stroke();
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath(); ctx.arc(-18, -48, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '900 16px system-ui'; ctx.textAlign = 'center';
     ctx.fillStyle = '#fff';
-    ctx.fillRect(10, -3, 30, 6);
+    ctx.fillText('★', 0, 1);
+    ctx.restore();
+  }
+  function drawFort(f, t) {
+    var col = country(f.owner).color;
+    var prev = prevForts[f.id];
+    if (prev && prev.owner !== f.owner) {
+      burst(f.x, f.y - 12, col, 48, 205);
+      burst(f.x, f.y - 12, '#fde047', 24, 160);
+      fxRings.push({ x: f.x, y: f.y, color: col, born: t, big: true });
+    } else if (prev && f.hp < prev.hp - 0.5) {
+      burst(f.x, f.y - 18, '#fb923c', 16, 145);
+      burst(f.x, f.y - 18, '#9ca3af', 9, 85, 60);
+    }
+    prevForts[f.id] = { owner: f.owner, hp: f.hp };
+    if (f.hp < 42 && Math.random() < 0.18) {
+      fxParts.push({ x: f.x + (Math.random() - 0.5) * 48, y: f.y - 46,
+        vx: 10 + Math.random() * 16, vy: -36 - Math.random() * 24,
+        r: 6 + Math.random() * 8, color: 'rgba(100,116,139,.85)',
+        born: t, life: 1200, grav: -28 });
+    }
+    // shield dome
+    if (shieldLeft(f.owner) > 0) {
+      ctx.save();
+      var dome = ctx.createRadialGradient(f.x, f.y - 6, 12, f.x, f.y - 6, 86);
+      dome.addColorStop(0, 'rgba(125,211,252,.05)');
+      dome.addColorStop(0.8, 'rgba(56,189,248,.16)');
+      dome.addColorStop(1, 'rgba(56,189,248,.4)');
+      ctx.fillStyle = dome;
+      ctx.beginPath(); ctx.arc(f.x, f.y - 6, 84, Math.PI, 0); ctx.fill();
+      ctx.strokeStyle = 'rgba(125,211,252,.95)';
+      ctx.lineWidth = 4.5;
+      ctx.setLineDash([16, 11]);
+      ctx.lineDashOffset = -t / 26;
+      ctx.beginPath(); ctx.arc(f.x, f.y - 6, 84, Math.PI, 0); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(186,230,253,.5)'; ctx.lineWidth = 2.4;
+      [0.42, 0.72].forEach(function (k) {
+        ctx.beginPath();
+        ctx.ellipse(f.x, f.y - 6, 84 * k, 84 * Math.sqrt(1 - k * k), 0, Math.PI, 0);
+        ctx.stroke();
+      });
+      ctx.font = '30px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('🛡️', f.x - 66, f.y - 58 + Math.sin(t / 330) * 3);
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.fillStyle = 'rgba(2,6,17,.5)';
+    ellipse(0, 44, 62, 15); ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = 5;
+    ctx.globalAlpha = 0.7 + Math.sin(t / 380 + f.id) * 0.22;
+    ellipse(0, 42, 59, 14); ctx.stroke();
+    ctx.globalAlpha = 1;
+    // searchlight sweeping from the right tower
+    var sweep = Math.sin(t / 1250 + f.id * 1.9) * 0.85 - 0.5;
+    ctx.save();
+    ctx.translate(40, -52);
+    ctx.rotate(sweep);
+    var lg = ctx.createLinearGradient(0, 0, 0, -185);
+    lg.addColorStop(0, 'rgba(254,240,138,.34)');
+    lg.addColorStop(1, 'rgba(254,240,138,0)');
+    ctx.fillStyle = lg;
+    ctx.beginPath();
+    ctx.moveTo(-5, 0); ctx.lineTo(5, 0); ctx.lineTo(38, -185); ctx.lineTo(-38, -185);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+    // curtain wall + side towers
+    [-40, 40].forEach(function (tx) {
+      var tg = ctx.createLinearGradient(tx - 16, 0, tx + 16, 0);
+      tg.addColorStop(0, '#475569'); tg.addColorStop(0.5, '#94a3b8');
+      tg.addColorStop(1, '#334155');
+      ctx.fillStyle = tg;
+      rr(tx - 16, -40, 32, 80, 5); ctx.fill();
+      ctx.strokeStyle = 'rgba(2,6,17,.65)'; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.fillStyle = '#64748b';
+      for (var bx = -16; bx < 16; bx += 11) ctx.fillRect(tx + bx + 1, -52, 8, 13);
+      ctx.fillStyle = '#fef08a';
+      rr(tx - 4.5, -26, 9, 14, 4); ctx.fill();
+      ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 1.6; ctx.stroke();
+    });
+    var wg = ctx.createLinearGradient(-34, 0, 34, 0);
+    wg.addColorStop(0, '#64748b'); wg.addColorStop(0.5, '#a8b6c6');
+    wg.addColorStop(1, '#475569');
+    ctx.fillStyle = wg;
+    rr(-34, -34, 68, 74, 6); ctx.fill();
+    ctx.strokeStyle = 'rgba(2,6,17,.65)'; ctx.lineWidth = 2.6; ctx.stroke();
+    ctx.strokeStyle = 'rgba(15,23,42,.35)'; ctx.lineWidth = 1.7;
+    [-16, 2, 20].forEach(function (yy) {
+      ctx.beginPath(); ctx.moveTo(-32, yy); ctx.lineTo(32, yy); ctx.stroke();
+    });
+    ctx.fillStyle = '#94a3b8';
+    for (var bx2 = -34; bx2 < 34; bx2 += 14) ctx.fillRect(bx2 + 1, -47, 10, 14);
+    // country banner over the gate
+    ctx.fillStyle = col;
+    rr(-17, -31, 34, 24, 4); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.font = '19px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(country(f.owner).flag, 0, -13);
+    // reinforced gate
+    ctx.fillStyle = '#292524';
+    ctx.beginPath();
+    ctx.moveTo(-14, 40); ctx.lineTo(-14, 16);
+    ctx.quadraticCurveTo(0, 2, 14, 16); ctx.lineTo(14, 40);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#78716c'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(0, 40); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-14, 24); ctx.lineTo(14, 24); ctx.stroke();
+    ctx.fillStyle = '#d6d3d1';
+    [[-8, 17], [8, 17], [-8, 32], [8, 32]].forEach(function (pt) {
+      ctx.beginPath(); ctx.arc(pt[0], pt[1], 2.2, 0, Math.PI * 2); ctx.fill();
+    });
+    // sandbags + crates at the base
+    ctx.fillStyle = '#a3906a';
+    [[-48, 36], [-34, 39], [36, 39], [50, 36], [-41, 29], [43, 29]].forEach(function (pt) {
+      ellipse(pt[0], pt[1], 11, 6.5); ctx.fill();
+      ctx.strokeStyle = 'rgba(87,70,40,.6)'; ctx.lineWidth = 1.6; ctx.stroke();
+    });
+    ctx.fillStyle = '#92600f';
+    ctx.fillRect(52, 22, 17, 17);
+    ctx.strokeStyle = '#5f3d08'; ctx.lineWidth = 2;
+    ctx.strokeRect(52, 22, 17, 17);
+    ctx.beginPath(); ctx.moveTo(52, 22); ctx.lineTo(69, 39); ctx.stroke();
+    // cracks when hurt
+    if (f.hp < 55) {
+      ctx.strokeStyle = 'rgba(15,23,42,.85)'; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-28, -30); ctx.lineTo(-20, -14); ctx.lineTo(-27, 0); ctx.lineTo(-19, 14);
+      ctx.stroke();
+      if (f.hp < 32) {
+        ctx.beginPath();
+        ctx.moveTo(29, -28); ctx.lineTo(21, -12); ctx.lineTo(28, 2);
+        ctx.stroke();
+      }
+    }
+    // radar dish rotating on the left tower
+    ctx.save();
+    ctx.translate(-40, -58);
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.moveTo(0, 8); ctx.lineTo(0, -4); ctx.stroke();
+    ctx.rotate(Math.sin(t / 900 + f.id) * 0.7);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath();
+    ctx.ellipse(0, -8, 19, 8, 0, Math.PI, 0);
+    ctx.fill();
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = '#64748b';
+    ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(0, -19); ctx.stroke();
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.arc(0, -20, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // sentry soldier on the wall
+    drawSoldier(14, -58 + Math.sin(t / 430 + f.id * 2) * 1.4, 0.72, col, t,
+      f.id * 2.1, 1, f.id + 2);
+    // capital star + waving flag
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3.6;
+    ctx.beginPath(); ctx.moveTo(-6, -47); ctx.lineTo(-6, -102); ctx.stroke();
+    var wave = Math.sin(t / 165 + f.id * 1.7) * 4;
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(-6, -102);
+    ctx.quadraticCurveTo(13, -107 + wave, 30, -99 + wave);
+    ctx.quadraticCurveTo(13, -93 + wave, -6, -87);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.font = '17px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(country(f.owner).flag, 12, -91 + wave * 0.6);
+    ctx.fillStyle = '#fde047';
+    ctx.font = '900 27px system-ui';
+    ctx.fillText('★', -6, -106);
+    ctx.restore();
+    // HP pill
+    var hpw = 96;
+    ctx.fillStyle = 'rgba(2,6,17,.9)';
+    rr(f.x - hpw / 2, f.y + 54, hpw, 22, 11); ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.2)';
+    rr(f.x - hpw / 2 + 4, f.y + 58, hpw - 8, 14, 7); ctx.fill();
+    ctx.fillStyle = f.hp > 40 ? '#4ade80' : '#f87171';
+    if (f.hp > 0) {
+      rr(f.x - hpw / 2 + 4, f.y + 58, (hpw - 8) * Math.max(0, f.hp) / SETTINGS.fortHp, 14, 7);
+      ctx.fill();
+    }
+    ctx.font = '900 14px system-ui'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff';
+    ctx.fillText('★ ' + Math.max(0, Math.round(f.hp)) + ' HP', f.x, f.y + 69);
+  }
+  function drawReticle(x, y, col, t) {
+    var r = 30 + Math.sin(t / 210) * 6;
+    ctx.save();
+    ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.globalAlpha = 0.9;
+    for (var i = 0; i < 4; i++) {
+      var a = i * Math.PI / 2 + t / 900;
+      ctx.beginPath();
+      ctx.arc(x, y, r, a + 0.32, a + Math.PI / 2 - 0.32);
+      ctx.stroke();
+    }
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(x, y, 4.4, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
   function draw() {
     var w = canvas.width, h = canvas.height, t = now();
+    // war-room ocean: deep navy, grid, radar sweep from map centre
     var sea = ctx.createLinearGradient(0, 0, 0, h);
-    sea.addColorStop(0, '#1e3a5f'); sea.addColorStop(1, '#0b1220');
+    sea.addColorStop(0, '#173a5e'); sea.addColorStop(0.55, '#10263f');
+    sea.addColorStop(1, '#081426');
     ctx.fillStyle = sea;
     ctx.fillRect(0, 0, w, h);
-    ctx.font = '40px system-ui'; ctx.textAlign = 'center';
-    ctx.globalAlpha = 0.35;
-    ctx.fillText('🌊', 130, 800); ctx.fillText('🌊', 890, 160);
-    ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(125,211,252,.13)'; ctx.lineWidth = 1.6;
+    for (var gx = 0; gx <= 10; gx++) {
+      ctx.beginPath();
+      ctx.moveTo(MAP.x + gx * MAP.w / 10, MAP.y);
+      ctx.lineTo(MAP.x + gx * MAP.w / 10, MAP.y + MAP.h);
+      ctx.stroke();
+    }
+    for (var gy = 0; gy <= 8; gy++) {
+      ctx.beginPath();
+      ctx.moveTo(MAP.x, MAP.y + gy * MAP.h / 8);
+      ctx.lineTo(MAP.x + MAP.w, MAP.y + gy * MAP.h / 8);
+      ctx.stroke();
+    }
+    var rcx = MAP.x + MAP.w / 2, rcy = MAP.y + MAP.h / 2;
+    ctx.strokeStyle = 'rgba(74,222,128,.16)'; ctx.lineWidth = 2;
+    [150, 290, 430].forEach(function (rad) {
+      ctx.beginPath(); ctx.arc(rcx, rcy, rad, 0, Math.PI * 2); ctx.stroke();
+    });
+    var sweepA = t / 2600;
+    var sweep = ctx.createConicGradient ?
+      ctx.createConicGradient(sweepA, rcx, rcy) : null;
+    if (sweep) {
+      sweep.addColorStop(0, 'rgba(74,222,128,.2)');
+      sweep.addColorStop(0.12, 'rgba(74,222,128,0)');
+      sweep.addColorStop(1, 'rgba(74,222,128,0)');
+      ctx.fillStyle = sweep;
+      ctx.beginPath(); ctx.arc(rcx, rcy, 520, 0, Math.PI * 2); ctx.fill();
+    }
+    // sea sparkles + wave arcs
+    ctx.strokeStyle = 'rgba(186,230,253,.34)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    for (var wi = 0; wi < 22; wi++) {
+      var wx = hash2(wi, 3) * w, wy = 100 + hash2(wi, 7) * (h - 190);
+      var cellAt = state.grid[Math.floor((wy - MAP.y) / MAP.h * ROWS) * COLS +
+        Math.floor((wx - MAP.x) / MAP.w * COLS)];
+      if (cellAt !== -2 && wx > MAP.x && wx < MAP.x + MAP.w &&
+          wy > MAP.y && wy < MAP.y + MAP.h) continue;
+      var ph = Math.sin(t / 760 + wi * 1.7) * 5;
+      ctx.beginPath();
+      ctx.arc(wx + ph, wy, 12, Math.PI * 1.12, Math.PI * 1.72);
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(224,242,254,.5)';
+    ctx.font = '900 24px system-ui'; ctx.textAlign = 'center';
+    ctx.save(); ctx.translate(56, 470); ctx.rotate(-Math.PI / 2);
+    ctx.fillText('P A C I F I C', 0, 0); ctx.restore();
+    ctx.save(); ctx.translate(724, 644); ctx.rotate(0.16);
+    ctx.fillText('INDIAN OCEAN', 0, 0); ctx.restore();
+    // land + territory cells: shaded + textured
     var cw = MAP.w / COLS, ch = MAP.h / ROWS;
+    ctx.fillStyle = 'rgba(2,6,17,.5)';
+    for (var sy3 = 0; sy3 < ROWS; sy3++) for (var sx3 = 0; sx3 < COLS; sx3++) {
+      if (state.grid[sy3 * COLS + sx3] === -2) continue;
+      ctx.fillRect(MAP.x + sx3 * cw + 5, MAP.y + sy3 * ch + 8, cw + 0.7, ch + 0.7);
+    }
     for (var y = 0; y < ROWS; y++) for (var x = 0; x < COLS; x++) {
       var cell = state.grid[y * COLS + x];
       if (cell === -2) continue;
-      ctx.fillStyle = cell === -1 ? '#8a7a52' : country(cell).color;
-      ctx.globalAlpha = cell === -1 ? 0.8 : 0.88;
-      ctx.fillRect(MAP.x + x * cw, MAP.y + y * ch, cw + 0.6, ch + 0.6);
+      var px = MAP.x + x * cw, py = MAP.y + y * ch;
+      var v = hash2(x, y);
+      if (cell === -1) {
+        var lat = y / ROWS;
+        if (lat < 0.2) ctx.fillStyle = v < 0.5 ? '#5f7263' : '#52665a';
+        else if (lat < 0.42) ctx.fillStyle = v < 0.5 ? '#85744c' : '#77663f';
+        else if (lat < 0.68) ctx.fillStyle = v < 0.5 ? '#5d7a44' : '#4f6c3a';
+        else ctx.fillStyle = v < 0.5 ? '#7d6c48' : '#6b5c3e';
+      } else {
+        ctx.fillStyle = shade(country(cell).color, Math.round((v - 0.5) * 36) - 6);
+      }
+      ctx.fillRect(px, py, cw + 0.7, ch + 0.7);
+      ctx.fillStyle = 'rgba(255,255,255,.13)';
+      ctx.fillRect(px, py, cw + 0.7, 3);
+      if (v > 0.94) {                                  // pine cluster
+        ctx.fillStyle = 'rgba(20,83,45,.9)';
+        ctx.beginPath();
+        ctx.moveTo(px + cw / 2, py + 1);
+        ctx.lineTo(px + cw - 2, py + ch - 4);
+        ctx.lineTo(px + 2, py + ch - 4);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(74,222,128,.7)';
+        ctx.beginPath();
+        ctx.moveTo(px + cw / 2, py + 1);
+        ctx.lineTo(px + cw / 2 + 3.4, py + 8);
+        ctx.lineTo(px + cw / 2 - 3.4, py + 8);
+        ctx.closePath(); ctx.fill();
+      } else if (v > 0.895) {                          // mountain
+        ctx.fillStyle = 'rgba(100,116,139,.95)';
+        ctx.beginPath();
+        ctx.moveTo(px + 2, py + ch - 2);
+        ctx.lineTo(px + cw / 2, py + 2);
+        ctx.lineTo(px + cw - 2, py + ch - 2);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(248,250,252,.95)';
+        ctx.beginPath();
+        ctx.moveTo(px + cw / 2 - 3.6, py + 7.5);
+        ctx.lineTo(px + cw / 2, py + 2);
+        ctx.lineTo(px + cw / 2 + 3.6, py + 7.5);
+        ctx.closePath(); ctx.fill();
+      } else if (v < 0.08) {                           // town lights
+        ctx.fillStyle = 'rgba(254,240,138,.9)';
+        ctx.beginPath();
+        ctx.arc(px + cw * 0.34, py + ch * 0.6, 2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.arc(px + cw * 0.66, py + ch * 0.42, 1.7, 0, Math.PI * 2); ctx.fill();
+      }
     }
-    ctx.globalAlpha = 1;
-    // shifting borders: bright edge where neighbours differ
-    ctx.strokeStyle = 'rgba(255,255,255,.55)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
+    // coastline + animated front lines between countries
+    ctx.lineCap = 'round';
     for (var by = 0; by < ROWS; by++) for (var bx = 0; bx < COLS; bx++) {
       var c0 = state.grid[by * COLS + bx];
-      if (c0 < 0) continue;
-      if (bx + 1 < COLS && state.grid[by * COLS + bx + 1] !== c0 &&
-          state.grid[by * COLS + bx + 1] !== -2) {
-        ctx.moveTo(MAP.x + (bx + 1) * cw, MAP.y + by * ch);
-        ctx.lineTo(MAP.x + (bx + 1) * cw, MAP.y + (by + 1) * ch);
-      }
-      if (by + 1 < ROWS && state.grid[(by + 1) * COLS + bx] !== c0 &&
-          state.grid[(by + 1) * COLS + bx] !== -2) {
-        ctx.moveTo(MAP.x + bx * cw, MAP.y + (by + 1) * ch);
-        ctx.lineTo(MAP.x + (bx + 1) * cw, MAP.y + (by + 1) * ch);
+      if (c0 === -2) continue;
+      var ex = MAP.x + bx * cw, ey = MAP.y + by * ch;
+      var right = bx + 1 < COLS ? state.grid[by * COLS + bx + 1] : -2;
+      var down = by + 1 < ROWS ? state.grid[(by + 1) * COLS + bx] : -2;
+      if (right === -2 || down === -2) {
+        ctx.strokeStyle = 'rgba(186,230,253,.75)'; ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        if (right === -2) { ctx.moveTo(ex + cw, ey); ctx.lineTo(ex + cw, ey + ch); }
+        if (down === -2) { ctx.moveTo(ex, ey + ch); ctx.lineTo(ex + cw, ey + ch); }
+        ctx.stroke();
+      } else if (c0 >= 0 && (right !== c0 || down !== c0)) {
+        ctx.strokeStyle = 'rgba(254,240,138,.92)'; ctx.lineWidth = 3;
+        ctx.setLineDash([7, 5]);
+        ctx.lineDashOffset = -t / 60;
+        ctx.beginPath();
+        if (right !== c0) { ctx.moveTo(ex + cw, ey); ctx.lineTo(ex + cw, ey + ch); }
+        if (down !== c0 && down !== -2) { ctx.moveTo(ex, ey + ch); ctx.lineTo(ex + cw, ey + ch); }
+        ctx.stroke();
+        ctx.setLineDash([]);
       }
     }
-    ctx.stroke();
-    // capital forts + shield rings + HP
-    state.forts.forEach(function (f) {
-      if (shieldLeft(f.owner) > 0) {
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, 56 + Math.sin(t / 240) * 4, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(125,211,252,.95)';
-        ctx.lineWidth = 6;
-        ctx.stroke();
-        ctx.font = '34px system-ui';
-        ctx.fillText('🛡️', f.x - 42, f.y - 34);
-      }
+    // compass
+    ctx.save();
+    ctx.translate(958, 148);
+    ctx.fillStyle = 'rgba(2,6,17,.6)';
+    ctx.beginPath(); ctx.arc(0, 0, 42, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(253,224,71,.85)'; ctx.lineWidth = 3; ctx.stroke();
+    for (var ci = 0; ci < 8; ci++) {
+      ctx.save();
+      ctx.rotate(ci * Math.PI / 4);
+      ctx.fillStyle = ci % 2 ? 'rgba(255,255,255,.5)' : '#fde047';
       ctx.beginPath();
-      ctx.arc(f.x, f.y, 40, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(17,24,39,.92)';
-      ctx.fill();
-      ctx.lineWidth = 7;
-      ctx.strokeStyle = country(f.owner).color;
-      ctx.stroke();
-      ctx.font = '50px system-ui';
-      ctx.fillText('🏰', f.x, f.y + 6);
-      ctx.font = '32px system-ui';
-      ctx.fillText('⭐', f.x - 36, f.y - 28);
-      ctx.fillText(country(f.owner).flag, f.x + 36, f.y - 28);
-      ctx.fillStyle = 'rgba(0,0,0,.6)';
-      ctx.fillRect(f.x - 36, f.y + 44, 72, 11);
-      ctx.fillStyle = f.hp > 40 ? '#4ade80' : '#f87171';
-      ctx.fillRect(f.x - 36, f.y + 44, 72 * Math.max(0, f.hp) / SETTINGS.fortHp, 11);
-    });
-    // attack trajectories + units
+      ctx.moveTo(0, ci % 2 ? -23 : -35); ctx.lineTo(6, 0); ctx.lineTo(-6, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle = '#fff';
+    ctx.font = '900 19px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('N', 0, -47);
+    ctx.restore();
+    // forts under units
+    state.forts.forEach(function (f) { drawFort(f, t); });
+    // attack trajectories, reticles, units
     state.units.forEach(function (u) {
-      ctx.strokeStyle = country(u.country).color;
-      ctx.globalAlpha = 0.65;
-      ctx.lineWidth = 4;
-      ctx.setLineDash([10, 10]);
+      var col = country(u.country).color;
+      var seed = nameHash(u.owner);
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = 0.75;
+      ctx.lineWidth = 4.4;
+      ctx.setLineDash([12, 10]);
+      ctx.lineDashOffset = -t / 34;
       ctx.beginPath();
       ctx.moveTo(u.x0, u.y0);
       if (u.kind === 'missile' || u.kind === 'orbital') {
-        ctx.quadraticCurveTo((u.x0 + u.tx) / 2, Math.min(u.y0, u.ty) - 190, u.tx, u.ty);
+        ctx.quadraticCurveTo((u.x0 + u.tx) / 2, Math.min(u.y0, u.ty) - 340, u.tx, u.ty);
       } else ctx.lineTo(u.tx, u.ty);
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.globalAlpha = 1;
+      drawReticle(u.tx, u.ty, u.kind === 'squad' ? '#fde047' : '#f87171', t);
       var ang = Math.atan2(u.ty - u.y0, u.tx - u.x0);
-      if (u.kind === 'tank') drawTank(u.x, u.y, country(u.country).color, ang);
-      else {
-        ctx.font = u.kind === 'squad' ? '46px system-ui' : '56px system-ui';
-        ctx.fillText(u.kind === 'squad' ? '🪖' : u.kind === 'missile' ? '🚀' : '🛰️',
-          u.x, u.y + 14);
+      var flip = u.tx >= u.x0 ? 1 : -1;
+      if (u.kind === 'tank') {
+        if (Math.random() < 0.5) {
+          fxParts.push({ x: u.x - Math.cos(ang) * 46, y: u.y - Math.sin(ang) * 46 + 8,
+            vx: -Math.cos(ang) * 30, vy: -26 - Math.random() * 20,
+            r: 5 + Math.random() * 6, color: 'rgba(148,163,184,.8)',
+            born: t, life: 760, grav: -34 });
+        }
+        drawTank(u.x, u.y, col, ang, t, seed);
+      } else if (u.kind === 'squad') {
+        // three marching soldiers in formation + flag bearer
+        drawSoldier(u.x - flip * 34, u.y + 12, 0.92, col, t, 2.2, flip, seed + 1);
+        drawSoldier(u.x + flip * 6, u.y - 8, 1.05, col, t, 0, flip, seed);
+        drawSoldier(u.x - flip * 8, u.y + 26, 0.98, col, t, 4.1, flip, seed + 2);
+        ctx.strokeStyle = '#d6d3d1'; ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        ctx.moveTo(u.x - flip * 34, u.y - 6);
+        ctx.lineTo(u.x - flip * 34, u.y - 62);
+        ctx.stroke();
+        var fw = Math.sin(t / 150 + seed) * 3.4;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(u.x - flip * 34, u.y - 62);
+        ctx.quadraticCurveTo(u.x - flip * 16, u.y - 67 + fw, u.x + flip * 2, u.y - 59 + fw);
+        ctx.quadraticCurveTo(u.x - flip * 16, u.y - 53 + fw, u.x - flip * 34, u.y - 48);
+        ctx.closePath(); ctx.fill();
+        ctx.font = '16px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(country(u.country).flag, u.x - flip * 17, u.y - 51 + fw * 0.6);
+      } else if (u.kind === 'missile') {
+        if (Math.random() < 0.85) {
+          fxParts.push({ x: u.x - Math.cos(ang) * 40, y: u.y - Math.sin(ang) * 40,
+            vx: (Math.random() - 0.5) * 26, vy: 14 + Math.random() * 22,
+            r: 6 + Math.random() * 8, color: 'rgba(226,232,240,.85)',
+            born: t, life: 900, grav: -18 });
+          if (fxParts.length > 520) fxParts.splice(0, fxParts.length - 520);
+        }
+        drawMissile(u.x, u.y, col, ang - 0.28 * Math.cos((t - u.startAt) / u.travelMs * Math.PI), t, seed);
+      } else {
+        drawSatellite(u.x, u.y - 60, col, t, u.tx, u.ty);
       }
-      ctx.font = '900 19px system-ui';
-      ctx.fillStyle = '#fff';
-      ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 4;
+      // owner pill
       var label = u.owner.slice(0, 10);
-      ctx.strokeText(label, u.x, u.y + 46);
-      ctx.fillText(label, u.x, u.y + 46);
+      ctx.font = '900 18px system-ui'; ctx.textAlign = 'center';
+      var lw = ctx.measureText(label).width + 20;
+      var ly = u.y + (u.kind === 'orbital' ? 6 : 48);
+      ctx.fillStyle = 'rgba(2,6,17,.85)';
+      rr(u.x - lw / 2, ly, lw, 25, 12); ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.fillText(label, u.x, ly + 18);
     });
-    // explosions
+    // explosions: fireball + shockwave + debris
     state.explosions = state.explosions.filter(function (e) { return t - e.at < 700; });
     state.explosions.forEach(function (e) {
+      var key = e.at + ':' + Math.round(e.x) + ':' + Math.round(e.y);
+      if (!seenBooms[key]) {
+        seenBooms[key] = 1;
+        burst(e.x, e.y, '#fb923c', e.big ? 40 : 24, e.big ? 240 : 170);
+        burst(e.x, e.y, '#fde047', e.big ? 26 : 15, e.big ? 190 : 135);
+        burst(e.x, e.y, 'rgba(100,116,139,.9)', 14, 110, 40);
+        fxRings.push({ x: e.x, y: e.y, color: '#fdba74', born: t, big: e.big });
+      }
       var k = (t - e.at) / 700;
-      ctx.font = Math.round((e.big ? 120 : 74) * (0.5 + k)) + 'px system-ui';
-      ctx.globalAlpha = 1 - k;
-      ctx.fillText('💥', e.x, e.y + 20);
+      if (k < 0 || k > 1) return;
+      var R = (e.big ? 92 : 60) * (0.35 + k * 0.85);
+      ctx.globalAlpha = (1 - k) * 0.95;
+      var fg2 = ctx.createRadialGradient(e.x, e.y, 2, e.x, e.y, R);
+      fg2.addColorStop(0, '#fff7ed');
+      fg2.addColorStop(0.32, '#fde047');
+      fg2.addColorStop(0.62, '#f97316');
+      fg2.addColorStop(1, 'rgba(220,38,38,0)');
+      ctx.fillStyle = fg2;
+      ctx.beginPath(); ctx.arc(e.x, e.y, R, 0, Math.PI * 2); ctx.fill();
+      // star spikes
+      ctx.strokeStyle = 'rgba(254,240,138,.9)';
+      ctx.lineWidth = 5 * (1 - k) + 1.5;
+      ctx.lineCap = 'round';
+      for (var si = 0; si < 8; si++) {
+        var sa = si * Math.PI / 4 + e.at % 7;
+        ctx.beginPath();
+        ctx.moveTo(e.x + Math.cos(sa) * R * 0.45, e.y + Math.sin(sa) * R * 0.45);
+        ctx.lineTo(e.x + Math.cos(sa) * R * 1.28, e.y + Math.sin(sa) * R * 1.28);
+        ctx.stroke();
+      }
       ctx.globalAlpha = 1;
     });
+    if (Object.keys(seenBooms).length > 60) seenBooms = {};
+    drawFx(t);
+    // vignette
+    var vig = ctx.createRadialGradient(w / 2, h / 2, h * 0.32, w / 2, h / 2, h * 0.8);
+    vig.addColorStop(0, 'rgba(2,6,17,0)');
+    vig.addColorStop(1, 'rgba(2,6,17,.46)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, w, h);
     ctx.textAlign = 'left';
   }
 

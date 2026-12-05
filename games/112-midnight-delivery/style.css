@@ -55,3 +55,23 @@
 #md-cta { text-align: center; font-size: 24px; font-weight: 700; color: #1e1b4b; background: rgba(224,231,255,.95); border-radius: 14px; padding: 9px 16px; }
 #md-streamer { display: flex; justify-content: center; gap: 12px; margin-top: 10px; }
 #md-streamer button { font-size: 24px; font-weight: 900; font-family: inherit; color: #fff; background: rgba(49,46,129,.94); border: 3px solid rgba(255,255,255,.4); border-radius: 14px; padding: 9px 22px; cursor: pointer; }
+
+/* Graphics redo: moonlit UI, results let the street show through */
+#stage { background: linear-gradient(180deg, #020617 0%, #0f172a 34%, #1e1b4b 72%, #0b1120 100%); }
+#md-title { text-shadow: 0 3px 0 rgba(0,0,0,.7), 0 0 30px rgba(129,140,248,.95); }
+.md-haunt { background: linear-gradient(180deg, rgba(109,40,217,.9), rgba(76,29,149,.88)); border-color: rgba(216,180,254,.6); box-shadow: 0 8px 24px rgba(76,29,149,.5), inset 0 1px 0 rgba(255,255,255,.25); }
+.md-protect { background: linear-gradient(180deg, rgba(8,145,178,.9), rgba(21,94,117,.88)); border-color: rgba(165,243,252,.55); box-shadow: 0 8px 24px rgba(21,94,117,.5), inset 0 1px 0 rgba(255,255,255,.25); }
+.md-hud-box { background: linear-gradient(180deg, rgba(15,23,42,.9), rgba(30,27,75,.85)); border-color: rgba(165,180,252,.4); box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+#md-scene { border: 4px solid rgba(165,180,252,.65); box-shadow: 0 16px 48px rgba(0,0,0,.65), inset 0 0 80px rgba(30,27,75,.35); }
+#md-banner { background: linear-gradient(180deg, rgba(30,27,75,.95), rgba(30,27,75,.85)); text-shadow: 0 2px 0 rgba(0,0,0,.5); }
+#md-status { background: linear-gradient(180deg, rgba(30,27,75,.93), rgba(49,46,129,.9)); box-shadow: 0 8px 24px rgba(0,0,0,.55); }
+#md-ceremony { background: radial-gradient(ellipse at 50% 34%, rgba(79,70,229,.36), rgba(2,6,23,.42) 82%); backdrop-filter: blur(1.5px); justify-content: flex-start; padding-top: 96px; }
+#md-ceremony-emoji { font-size: 96px; filter: drop-shadow(0 8px 14px rgba(0,0,0,.6)); }
+#md-ceremony-title { text-shadow: 0 4px 0 rgba(30,27,75,.9), 0 0 36px rgba(253,224,71,.85); }
+#md-ceremony-sub { text-shadow: 0 2px 0 rgba(2,6,23,.9); }
+#md-ceremony-stand { background: rgba(2,6,23,.74); border: 3px solid rgba(253,224,71,.5); box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+#md-scene:has(#md-ceremony:not(.hidden)) #md-status, #md-scene:has(#md-ceremony:not(.hidden)) #md-moment { opacity: 0; }
+#md-roster { border: 3px solid rgba(165,180,252,.35); }
+.md-col { background: linear-gradient(180deg, rgba(15,23,42,.88), rgba(30,27,75,.82)); border-color: rgba(165,180,252,.38); box-shadow: 0 8px 22px rgba(0,0,0,.5); }
+#md-cta { box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+#md-streamer button { background: linear-gradient(180deg, #4338ca, #312e81); box-shadow: 0 6px 16px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.3); }

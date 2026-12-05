@@ -73,12 +73,15 @@ game-over: the ecosystem persists, with periodic feeding frenzies
   are edible and respawn, but never appear on the leaderboard.
 
 ## Deviation
-Prompt recommends Unity/Godot bright 3D. This is a canvas stand-in:
-gradient water, drifting light rays, rising bubbles, sandy floor with
-plants/rocks, emoji fish flipped to travel direction, name pill +
-circular photo/initial avatar over each viewer fish, engine synth
-audio only (bloops, gulp thud, shark/crowning fanfare), fully
-offline.
+Prompt recommends Unity/Godot bright 3D. This is a canvas stand-in
+with original vector art: layered tank (rock arch + ruin columns,
+distant fish silhouettes, drifting jellyfish, god rays, coral, sea
+fans, anemones, treasure chest, crab, foreground kelp), five detailed
+stage characters (goldfish → shark, each with face, fins, idle swim
+animation and hunt/flee/happy expressions), particles on gifts,
+stage-ups, tricks and crowning, name pill + circular photo/initial
+avatar over each viewer fish, engine synth audio only (bloops, gulp
+thud, shark/crowning fanfare), fully offline.
 
 ## Test
 `bash tests/run-all.sh 111-aquarium` — sequence claims fish by join,

@@ -43,10 +43,14 @@ then a new egg drops and the loop restarts. Eggs broken, crown holders
 
 ## Deviation
 Prompt recommends Unity/Godot 3D with a crack shader. This is a canvas
-stand-in: glossy gradient egg on a chain over a steel tray, seeded
-staged crack polylines (stable per egg), yolk leak/drips, broken-shell
-+ yolk-pool ceremony, engine synth audio only (spike thock, ball thud,
-crack creak, fanfare), fully offline.
+stand-in: a character egg (face that panics through the crack stages,
+boxing gloves, bowtie, dangling feet) hanging from a crane chain on a
+TV-studio stage — curtains, marquee bulbs, spotlights, steel-ball pile,
+crown pedestal, bolted steel tray — with seeded staged crack polylines
+(stable per egg), yolk leak/drips, drawn spike lance / riveted steel
+ball / welcome glove impacts with shell-chip particles, broken-shell
++ dizzy yolk-pool ceremony, engine synth audio only (spike thock, ball
+thud, crack creak, fanfare), fully offline.
 
 ## Test
 `bash tests/run-all.sh 117-egg-smash` — sequence joins, spike-hits,

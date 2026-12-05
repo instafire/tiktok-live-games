@@ -45,3 +45,32 @@
 #ba-cta { text-align: center; font-size: 25px; font-weight: 700; color: #450a0a; background: rgba(254,243,199,.96); border-radius: 14px; padding: 9px 16px; }
 #ba-streamer { display: flex; justify-content: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
 #ba-streamer button { font-size: 25px; font-weight: 900; font-family: inherit; color: #fff; background: rgba(153,27,27,.95); border: 3px solid rgba(248,113,113,.6); border-radius: 14px; padding: 9px 22px; cursor: pointer; }
+
+/* Graphics redo: stadium pit, faced blades, champion sheet */
+#stage { background: radial-gradient(120% 55% at 50% 0%, #334155 0%, #111827 46%, #450a0a 100%); }
+#ba-title { text-shadow: 0 3px 0 rgba(0,0,0,.6), 0 0 32px rgba(248,113,113,.85); }
+.ba-hud-box { background: linear-gradient(180deg, rgba(69,10,10,.92), rgba(3,7,18,.94)); box-shadow: inset 0 2px 0 rgba(255,255,255,.2), 0 6px 16px rgba(0,0,0,.4); }
+#ba-scene { border: 4px solid rgba(248,113,113,.7); box-shadow: 0 18px 50px rgba(0,0,0,.65), inset 0 0 0 3px rgba(69,10,10,.4); }
+#ba-banner { background: linear-gradient(90deg, rgba(69,10,10,.97), rgba(153,27,27,.94), rgba(69,10,10,.97)); box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+#ba-banner.battle { background: linear-gradient(90deg, rgba(127,29,29,.97), rgba(220,38,38,.94), rgba(127,29,29,.97)); }
+#ba-banner.champion { background: linear-gradient(90deg, rgba(120,53,15,.97), rgba(217,119,6,.95), rgba(120,53,15,.97)); }
+#ba-canvas { left: 0; top: 0; transform: none; width: 100%; height: 100%; }
+#ba-status { background: linear-gradient(180deg, rgba(153,27,27,.93), rgba(69,10,10,.94)); box-shadow: 0 8px 22px rgba(0,0,0,.45); }
+#ba-ceremony { inset: auto 18px 14px 18px; z-index: 10; display: grid; grid-template-columns: 88px 1fr; column-gap: 10px; align-items: center; text-align: left; padding: 14px 28px 16px; border-radius: 24px; background: linear-gradient(160deg, rgba(127,29,29,.96), rgba(45,8,8,.97) 72%); border: 4px solid #d4af37; box-shadow: 0 22px 60px rgba(0,0,0,.72), inset 0 2px 0 rgba(255,255,255,.25); animation: ba-ceremony-sheet .22s cubic-bezier(.3,1.4,.5,1); }
+#ba-ceremony.hidden { display: none; }
+@keyframes ba-ceremony-sheet { from { opacity: .88; transform: translateY(42px) scale(.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+#ba-ceremony-emoji { grid-row: span 2; font-size: 62px; text-align: center; line-height: 1.1; }
+#ba-ceremony-title { font-size: 52px; letter-spacing: 2px; text-shadow: 0 4px 0 rgba(69,10,10,.8), 0 0 30px rgba(253,224,71,.8); }
+#ba-ceremony-champ { font-size: 42px; color: #fde68a; margin-top: 2px; text-shadow: 0 3px 0 rgba(0,0,0,.55); }
+#ba-ceremony-champ .tl-avatar, #ba-ceremony-champ .tl-avatar-fallback { width: 66px !important; height: 66px !important; font-size: 34px !important; }
+#ba-ceremony-stand { grid-column: span 2; font-size: 25px; line-height: 1.45; margin-top: 10px; padding: 10px 22px; text-align: center; background: rgba(0,0,0,.42); }
+#ba-scene:has(#ba-ceremony:not(.hidden)) #ba-status, #ba-scene:has(#ba-ceremony:not(.hidden)) #ba-moment { opacity: 0; }
+.ba-col { background: linear-gradient(180deg, rgba(69,10,10,.86), rgba(3,7,18,.9)); box-shadow: inset 0 2px 0 rgba(255,255,255,.14); }
+#ba-streamer button { background: linear-gradient(180deg, #dc2626, #7f1d1d); box-shadow: 0 6px 14px rgba(0,0,0,.42), inset 0 2px 0 rgba(255,255,255,.28); }
+
+#ba-ceremony { padding: 10px 26px 12px; background: radial-gradient(ellipse at 88% 18%, rgba(217,119,6,.5), rgba(127,29,29,.96) 55%, rgba(45,8,8,.97)); }
+#ba-ceremony-emoji { font-size: 70px; }
+#ba-ceremony-title { font-size: 47px; }
+#ba-ceremony-champ { font-size: 37px; }
+#ba-ceremony-champ .tl-avatar, #ba-ceremony-champ .tl-avatar-fallback { width: 56px !important; height: 56px !important; font-size: 29px !important; }
+#ba-ceremony-stand { font-size: 24px; line-height: 1.42; margin-top: 8px; padding: 8px 20px; }

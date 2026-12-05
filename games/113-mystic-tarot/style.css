@@ -86,3 +86,53 @@
 #mt-cta { text-align: center; font-size: 25px; font-weight: 700; color: #3b0764; background: rgba(254,243,199,.96); border-radius: 14px; padding: 9px 16px; }
 #mt-streamer { display: flex; justify-content: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
 #mt-streamer button { font-size: 25px; font-weight: 900; font-family: inherit; color: #fde68a; background: rgba(59,7,100,.95); border: 3px solid rgba(253,230,138,.55); border-radius: 14px; padding: 9px 22px; cursor: pointer; }
+
+/* Graphics redo: canvas parlour, detailed reader, verdict sheet */
+#stage { background: radial-gradient(120% 55% at 50% 0%, #6d28d9 0%, #2e1065 48%, #150826 100%); }
+#mt-title { text-shadow: 0 3px 0 rgba(30,5,51,.65), 0 0 32px rgba(232,121,249,.8); }
+.mt-hud-box { background: linear-gradient(180deg, rgba(76,29,149,.92), rgba(30,5,51,.94)); box-shadow: inset 0 2px 0 rgba(255,255,255,.22), 0 6px 16px rgba(0,0,0,.35); }
+#mt-scene { border: 4px solid rgba(253,230,138,.75); box-shadow: 0 18px 50px rgba(10,2,24,.65), inset 0 0 0 3px rgba(76,29,149,.35); }
+#mt-scene::before { content: none; }
+#mt-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+#mt-reader, .mt-candle, #mt-ball, #mt-shuffle { display: none; }
+#mt-banner { background: linear-gradient(90deg, rgba(59,7,100,.96), rgba(157,23,77,.92), rgba(59,7,100,.96)); box-shadow: 0 6px 18px rgba(0,0,0,.4); z-index: 9; }
+#mt-asker { z-index: 8; background: linear-gradient(180deg, rgba(59,7,100,.92), rgba(30,5,51,.92)); box-shadow: 0 8px 22px rgba(0,0,0,.45); }
+#mt-cards { top: 386px; z-index: 5; }
+.mt-card-slot { max-width: 212px; }
+#mt-cards.vip .mt-card-slot { max-width: 178px; }
+.mt-card-pos { background: rgba(30,5,51,.78); border: 2px solid rgba(253,230,138,.55); border-radius: 999px; padding: 2px 16px; }
+.mt-card-back { background: radial-gradient(circle at 50% 34%, #8b5cf6 0%, #581c87 55%, #2e1065 100%); box-shadow: inset 0 0 0 6px rgba(212,175,55,.4), inset 0 0 44px rgba(0,0,0,.55), 0 16px 36px rgba(0,0,0,.65); }
+.mt-back-moon { font-size: 44px; color: #fde68a; line-height: 1; text-shadow: 0 0 18px rgba(253,230,138,.9); }
+.mt-back-row { font-size: 26px; letter-spacing: 6px; color: rgba(253,230,138,.85); }
+.mt-card-front { background: linear-gradient(165deg, #fffbeb 0%, #fde68a 52%, #fbbf24 115%); box-shadow: 0 0 46px rgba(253,230,138,.8), 0 16px 36px rgba(0,0,0,.6), inset 0 0 0 5px rgba(212,175,55,.45); }
+.mt-card-front.glow-2 { background: linear-gradient(165deg, #fff7ed 0%, #fde68a 45%, #f59e0b 120%); }
+.mt-card-front.glow-0 { background: linear-gradient(165deg, #e0e7ff 0%, #c7d2fe 55%, #a5b4fc 125%); }
+.mt-card-orn { font-size: 24px; letter-spacing: 5px; color: #92400e; line-height: 1; }
+.mt-card-emoji { filter: drop-shadow(0 6px 10px rgba(69,26,3,.35)); }
+.mt-card-meaning { background: linear-gradient(180deg, rgba(59,7,100,.92), rgba(30,5,51,.94)); box-shadow: 0 8px 20px rgba(0,0,0,.45); }
+#mt-status { background: linear-gradient(180deg, rgba(109,40,217,.93), rgba(59,7,100,.94)); box-shadow: 0 8px 22px rgba(0,0,0,.45); }
+#mt-verdict { top: auto; bottom: 14px; transform: translateX(-50%); width: 95%; z-index: 10; display: grid; grid-template-columns: 104px 1fr; column-gap: 8px; align-items: center; text-align: left; padding: 16px 30px 18px; background: linear-gradient(160deg, rgba(88,28,135,.96), rgba(46,16,101,.97) 70%); border: 4px solid #d4af37; box-shadow: 0 22px 60px rgba(0,0,0,.7), inset 0 2px 0 rgba(255,255,255,.25); animation: mt-verdict-sheet .22s cubic-bezier(.3,1.4,.5,1); }
+#mt-verdict.hidden { display: none; }
+@keyframes mt-verdict-sheet { from { opacity: .88; transform: translate(-50%, 46px) scale(.94); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+#mt-verdict-emoji { grid-row: span 2; font-size: 58px; text-align: center; line-height: 1.15; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
+#mt-verdict-title { font-size: 31px; letter-spacing: 3px; color: #fde68a; }
+#mt-verdict-text { font-size: 39px; line-height: 1.22; margin-top: 2px; text-shadow: 0 3px 0 rgba(30,5,51,.6); }
+#mt-verdict-sub { grid-column: span 2; font-size: 24px; color: #ddd6fe; margin-top: 8px; text-align: center; }
+#mt-scene:has(#mt-verdict:not(.hidden)) #mt-status, #mt-scene:has(#mt-verdict:not(.hidden)) #mt-moment { opacity: 0; }
+.mt-col { background: linear-gradient(180deg, rgba(76,29,149,.86), rgba(30,5,51,.9)); box-shadow: inset 0 2px 0 rgba(255,255,255,.16); }
+#mt-streamer button { background: linear-gradient(180deg, #7c3aed, #4c1d95); box-shadow: 0 6px 14px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.28); }
+
+#mt-banner.verdict { background: linear-gradient(90deg, rgba(76,29,149,.97), rgba(190,24,93,.94), rgba(76,29,149,.97)); }
+#mt-banner.vip { background: linear-gradient(90deg, rgba(120,53,15,.97), rgba(217,119,6,.94), rgba(120,53,15,.97)); }
+.mt-card-pos { font-size: 19px; letter-spacing: 1px; white-space: nowrap; padding: 3px 10px; }
+
+#mt-verdict { grid-template-columns: 78px 1fr; padding: 12px 26px 14px; }
+#mt-verdict-emoji { font-size: 40px; line-height: 1.05; }
+#mt-verdict-title { font-size: 27px; }
+#mt-verdict-text { font-size: 35px; }
+#mt-verdict-sub { font-size: 22px; margin-top: 6px; }
+#mt-cards.vip .mt-card-pos { font-size: 15px; letter-spacing: 0; padding: 3px 6px; }
+#mt-cards { gap: 13px; padding: 0 16px; }
+#mt-cards.vip .mt-card-slot { max-width: 166px; }
+#mt-cards.vip .mt-card-emoji { font-size: 60px; }
+#mt-cards.vip .mt-card-name { font-size: 24px; }

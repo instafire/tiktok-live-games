@@ -86,12 +86,18 @@ Ms/CapPct`, `shieldMs`, `fogMs`, `fogSpeedFactor`, `autopilot`,
 
 ## Deviation
 Prompt recommends Unity/Godot third-person 3D chase cam. This is a
-canvas 2.5D side-chase stand-in: scrolling night street, flickering
-streetlights, fog banks, emoji rider/scooter with glowing delivery
-box, named ghosts closing from behind (big ghost carries its
-sender's photo/initial), protector light-orbs with names orbiting
-the rider, heartbeat thuds as ghosts close in, engine synth audio
-only, fully offline.
+canvas 2.5D side-chase stand-in with original vector art: layered
+night street (sleepy crescent moon, bats, skyline, houses with lit
+windows and chimney smoke, bare trees, picket fence, flickering
+streetlights with moths, wet road with puddles/crosswalk/hydrant,
+fog banks), a detailed rider (helmet, scarf, jacket, expressions —
+scared when ghosts close in, celebrating on delivery) on a scooter
+with spinning wheels, headlight beam and glowing delivery box,
+expressive sheet ghosts with reaching arms (big ghost crowned,
+carries its sender's photo/initial), protector paper-lantern orbs
+with names orbiting the rider, particles for gifts/holy light/
+scares/confetti, heartbeat thuds as ghosts close in, engine synth
+audio only, fully offline.
 
 ## Test
 `bash tests/run-all.sh 112-midnight-delivery` — sequence picks both
